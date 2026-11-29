@@ -4861,7 +4861,18 @@ body.light .lb-pod-bar{background:linear-gradient(180deg,#f7f7f8,#efefef)}
 .wai-emo span:hover{background:rgba(0,0,0,.08)}
 #wai-chat.wai-drop{outline:2px dashed #25d366;outline-offset:-6px}
 a.wai-doc{text-decoration:none;color:inherit;cursor:pointer}
-@media (max-width:760px){.wai-comp .wai-ic{flex:0 0 auto;min-width:44px}}
+.wai-cb{padding:0 11px;min-width:40px;min-height:40px;justify-content:center;gap:0}
+.wai-cb .wai-ic{width:18px;height:18px;vertical-align:0}
+.wai-cb:disabled{opacity:.45;cursor:not-allowed}
+.wai-attw{position:relative;display:inline-flex}
+.wai-attm{display:none;position:absolute;bottom:calc(100% + 8px);left:0;z-index:7;min-width:190px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:5px;box-shadow:0 6px 24px rgba(0,0,0,.2);flex-direction:column;gap:2px}
+.wai-attm.on{display:flex}
+.wai-attm button{display:flex;align-items:center;gap:10px;background:transparent;border:0;color:var(--text);font:600 12px 'Inter',sans-serif;padding:10px 12px;border-radius:7px;cursor:pointer;text-align:left;white-space:nowrap}
+.wai-attm button:hover{background:rgba(0,0,0,.07)}
+.wai-attm .wai-ic{width:18px;height:18px;vertical-align:0}
+.wai-pre .pi .wai-ic{width:22px;height:22px;vertical-align:0;display:block;margin:0 auto 3px}
+.wai-pre .pi b .wai-ic{width:11px;height:11px;vertical-align:0;stroke-width:2.6}
+@media (max-width:760px){.wai-cb{flex:0 0 auto}.wai-attm{left:auto;right:-60px}}
 .wai-info{border-left:1px solid var(--border);overflow-y:auto;padding:14px;background:var(--surface);min-height:0}
 .wai-info h4{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
 .wai-kv{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;padding:5px 0;border-bottom:1px solid var(--border)}.wai-kv span:first-child{color:var(--muted)}.wai-kv span:last-child{text-align:right;font-weight:600}
@@ -32223,11 +32234,18 @@ function waiRenderThread(scroll) {
     ${waiIsOwner() ? '<div class="wai-notice">👁 Akun Owner hanya bisa melihat percakapan.</div>' : `<div class="wai-pre" id="wai-pre"></div><div class="wai-comp">
       <div class="wai-emo" id="wai-emo"></div>
       <input type="file" id="wai-f-img" accept="image/*" multiple hidden onchange="waiAddFiles(this.files);this.value=''"/>
+      <input type="file" id="wai-f-cam" accept="image/*" capture="environment" hidden onchange="waiAddFiles(this.files);this.value=''"/>
       <input type="file" id="wai-f-doc" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.txt,.zip" multiple hidden onchange="waiAddFiles(this.files);this.value=''"/>
       <textarea id="wai-txt" rows="1" placeholder="${open ? 'Ketik pesan…' : 'Tidak bisa membalas di luar 24 jam'}" ${open ? '' : 'disabled'}>${escHtml(keepTxt)}</textarea>
-      <button class="btn-sm btn-cancel wai-ic" onclick="waiEmoToggle()" title="Emoji" ${open ? '' : 'disabled'}>😊</button>
-      <button class="btn-sm btn-cancel wai-ic" onclick="document.getElementById('wai-f-img').click()" title="Kirim foto / ambil dari kamera" ${open ? '' : 'disabled'}>🖼</button>
-      <button class="btn-sm btn-cancel wai-ic" onclick="document.getElementById('wai-f-doc').click()" title="Kirim dokumen (PDF, Word, Excel, dll)" ${open ? '' : 'disabled'}>📎</button>
+      <button class="btn-sm btn-cancel wai-cb" onclick="waiEmoToggle()" title="Emoji" aria-label="Emoji" ${open ? '' : 'disabled'}><svg class="wai-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01"/><path d="M15 9h.01"/></svg></button>
+      <div class="wai-attw">
+        <button class="btn-sm btn-cancel wai-cb" onclick="waiAttToggle(event)" title="Lampirkan foto atau dokumen" aria-label="Lampirkan" ${open ? '' : 'disabled'}><svg class="wai-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
+        <div class="wai-attm" id="wai-attm">
+          <button onclick="waiAttPick('gal')"><svg class="wai-ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></svg><span>Foto / galeri</span></button>
+          <button onclick="waiAttPick('cam')"><svg class="wai-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><span>Kamera</span></button>
+          <button onclick="waiAttPick('doc')"><svg class="wai-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><span>Dokumen</span></button>
+        </div>
+      </div>
       <button class="btn-sm btn-cancel" onclick="waiTplPick()" title="Kirim template Meta (boleh di luar 24 jam)">📨 Template</button>
       <button class="btn-sm btn-cancel" onclick="waiAskAi()" title="Minta AI menyusun balasan">🤖 Saran AI</button>
       <button class="btn-sm btn-gold" onclick="waiSend()" ${open ? '' : 'disabled'}>Kirim</button>
@@ -32275,7 +32293,23 @@ function waiRenderInfo() {
 /* ───────── Lampiran: foto, dokumen, emoji (seperti WhatsApp) ───────── */
 const WAI_MAX_FILES = 10, WAI_MAX_MB = 16;
 const WAI_EMOJI = '😊 😄 😁 😂 🥰 😍 😘 🤗 🙏 👍 👌 👏 🙌 💪 ❤️ 💕 🌸 🌷 🌿 ✨ 🎉 🎁 🎀 😉 😅 🤭 😌 🥹 😇 🤩 😴 🛏️ 🛌 🧸 📦 🚚 💳 ✅ ☑️ ❗ ❓ 📝 📷 📎 🔥 💯 ⭐ 🌟 💖 🫶 🤍 💙 💚 🧡 💛'.split(' ');
+function waiAttClose() { const m = document.getElementById('wai-attm'); if (m) m.classList.remove('on'); }
+function waiAttToggle(ev) {
+  if (ev) ev.stopPropagation();
+  const e = document.getElementById('wai-emo'); if (e) e.classList.remove('on');
+  const m = document.getElementById('wai-attm'); if (m) m.classList.toggle('on');
+}
+function waiAttPick(kind) {
+  waiAttClose();
+  const id = kind === 'cam' ? 'wai-f-cam' : kind === 'doc' ? 'wai-f-doc' : 'wai-f-img';
+  const el = document.getElementById(id); if (el) el.click();
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest || !e.target.closest('.wai-attw')) waiAttClose();
+  if (!e.target.closest('.wai-emo') && !e.target.closest('[onclick*="waiEmoToggle"]')) { const em = document.getElementById('wai-emo'); if (em) em.classList.remove('on'); }
+});
 function waiEmoToggle() {
+  waiAttClose();
   const el = document.getElementById('wai-emo'); if (!el) return;
   if (!el.dataset.ready) { el.innerHTML = WAI_EMOJI.map(e => `<span onclick="waiEmoPick('${e}')">${e}</span>`).join(''); el.dataset.ready = '1'; }
   el.classList.toggle('on');
@@ -32322,7 +32356,7 @@ function waiPreRender() {
   const el = document.getElementById('wai-pre'); if (!el) return;
   const a = WAI.pend || [];
   el.classList.toggle('on', a.length > 0);
-  el.innerHTML = a.map((it, i) => `<div class="pi">${it.kind === 'img' ? `<img src="${it.prev}" alt=""/>` : '📎<br>' + escHtml(it.name.slice(0, 22))}${WAI.sending ? '' : `<b onclick="waiPreRemove(${i})">✕</b>`}</div>`).join('')
+  el.innerHTML = a.map((it, i) => `<div class="pi">${it.kind === 'img' ? `<img src="${it.prev}" alt=""/>` : '<span><svg class="wai-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>' + escHtml(it.name.slice(0, 22)) + '</span>'}${WAI.sending ? '' : `<b onclick="waiPreRemove(${i})" aria-label="Hapus"><svg class="wai-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></b>`}</div>`).join('')
     + (a.length ? `<div class="pn">${WAI.sending ? 'Mengirim…' : a.length + ' lampiran · ketik keterangan lalu tekan Kirim'}</div>` : '');
 }
 async function waiUpload(blob, name) {
@@ -33035,7 +33069,7 @@ const WAI_IC = {
 const WAI_DOT = { '🟢': 'g', '🟡': 'y', '⚪': 'w' };
 const WAI_IC_SRC = '(' + [...Object.keys(WAI_IC), ...Object.keys(WAI_DOT)].join('|') + ')\\uFE0F?';
 const WAI_IC_RX = new RegExp(WAI_IC_SRC, 'g'), WAI_IC_TEST = new RegExp(WAI_IC_SRC);
-const WAI_IC_SKIP = '.bt, .wai-it-txt, textarea, input, select, option, script, style, .wai-code, [contenteditable]';
+const WAI_IC_SKIP = '.wai-emo, .bt, .wai-it-txt, textarea, input, select, option, script, style, .wai-code, [contenteditable]';
 function waiIconize(root) {
   if (!root) return;
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => WAI_IC_TEST.test(n.nodeValue) && !(n.parentElement && n.parentElement.closest(WAI_IC_SKIP)) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
