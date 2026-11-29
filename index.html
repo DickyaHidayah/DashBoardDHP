@@ -4848,6 +4848,20 @@ body.light .lb-pod-bar{background:linear-gradient(180deg,#f7f7f8,#efefef)}
 .wai-notice{margin:0 14px 8px;padding:9px 12px;border-radius:8px;font-size:11.5px;background:rgba(200,72,72,.08);border:1px solid rgba(200,72,72,.3);color:#c84848}
 .wai-comp{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--border);background:var(--surface);align-items:flex-end}
 .wai-comp textarea{flex:1;resize:none;min-height:40px;max-height:120px;border:1px solid var(--border);border-radius:8px;padding:9px 11px;font-family:inherit;font-size:12.5px;background:var(--bg);color:var(--text)}
+.wai-comp{position:relative}
+.wai-pre{display:none;gap:8px;padding:8px 14px;border-top:1px solid var(--border);background:var(--surface);overflow-x:auto;align-items:center}
+.wai-pre.on{display:flex}
+.wai-pre .pi{position:relative;flex:0 0 auto;width:68px;height:68px;border-radius:8px;border:1px solid var(--border);background:var(--bg);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:10px;text-align:center;padding:3px;word-break:break-all;line-height:1.2}
+.wai-pre .pi img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.wai-pre .pi b{position:absolute;top:2px;right:2px;width:19px;height:19px;border-radius:50%;background:rgba(0,0,0,.7);color:#fff;font-size:12px;line-height:19px;text-align:center;cursor:pointer;z-index:2}
+.wai-pre .pn{font-size:11px;color:var(--muted);flex:0 0 auto}
+.wai-emo{display:none;position:absolute;bottom:100%;left:10px;z-index:6;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:6px;width:270px;max-height:190px;overflow:auto;box-shadow:0 6px 24px rgba(0,0,0,.2);flex-wrap:wrap;gap:2px}
+.wai-emo.on{display:flex}
+.wai-emo span{font-size:21px;padding:3px 4px;cursor:pointer;border-radius:6px;line-height:1.1}
+.wai-emo span:hover{background:rgba(0,0,0,.08)}
+#wai-chat.wai-drop{outline:2px dashed #25d366;outline-offset:-6px}
+a.wai-doc{text-decoration:none;color:inherit;cursor:pointer}
+@media (max-width:760px){.wai-comp .wai-ic{flex:0 0 auto;min-width:44px}}
 .wai-info{border-left:1px solid var(--border);overflow-y:auto;padding:14px;background:var(--surface);min-height:0}
 .wai-info h4{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
 .wai-kv{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;padding:5px 0;border-bottom:1px solid var(--border)}.wai-kv span:first-child{color:var(--muted)}.wai-kv span:last-child{text-align:right;font-weight:600}
@@ -32113,7 +32127,7 @@ function waiRenderList() {
       <div class="wai-av">${escHtml((c.name || '?').trim().charAt(0).toUpperCase())}</div>
       <div class="wai-it-main">
         <div class="wai-it-top"><span class="wai-it-name">${escHtml(c.name)}</span><span class="wai-it-time">${waiTime(c.last_at)}</span></div>
-        <div class="wai-it-txt">${escHtml(c.last_text || '')}</div>
+        <div class="wai-it-txt">${escHtml(waiLastText(c.last_text))}</div>
         <div class="wai-it-meta">
           ${c.needs_human ? '<span class="wai-chip hum">🔔 Butuh manusia</span>' : ''}
           ${waiHeatChip(c.ai_heat || c.heat)}
@@ -32206,14 +32220,28 @@ function waiRenderThread(scroll) {
     ${t.draft && !waiIsOwner() ? `<div class="wai-draft"><div class="h">🤖 SARAN AI — belum terkirim</div><div class="b">${escHtml(t.draft.body)}</div>
         <div class="a"><button class="btn-sm btn-gold" onclick="waiSendDraft()">Kirim</button><button class="btn-sm btn-cancel" onclick="waiEditDraft()">Edit dulu</button><button class="btn-sm btn-cancel" onclick="waiDiscardDraft()">Buang</button></div></div>` : ''}
     ${!open ? '<div class="wai-notice">Sudah lewat 24 jam sejak pelanggan terakhir chat. Meta hanya mengizinkan pesan <b>template</b> yang sudah disetujui — pakai tombol <b>📨 Template</b> di bawah, atau tunggu pelanggan membalas.</div>' : ''}
-    ${waiIsOwner() ? '<div class="wai-notice">👁 Akun Owner hanya bisa melihat percakapan.</div>' : `<div class="wai-comp">
+    ${waiIsOwner() ? '<div class="wai-notice">👁 Akun Owner hanya bisa melihat percakapan.</div>' : `<div class="wai-pre" id="wai-pre"></div><div class="wai-comp">
+      <div class="wai-emo" id="wai-emo"></div>
+      <input type="file" id="wai-f-img" accept="image/*" multiple hidden onchange="waiAddFiles(this.files);this.value=''"/>
+      <input type="file" id="wai-f-doc" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.txt,.zip" multiple hidden onchange="waiAddFiles(this.files);this.value=''"/>
       <textarea id="wai-txt" rows="1" placeholder="${open ? 'Ketik pesan…' : 'Tidak bisa membalas di luar 24 jam'}" ${open ? '' : 'disabled'}>${escHtml(keepTxt)}</textarea>
+      <button class="btn-sm btn-cancel wai-ic" onclick="waiEmoToggle()" title="Emoji" ${open ? '' : 'disabled'}>😊</button>
+      <button class="btn-sm btn-cancel wai-ic" onclick="document.getElementById('wai-f-img').click()" title="Kirim foto / ambil dari kamera" ${open ? '' : 'disabled'}>🖼</button>
+      <button class="btn-sm btn-cancel wai-ic" onclick="document.getElementById('wai-f-doc').click()" title="Kirim dokumen (PDF, Word, Excel, dll)" ${open ? '' : 'disabled'}>📎</button>
       <button class="btn-sm btn-cancel" onclick="waiTplPick()" title="Kirim template Meta (boleh di luar 24 jam)">📨 Template</button>
       <button class="btn-sm btn-cancel" onclick="waiAskAi()" title="Minta AI menyusun balasan">🤖 Saran AI</button>
       <button class="btn-sm btn-gold" onclick="waiSend()" ${open ? '' : 'disabled'}>Kirim</button>
     </div>`}`;
   const ta = document.getElementById('wai-txt');
   if (ta) ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); waiSend(); } };
+  if (ta) ta.onpaste = e => { const fs = e.clipboardData && e.clipboardData.files; if (fs && fs.length) { e.preventDefault(); waiAddFiles(fs); } };
+  { const ch = document.getElementById('wai-chat');
+    if (ch && !waiIsOwner() && open) {
+      ch.ondragover = e => { if (e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files')) { e.preventDefault(); ch.classList.add('wai-drop'); } };
+      ch.ondragleave = e => { if (e.target === ch) ch.classList.remove('wai-drop'); };
+      ch.ondrop = e => { ch.classList.remove('wai-drop'); if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) { e.preventDefault(); waiAddFiles(e.dataTransfer.files); } };
+    } }
+  waiPreRender();
   waiStickInit(document.getElementById('wai-msgs'), _toBottom, _prevTop);
   waiTypingRun(); waiTypingIndicator();
   waiRenderInfo();
@@ -32244,10 +32272,95 @@ function waiRenderInfo() {
     ${c.handover_reason ? `<div style="font-size:11px;color:#b9791f;margin-top:8px">Alasan serah ke manusia: ${escHtml(c.handover_reason)}</div>` : ''}`;
 }
 
+/* ───────── Lampiran: foto, dokumen, emoji (seperti WhatsApp) ───────── */
+const WAI_MAX_FILES = 10, WAI_MAX_MB = 16;
+const WAI_EMOJI = '😊 😄 😁 😂 🥰 😍 😘 🤗 🙏 👍 👌 👏 🙌 💪 ❤️ 💕 🌸 🌷 🌿 ✨ 🎉 🎁 🎀 😉 😅 🤭 😌 🥹 😇 🤩 😴 🛏️ 🛌 🧸 📦 🚚 💳 ✅ ☑️ ❗ ❓ 📝 📷 📎 🔥 💯 ⭐ 🌟 💖 🫶 🤍 💙 💚 🧡 💛'.split(' ');
+function waiEmoToggle() {
+  const el = document.getElementById('wai-emo'); if (!el) return;
+  if (!el.dataset.ready) { el.innerHTML = WAI_EMOJI.map(e => `<span onclick="waiEmoPick('${e}')">${e}</span>`).join(''); el.dataset.ready = '1'; }
+  el.classList.toggle('on');
+}
+function waiEmoPick(e) {
+  const ta = document.getElementById('wai-txt'); if (!ta || ta.disabled) return;
+  const s = ta.selectionStart ?? ta.value.length, en = ta.selectionEnd ?? s;
+  ta.value = ta.value.slice(0, s) + e + ta.value.slice(en); ta.focus(); ta.selectionStart = ta.selectionEnd = s + e.length;
+}
+async function waiPrepImage(file) {
+  const okType = /^image\/(jpeg|png)$/.test(file.type);
+  if (okType && file.size < 1.5 * 1024 * 1024) return { blob: file, name: file.name || 'foto.jpg' };
+  let bm = null; try { bm = await createImageBitmap(file); } catch (_) { /* format tidak didukung browser */ }
+  if (!bm) { if (okType) return { blob: file, name: file.name || 'foto.jpg' }; throw new Error('Format gambar tidak didukung (pakai JPG/PNG)'); }
+  const sc = Math.min(1, 1600 / Math.max(bm.width, bm.height));
+  const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(bm.width * sc)); cv.height = Math.max(1, Math.round(bm.height * sc));
+  const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(bm, 0, 0, cv.width, cv.height);
+  const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.86));
+  if (!blob) throw new Error('Gagal memproses gambar');
+  return { blob, name: (file.name || 'foto').replace(/\.[^.]+$/, '') + '.jpg' };
+}
+async function waiAddFiles(list) {
+  if (blockIfOwner()) return;
+  WAI.pend = WAI.pend || [];
+  for (const f of [...list]) {
+    if (WAI.pend.length >= WAI_MAX_FILES) { toast('Maksimal ' + WAI_MAX_FILES + ' lampiran sekali kirim'); break; }
+    try {
+      if (f.type.startsWith('image/')) {
+        const r = await waiPrepImage(f);
+        if (r.blob.size > WAI_MAX_MB * 1024 * 1024) throw new Error('Ukuran gambar > ' + WAI_MAX_MB + ' MB');
+        WAI.pend.push({ kind: 'img', blob: r.blob, name: r.name, prev: URL.createObjectURL(r.blob) });
+      } else {
+        if (!/\.(pdf|docx?|xlsx?|pptx?|csv|txt|zip)$/i.test(f.name)) throw new Error('Tipe file belum didukung: ' + f.name);
+        if (f.size > WAI_MAX_MB * 1024 * 1024) throw new Error(f.name + ' lebih dari ' + WAI_MAX_MB + ' MB');
+        WAI.pend.push({ kind: 'doc', blob: f, name: f.name });
+      }
+    } catch (e) { toast('⚠ ' + (e && e.message || e)); }
+  }
+  waiPreRender();
+  const ta = document.getElementById('wai-txt'); if (ta) ta.focus();
+}
+function waiPreRemove(i) { const it = (WAI.pend || [])[i]; if (it && it.prev) URL.revokeObjectURL(it.prev); (WAI.pend || []).splice(i, 1); waiPreRender(); }
+function waiPreRender() {
+  const el = document.getElementById('wai-pre'); if (!el) return;
+  const a = WAI.pend || [];
+  el.classList.toggle('on', a.length > 0);
+  el.innerHTML = a.map((it, i) => `<div class="pi">${it.kind === 'img' ? `<img src="${it.prev}" alt=""/>` : '📎<br>' + escHtml(it.name.slice(0, 22))}${WAI.sending ? '' : `<b onclick="waiPreRemove(${i})">✕</b>`}</div>`).join('')
+    + (a.length ? `<div class="pn">${WAI.sending ? 'Mengirim…' : a.length + ' lampiran · ketik keterangan lalu tekan Kirim'}</div>` : '');
+}
+async function waiUpload(blob, name) {
+  const ext = ((name.match(/\.([a-z0-9]+)$/i) || [])[1] || 'bin').toLowerCase();
+  const path = 'agent-out/' + WAI.cur + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+  const { error } = await db.storage.from('wa-media').upload(path, blob, { contentType: blob.type || 'application/octet-stream', upsert: false });
+  if (error) throw error;
+  return db.storage.from('wa-media').getPublicUrl(path).data.publicUrl;
+}
+async function waiSendPending() {
+  if (WAI.sending) return;
+  const items = (WAI.pend || []).slice(); if (!items.length) return;
+  const ta = document.getElementById('wai-txt'); const cap = ta ? ta.value.trim() : '';
+  WAI.sending = true; waiPreRender();
+  const convAtStart = WAI.cur;
+  try {
+    let first = true;
+    for (const it of items) {
+      if (WAI.cur !== convAtStart) break;
+      const url = await waiUpload(it.blob, it.name);
+      if (it.kind === 'img') await waiQueue('[gambar:' + url + ']' + (first && cap ? '\n' + cap : ''));
+      else { await waiQueue('[dokumen:' + url + '|' + it.name.replace(/[\]|]/g, '-') + ']'); if (first && cap) await waiQueue(cap); }
+      first = false;
+    }
+    (WAI.pend || []).forEach(it => it.prev && URL.revokeObjectURL(it.prev)); WAI.pend = [];
+    const t2 = document.getElementById('wai-txt'); if (t2) t2.value = '';
+  } catch (e) { toast('Gagal kirim lampiran: ' + ((e && (e.message || e.error)) || e)); }
+  finally { WAI.sending = false; waiPreRender(); }
+}
+function waiLastText(t) {
+  return String(t || '').replace(/\[gambar:[^\]]*\]\s*/g, '📷 Foto ').replace(/\[dokumen:[^|\]]*\|?([^\]]*)\]/g, (m, n) => '📎 ' + (n || 'Dokumen')).replace(/\[berkas:[^|\]]*\|?([^\]]*)\]/g, (m, n) => '📎 ' + (n || 'Berkas')).trim();
+}
+
 /* ───────── Aksi chat ───────── */
 async function waiSend() {
   if (blockIfOwner()) return;
   const ta = document.getElementById('wai-txt'); if (!ta || !WAI.cur) return;
+  if (WAI.pend && WAI.pend.length) return waiSendPending();
   const body = ta.value.trim(); if (!body) return;
   ta.disabled = true;
   try { await waiQueue(body); ta.value = ''; } catch (e) { toast(waiErr(e)); } finally { ta.disabled = false; }
@@ -33298,9 +33411,9 @@ WAI.seen = WAI.seen || {}; WAI.seenConv = null;
 function waiBody(b) {
   const s = String(b || '');
   const d = s.trim().match(/^\[dokumen:(https?:\/\/[^\s|\]]+)(?:\|([^\]]+))?\]$/i);
-  if (d) return `<span class="wai-doc">📎 <b>${escHtml((d[2] || 'Katalog.pdf').trim())}</b><small>dikirim sebagai file</small></span>`;
+  if (d) return `<a class="wai-doc" href="${escHtml(d[1])}" target="_blank" rel="noopener">📎 <b>${escHtml((d[2] || 'Katalog.pdf').trim())}</b><small>ketuk untuk membuka</small></a>`;
   const im = s.match(/^\[gambar:(https?:\/\/[^\s\]]+)\]\n?([\s\S]*)$/);
-  if (im) return `<a href="${escHtml(im[1])}" target="_blank" rel="noopener"><img class="wai-img" loading="lazy" src="${escHtml(im[1])}" alt="Gambar dari pelanggan"/></a>` + (im[2].trim() ? `<div style="margin-top:4px">${escHtml(im[2].trim())}</div>` : '');
+  if (im) return `<a href="${escHtml(im[1])}" target="_blank" rel="noopener"><img class="wai-img" loading="lazy" src="${escHtml(im[1])}" alt="Gambar"/></a>` + (im[2].trim() ? `<div style="margin-top:4px">${escHtml(im[2].trim())}</div>` : '');
   const bf = s.match(/^\[berkas:(https?:\/\/[^\s|\]]+)\|?([^\]]*)\]\n?([\s\S]*)$/);
   if (bf) return `<a class="wai-doc" href="${escHtml(bf[1])}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">📎 <b>${escHtml((bf[2] || 'Berkas').trim())}</b><small>ketuk untuk membuka</small></a>` + (bf[3].trim() ? `<div style="margin-top:4px">${escHtml(bf[3].trim())}</div>` : '');
   return escHtml(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
