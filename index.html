@@ -4861,6 +4861,35 @@ body.light .lb-pod-bar{background:linear-gradient(180deg,#f7f7f8,#efefef)}
 .wai-emo span:hover{background:rgba(0,0,0,.08)}
 #wai-chat.wai-drop{outline:2px dashed #25d366;outline-offset:-6px}
 a.wai-doc{text-decoration:none;color:inherit;cursor:pointer}
+.wai-qrp{display:none;position:absolute;bottom:100%;left:10px;right:10px;z-index:8;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.22);max-height:280px;overflow:auto;padding:4px}
+.wai-qrp.on{display:block}
+.wai-qri{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:8px;cursor:pointer}
+.wai-qri.sel,.wai-qri:hover{background:rgba(37,211,102,.14)}
+.wai-qri .t{font-weight:800;font-size:12px;color:#b8892b;white-space:nowrap}
+.wai-qri .b{font-size:12px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.wai-qri .n{font-size:10px;color:var(--muted);white-space:nowrap;display:flex;align-items:center;gap:3px}
+.wai-qri .n .wai-ic,.wai-qrf .wai-ic{width:13px;height:13px;vertical-align:0}
+.wai-qrf{padding:10px;font-size:11.5px;font-weight:700;border-top:1px solid var(--border);margin-top:4px;cursor:pointer;display:flex;gap:8px;align-items:center}
+.wai-qr-ov{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:14px}
+.wai-qr-box{background:var(--surface);color:var(--text);border-radius:14px;width:min(560px,100%);max-height:88vh;display:flex;flex-direction:column;box-shadow:0 16px 48px rgba(0,0,0,.35)}
+.wai-qr-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border);font-weight:800;font-size:14px}
+.wai-qr-bd{padding:14px 16px;overflow:auto}
+.wai-qr-row{border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:var(--bg)}
+.wai-qr-row .t{font-weight:800;font-size:12.5px;color:#b8892b}
+.wai-qr-row .b{font-size:11.5px;color:var(--muted);white-space:pre-wrap;margin:4px 0 6px;max-height:64px;overflow:hidden}
+.wai-qr-thumbs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;align-items:center}
+.wai-qr-thumbs .th{position:relative;width:56px;height:56px;border-radius:8px;overflow:hidden;border:1px solid var(--border)}
+.wai-qr-thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.wai-qr-thumbs b{position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,.72);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.wai-qr-thumbs b .wai-ic{width:10px;height:10px;vertical-align:0;stroke-width:2.8}
+.wai-qr-lbl{font-size:10.5px;font-weight:800;letter-spacing:.06em;margin:12px 0 4px;color:var(--muted)}
+.wai-fb{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle;opacity:.5}
+.wai-fb:hover{opacity:1}
+.wai-fb button{background:none;border:0;padding:2px;cursor:pointer;color:inherit;line-height:0}
+.wai-fb .wai-ic{width:13px;height:13px;vertical-align:0}
+.wai-lrn-item{border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-top:8px;background:var(--bg)}
+.wai-lrn-item .q{font-weight:700;font-size:12px;margin-bottom:4px}
+.wai-lrn-item .a{font-size:11.5px;color:var(--muted);white-space:pre-wrap;margin-bottom:6px}
 .wai-cb{padding:0 11px;min-width:40px;min-height:40px;justify-content:center;gap:0}
 .wai-cb .wai-ic{width:18px;height:18px;vertical-align:0}
 .wai-cb:disabled{opacity:.45;cursor:not-allowed}
@@ -32209,7 +32238,7 @@ function waiRenderThread(scroll) {
     if (dl !== day) { day = dl; html += `<div class="wai-day">${dl}</div>`; }
     const isAi = m.sender === 'ai';
     const by = m.dir === 'out' ? `<div class="by">${isAi ? '🤖 AI' : escHtml(m.sender_name || 'Agen')}</div>` : '';
-    html += `<div class="wai-b ${m.dir} ${isAi ? 'ai' : ''}" data-mid="${m.id}"${isAi && waiIsFresh(m) ? ' data-fresh="1"' : ''}>${by}<span class="bt">${waiBody(m.body)}</span><div class="ft">${waiTime(m.created_at)} ${waiTick(m)}${waiIsMod() ? ` <span onclick="event.stopPropagation();waiDelMsg('${m.id}')" title="Hapus pesan ini" style="cursor:pointer;opacity:.5">🗑</span>` : ''}${m.error ? `<div class="er">${escHtml(m.error)}</div>` : ''}</div></div>`;
+    html += `<div class="wai-b ${m.dir} ${isAi ? 'ai' : ''}" data-mid="${m.id}"${isAi && waiIsFresh(m) ? ' data-fresh="1"' : ''}>${by}<span class="bt">${waiBody(m.body)}</span><div class="ft">${waiTime(m.created_at)} ${waiTick(m)}${isAi && m.dir === 'out' ? `<span class="wai-fb"><button onclick="event.stopPropagation();waiFb('${m.id}','good')" title="Jawaban AI ini bagus" aria-label="Bagus"><svg class="wai-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg></button><button onclick="event.stopPropagation();waiFb('${m.id}','bad')" title="Kurang tepat — beri koreksi" aria-label="Kurang tepat"><svg class="wai-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg></button></span>` : ''}${waiIsMod() ? ` <span onclick="event.stopPropagation();waiDelMsg('${m.id}')" title="Hapus pesan ini" style="cursor:pointer;opacity:.5">🗑</span>` : ''}${m.error ? `<div class="er">${escHtml(m.error)}</div>` : ''}</div></div>`;
   });
   const open = waiWindowOpen(c);
   const agentOpts = (WAI.agents || []).map(a => `<option value="${a.user_id}" ${a.user_id === c.assigned_to ? 'selected' : ''}>${escHtml(a.name)}</option>`).join('');
@@ -32233,6 +32262,7 @@ function waiRenderThread(scroll) {
     ${!open ? '<div class="wai-notice">Sudah lewat 24 jam sejak pelanggan terakhir chat. Meta hanya mengizinkan pesan <b>template</b> yang sudah disetujui — pakai tombol <b>📨 Template</b> di bawah, atau tunggu pelanggan membalas.</div>' : ''}
     ${waiIsOwner() ? '<div class="wai-notice">👁 Akun Owner hanya bisa melihat percakapan.</div>' : `<div class="wai-pre" id="wai-pre"></div><div class="wai-comp">
       <div class="wai-emo" id="wai-emo"></div>
+      <div class="wai-qrp" id="wai-qrp"></div>
       <input type="file" id="wai-f-img" accept="image/*" multiple hidden onchange="waiAddFiles(this.files);this.value=''"/>
       <input type="file" id="wai-f-cam" accept="image/*" capture="environment" hidden onchange="waiAddFiles(this.files);this.value=''"/>
       <input type="file" id="wai-f-doc" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.txt,.zip" multiple hidden onchange="waiAddFiles(this.files);this.value=''"/>
@@ -32246,12 +32276,13 @@ function waiRenderThread(scroll) {
           <button onclick="waiAttPick('doc')"><svg class="wai-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><span>Dokumen</span></button>
         </div>
       </div>
+      <button class="btn-sm btn-cancel wai-cb" onclick="waiQrToggle()" title="Balasan cepat (atau ketik / di kolom pesan)" aria-label="Balasan cepat" ${open ? '' : 'disabled'}><svg class="wai-ic" viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></button>
       <button class="btn-sm btn-cancel" onclick="waiTplPick()" title="Kirim template Meta (boleh di luar 24 jam)">📨 Template</button>
       <button class="btn-sm btn-cancel" onclick="waiAskAi()" title="Minta AI menyusun balasan">🤖 Saran AI</button>
       <button class="btn-sm btn-gold" onclick="waiSend()" ${open ? '' : 'disabled'}>Kirim</button>
     </div>`}`;
   const ta = document.getElementById('wai-txt');
-  if (ta) ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); waiSend(); } };
+  if (ta) { ta.onkeydown = e => { if (waiQrKey(e)) return; if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); waiSend(); } }; ta.oninput = waiQrInput; if (/^\/\S*$/.test(ta.value)) waiQrInput(); }
   if (ta) ta.onpaste = e => { const fs = e.clipboardData && e.clipboardData.files; if (fs && fs.length) { e.preventDefault(); waiAddFiles(fs); } };
   { const ch = document.getElementById('wai-chat');
     if (ch && !waiIsOwner() && open) {
@@ -32376,7 +32407,7 @@ async function waiSendPending() {
     let first = true;
     for (const it of items) {
       if (WAI.cur !== convAtStart) break;
-      const url = await waiUpload(it.blob, it.name);
+      const url = it.url ? it.url : await waiUpload(it.blob, it.name);
       if (it.kind === 'img') await waiQueue('[gambar:' + url + ']' + (first && cap ? '\n' + cap : ''));
       else { await waiQueue('[dokumen:' + url + '|' + it.name.replace(/[\]|]/g, '-') + ']'); if (first && cap) await waiQueue(cap); }
       first = false;
@@ -32389,6 +32420,200 @@ async function waiSendPending() {
 function waiLastText(t) {
   return String(t || '').replace(/\[gambar:[^\]]*\]\s*/g, '📷 Foto ').replace(/\[dokumen:[^|\]]*\|?([^\]]*)\]/g, (m, n) => '📎 ' + (n || 'Dokumen')).replace(/\[berkas:[^|\]]*\|?([^\]]*)\]/g, (m, n) => '📎 ' + (n || 'Berkas')).trim();
 }
+
+/* ───────── Latihan AI harian: umpan balik, rapor, ajari AI ───────── */
+async function waiFb(mid, rating) {
+  let corr = null;
+  if (rating === 'bad') {
+    corr = prompt('Balasan AI ini kurang tepat.\nTulis jawaban yang seharusnya (boleh dikosongkan; moderator akan meninjau):');
+    if (corr === null) return;
+  }
+  try {
+    const r = await waiRpc('wa_ai_feedback_add', { p_user_id: waiMe(), p_message_id: mid, p_rating: rating, p_correction: corr || null, p_note: null });
+    toast(r && r.error ? waiErr(r.error) : (rating === 'good' ? '👍 Terima kasih, dicatat' : '✓ Koreksi dicatat — dipelajari AI setelah disetujui moderator'));
+  } catch (e) { toast(waiErr(e)); }
+}
+async function waiLearnLoad() {
+  const el = document.getElementById('wai-learn-body'); if (!el) return;
+  const mod = waiIsMod();
+  let dg, fb;
+  try { dg = await waiRpc('wa_ai_digest', { p_user_id: waiMe(), p_days: 7 }); fb = await waiRpc('wa_ai_feedback_list', { p_user_id: waiMe(), p_status: 'new', p_limit: 30 }); } catch (e) { dg = { error: e }; }
+  if (!document.getElementById('wai-learn-body')) return;
+  if (!dg || dg.error) { el.innerHTML = '<div style="color:#c0392b">' + escHtml(waiErr(dg && dg.error)) + '</div>'; return; }
+  WAI._learn = { un: dg.unanswered || [], fb: Array.isArray(fb) ? fb : [] };
+  const k = dg.by_kind || {}, f = dg.feedback || {}, kv = (a, b) => `<div class="wai-kv"><span>${a}</span><b>${b}</b></div>`;
+  const reasons = (dg.handoff_reasons || []).slice(0, 5).map(x => `<div style="font-size:11px;color:var(--muted);margin-top:3px">• ${escHtml(String(x.reason || '-').slice(0, 110))} <b>(${x.n}×)</b></div>`).join('');
+  const un = WAI._learn.un.map((u, i) => `<div class="wai-lrn-item"><div class="q">${escHtml(String(u.question || '').slice(0, 200))}</div>${mod ? `<button class="btn-sm btn-gold" onclick="waiTeach(${i})">Ajari AI jawabannya</button>` : ''}</div>`).join('');
+  const fl = WAI._learn.fb.map(x => `<div class="wai-lrn-item"><div class="q">${x.rating === 'good' ? '👍' : '👎'} ${escHtml(String(x.question || '(pertanyaan tidak ditemukan)').slice(0, 200))}</div><div class="a">AI menjawab: ${escHtml(String(x.ai_reply || '').slice(0, 400))}</div>${mod ? `<textarea class="fi" id="wai-fbA-${x.id}" rows="3" placeholder="Jawaban yang benar (isi untuk menyetujui)…">${escHtml(x.correction || (x.rating === 'good' ? x.ai_reply : '') || '')}</textarea><div style="margin-top:6px;display:flex;gap:6px"><button class="btn-sm btn-gold" onclick="waiFbPromote('${x.id}')">Jadikan contoh AI</button><button class="btn-sm btn-cancel" onclick="waiFbDismiss('${x.id}')">Abaikan</button></div>` : (x.correction ? `<div class="a">Koreksi: ${escHtml(x.correction)}</div>` : '')}</div>`).join('');
+  el.innerHTML = `<div style="font-size:11px;color:var(--muted);margin-bottom:6px">Rapor 7 hari terakhir</div>
+    ${kv('Dijawab AI (model)', k.ai || 0)}${kv('Dijawab otomatis (aturan/hitungan)', k.rule || 0)}${kv('Diserahkan ke tim', k.handoff || 0)}${kv('Error provider AI', k.error || 0)}${kv('Rata-rata waktu AI', dg.avg_ai_ms ? (dg.avg_ai_ms / 1000).toFixed(1) + ' dtk' : '-')}${kv('Jempol bagus / kurang tepat', (f.good || 0) + ' / ' + (f.bad || 0))}
+    ${reasons ? '<div style="margin-top:8px;font-size:11px;font-weight:700">Alasan serah-terima tersering</div>' + reasons : ''}
+    <div style="margin-top:14px;font-size:12px;font-weight:700">Pertanyaan yang belum terjawab AI${un ? '' : ' — tidak ada 🎉'}</div>${un}
+    <div style="margin-top:14px;font-size:12px;font-weight:700">Umpan balik tim untuk ditinjau${fl ? ' (' + WAI._learn.fb.length + ')' : ' — tidak ada'}</div>${fl}`;
+}
+async function waiTeach(i) {
+  const u = (WAI._learn && WAI._learn.un || [])[i]; if (!u) return;
+  const a = prompt('Pertanyaan pelanggan:\n"' + String(u.question || '').slice(0, 200) + '"\n\nTulis jawaban yang benar (gaya CS, singkat):');
+  if (!a || !a.trim()) return;
+  const r = await waiRpc('wa_ai_teach', { p_user_id: waiMe(), p_question: u.question, p_answer: a.trim() });
+  toast(r && r.error ? waiErr(r.error) : '✓ AI sudah diajari — dipakai di balasan berikutnya'); waiLearnLoad();
+}
+async function waiFbPromote(id) {
+  const ta = document.getElementById('wai-fbA-' + id); const ans = ta ? ta.value.trim() : '';
+  const r = await waiRpc('wa_ai_feedback_promote', { p_user_id: waiMe(), p_id: id, p_answer: ans || null });
+  toast(r && r.error ? waiErr(r.error) : '✓ Dijadikan contoh AI'); waiLearnLoad();
+}
+async function waiFbDismiss(id) {
+  const r = await waiRpc('wa_ai_feedback_dismiss', { p_user_id: waiMe(), p_id: id });
+  toast(r && r.error ? waiErr(r.error) : 'Diabaikan'); waiLearnLoad();
+}
+
+/* ───────── Balasan cepat (/) milik masing-masing agent ───────── */
+const WAI_SV = d => '<svg class="wai-ic" viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
+const WAI_SV_IMG = WAI_SV('<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>');
+const WAI_SV_PLUS = WAI_SV('<path d="M5 12h14"/><path d="M12 5v14"/>');
+const WAI_SV_X = WAI_SV('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>');
+async function waiQrLoad(force) {
+  if (WAI._qr && !force) return WAI._qr;
+  try { const r = await waiRpc('wa_qr_list', { p_user_id: waiMe() }); WAI._qr = Array.isArray(r) ? r : (WAI._qr || []); } catch (e) { WAI._qr = WAI._qr || []; }
+  return WAI._qr;
+}
+function waiQrFill(txt) {
+  const c = (WAI.thread && WAI.thread.conversation) || {};
+  const first = String(c.name || c.contact_name || '').trim().split(/\s+/)[0] || '';
+  const nm = /^[A-Za-zÀ-ÿ.'-]{2,15}$/.test(first) && !/^(confetti|sprei|bed|bedsheet|cs|toko|admin|creator|official|murni)$/i.test(first) ? first : '';
+  return String(txt || '').replace(/\{nama\}/gi, nm).replace(/Bunda\s+([,.!?])/g, 'Bunda$1').replace(/[ \t]{2,}/g, ' ');
+}
+function waiQrMatches(q) {
+  const list = WAI._qr || [], s = String(q || '').toLowerCase();
+  if (!s) return list.slice();
+  const st = list.filter(x => x.title.toLowerCase().startsWith(s));
+  const rest = list.filter(x => !x.title.toLowerCase().startsWith(s) && (x.title.toLowerCase().includes(s) || String(x.body || '').toLowerCase().includes(s)));
+  return st.concat(rest);
+}
+function waiQrShow(q) {
+  const pop = document.getElementById('wai-qrp'); if (!pop) return;
+  const items = waiQrMatches(q); WAI._qrView = items;
+  WAI._qrSel = Math.min(WAI._qrSel || 0, Math.max(0, items.length - 1));
+  pop.innerHTML = (items.length
+    ? items.map((x, i) => `<div class="wai-qri ${i === WAI._qrSel ? 'sel' : ''}" onclick="waiQrUse('${x.id}')"><span class="t">/${escHtml(x.title)}</span><span class="b">${escHtml(String(x.body || '(hanya gambar)').replace(/\s+/g, ' ').slice(0, 120))}</span>${(x.images || []).length ? `<span class="n">${WAI_SV_IMG}${x.images.length}</span>` : ''}</div>`).join('')
+    : `<div style="padding:12px;font-size:12px;color:var(--muted)">${(WAI._qr || []).length ? 'Tidak ada balasan cepat yang cocok.' : 'Belum ada balasan cepat. Buat yang pertama di bawah.'}</div>`)
+    + `<div class="wai-qrf" onclick="waiQrManage()">${WAI_SV_PLUS}<span>Kelola / buat balasan cepat</span></div>`;
+  pop.classList.add('on');
+  const sel = pop.querySelector('.sel'); if (sel && sel.scrollIntoView) sel.scrollIntoView({ block: 'nearest' });
+}
+async function waiQrInput() {
+  const ta = document.getElementById('wai-txt'), pop = document.getElementById('wai-qrp'); if (!ta || !pop) return;
+  const m = ta.value.match(/^\/(\S*)$/);
+  if (!m) { pop.classList.remove('on'); return; }
+  WAI._qrSel = 0;
+  await waiQrLoad();
+  const m2 = ta.value.match(/^\/(\S*)$/); if (!m2) { pop.classList.remove('on'); return; }
+  waiQrShow(m2[1]);
+}
+function waiQrKey(e) {
+  const pop = document.getElementById('wai-qrp'), ta = document.getElementById('wai-txt');
+  if (!pop || !ta || !pop.classList.contains('on') || !/^\/\S*$/.test(ta.value)) return false;
+  const n = (WAI._qrView || []).length;
+  const again = () => waiQrShow(ta.value.slice(1));
+  if (e.key === 'ArrowDown') { e.preventDefault(); WAI._qrSel = n ? ((WAI._qrSel || 0) + 1) % n : 0; again(); return true; }
+  if (e.key === 'ArrowUp') { e.preventDefault(); WAI._qrSel = n ? ((WAI._qrSel || 0) - 1 + n) % n : 0; again(); return true; }
+  if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); if (n) waiQrUse(WAI._qrView[WAI._qrSel || 0].id); return true; }
+  if (e.key === 'Escape') { e.preventDefault(); pop.classList.remove('on'); return true; }
+  return false;
+}
+function waiQrUse(id) {
+  const q = (WAI._qr || []).find(x => x.id === id); if (!q) return;
+  const ta = document.getElementById('wai-txt'), pop = document.getElementById('wai-qrp'); if (pop) pop.classList.remove('on');
+  if (!ta || ta.disabled) return;
+  ta.value = waiQrFill(q.body);
+  WAI.pend = (WAI.pend || []).filter(it => !it.qr);
+  (q.images || []).forEach((u, i) => WAI.pend.push({ kind: 'img', url: u, prev: u, name: 'foto-' + (i + 1) + '.jpg', qr: true }));
+  waiPreRender(); ta.focus(); ta.selectionStart = ta.selectionEnd = ta.value.length;
+}
+async function waiQrToggle() {
+  const ta = document.getElementById('wai-txt'), pop = document.getElementById('wai-qrp'); if (!ta || !pop || ta.disabled) return;
+  if (pop.classList.contains('on')) { pop.classList.remove('on'); return; }
+  if (!/^\/\S*$/.test(ta.value)) { if (ta.value.trim()) { toast('Kosongkan kolom pesan dulu, lalu ketik / untuk memanggil balasan cepat'); return; } ta.value = '/'; }
+  ta.focus(); WAI._qrSel = 0; await waiQrLoad(); waiQrShow(ta.value.slice(1));
+}
+function waiQrClose() { const o = document.getElementById('wai-qr-ov'); if (o) { (WAI._qrEdit && WAI._qrEdit.images || []).forEach(it => it.blob && it.prev && URL.revokeObjectURL(it.prev)); o.remove(); } WAI._qrEdit = null; }
+async function waiQrManage() {
+  const pop = document.getElementById('wai-qrp'); if (pop) pop.classList.remove('on');
+  await waiQrLoad(true);
+  let ov = document.getElementById('wai-qr-ov');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'wai-qr-ov'; ov.className = 'wai-qr-ov'; ov.onmousedown = e => { if (e.target === ov && !WAI._qrEdit) waiQrClose(); }; document.body.appendChild(ov); }
+  WAI._qrEdit = null; waiQrDraw();
+}
+function waiQrSync() {
+  const ed = WAI._qrEdit; if (!ed) return;
+  const t = document.getElementById('wai-qr-t'), b = document.getElementById('wai-qr-b');
+  if (t) ed.title = t.value; if (b) ed.body = b.value;
+}
+function waiQrDraw() {
+  const ov = document.getElementById('wai-qr-ov'); if (!ov) return;
+  const ed = WAI._qrEdit;
+  if (!ed) {
+    const rows = (WAI._qr || []).map(q => `<div class="wai-qr-row"><div class="t">/${escHtml(q.title)}</div><div class="b">${escHtml(q.body || '(hanya gambar)')}</div>${(q.images || []).length ? `<div class="wai-qr-thumbs">${q.images.map(u => `<div class="th"><img src="${escHtml(u)}" alt=""/></div>`).join('')}</div>` : ''}<div style="display:flex;gap:6px"><button class="btn-sm btn-cancel" onclick="waiQrEdit('${q.id}')">Ubah</button><button class="btn-sm btn-cancel" onclick="waiQrDel('${q.id}')">Hapus</button></div></div>`).join('');
+    ov.innerHTML = `<div class="wai-qr-box"><div class="wai-qr-hd"><span>Balasan cepat saya</span><button class="btn-sm btn-cancel" onclick="waiQrClose()">Tutup</button></div>
+      <div class="wai-qr-bd"><p style="font-size:11.5px;color:var(--muted);margin:0 0 10px;line-height:1.5">Ketik <b>/</b> di kolom pesan lalu pilih judulnya untuk memanggil. Isinya bisa teks dan gambar. Pakai <b>{nama}</b> untuk nama pelanggan. Balasan cepat ini milik kamu sendiri, agent lain tidak melihatnya.</p>
+      <button class="btn-sm btn-gold" onclick="waiQrEdit('')">+ Balasan cepat baru</button>
+      <div style="margin-top:12px">${rows || '<div style="font-size:12px;color:var(--muted);padding:10px 0">Belum ada balasan cepat.</div>'}</div></div></div>`;
+    return;
+  }
+  const th = ed.images.map((it, i) => `<div class="th"><img src="${escHtml(it.prev || it.url)}" alt=""/><b onclick="waiQrRmImg(${i})" aria-label="Hapus gambar">${WAI_SV_X}</b></div>`).join('');
+  ov.innerHTML = `<div class="wai-qr-box"><div class="wai-qr-hd"><span>${ed.id ? 'Ubah' : 'Buat'} balasan cepat</span></div>
+    <div class="wai-qr-bd">
+      <div class="wai-qr-lbl">JUDUL (KATA PANGGIL)</div>
+      <div style="display:flex;align-items:center;gap:6px"><b>/</b><input class="fi" id="wai-qr-t" maxlength="30" placeholder="contoh: ongkir" value="${escHtml(ed.title)}" oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9_-]/g,'-')"/></div>
+      <div class="wai-qr-lbl">ISI PESAN</div>
+      <textarea class="fi" id="wai-qr-b" rows="6" placeholder="Tulis pesan. Pakai {nama} untuk nama pelanggan.">${escHtml(ed.body)}</textarea>
+      <div class="wai-qr-lbl">GAMBAR (OPSIONAL, BOLEH LEBIH DARI SATU)</div>
+      <div class="wai-qr-thumbs">${th}<button class="btn-sm btn-cancel" onclick="document.getElementById('wai-qr-f').click()">${WAI_SV_PLUS} Tambah gambar</button></div>
+      <input type="file" id="wai-qr-f" accept="image/*" multiple hidden onchange="waiQrAddImgs(this.files);this.value=''"/>
+      <div style="display:flex;gap:8px;margin-top:16px"><button class="btn-sm btn-gold" id="wai-qr-save" onclick="waiQrSave()">Simpan</button><button class="btn-sm btn-cancel" onclick="WAI._qrEdit=null;waiQrDraw()">Batal</button></div>
+    </div></div>`;
+}
+function waiQrEdit(id) {
+  const q = (WAI._qr || []).find(x => x.id === id);
+  WAI._qrEdit = q ? { id: q.id, title: q.title, body: q.body, images: (q.images || []).map(u => ({ url: u, prev: u })) } : { id: null, title: '', body: '', images: [] };
+  waiQrDraw();
+}
+function waiQrRmImg(i) { waiQrSync(); const it = WAI._qrEdit.images[i]; if (it && it.blob && it.prev) URL.revokeObjectURL(it.prev); WAI._qrEdit.images.splice(i, 1); waiQrDraw(); }
+async function waiQrAddImgs(list) {
+  waiQrSync(); const ed = WAI._qrEdit; if (!ed) return;
+  for (const f of [...list]) {
+    if (ed.images.length >= 10) { toast('Maksimal 10 gambar per balasan cepat'); break; }
+    if (!f.type.startsWith('image/')) { toast('⚠ Hanya gambar yang bisa ditambahkan: ' + f.name); continue; }
+    try { const r = await waiPrepImage(f); ed.images.push({ blob: r.blob, name: r.name, prev: URL.createObjectURL(r.blob) }); } catch (e) { toast('⚠ ' + (e && e.message || e)); }
+  }
+  waiQrDraw();
+}
+async function waiUploadQr(blob, name) {
+  const ext = ((String(name).match(/\.([a-z0-9]+)$/i) || [])[1] || 'jpg').toLowerCase();
+  const me = String(waiMe()).replace(/[^a-zA-Z0-9_-]/g, '') || 'agent';
+  const path = 'agent-out/qr/' + me + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+  const { error } = await db.storage.from('wa-media').upload(path, blob, { contentType: blob.type || 'image/jpeg', upsert: false });
+  if (error) throw error;
+  return db.storage.from('wa-media').getPublicUrl(path).data.publicUrl;
+}
+async function waiQrSave() {
+  waiQrSync(); const ed = WAI._qrEdit; if (!ed) return;
+  const btn = document.getElementById('wai-qr-save'); if (btn) { btn.disabled = true; btn.textContent = 'Menyimpan…'; }
+  try {
+    const urls = [];
+    for (const it of ed.images) urls.push(it.url ? it.url : await waiUploadQr(it.blob, it.name));
+    const r = await waiRpc('wa_qr_save', { p_user_id: waiMe(), p_id: ed.id || null, p_title: ed.title, p_body: ed.body, p_images: urls });
+    if (r && r.error) throw new Error(waiErr(r.error));
+    ed.images.forEach(it => it.blob && it.prev && URL.revokeObjectURL(it.prev));
+    await waiQrLoad(true); WAI._qrEdit = null; toast('✓ Balasan cepat disimpan'); waiQrDraw();
+  } catch (e) { toast('⚠ ' + ((e && e.message) || waiErr(e))); if (btn) { btn.disabled = false; btn.textContent = 'Simpan'; } }
+}
+async function waiQrDel(id) {
+  if (!confirm('Hapus balasan cepat ini?')) return;
+  try { const r = await waiRpc('wa_qr_delete', { p_user_id: waiMe(), p_id: id }); if (r && r.error) throw new Error(waiErr(r.error)); await waiQrLoad(true); toast('Dihapus'); waiQrDraw(); } catch (e) { toast('⚠ ' + ((e && e.message) || waiErr(e))); }
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('wai-qr-ov') && !WAI._qrEdit) waiQrClose(); });
 
 /* ───────── Aksi chat ───────── */
 async function waiSend() {
@@ -32508,7 +32733,7 @@ async function waiRenderAi() {
   if (!s || s.error || !s.data) { body.innerHTML = `<div class="wai-empty">${escHtml(waiErr(s && s.error || new Error('Could not find the function — tabel WA belum ada')))}</div>`; return; }
   const st = s.data, rows = (k && k.data) || [];
   window._waiK = rows;
-  setTimeout(waiAiStatus, 0); setTimeout(waiTplLoad, 0); setTimeout(waiGalLoad, 0); setTimeout(waiOngkirLoad, 0);
+  setTimeout(waiAiStatus, 0); setTimeout(waiLearnLoad, 0); setTimeout(waiTplLoad, 0); setTimeout(waiGalLoad, 0); setTimeout(waiOngkirLoad, 0);
   body.innerHTML = `
     <div class="wai-card">
       <h3>Pengaturan AI</h3>
@@ -32554,6 +32779,11 @@ async function waiRenderAi() {
         <div style="grid-column:1/-1"><div style="font-size:10px;color:var(--muted);margin-bottom:3px">Urutan provider AI (pisahkan koma): cloudflare, groq, nvidia, gemini, openrouter, mistral, anthropic</div><textarea class="fi" id="wai-s-order" rows="2">${escHtml(st.ai_provider_order || 'cloudflare,groq,nvidia,gemini,openrouter,mistral,anthropic')}</textarea></div>
       </div>
       <div style="margin-top:10px"><button class="btn-sm btn-gold" onclick="waiSaveSettings()">Simpan Pengaturan</button></div>
+    </div>
+    <div class="wai-card" id="wai-learn-card">
+      <h3>Latihan AI harian</h3>
+      <p class="s">Rutinitas 5 menit per hari: lihat rapor, ajari jawaban untuk pertanyaan yang belum terjawab, lalu setujui koreksi dari tim (tombol jempol di bawah balasan AI di chat). Yang disetujui langsung jadi contoh percakapan yang dibaca AI di balasan berikutnya.</p>
+      <div id="wai-learn-body"><div style="color:var(--muted)">Memuat…</div></div>
     </div>
     <div class="wai-card">
       <h3>Status AI & log</h3>
@@ -33109,7 +33339,7 @@ async function waiOrderCard() {
   const miss = ['penerima', 'hp', 'alamat', 'kec', 'kota', 'pos'].filter(k => !f[k]).length;
   const card = document.createElement('div'); card.className = 'wai-ordcard';
   card.innerHTML = `<div class="wai-sub" style="margin-top:16px">Data pesanan ${r.stage === 'form-lengkap' ? '<span class="wai-pill" style="background:rgba(37,211,102,.15);color:#1faa59;margin-left:6px">LENGKAP</span>' : miss && (f.penerima || f.alamat || f.hp) ? '<span class="wai-pill" style="background:rgba(212,160,23,.18);color:#b9791f;margin-left:6px">' + miss + ' BELUM</span>' : ''}</div>
-    ${row('Produk / motif', prod)}${row('Ukuran', size)}${row('Jumlah', r.qty ? r.qty + ' pcs' : '')}
+    ${r.kind === 'motif' ? row('Produk', 'Sprei motif ' + (r.gallery || '')) + row('Motif sarung bantal & guling', r.motif) + row('Warna sprei', r.color) : r.kind === 'polos' ? row('Produk', 'Sprei polos') + row('Warna', r.color) : row('Produk / motif', prod)}${row('Ukuran', size)}${row('Jumlah', r.qty ? r.qty + ' pcs' : '')}
     ${(f.penerima || f.hp || f.alamat) ? row('Penerima', f.penerima) + row('No. HP', f.hp) + row('Alamat', [f.alamat, f.rumah && 'No. ' + f.rumah, f.kec && 'Kec. ' + f.kec, f.kota, f.pos].filter(Boolean).join(', ')) + (f.pengirim ? row('Pengirim', f.pengirim) : '') : ''}`;
   el.appendChild(card);
 }
