@@ -4962,6 +4962,100 @@ a.wai-doc{text-decoration:none;color:inherit;cursor:pointer}
 @keyframes exdsk{to{background-position:-200% 0}}
 #pg-exec_dash .exd-err{background:rgba(224,104,92,.1);border:1px solid rgba(224,104,92,.35);color:var(--text);padding:14px;border-radius:12px;font-size:12.5px}
 @media (prefers-reduced-motion:reduce){#pg-exec_dash *{animation:none!important;transition:none!important}}
+/* ═════ Laporan Konten Bulanan ═════ */
+#cr-wrap{--ex-gold:#c9a96e;--ex-green:#4fb37a;--ex-blue:#5b9bd5;--ex-red:#e0685c;--ex-purple:#9b7fd4;--ex-amber:#e3a94a;--ex-teal:#3fb6b0}
+#cr-wrap .exd-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+#cr-wrap .exd-month{display:inline-flex;align-items:center;gap:2px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:3px}
+#cr-wrap .exd-month button,#cr-wrap .exd-rf{background:transparent;border:0;color:var(--text);width:34px;height:34px;border-radius:50%;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+#cr-wrap .exd-month button:hover,#cr-wrap .exd-rf:hover{background:rgba(201,169,110,.14)}
+#cr-wrap .exd-month button:disabled{opacity:.3;cursor:not-allowed}
+#cr-wrap .exd-month span{font-size:12.5px;font-weight:700;min-width:118px;text-align:center;text-transform:capitalize}
+#cr-wrap .exd-rf{border:1px solid var(--border);background:var(--surface)}
+#cr-wrap .exd-rf.spin svg{animation:exdspin .9s linear infinite}
+@keyframes exdspin{to{transform:rotate(360deg)}}
+#cr-wrap svg.ex{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+#cr-wrap .exd-upd{font-size:10.5px;color:var(--muted)}
+#cr-wrap .exd-hero{background:linear-gradient(135deg,rgba(201,169,110,.18),rgba(201,169,110,.04) 60%),var(--surface);border:1px solid var(--border-hi);border-radius:16px;padding:16px 16px 12px;margin-bottom:12px}
+#cr-wrap .exd-hero .lb{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);display:flex;align-items:center;gap:8px}
+#cr-wrap .exd-hero .big{font-size:clamp(26px,7vw,38px);font-weight:800;color:var(--gold-hi);line-height:1.15;margin:4px 0 2px;letter-spacing:-.01em}
+#cr-wrap .exd-hero .sub{font-size:12px;color:var(--text2);line-height:1.5}
+#cr-wrap .exd-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+@media(min-width:760px){#cr-wrap .exd-kpis{grid-template-columns:repeat(5,minmax(0,1fr))}}
+#cr-wrap .exd-kpi{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;min-width:0;position:relative}
+#cr-wrap .exd-kpi .ic{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;margin-bottom:8px;color:var(--ac,var(--gold));background:color-mix(in srgb,var(--ac,var(--gold)) 16%,transparent)}
+#cr-wrap .exd-kpi .lb{font-size:10.5px;color:var(--text2);letter-spacing:.03em;line-height:1.3}
+#cr-wrap .exd-kpi .v{font-size:clamp(17px,4.6vw,22px);font-weight:800;line-height:1.2;margin:2px 0;word-break:break-word}
+#cr-wrap .exd-kpi .s{font-size:10.5px;color:var(--muted);line-height:1.4}
+#cr-wrap .exd-dl{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;margin-left:4px;vertical-align:middle}
+#cr-wrap .exd-dl.up{color:var(--ex-green);background:rgba(79,179,122,.14)}
+#cr-wrap .exd-dl.dn{color:var(--ex-red);background:rgba(224,104,92,.14)}
+#cr-wrap .exd-dl.nu{color:var(--text2);background:rgba(128,128,128,.14)}
+#cr-wrap .exd-secs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+#cr-wrap .exd-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;min-width:0}
+#cr-wrap .exd-card.wide{grid-column:1/-1}
+#cr-wrap .exd-card h3{font-size:13px;font-weight:800;margin:0 0 2px;display:flex;align-items:center;gap:8px;color:var(--text)}
+#cr-wrap .exd-card h3 svg.ex{width:16px;height:16px;color:var(--gold)}
+#cr-wrap .exd-card .hs{font-size:10.5px;color:var(--muted);margin-bottom:10px}
+#cr-wrap .exd-row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#cr-wrap .exd-donut{width:116px;height:116px;flex:0 0 auto}
+#cr-wrap .exd-donut .dc{font-size:15px;font-weight:800;fill:var(--text)}
+#cr-wrap .exd-donut .ds{font-size:6.5px;fill:var(--text2)}
+#cr-wrap .exd-lg{flex:1;min-width:140px;display:flex;flex-direction:column;gap:5px}
+#cr-wrap .exd-lg div{display:flex;align-items:center;gap:7px;font-size:11.5px}
+#cr-wrap .exd-lg i{width:9px;height:9px;border-radius:3px;flex:0 0 auto}
+#cr-wrap .exd-lg span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cr-wrap .exd-lg b{font-weight:700}
+#cr-wrap .exd-lg em{font-style:normal;color:var(--muted);font-size:10.5px;min-width:32px;text-align:right}
+#cr-wrap .exd-bars{display:flex;flex-direction:column;gap:9px}
+#cr-wrap .exd-br .t{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;margin-bottom:3px}
+#cr-wrap .exd-br .t span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cr-wrap .exd-br .t b{white-space:nowrap}
+#cr-wrap .exd-tr{height:8px;border-radius:99px;background:rgba(128,128,128,.16);overflow:hidden}
+#cr-wrap .exd-tr u{display:block;height:100%;border-radius:99px;text-decoration:none;min-width:2px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+#cr-wrap details.exd-tm{margin-top:10px;border:1px solid var(--border);border-radius:10px;background:var(--bg)}
+#cr-wrap details.exd-tm summary{cursor:pointer;list-style:none;padding:10px 12px;display:block}
+#cr-wrap details.exd-tm summary::-webkit-details-marker{display:none}
+#cr-wrap details.exd-tm .mem{padding:2px 12px 12px;display:flex;flex-direction:column;gap:8px}
+#cr-wrap .exd-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+#cr-wrap .exd-chip{font:600 11px 'Inter',sans-serif;padding:6px 11px;border-radius:999px;border:1px solid var(--border);background:var(--bg);color:var(--text2);cursor:pointer}
+#cr-wrap .exd-chip.on{background:var(--gold);border-color:var(--gold);color:#1a1410}
+#cr-wrap svg.exd-chart{width:100%;max-width:480px;height:auto;display:block;margin:0 auto}
+#cr-wrap .exd-hero .hr{min-width:0}
+@media(min-width:900px){#cr-wrap .exd-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;padding:20px}}
+#cr-wrap svg.exd-chart text{font-size:8.5px;fill:var(--text2)}
+#cr-wrap .exd-stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-top:10px}
+#cr-wrap .exd-stat div{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:8px 10px}
+#cr-wrap .exd-stat b{display:block;font-size:15px;font-weight:800}
+#cr-wrap .exd-stat span{font-size:10px;color:var(--text2)}
+#cr-wrap .exd-act{display:flex;flex-direction:column}
+#cr-wrap .exd-ai{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);align-items:flex-start}
+#cr-wrap .exd-ai:last-child{border-bottom:0}
+#cr-wrap .exd-ai .dot{width:9px;height:9px;border-radius:50%;margin-top:5px;flex:0 0 auto}
+#cr-wrap .exd-ai .tx{font-size:12px;line-height:1.45;min-width:0;word-break:break-word}
+#cr-wrap .exd-ai .tx small{display:block;color:var(--muted);font-size:10.5px;margin-top:1px}
+#cr-wrap .exd-up{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px}
+#cr-wrap .exd-up:last-child{border-bottom:0}
+#cr-wrap .exd-up .dd{background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:3px 8px;text-align:center;font-weight:800;font-size:13px;line-height:1.1;flex:0 0 auto}
+#cr-wrap .exd-up .dd small{display:block;font-size:8.5px;font-weight:600;color:var(--muted);text-transform:uppercase}
+#cr-wrap .exd-sk{height:84px;border-radius:14px;background:linear-gradient(90deg,var(--surface) 25%,var(--surface2) 50%,var(--surface) 75%);background-size:200% 100%;animation:exdsk 1.3s infinite}
+@keyframes exdsk{to{background-position:-200% 0}}
+#cr-wrap .exd-err{background:rgba(224,104,92,.1);border:1px solid rgba(224,104,92,.35);color:var(--text);padding:14px;border-radius:12px;font-size:12.5px}
+@media (prefers-reduced-motion:reduce){#cr-wrap *{animation:none!important;transition:none!important}}
+#cr-wrap{margin-bottom:8px}
+#cr-wrap .crp-day{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;font-weight:800;padding:12px 2px 7px;border-bottom:1px solid var(--border-hi,var(--border))}
+#cr-wrap .crp-day small{font-weight:600;color:var(--muted);font-size:10.5px;white-space:nowrap}
+#cr-wrap .crp-it{padding:10px 2px;border-bottom:1px solid var(--border)}
+#cr-wrap .crp-it:last-child{border-bottom:0}
+#cr-wrap .crp-it .t{font-size:12.5px;font-weight:700;line-height:1.35;word-break:break-word}
+#cr-wrap .crp-it .m{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;align-items:center;font-size:10.5px;color:var(--muted)}
+#cr-wrap .crp-it a{color:var(--gold);text-decoration:none;font-weight:700}
+#cr-wrap .crp-pill{font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;color:var(--pc);background:color-mix(in srgb,var(--pc) 16%,transparent);white-space:nowrap}
+#cr-wrap .crp-q{width:100%;box-sizing:border-box;background:var(--bg);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:10px 12px;font:500 12.5px 'Inter',sans-serif;margin-bottom:8px}
+#cr-wrap .crp-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#cr-wrap .crp-btns .btn-sm{display:inline-flex;align-items:center;gap:6px;min-height:36px}
+#cr-wrap .crp-dist{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+@media(max-width:759px){#cr-wrap .exd-kpis .exd-kpi:last-child:nth-child(odd){grid-column:1/-1}}
+#cr-wrap .crp-dist span{font-size:10.5px;color:var(--text2);background:var(--bg);border:1px solid var(--border);border-radius:999px;padding:3px 9px}
 .wai-fb{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle;opacity:.5}
 .wai-fb:hover{opacity:1}
 .wai-fb button{background:none;border:0;padding:2px;cursor:pointer;color:inherit;line-height:0}
@@ -6711,6 +6805,15 @@ body.light .ng-wa>.nav-grp-head .nav-icon svg{filter:none!important;opacity:1!im
           <div class="dash-chart-title">Konten Tayang (Done Upload) per Hari — Bulan Ini</div>
           <div class="dash-chart-bars" id="cc-dash-bars"></div>
         </div>
+
+        <!-- ══ LAPORAN BULANAN KONTEN — rekap per bulan + export PDF/Excel ══ -->
+        <div class="ph" id="crp-anchor" style="margin-top:22px">
+          <div class="ph-left">
+            <div class="pt">Laporan Bulanan Konten</div>
+            <div class="ps">Rekap per bulan: total konten, format, tema dominan, jumlah per hari &amp; daftar judul — bisa diexport PDF / Excel</div>
+          </div>
+        </div>
+        <div id="cr-wrap"><div id="crp-root"></div></div>
 
         <!-- ══ KALENDER KONTEN (v14) — kalender per bulan + tabel 3 slot/hari.
              Diisi moderator (tema, script, deadline, jam upload, link referensi);
@@ -9669,7 +9772,7 @@ async function initDashboard() {
   navShow('n-team-tasks',     isMod);
   navShow('n-mod-target',     isMod);
   navShow('n-budget-marketing', isMod || isOwner);
-  navShow('n-exec-dash',      isMod);
+  navShow('n-exec-dash',      isMod || isOwner);
   navShow('n-kol-affiliate',  isMod);
   navShow('n-users',          isMod);
   // Settings — Sovereign only
@@ -24683,14 +24786,14 @@ function navTo(page, btn) {
   // Schedule, Manage Customer CRM, dan Budget Marketing. Di luar daftar
   // ini (halaman kerja mentah moderator seperti Progress Tugas Tim,
   // Target, Users, Settings, Ads Customers/Task) tetap terkunci.
-  const OWNER_ALLOWED_PAGES = ['wa_inbox','content_studio','live_studio','live_dashboard','ad_scheduler','crm','budget_marketing','cs_hunter','tracking_report','faq','quick_reply','leaderboard']; // v63: 'all_dashboard' & 'followup' dihapus dari akses Owner
+  const OWNER_ALLOWED_PAGES = ['wa_inbox','content_studio','live_studio','live_dashboard','ad_scheduler','crm','budget_marketing','cs_hunter','tracking_report','faq','quick_reply','leaderboard','exec_dash']; // v63: 'all_dashboard' & 'followup' dihapus dari akses Owner
   if (isOwnerNav && !OWNER_ALLOWED_PAGES.includes(page)) {
     toast('👁 Akun Owner hanya bisa melihat halaman: Laporan Tim, Content Studio, Live Studio, Live Dashboard, Ads Schedule, Manage CRM & Budget Marketing.');
     return;
   }
   // Moderator-only pages (Budget Marketing juga dibuka untuk Owner, view-only)
   if (['team_tasks','users','mod_target'].includes(page) && !can.isMod(r)) { toast('Moderator access required'); return; }
-  if (page === 'exec_dash' && !can.isMod(r)) { toast('Khusus Moderator'); return; }
+  if (page === 'exec_dash' && !can.isMod(r) && !can.isOwnerView(r)) { toast('Khusus Moderator / Owner'); return; }
   if (page === 'budget_marketing' && !can.isMod(r) && !isOwnerNav) { toast('Moderator access required'); return; }
   if (page === 'kol_affiliate' && !can.isMod(r)) { toast('Moderator access required'); return; }
   // Manage (Ads) pages: moderator + admin/b2b (target). Ad Schedule juga dibuka untuk Owner (view-only).
@@ -24739,7 +24842,7 @@ function loadPageData(page) {
   if (page === 'settings')        renderSettings();
   if (page === 'presence')        renderPresencePage();
   if (page === 'attendance')       renderAttendancePage();
-  if (page === 'content_studio')  renderContentStudio();
+  if (page === 'content_studio')  { renderContentStudio(); crpLoad(); }
   if (page === 'live_studio')     renderLiveStudio();
   if (page === 'live_dashboard')  loadLiveDashboard();
   if (page === 'all_dashboard')   loadAllRoleDashboard();
@@ -32920,6 +33023,169 @@ async function exdFetch(force) {
 function loadExecDash() {
   exdFetch(true);
   if (!EXD.timer) EXD.timer = setInterval(() => { const pg = document.getElementById('pg-exec_dash'); if (pg && pg.classList.contains('active') && !document.hidden && (EXD.ym || exdYmNow()) === exdYmNow()) exdFetch(true); }, 90000);
+}
+
+/* ═════ Laporan Bulanan Konten (Studio Konten) ═════ */
+EXD_ICON.download = '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>';
+EXD_ICON.sheet = '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/>';
+EXD_ICON.doc = '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>';
+EXD_ICON.link = '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>';
+const CRP = { ym: null, data: null, loading: false, fmt: 'all', q: '', err: '' };
+const CRP_FMT = { reels: ['Reels', '#9b7fd4'], single_post: ['Single Post', '#5b9bd5'], carousel: ['Carousel', '#c9a96e'], story: ['Story', '#3fb6b0'], belum_ditentukan: ['Belum ditentukan', '#8f8f8f'], other: ['Lainnya', '#8f8f8f'] };
+const crpFmt = k => CRP_FMT[k] || [String(k), '#8f8f8f'];
+const crpSt = k => EXD_CONTENT[k] || [String(k), '#8f8f8f'];
+const crpDate = (s, o) => new Date(s + 'T00:00:00').toLocaleDateString('id-ID', o || { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+function crpDays(days) {
+  const W = 320, H = 150, pl = 4, pr = 4, pt = 14, pb = 20, n = days.length || 1, gap = 2, bw = (W - pl - pr - gap * (n - 1)) / n;
+  const max = Math.max(1, ...days.map(x => x.n)), order = ['reels', 'single_post', 'carousel', 'story', 'other']; let s = '';
+  for (let g = 0; g <= 2; g++) { const yy = pt + (H - pt - pb) * g / 2; s += `<line x1="${pl}" x2="${W - pr}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}" stroke="rgba(128,128,128,.2)" stroke-dasharray="3 3"/>`; }
+  days.forEach((x, i) => {
+    let yy = H - pb; const xx = pl + i * (bw + gap);
+    order.forEach(k => { const v = x[k] || 0; if (!v) return; const h = v / max * (H - pb - pt); yy -= h; s += `<rect x="${xx.toFixed(1)}" y="${yy.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="${crpFmt(k)[1]}"/>`; });
+    if (x.n) s += `<text x="${(xx + bw / 2).toFixed(1)}" y="${(yy - 3).toFixed(1)}" text-anchor="middle" style="font-size:6.5px;font-weight:700;fill:var(--text)">${x.n}</text>`;
+    if (i === 0 || (i + 1) % 5 === 0) s += `<text x="${(xx + bw / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle">${i + 1}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" class="exd-chart" role="img">${s}</svg>`;
+}
+function crpStats(d) {
+  const days = d.by_day || [], active = days.filter(x => x.n > 0).length, dim = d.days_in_month || days.length || 1;
+  const busiest = days.reduce((a, b) => (b.n > (a ? a.n : -1) ? b : a), null);
+  const dist = {}; days.forEach(x => { dist[x.n] = (dist[x.n] || 0) + 1; });
+  return { days, active, dim, avgAll: d.total / dim, avgAct: active ? d.total / active : 0, busiest, dist, dom: (d.by_theme || [])[0] || null };
+}
+function crpListHtml() {
+  const d = CRP.data; if (!d) return '';
+  const q = CRP.q.trim().toLowerCase();
+  const items = (d.items || []).filter(x => (CRP.fmt === 'all' || x.fmt === CRP.fmt) && (!q || (x.title + ' ' + x.tag + ' ' + x.creator + ' ' + (x.script || '')).toLowerCase().includes(q)));
+  if (!items.length) return '<div class="hs" style="padding:12px 0">Tidak ada konten yang cocok.</div>';
+  let cur = '', html = '', cnt = {}; items.forEach(x => { cnt[x.d] = (cnt[x.d] || 0) + 1; });
+  items.forEach(x => {
+    if (x.d !== cur) { cur = x.d; html += `<div class="crp-day"><span>${escHtml(crpDate(x.d))}</span><small>${cnt[x.d]} konten</small></div>`; }
+    const f = crpFmt(x.fmt), s = crpSt(x.status);
+    html += `<div class="crp-it"><div class="t">${escHtml(x.title)}</div><div class="m"><span class="crp-pill" style="--pc:${f[1]}">${f[0]}</span><span class="crp-pill" style="--pc:${EXD_C.gold}">${escHtml(x.tag)}</span><span class="crp-pill" style="--pc:${s[1]}">${s[0]}</span><span>${escHtml(x.creator)}${x.time ? ' · ' + x.time : ''}</span>${x.link ? `<a href="${escHtml(x.link)}" target="_blank" rel="noopener">${exdSv('link').replace('class="ex"', 'class="ex" style="width:12px;height:12px;vertical-align:-2px"')} link</a>` : ''}</div></div>`;
+  });
+  return html;
+}
+function crpRender() {
+  const root = document.getElementById('crp-root'); if (!root) return;
+  const cur = CRP.ym || exdYmNow(), d = CRP.data;
+  const head = `<div class="exd-head"><div class="exd-month"><button onclick="crpShift(-1)" aria-label="Bulan sebelumnya">${exdSv('left')}</button><span>${exdMonthLabel(cur)}</span><button onclick="crpShift(1)" aria-label="Bulan berikutnya">${exdSv('right')}</button></div><div class="crp-btns"><button class="btn-sm btn-gold" onclick="crpExportPdf()" ${d ? '' : 'disabled'}>${exdSv('doc')} Export PDF</button><button class="btn-sm btn-cancel" onclick="crpExportXlsx()" ${d ? '' : 'disabled'}>${exdSv('sheet')} Export Excel</button></div></div>`;
+  if (!d) { root.innerHTML = head + (CRP.err ? `<div class="exd-err">⚠ ${escHtml(CRP.err)}</div>` : '<div class="exd-sk" style="height:110px;margin-bottom:12px"></div><div class="exd-kpis">' + '<div class="exd-sk"></div>'.repeat(5) + '</div>'); return; }
+  const S = crpStats(d), dom = S.dom;
+  const kpis = '<div class="exd-kpis">' + [
+    exdKpi('film', EXD_C.gold, 'Total konten dibuat', exdN(d.total), `bulan lalu ${exdN(d.prev_total)}`, exdDelta(d.total, d.prev_total, true)),
+    exdKpi('check', EXD_C.green, 'Selesai upload', `${d.done}/${d.total}`, `${exdPct(d.done, d.total)}% dari rencana`, ''),
+    exdKpi('clock', EXD_C.blue, 'Rata-rata per hari', exdH(S.avgAll), `${S.active} dari ${S.dim} hari berisi konten (${exdH(S.avgAct)}/hari aktif)`, ''),
+    exdKpi('trend', EXD_C.purple, 'Hari tersibuk', S.busiest && S.busiest.n ? `${S.busiest.n} konten` : '-', S.busiest && S.busiest.n ? crpDate(S.busiest.d, { weekday: 'short', day: 'numeric', month: 'short' }) : '', ''),
+    exdKpi('target', EXD_C.amber, 'Tema dominan', dom ? escHtml(dom.k) : '-', dom ? `${dom.v} konten · ${exdPct(dom.v, d.total)}%` : '', '')
+  ].join('') + '</div>';
+  const fm = ['reels', 'single_post', 'carousel', 'story'].map(k => ({ k: crpFmt(k)[0], v: ((d.by_format || []).find(x => x.k === k) || {}).v || 0, c: crpFmt(k)[1] }));
+  const oth = (d.by_format || []).filter(x => !['reels', 'single_post', 'carousel', 'story'].includes(x.k)).reduce((a, x) => a + x.v, 0); if (oth) fm.push({ k: 'Belum ditentukan', v: oth, c: '#8f8f8f' });
+  const cFmt = exdCard('film', 'Format konten', `${d.total} konten bulan ini`, `<div class="exd-row">${exdDonut(fm, exdN(d.total), 'konten')}${exdLegend(fm)}</div>`);
+  const themes = (d.by_theme || []).slice(0, 10).map((x, i) => ({ k: x.k, v: x.v, c: i < 3 ? EXD_C.gold : 'rgba(201,169,110,.45)' }));
+  const cTheme = exdCard('target', 'Tema konten bulan ini', dom ? `Dominan: ${escHtml(dom.k)} (${dom.v} konten, ${exdPct(dom.v, d.total)}%) · ${(d.by_theme || []).length} tema dipakai` : 'Belum ada tema', exdBars(themes, EXD_C.gold));
+  const dist = Object.keys(S.dist).map(Number).sort((a, b) => a - b).map(n => `<span>${S.dist[n]} hari × ${n} konten</span>`).join('');
+  const legend = ['reels', 'single_post', 'carousel', 'story'].map(k => `<div><i style="background:${crpFmt(k)[1]}"></i><span>${crpFmt(k)[0]}</span></div>`).join('');
+  const cDays = exdCard('pulse', 'Jumlah konten per hari', `Rata-rata ${exdH(S.avgAll)} konten/hari · ${S.active} dari ${S.dim} hari berisi konten`, `${crpDays(S.days)}<div class="exd-lg" style="flex-direction:row;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:4px">${legend}</div><div class="crp-dist">${dist}</div>`, true);
+  const cCre = exdCard('users', 'Per creator & status', 'Siapa yang mengerjakan dan sampai mana progresnya',
+    (d.by_creator || []).map(c => exdProg(escHtml(c.name), c.done, c.total, EXD_C.teal, `${c.done}/${c.total} selesai`)).join('') + '<div style="margin:12px 0 6px;font-size:10.5px;color:var(--text2)">Status pengerjaan</div>' + exdBars((d.by_status || []).map(x => ({ k: crpSt(x.k)[0], v: x.v, c: crpSt(x.k)[1] })), EXD_C.gold));
+  const pl = d.platform || { known: [], unknown: 0 };
+  const cPlat = exdCard('mega', 'Platform', pl.known.length ? `${pl.known.reduce((a, x) => a + x.v, 0)} konten punya link platform · ${pl.unknown} belum ada link` : 'Platform belum tercatat',
+    pl.known.length ? exdBars(pl.known, EXD_C.blue) : '<div class="hs">Kalender konten belum punya kolom platform, jadi konten belum bisa dihitung per platform (Instagram/TikTok, dll). Platform hanya terbaca bila link konten diisi.</div>');
+  const fchips = ['all', 'reels', 'single_post', 'carousel', 'story'].map(k => `<button class="exd-chip ${CRP.fmt === k ? 'on' : ''}" onclick="crpSetFmt('${k}')">${k === 'all' ? 'Semua (' + d.total + ')' : crpFmt(k)[0] + ' (' + (((d.by_format || []).find(x => x.k === k) || {}).v || 0) + ')'}</button>`).join('');
+  const cList = exdCard('doc', 'Daftar judul konten', 'Semua konten bulan ini, urut tanggal', `<div class="exd-chips">${fchips}</div><input class="crp-q" id="crp-q" type="search" placeholder="Cari judul, tema, atau creator…" value="${escHtml(CRP.q)}" oninput="crpSearch(this.value)"/><div id="crp-list">${crpListHtml()}</div>`, true);
+  root.innerHTML = head + kpis + '<div class="exd-secs">' + cFmt + cTheme + cDays + cCre + cPlat + cList + '</div>';
+}
+function crpSetFmt(k) { CRP.fmt = k; crpRender(); }
+function crpSearch(v) { CRP.q = v; const el = document.getElementById('crp-list'); if (el) el.innerHTML = crpListHtml(); }
+function crpShift(n) {
+  const [y, m] = (CRP.ym || exdYmNow()).split('-').map(Number), dt = new Date(y, m - 1 + n, 1), nym = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0');
+  const [cy, cm] = exdYmNow().split('-').map(Number), lim = new Date(cy, cm, 1), limYm = lim.getFullYear() + '-' + String(lim.getMonth() + 1).padStart(2, '0');
+  if (nym > limYm) return;
+  CRP.ym = nym; CRP.data = null; CRP.err = ''; CRP.fmt = 'all'; CRP.q = ''; crpLoad(true);
+}
+async function crpLoad(force) {
+  if (CRP.loading && !force) return; CRP.loading = true;
+  const ym = CRP.ym = CRP.ym || exdYmNow(); crpRender();
+  const res = await dbQ(d => d.rpc('content_month_report', { p_user_id: currentUser.id, p_ym: ym }));
+  if (ym !== CRP.ym) return;
+  CRP.loading = false;
+  if (!res || res.error || !res.data) CRP.err = (res && res.error && res.error.message) || 'Gagal memuat laporan konten. Coba lagi.'; else { CRP.data = res.data; CRP.err = ''; }
+  crpRender();
+}
+
+/* ── Export Excel ── */
+function crpExportXlsx() {
+  const d = CRP.data; if (!d) { toast('Data laporan belum dimuat'); return; }
+  if (!window.XLSX) { toast('Library Excel belum termuat, muat ulang halaman'); return; }
+  const S = crpStats(d), label = exdMonthLabel(d.ym), pc = v => (d.total ? Math.round(v / d.total * 1000) / 10 : 0);
+  const sum = [['LAPORAN KONTEN BULANAN — STUDIO KONTEN'], ['Bulan', label], ['Dibuat', new Date().toLocaleString('id-ID')], [],
+    ['RINGKASAN'], ['Total konten dibuat', d.total], ['Selesai upload', d.done], ['Total bulan lalu', d.prev_total], ['Hari berisi konten', `${S.active} dari ${S.dim} hari`],
+    ['Rata-rata konten per hari (semua hari)', Math.round(S.avgAll * 100) / 100], ['Rata-rata per hari yang berisi konten', Math.round(S.avgAct * 100) / 100],
+    ['Hari tersibuk', S.busiest && S.busiest.n ? `${crpDate(S.busiest.d)} (${S.busiest.n} konten)` : '-'], ['Tema dominan', S.dom ? `${S.dom.k} (${S.dom.v} konten)` : '-'], [],
+    ['FORMAT KONTEN'], ['Format', 'Jumlah', 'Persen (%)'], ...(d.by_format || []).map(x => [crpFmt(x.k)[0], x.v, pc(x.v)]), [],
+    ['TEMA KONTEN'], ['Tema', 'Jumlah', 'Persen (%)'], ...(d.by_theme || []).map(x => [x.k, x.v, pc(x.v)]), [],
+    ['CREATOR'], ['Nama', 'Total', 'Selesai upload'], ...(d.by_creator || []).map(c => [c.name, c.total, c.done]), [],
+    ['STATUS PENGERJAAN'], ['Status', 'Jumlah'], ...(d.by_status || []).map(x => [crpSt(x.k)[0], x.v]), [],
+    ['JUMLAH HARI PER BANYAK KONTEN'], ['Konten dalam sehari', 'Jumlah hari'], ...Object.keys(S.dist).map(Number).sort((a, b) => a - b).map(n => [n, S.dist[n]])];
+  const ws1 = XLSX.utils.aoa_to_sheet(sum); ws1['!cols'] = [{ wch: 40 }, { wch: 26 }, { wch: 14 }];
+  const perDay = [['Tanggal', 'Hari', 'Total', 'Reels', 'Single Post', 'Carousel', 'Story', 'Lainnya'], ...S.days.map(x => [x.d, crpDate(x.d, { weekday: 'long' }), x.n, x.reels, x.single_post, x.carousel, x.story, x.other]),
+    ['TOTAL', '', S.days.reduce((a, x) => a + x.n, 0), S.days.reduce((a, x) => a + x.reels, 0), S.days.reduce((a, x) => a + x.single_post, 0), S.days.reduce((a, x) => a + x.carousel, 0), S.days.reduce((a, x) => a + x.story, 0), S.days.reduce((a, x) => a + x.other, 0)]];
+  const ws2 = XLSX.utils.aoa_to_sheet(perDay); ws2['!cols'] = [{ wch: 12 }, { wch: 12 }, { wch: 8 }, { wch: 9 }, { wch: 12 }, { wch: 10 }, { wch: 8 }, { wch: 9 }];
+  const list = [['No', 'Tanggal', 'Hari', 'Slot', 'Jam upload', 'Judul konten', 'Format', 'Tema', 'Creator', 'Status', 'Platform', 'Link', 'Script / catatan'],
+    ...(d.items || []).map((x, i) => [i + 1, x.d, crpDate(x.d, { weekday: 'long' }), x.slot, x.time || '', x.title, crpFmt(x.fmt)[0], x.tag, x.creator, crpSt(x.status)[0], x.platform || '', x.link || '', x.script || ''])];
+  const ws3 = XLSX.utils.aoa_to_sheet(list); ws3['!cols'] = [{ wch: 5 }, { wch: 12 }, { wch: 11 }, { wch: 6 }, { wch: 10 }, { wch: 46 }, { wch: 13 }, { wch: 24 }, { wch: 12 }, { wch: 17 }, { wch: 11 }, { wch: 34 }, { wch: 48 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws1, 'Ringkasan'); XLSX.utils.book_append_sheet(wb, ws2, 'Per Hari'); XLSX.utils.book_append_sheet(wb, ws3, 'Daftar Konten');
+  XLSX.writeFile(wb, `Laporan-Konten-${d.ym}.xlsx`); toast('✓ Laporan Excel diunduh');
+}
+
+/* ── Export PDF ── */
+const crpPdfTxt = s => String(s == null ? '' : s).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7E]/g, '').replace(/\s+/g, ' ').trim();
+function crpExportPdf() {
+  const d = CRP.data; if (!d) { toast('Data laporan belum dimuat'); return; }
+  if (!window.jspdf || !window.jspdf.jsPDF) { toast('Library PDF belum termuat, muat ulang halaman'); return; }
+  const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'pt', format: 'a4' }), T = crpPdfTxt;
+  const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), mx = 40, cw = W - mx * 2;
+  const S = crpStats(d), label = T(exdMonthLabel(d.ym)), by = T((currentUser && (currentUser.full_name || currentUser.name || currentUser.id)) || 'Sistem');
+  const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  let y = 0;
+  doc.setFillColor(20, 20, 24); doc.rect(0, 0, W, 92, 'F');
+  doc.setTextColor(201, 169, 110); doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.text('DHP CREATIVE', mx, 38);
+  doc.setTextColor(235, 235, 235); doc.setFontSize(12); doc.setFont('helvetica', 'normal'); doc.text(`Laporan Konten Bulanan - ${label}`, mx, 58);
+  doc.setFontSize(8.5); doc.setTextColor(190, 190, 190); doc.text(`Studio Konten  |  diekspor oleh ${by}  |  dibuat ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}`, mx, 76);
+  doc.setTextColor(0, 0, 0); y = 112;
+  const need = h => { if (y + h > H - 48) { doc.addPage(); y = 50; } };
+  const heading = (t, h) => { need(h || 60); doc.setFont('helvetica', 'bold'); doc.setFontSize(11.5); doc.setTextColor(150, 112, 50); doc.text(T(t), mx, y); doc.setDrawColor(201, 169, 110); doc.setLineWidth(1); doc.line(mx, y + 5, mx + cw, y + 5); doc.setTextColor(0, 0, 0); y += 20; };
+  // KPI
+  const kp = [[String(d.total), 'Total konten'], [`${d.done}/${d.total}`, 'Selesai upload'], [exdH(S.avgAll), 'Rata-rata / hari'], [`${S.active}/${S.dim}`, 'Hari berisi konten'], [S.busiest && S.busiest.n ? String(S.busiest.n) : '-', 'Konten hari tersibuk']];
+  const gap = 8, kw = (cw - gap * (kp.length - 1)) / kp.length;
+  kp.forEach(([n, l], i) => { const x = mx + i * (kw + gap); doc.setDrawColor(222, 222, 222); doc.setLineWidth(0.8); doc.roundedRect(x, y, kw, 50, 4, 4); doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.setTextColor(178, 138, 68); doc.text(T(n), x + 9, y + 24); doc.setFont('helvetica', 'normal'); doc.setFontSize(7.6); doc.setTextColor(95, 95, 95); doc.text(doc.splitTextToSize(T(l), kw - 16), x + 9, y + 38); });
+  y += 66; doc.setTextColor(0, 0, 0); doc.setFontSize(9.5); doc.setFont('helvetica', 'normal');
+  const info = [`Tema dominan: ${S.dom ? T(S.dom.k) + ` (${S.dom.v} konten, ${exdPct(S.dom.v, d.total)}%)` : '-'}`, `Hari tersibuk: ${S.busiest && S.busiest.n ? T(crpDate(S.busiest.d)) + ` (${S.busiest.n} konten)` : '-'}`, `Bulan lalu: ${d.prev_total} konten`];
+  info.forEach(t => { doc.text(t, mx, y); y += 14; }); y += 6;
+  const bars = (rows, max, color) => rows.forEach(r => { need(20); doc.setFontSize(8.5); doc.setTextColor(40, 40, 40); doc.text(T(r.k), mx, y + 8, { maxWidth: 150 }); const bx = mx + 160, bwMax = cw - 160 - 70; doc.setFillColor(235, 235, 235); doc.roundedRect(bx, y, bwMax, 9, 3, 3, 'F'); const col = r.c ? hex(r.c) : color; doc.setFillColor(col[0], col[1], col[2]); if (r.v > 0) doc.roundedRect(bx, y, Math.max(4, bwMax * r.v / max), 9, 3, 3, 'F'); doc.setFont('helvetica', 'bold'); doc.text(`${r.v}  (${exdPct(r.v, d.total)}%)`, bx + bwMax + 8, y + 8); doc.setFont('helvetica', 'normal'); y += 17; });
+  heading('Format konten', 140);
+  const fm = ['reels', 'single_post', 'carousel', 'story'].map(k => ({ k: crpFmt(k)[0], v: ((d.by_format || []).find(x => x.k === k) || {}).v || 0, c: crpFmt(k)[1] }));
+  const oth = (d.by_format || []).filter(x => !['reels', 'single_post', 'carousel', 'story'].includes(x.k)).reduce((a, x) => a + x.v, 0); if (oth) fm.push({ k: 'Belum ditentukan', v: oth, c: '#8f8f8f' });
+  bars(fm, Math.max(1, ...fm.map(x => x.v)), [201, 169, 110]); y += 16;
+  heading('Tema konten bulan ini', 200);
+  bars((d.by_theme || []).slice(0, 12).map((x, i) => ({ k: x.k, v: x.v, c: i < 3 ? '#c9a96e' : '#d9c7a1' })), Math.max(1, ...(d.by_theme || []).map(x => x.v)), [201, 169, 110]); y += 16;
+  // grafik per hari
+  heading('Jumlah konten per hari', 190);
+  need(120); const ch = 80, n = S.days.length || 1, bgap = 2, bw = (cw - bgap * (n - 1)) / n, mxv = Math.max(1, ...S.days.map(x => x.n)), base = y + ch;
+  S.days.forEach((x, i) => { let yy = base; const xx = mx + i * (bw + bgap); ['reels', 'single_post', 'carousel', 'story', 'other'].forEach(k => { const v = x[k] || 0; if (!v) return; const h = v / mxv * (ch - 10); yy -= h; const c = hex(crpFmt(k)[1]); doc.setFillColor(c[0], c[1], c[2]); doc.rect(xx, yy, bw, h, 'F'); }); doc.setFontSize(6); doc.setTextColor(90, 90, 90); if (x.n) doc.text(String(x.n), xx + bw / 2, yy - 2, { align: 'center' }); if (i === 0 || (i + 1) % 5 === 0) doc.text(String(i + 1), xx + bw / 2, base + 9, { align: 'center' }); });
+  y = base + 20; let lx = mx; ['reels', 'single_post', 'carousel', 'story'].forEach(k => { const c = hex(crpFmt(k)[1]); doc.setFillColor(c[0], c[1], c[2]); doc.rect(lx, y - 6, 8, 8, 'F'); doc.setFontSize(8); doc.setTextColor(60, 60, 60); doc.text(crpFmt(k)[0], lx + 12, y + 1); lx += 80; }); y += 18;
+  const dist = Object.keys(S.dist).map(Number).sort((a, b) => a - b).map(k => `${S.dist[k]} hari x ${k} konten`).join('   |   '); doc.setFontSize(8.5); doc.setTextColor(60, 60, 60); doc.text(T(dist), mx, y, { maxWidth: cw }); y += 22;
+  // creator
+  if ((d.by_creator || []).length) { heading('Per creator', 100); doc.autoTable({ startY: y, margin: { left: mx, right: mx }, head: [['Creator', 'Total konten', 'Selesai upload', 'Persen']], body: d.by_creator.map(c => [T(c.name), c.total, c.done, exdPct(c.done, c.total) + '%']), theme: 'grid', styles: { fontSize: 8.5, cellPadding: 4 }, headStyles: { fillColor: [201, 169, 110], textColor: 20 } }); y = doc.lastAutoTable.finalY + 18; }
+  // per hari tabel
+  heading('Rincian per hari', 130); doc.autoTable({ startY: y, margin: { left: mx, right: mx }, head: [['Tanggal', 'Hari', 'Total', 'Reels', 'Single Post', 'Carousel', 'Story']], body: S.days.map(x => [x.d.slice(8) + '/' + x.d.slice(5, 7), T(crpDate(x.d, { weekday: 'long' })), x.n, x.reels, x.single_post, x.carousel, x.story]), theme: 'grid', styles: { fontSize: 7.8, cellPadding: 2.6 }, headStyles: { fillColor: [201, 169, 110], textColor: 20 }, columnStyles: { 2: { fontStyle: 'bold' } } }); y = doc.lastAutoTable.finalY + 18;
+  // daftar konten
+  heading('Daftar judul konten', 130); doc.autoTable({ startY: y, margin: { left: mx, right: mx }, head: [['No', 'Tgl', 'Judul', 'Format', 'Tema', 'Creator', 'Status']], body: (d.items || []).map((x, i) => [i + 1, x.d.slice(8) + '/' + x.d.slice(5, 7), T(x.title), crpFmt(x.fmt)[0], T(x.tag), T(x.creator), crpSt(x.status)[0]]), theme: 'grid', styles: { fontSize: 7.8, cellPadding: 3, overflow: 'linebreak' }, headStyles: { fillColor: [201, 169, 110], textColor: 20 }, columnStyles: { 0: { cellWidth: 22 }, 1: { cellWidth: 34 }, 2: { cellWidth: 'auto' }, 3: { cellWidth: 52 }, 4: { cellWidth: 78 }, 5: { cellWidth: 50 }, 6: { cellWidth: 66 } } });
+  const pages = doc.getNumberOfPages(); for (let i = 1; i <= pages; i++) { doc.setPage(i); doc.setFontSize(7.5); doc.setTextColor(140, 140, 140); doc.text(`DHP Creative - Laporan Konten ${label}`, mx, H - 22); doc.text(`Halaman ${i} / ${pages}`, W - mx, H - 22, { align: 'right' }); }
+  doc.save(`Laporan-Konten-${d.ym}.pdf`); toast('✓ Laporan PDF diunduh');
 }
 
 /* ───────── Aksi chat ───────── */
