@@ -5669,7 +5669,7 @@ body.light .ng-wa>.nav-grp-head .nav-icon svg{filter:none!important;opacity:1!im
 </style>
 <style id="cs-layout-css">
 /* ===== Studio Konten: panel fleksibel (diatur moderator) ===== */
-#cs-sections{display:flex;flex-direction:column}
+.cs-sections{display:flex;flex-direction:column}
 .cs-sec{order:0;margin-top:14px}
 .cs-bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;cursor:pointer;user-select:none}
 .cs-bar:hover{border-color:var(--gold)}
@@ -6811,7 +6811,7 @@ body.light .ng-wa>.nav-grp-head .nav-icon svg{filter:none!important;opacity:1!im
           <span class="cs-hint" id="cs-hint">Moderator: atur urutan, tampil/sembunyi, dan default minimize tiap bagian halaman ini.</span>
           <button class="btn-sm" id="cs-btn-reset" style="display:none" onclick="csReset()">Reset default</button>
         </div>
-        <div id="cs-sections">
+        <div id="cs-sections" class="cs-sections">
         <section class="cs-sec" data-cs="cards" id="cs-sec-cards"><div class="cs-bar"></div><div class="cs-body">
         <div class="studio-grid" id="content-studio-cards"></div>
         <div class="cc-empty-banner" id="cc-empty-banner" style="display:none" onclick="ccScrollToCalendar()"></div>
@@ -7629,6 +7629,11 @@ body.light .ng-wa>.nav-grp-head .nav-icon svg{filter:none!important;opacity:1!im
             <select class="fi" id="lb-period-sel" onchange="lbPeriodChange(this.value)" style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:6px 10px;font-size:12px"></select>
             <button class="btn-sm btn-gold" onclick="renderLeaderboardPage()" title="Muat ulang">⟲ Muat Ulang</button>
           </div>
+        </div>
+        <div class="cs-toolbar" id="lb-toolbar" style="display:none">
+          <button class="btn-gold btn-sm" id="lb-btn-edit" onclick="lbLayoutToggleEdit()">⚙ Atur Tampilan</button>
+          <span class="cs-hint">Moderator: atur urutan, tampil/sembunyi, dan default minimize tiap bagian Leaderboard.</span>
+          <button class="btn-sm" id="lb-btn-reset" style="display:none" onclick="lbLayoutReset()">Reset default</button>
         </div>
         <div id="leaderboard-root"></div>
       </div>
@@ -24902,7 +24907,7 @@ function loadPageData(page) {
   if (page === 'wa_inbox')        waiOpen();
   if (page === 'faq')             renderFaqPage();
   if (page === 'quick_reply')     renderQuickReplyPage();
-  if (page === 'leaderboard')     renderLeaderboardPage();
+  if (page === 'leaderboard')     { renderLeaderboardPage(); if (typeof lbLayoutInit === 'function') lbLayoutInit(); }
   if (page === 'ad_scheduler')    {
     // Non-mod: reload task dari DB setiap kali buka halaman (supaya selalu fresh)
     if (db && currentUser && !can.isMod(currentUser.role)) {
@@ -30697,13 +30702,17 @@ function lbRenderContent(root, data) {
       <div class="lb-updated"><span class="lb-live-dot"></span> Sinkron real-time · update terakhir ${generatedAt.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</div>
     </div>`;
 
-  root.innerHTML = topbarHtml
-    + lbPrevChampionHtml()
-    + lbPodiumHtml(top3)
-    + lbAchievementsHtml(ach)
-    + lbNewDbHtml(data)
-    + lbDiagramHtml(rows)
-    + lbListHtml(rest, top3.length, meId, rows.length);
+  const W = (id, h) => (h && String(h).trim()) ? `<section class="cs-sec" data-cs="${id}"><div class="cs-bar"></div><div class="cs-body">${h}</div></section>` : '';
+  root.innerHTML = '<div class="cs-sections" id="lb-sections">'
+    + W('topbar', topbarHtml)
+    + W('juara', lbPrevChampionHtml())
+    + W('podium', lbPodiumHtml(top3))
+    + W('ach', lbAchievementsHtml(ach))
+    + W('newdb', lbNewDbHtml(data))
+    + W('diagram', lbDiagramHtml(rows))
+    + W('list', lbListHtml(rest, top3.length, meId, rows.length))
+    + '</div>';
+  if (typeof lbLayoutApply === 'function') lbLayoutApply();
 
   if (isCurrentMonth) lbStartCountdown();
   lbAnimateBars();
@@ -34500,134 +34509,151 @@ function navGrpAll() { Object.keys(NAV_GROUPS).forEach(navGrpUpdate); }
   </div>
 </div>
 <script id="cs-layout-js">
-/* ===== Studio Konten: manajer layout panel (urutan, tampil/sembunyi, minimize) =====
-   Disimpan di tabel public.content_studio_layout (layout_key = 'content_studio'),
-   cadangan localStorage bila tabel belum ada. Hanya moderator yang boleh mengubah. */
+/* ===== Manajer layout panel (urutan, tampil/sembunyi, minimize) — dipakai Studio Konten & Leaderboard =====
+   Disimpan di public.content_studio_layout (layout_key per halaman), cadangan localStorage.
+   Hanya moderator yang boleh mengubah susunan; semua user bisa buka/tutup panel (disimpan per orang). */
 (function(){
-  var KEY='content_studio';
-  var DEF=[
-    {id:'cards',   title:'Kartu Ringkasan',            visible:true, collapsed:false},
-    {id:'dash',    title:'Dashboard Progress Bulanan', visible:true, collapsed:false},
-    {id:'laporan', title:'Laporan Bulanan Konten',     visible:true, collapsed:false},
-    {id:'judul',   title:'Daftar judul konten',        visible:true, collapsed:true},
-    {id:'kalender',title:'Kalender Konten',            visible:true, collapsed:false},
-    {id:'slot',    title:'Slot Konten',                visible:true, collapsed:false},
-    {id:'rekap',   title:'Rekap Sebulan Penuh',        visible:true, collapsed:true}
-  ];
-  var CS={panels:null,editing:false,loaded:false,saveT:null,dragId:null};
   function clone(o){return JSON.parse(JSON.stringify(o))}
   function isMod(){try{return can.isMod(currentUser&&currentUser.role)}catch(e){return false}}
-  function norm(p){
-    var out=[],seen={};
-    (Array.isArray(p)?p:[]).forEach(function(x){
-      var b=DEF.filter(function(d){return d.id===x.id})[0];
-      if(!b||seen[x.id])return; seen[x.id]=1;
-      out.push({id:x.id,title:x.title||b.title,visible:x.visible!==false,collapsed:!!x.collapsed});
-    });
-    DEF.forEach(function(d){ if(!seen[d.id]) out.push(clone(d)); });
-    return out;
-  }
-  function colKey(){return 'cs_col_'+(currentUser&&currentUser.id||'x')}
-  function getCol(){try{return JSON.parse(localStorage.getItem(colKey())||'{}')}catch(e){return{}}}
-  function isCol(p){var c=getCol();return (p.id in c)?c[p.id]:p.collapsed}
-  function setCol(id,v){var c=getCol();c[id]=v;try{localStorage.setItem(colKey(),JSON.stringify(c))}catch(e){}}
-  function clearCol(id){var c=getCol();delete c[id];try{localStorage.setItem(colKey(),JSON.stringify(c))}catch(e){}}
   function esc(s){return (typeof escHtml==='function')?escHtml(s):String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 
-  function apply(){
-    var wrap=document.getElementById('cs-sections'); if(!wrap||!CS.panels) return;
-    var pg=document.getElementById('pg-content_studio');
-    if(pg) pg.classList.toggle('cs-editing',CS.editing);
-    var mod=isMod();
-    var tb=document.getElementById('cs-toolbar'); if(tb) tb.style.display=mod?'flex':'none';
-    var be=document.getElementById('cs-btn-edit'); if(be) be.textContent=CS.editing?'✓ Selesai':'⚙ Atur Tampilan';
-    var br=document.getElementById('cs-btn-reset'); if(br) br.style.display=CS.editing?'':'none';
-    CS.panels.forEach(function(p,i){
-      var el=document.getElementById('cs-sec-'+p.id); if(!el) return;
-      el.style.order=i;
-      el.classList.toggle('cs-off',!p.visible);
-      el.classList.toggle('cs-col',CS.editing?true:isCol(p));
-      el.setAttribute('draggable',CS.editing?'true':'false');
-      var bar=el.querySelector('.cs-bar');
-      bar.innerHTML='<span class="cs-handle" title="Seret">⠿</span><span class="cs-chev">▾</span>'
-        +'<span class="cs-ttl">'+(CS.editing?'<input type="text" data-cs-title="'+p.id+'" value="'+esc(p.title)+'">':esc(p.title))+'</span>'
-        +'<span class="cs-tools">'
-        +'<button data-cs-up="'+p.id+'"'+(i===0?' disabled':'')+'>▲</button>'
-        +'<button data-cs-down="'+p.id+'"'+(i===CS.panels.length-1?' disabled':'')+'>▼</button>'
-        +'<button data-cs-vis="'+p.id+'">'+(p.visible?'👁 Tampil':'🚫 Sembunyi')+'</button>'
-        +'<button data-cs-def="'+p.id+'">'+(p.collapsed?'📌 Awal: minimize':'📌 Awal: terbuka')+'</button>'
-        +'</span>';
+  function make(cfg){
+    var CS={panels:null,editing:false,saveT:null,dragId:null};
+    function wrap(){return document.getElementById(cfg.wrapId)}
+    function pg(){return document.getElementById(cfg.pageId)}
+    function sec(id){var w=wrap();return w?w.querySelector('[data-cs="'+id+'"]'):null}
+    function norm(p){
+      var out=[],seen={};
+      (Array.isArray(p)?p:[]).forEach(function(x){
+        var b=cfg.defaults.filter(function(d){return d.id===x.id})[0];
+        if(!b||seen[x.id])return; seen[x.id]=1;
+        out.push({id:x.id,title:x.title||b.title,visible:x.visible!==false,collapsed:!!x.collapsed});
+      });
+      cfg.defaults.forEach(function(d){ if(!seen[d.id]) out.push(clone(d)); });
+      return out;
+    }
+    function colKey(){return 'cs_col_'+cfg.key+'_'+(currentUser&&currentUser.id||'x')}
+    function getCol(){try{return JSON.parse(localStorage.getItem(colKey())||'{}')}catch(e){return{}}}
+    function isCol(p){var c=getCol();return (p.id in c)?c[p.id]:p.collapsed}
+    function setCol(id,v){var c=getCol();c[id]=v;try{localStorage.setItem(colKey(),JSON.stringify(c))}catch(e){}}
+    function clearCol(id){var c=getCol();delete c[id];try{localStorage.setItem(colKey(),JSON.stringify(c))}catch(e){}}
+    function present(){return CS.panels.filter(function(p){return !!sec(p.id)}).map(function(p){return p.id})}
+
+    function apply(){
+      if(!CS.panels) CS.panels=norm([]);
+      var w=wrap(); if(!w) return;
+      var page=pg(); if(page) page.classList.toggle('cs-editing',CS.editing);
+      var tb=document.getElementById(cfg.toolbarId); if(tb) tb.style.display=isMod()?'flex':'none';
+      var be=document.getElementById(cfg.editBtnId); if(be) be.textContent=CS.editing?'✓ Selesai':'⚙ Atur Tampilan';
+      var br=document.getElementById(cfg.resetBtnId); if(br) br.style.display=CS.editing?'':'none';
+      var pr=present();
+      CS.panels.forEach(function(p,i){
+        var el=sec(p.id); if(!el) return;
+        var k=pr.indexOf(p.id);
+        el.style.order=i;
+        el.classList.toggle('cs-off',!p.visible);
+        el.classList.toggle('cs-col',CS.editing?true:isCol(p));
+        el.setAttribute('draggable',CS.editing?'true':'false');
+        el.querySelector('.cs-bar').innerHTML='<span class="cs-handle" title="Seret">⠿</span><span class="cs-chev">▾</span>'
+          +'<span class="cs-ttl">'+(CS.editing?'<input type="text" data-cs-title="'+p.id+'" value="'+esc(p.title)+'">':esc(p.title))+'</span>'
+          +'<span class="cs-tools">'
+          +'<button data-cs-up="'+p.id+'"'+(k===0?' disabled':'')+'>▲</button>'
+          +'<button data-cs-down="'+p.id+'"'+(k===pr.length-1?' disabled':'')+'>▼</button>'
+          +'<button data-cs-vis="'+p.id+'">'+(p.visible?'👁 Tampil':'🚫 Sembunyi')+'</button>'
+          +'<button data-cs-def="'+p.id+'">'+(p.collapsed?'📌 Awal: minimize':'📌 Awal: terbuka')+'</button>'
+          +'</span>';
+      });
+    }
+    function save(){
+      try{localStorage.setItem('cs_layout_local_'+cfg.key,JSON.stringify(CS.panels))}catch(e){}
+      if(!isMod()) return;
+      clearTimeout(CS.saveT);
+      CS.saveT=setTimeout(async function(){
+        var row={layout_key:cfg.key,panels:CS.panels,updated_by:currentUser&&currentUser.id};
+        var r=await dbQ(function(d){return d.from('content_studio_layout').upsert(row)});
+        if(!r||r.error){delete row.updated_by; r=await dbQ(function(d){return d.from('content_studio_layout').upsert(row)})}
+        if(!r||r.error) toast('Tampilan tersimpan di perangkat ini saja (gagal simpan ke database).');
+      },500);
+    }
+    async function load(){
+      var r=await dbQ(function(d){return d.from('content_studio_layout').select('panels').eq('layout_key',cfg.key).maybeSingle()});
+      if(r&&!r.error&&r.data&&r.data.panels){CS.panels=norm(r.data.panels);return}
+      var loc=null; try{loc=JSON.parse(localStorage.getItem('cs_layout_local_'+cfg.key)||'null')}catch(e){}
+      CS.panels=norm(loc||[]);
+    }
+    function move(id,d){
+      var pr=present(),k=pr.indexOf(id),t=pr[k+d]; if(k<0||!t) return;
+      var i=CS.panels.findIndex(function(p){return p.id===id}),j=CS.panels.findIndex(function(p){return p.id===t});
+      var it=CS.panels.splice(i,1)[0]; CS.panels.splice(j,0,it); save(); apply();
+    }
+    function expand(id){var p=(CS.panels||[]).filter(function(x){return x.id===id})[0]; if(p&&p.visible){setCol(id,false);apply()}}
+
+    document.addEventListener('click',function(e){
+      var w=wrap(); if(!w||!w.contains(e.target))return;
+      var b;
+      if((b=e.target.closest('[data-cs-up]'))){e.stopPropagation();return move(b.getAttribute('data-cs-up'),-1)}
+      if((b=e.target.closest('[data-cs-down]'))){e.stopPropagation();return move(b.getAttribute('data-cs-down'),1)}
+      if((b=e.target.closest('[data-cs-vis]'))){e.stopPropagation();var p=CS.panels.find(function(x){return x.id===b.getAttribute('data-cs-vis')});p.visible=!p.visible;save();return apply()}
+      if((b=e.target.closest('[data-cs-def]'))){e.stopPropagation();var q=CS.panels.find(function(x){return x.id===b.getAttribute('data-cs-def')});q.collapsed=!q.collapsed;clearCol(q.id);save();return apply()}
+      if(e.target.closest('[data-cs-title]'))return;
+      var bar=e.target.closest('.cs-bar');
+      if(bar&&!CS.editing){var id=bar.parentNode.getAttribute('data-cs'),pp=CS.panels.find(function(x){return x.id===id});if(pp){setCol(id,!isCol(pp));apply()}}
     });
-  }
-  function save(){
-    try{localStorage.setItem('cs_layout_local',JSON.stringify(CS.panels))}catch(e){}
-    if(!isMod()) return;
-    clearTimeout(CS.saveT);
-    CS.saveT=setTimeout(async function(){
-      var row={layout_key:KEY,panels:CS.panels,updated_by:currentUser&&currentUser.id};
-      var r=await dbQ(function(d){return d.from('content_studio_layout').upsert(row)});
-      if(!r||r.error){
-        delete row.updated_by;
-        r=await dbQ(function(d){return d.from('content_studio_layout').upsert(row)});
-      }
-      if(!r||r.error) toast('Tampilan tersimpan di perangkat ini saja (gagal simpan ke database).');
-    },500);
-  }
-  async function load(){
-    var r=await dbQ(function(d){return d.from('content_studio_layout').select('panels').eq('layout_key',KEY).maybeSingle()});
-    if(r&&!r.error&&r.data&&r.data.panels){CS.panels=norm(r.data.panels);return}
-    var loc=null; try{loc=JSON.parse(localStorage.getItem('cs_layout_local')||'null')}catch(e){}
-    CS.panels=norm(loc||[]);
-  }
-  window.csLayoutInit=async function(){
-    if(!CS.panels) CS.panels=norm([]);
-    apply();
-    await load(); CS.loaded=true; apply();
-  };
-  window.csToggleEdit=function(){ if(!isMod())return; CS.editing=!CS.editing; apply(); };
-  window.csReset=function(){ if(!isMod())return; if(!confirm('Kembalikan susunan halaman Studio Konten ke default?'))return; CS.panels=norm([]); save(); apply(); };
-  function expand(id){var p=(CS.panels||[]).filter(function(x){return x.id===id})[0]; if(p&&p.visible){setCol(id,false);apply();}}
+    document.addEventListener('input',function(e){
+      var el=e.target,w=wrap(); if(!w||!w.contains(el)||!el.getAttribute||!el.getAttribute('data-cs-title'))return;
+      var p=CS.panels.find(function(x){return x.id===el.getAttribute('data-cs-title')}); if(p){p.title=el.value;save()}
+    });
+    document.addEventListener('dragstart',function(e){
+      var w=wrap(); if(!CS.editing||!w||!w.contains(e.target))return; var s=e.target.closest('.cs-sec'); if(!s)return;
+      CS.dragId=s.getAttribute('data-cs'); try{e.dataTransfer.setData('text/plain',CS.dragId)}catch(_){}
+    });
+    document.addEventListener('dragover',function(e){
+      var w=wrap(); if(!CS.editing||!CS.dragId||!w||!w.contains(e.target))return; var s=e.target.closest('.cs-sec'); if(!s)return;
+      e.preventDefault(); w.querySelectorAll('.cs-dragover').forEach(function(x){x.classList.remove('cs-dragover')}); s.classList.add('cs-dragover');
+    });
+    document.addEventListener('drop',function(e){
+      var w=wrap(); if(!CS.editing||!CS.dragId||!w||!w.contains(e.target))return; var s=e.target.closest('.cs-sec'); if(!s)return; e.preventDefault();
+      var from=CS.panels.findIndex(function(p){return p.id===CS.dragId}),to=CS.panels.findIndex(function(p){return p.id===s.getAttribute('data-cs')});
+      if(from>-1&&to>-1&&from!==to){var it=CS.panels.splice(from,1)[0];CS.panels.splice(to,0,it);save()}
+      CS.dragId=null; apply();
+    });
+    document.addEventListener('dragend',function(){CS.dragId=null;var w=wrap();if(w)w.querySelectorAll('.cs-dragover').forEach(function(x){x.classList.remove('cs-dragover')})});
 
-  function move(id,d){
-    var i=CS.panels.findIndex(function(p){return p.id===id}),j=i+d;
-    if(i<0||j<0||j>=CS.panels.length)return;
-    var t=CS.panels[i];CS.panels[i]=CS.panels[j];CS.panels[j]=t; save(); apply();
+    return {
+      apply:apply, expand:expand,
+      init:async function(){ if(!CS.panels) CS.panels=norm([]); apply(); await load(); apply(); },
+      toggleEdit:function(){ if(!isMod())return; CS.editing=!CS.editing; apply(); },
+      reset:function(){ if(!isMod())return; if(!confirm('Kembalikan susunan '+cfg.label+' ke default?'))return; CS.panels=norm([]); save(); apply(); }
+    };
   }
-  document.addEventListener('click',function(e){
-    var pg=document.getElementById('pg-content_studio'); if(!pg||!pg.contains(e.target))return;
-    var b;
-    if((b=e.target.closest('[data-cs-up]'))){e.stopPropagation();return move(b.getAttribute('data-cs-up'),-1)}
-    if((b=e.target.closest('[data-cs-down]'))){e.stopPropagation();return move(b.getAttribute('data-cs-down'),1)}
-    if((b=e.target.closest('[data-cs-vis]'))){e.stopPropagation();var p=CS.panels.find(function(x){return x.id===b.getAttribute('data-cs-vis')});p.visible=!p.visible;save();return apply()}
-    if((b=e.target.closest('[data-cs-def]'))){e.stopPropagation();var q=CS.panels.find(function(x){return x.id===b.getAttribute('data-cs-def')});q.collapsed=!q.collapsed;clearCol(q.id);save();return apply()}
-    if(e.target.closest('[data-cs-title]'))return;
-    var bar=e.target.closest('.cs-bar');
-    if(bar&&!CS.editing){var sec=bar.parentNode,id=sec.getAttribute('data-cs'),pp=CS.panels.find(function(x){return x.id===id});if(pp){setCol(id,!isCol(pp));apply()}}
-  });
-  document.addEventListener('input',function(e){
-    var el=e.target; if(!el.getAttribute||!el.getAttribute('data-cs-title'))return;
-    var p=CS.panels.find(function(x){return x.id===el.getAttribute('data-cs-title')}); if(p){p.title=el.value;save()}
-  });
-  /* seret & lepas urutan (mode atur tampilan) */
-  document.addEventListener('dragstart',function(e){
-    if(!CS.editing)return; var s=e.target.closest&&e.target.closest('.cs-sec'); if(!s)return;
-    CS.dragId=s.getAttribute('data-cs'); try{e.dataTransfer.setData('text/plain',CS.dragId)}catch(_){}
-  });
-  document.addEventListener('dragover',function(e){
-    if(!CS.editing||!CS.dragId)return; var s=e.target.closest&&e.target.closest('.cs-sec'); if(!s)return;
-    e.preventDefault(); document.querySelectorAll('.cs-dragover').forEach(function(x){x.classList.remove('cs-dragover')}); s.classList.add('cs-dragover');
-  });
-  document.addEventListener('drop',function(e){
-    if(!CS.editing||!CS.dragId)return; var s=e.target.closest&&e.target.closest('.cs-sec'); if(!s)return; e.preventDefault();
-    var from=CS.panels.findIndex(function(p){return p.id===CS.dragId}),to=CS.panels.findIndex(function(p){return p.id===s.getAttribute('data-cs')});
-    if(from>-1&&to>-1&&from!==to){var it=CS.panels.splice(from,1)[0];CS.panels.splice(to,0,it);save()}
-    CS.dragId=null; apply();
-  });
-  document.addEventListener('dragend',function(){CS.dragId=null;document.querySelectorAll('.cs-dragover').forEach(function(x){x.classList.remove('cs-dragover')})});
 
-  /* klik tanggal / tombol scroll otomatis membuka panel yang dituju bila sedang minimize */
-  if(typeof window.ccSelectDate==='function'){var o1=window.ccSelectDate;window.ccSelectDate=function(){expand('kalender');expand('slot');return o1.apply(this,arguments)}}
-  if(typeof window.ccScrollToCalendar==='function'){var o2=window.ccScrollToCalendar;window.ccScrollToCalendar=function(){expand('kalender');return o2.apply(this,arguments)}}
+  /* ---- Studio Konten ---- */
+  var cs=make({key:'content_studio',pageId:'pg-content_studio',wrapId:'cs-sections',toolbarId:'cs-toolbar',editBtnId:'cs-btn-edit',resetBtnId:'cs-btn-reset',label:'halaman Studio Konten',
+    defaults:[
+      {id:'cards',   title:'Kartu Ringkasan',            visible:true, collapsed:false},
+      {id:'dash',    title:'Dashboard Progress Bulanan', visible:true, collapsed:false},
+      {id:'laporan', title:'Laporan Bulanan Konten',     visible:true, collapsed:false},
+      {id:'judul',   title:'Daftar judul konten',        visible:true, collapsed:true},
+      {id:'kalender',title:'Kalender Konten',            visible:true, collapsed:false},
+      {id:'slot',    title:'Slot Konten',                visible:true, collapsed:false},
+      {id:'rekap',   title:'Rekap Sebulan Penuh',        visible:true, collapsed:true}
+    ]});
+  window.csLayoutInit=cs.init; window.csToggleEdit=cs.toggleEdit; window.csReset=cs.reset;
+  if(typeof window.ccSelectDate==='function'){var o1=window.ccSelectDate;window.ccSelectDate=function(){cs.expand('kalender');cs.expand('slot');return o1.apply(this,arguments)}}
+  if(typeof window.ccScrollToCalendar==='function'){var o2=window.ccScrollToCalendar;window.ccScrollToCalendar=function(){cs.expand('kalender');return o2.apply(this,arguments)}}
+
+  /* ---- Leaderboard ---- */
+  var lb=make({key:'leaderboard',pageId:'pg-leaderboard',wrapId:'lb-sections',toolbarId:'lb-toolbar',editBtnId:'lb-btn-edit',resetBtnId:'lb-btn-reset',label:'halaman Leaderboard',
+    defaults:[
+      {id:'topbar',  title:'Info Periode & Countdown',  visible:true, collapsed:false},
+      {id:'juara',   title:'Juara Bulan Lalu',          visible:true, collapsed:false},
+      {id:'podium',  title:'Podium Peringkat',          visible:true, collapsed:false},
+      {id:'ach',     title:'Pencapaian Bulan Ini',      visible:true, collapsed:false},
+      {id:'newdb',   title:'Database Baru Terbanyak',   visible:true, collapsed:false},
+      {id:'diagram', title:'Diagram Perbandingan',      visible:true, collapsed:false},
+      {id:'list',    title:'Daftar Peringkat',          visible:true, collapsed:false}
+    ]});
+  window.lbLayoutInit=lb.init; window.lbLayoutApply=lb.apply; window.lbLayoutToggleEdit=lb.toggleEdit; window.lbLayoutReset=lb.reset;
 })();
 
 </script>
