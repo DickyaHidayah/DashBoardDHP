@@ -9504,7 +9504,7 @@ function uiAlert(opts){
 window.uiConfirm = uiConfirm; window.uiAlert = uiAlert;
 function showPanel(id) { document.querySelectorAll('.panel').forEach(p => p.classList.remove('active')); const p = document.getElementById(id); if (p) p.classList.add('active'); }
 function getAvatarBg(role) { const c = ROLE_COLORS[role] || '#888'; return `background:${c}22;color:${c};border:1px solid ${c}44`; }
-function closeModal() { document.getElementById('modal-ov').classList.remove('open'); }
+function closeModal() { document.getElementById('modal-ov').classList.remove('open'); const _mm = document.querySelector('#modal-ov .modal'); if (_mm) _mm.style.maxWidth = ''; }
 
 /* ═══════════════════════════════════════════════════════════
    ⑬ ACTIVITY FEED
@@ -32254,7 +32254,7 @@ function waiTabsAllowed() {
 }
 function waiRenderActs() {
   const acts = document.getElementById('wai-acts');
-  if (acts) acts.innerHTML = WAI.tab === 'inbox' || WAI.tab === 'hud' ? '<button class="btn-sm btn-cancel" onclick="waiSoundToggle()" title="Bunyi saat chat masuk">' + (waiSoundOn() ? '🔔 Suara: Aktif' : '🔕 Suara: Mati') + '</button> <button class="btn-sm btn-gold" onclick="waiRefresh()">⟲ Muat Ulang</button>' + (WAI.tab === 'inbox' && waiIsMod() ? ' <button class="btn-sm btn-cancel" onclick="waiSelToggle()">' + (WAI.sel ? '✕ Batal Pilih' : '☑ Pilih Chat') + '</button> <button class="btn-sm btn-cancel" style="color:#c0392b;border-color:#c0392b" onclick="waiPurge()">🗑 Hapus Semua</button>' : '') : '';
+  if (acts) acts.innerHTML = WAI.tab === 'inbox' || WAI.tab === 'hud' ? '<button class="btn-sm btn-cancel" onclick="waiSoundToggle()" title="Bunyi saat chat masuk">' + (waiSoundOn() ? '🔔 Suara: Aktif' : '🔕 Suara: Mati') + '</button> <button class="btn-sm btn-cancel" onclick="waiFuOpen()" title="Follow-up chat kemarin dengan template profesional">📨 Follow-Up Kemarin</button> <button class="btn-sm btn-gold" onclick="waiRefresh()">⟲ Muat Ulang</button>' + (WAI.tab === 'inbox' && waiIsMod() ? ' <button class="btn-sm btn-cancel" onclick="waiSelToggle()">' + (WAI.sel ? '✕ Batal Pilih' : '☑ Pilih Chat') + '</button> <button class="btn-sm btn-cancel" style="color:#c0392b;border-color:#c0392b" onclick="waiPurge()">🗑 Hapus Semua</button>' : '') : '';
 }
 function waiRenderShell() {
   const root = document.getElementById('wai-root'); if (!root) return;
@@ -34655,6 +34655,241 @@ function navGrpAll() { Object.keys(NAV_GROUPS).forEach(navGrpUpdate); }
     ]});
   window.lbLayoutInit=lb.init; window.lbLayoutApply=lb.apply; window.lbLayoutToggleEdit=lb.toggleEdit; window.lbLayoutReset=lb.reset;
 })();
+
+</script>
+<script id="fu-followup-js">
+/* ───────── Follow-Up Kemarin (AI WhatsApp) ─────────
+   Membaca chat pelanggan yang berhenti membalas, menyimpulkan tahap chat (tanya produk, sudah dapat harga,
+   tanya ongkir, menunggu bayar, minta katalog, reseller), memilih template Meta yang paling pas, mengisi
+   variabelnya dari isi chat (nama, produk/ukuran/warna, tujuan kirim), lalu mengirimnya lewat jalur yang sama
+   dengan tombol "Template" di chat. Di luar jendela 24 jam Meta hanya mengizinkan template yang sudah disetujui. */
+const FU = { rows: [], tpl: {}, days: 3, loading: false, sending: false, brand: '', catalog: '', live: true };
+const FU_FALLBACK_CATALOG = 'https://confettibedsheet.id/catalog-product-confetti/';
+const FU_SCEN = {
+  bayar:    { tpl: 'confetti_fu_menunggu_bayar', label: 'Menunggu pembayaran' },
+  reseller: { tpl: 'confetti_fu_reseller',       label: 'Tanya reseller / grosir' },
+  ongkir:   { tpl: 'confetti_fu_ongkir',         label: 'Tanya ongkir' },
+  harga:    { tpl: 'confetti_fu_harga',          label: 'Sudah dapat harga' },
+  katalog:  { tpl: 'confetti_fu_katalog',        label: 'Minta katalog / motif' },
+  minat:    { tpl: 'confetti_fu_minat',          label: 'Menanyakan produk' },
+  terakhir: { tpl: 'confetti_fu_terakhir',       label: 'Follow-up lanjutan' }
+};
+const FU_RANGES = [['2', 'Kemarin'], ['3', '3 hari terakhir'], ['7', '7 hari terakhir']];
+
+function fuCap(s) { return String(s || '').trim().replace(/\s+/g, ' ').replace(/(^|\s)([a-zà-ÿ])/g, (m, a, b) => a + b.toUpperCase()); }
+function fuFirstName(n) { const w = String(n || '').trim().split(/\s+/)[0] || ''; return /^[A-Za-zÀ-ÿ'.-]{2,20}$/.test(w) && !/^(confetti|bed|bedsheet|sprei|cs|admin|toko|official|shop|store)$/i.test(w) ? fuCap(w) : ''; }
+function fuTrimStop(s) { return String(s).replace(/\s+(dan|ya|yaa|kak|bunda|dong|nih|aja|saja|deh|sih|bisa|ke)$/i, '').trim(); }
+function fuAgo(iso) {
+  const h = (Date.now() - new Date(iso).getTime()) / 36e5;
+  if (h < 24) return Math.max(1, Math.round(h)) + ' jam lalu';
+  const d = Math.round(h / 24); return d === 1 ? 'kemarin' : d + ' hari lalu';
+}
+function fuVars(sc, name, topic, dest, catalog) {
+  const b = FU.brand;
+  if (sc === 'ongkir') return [name, b, dest];
+  if (sc === 'katalog') return [name, b, catalog];
+  if (sc === 'reseller') return [name, b];
+  return [name, b, topic];
+}
+function fuFill(body, vars) { let t = String(body || ''); vars.forEach((v, i) => { t = t.split('{{' + (i + 1) + '}}').join(v || '…'); }); return t; }
+
+/* Baca isi chat → tahap + konteks */
+function fuAnalyze(r) {
+  const now = Date.now(), msgs = r.messages || [];
+  let li = -1; msgs.forEach((m, i) => { if (m.dir === 'in') li = i; });
+  if (li < 0) return { skip: 'Belum ada pesan pelanggan' };
+  const lastIn = msgs[li], after = msgs.slice(li + 1);
+  const tplAfter = after.filter(m => m.dir === 'out' && (m.type === 'template' || m.tpl));
+  const outAfter = after.filter(m => m.dir === 'out' && !(m.type === 'template' || m.tpl));
+  if (tplAfter.length >= 2) return { skip: 'Sudah di-follow-up 2x, tidak dikirim lagi' };
+  if (tplAfter.length === 1 && (now - new Date(tplAfter[0].created_at).getTime()) < 36 * 36e5) return { skip: 'Sudah di-follow-up (template terkirim)' };
+  const lastOut = outAfter.length ? outAfter[outAfter.length - 1] : null;
+  if (lastOut && (now - new Date(lastOut.created_at).getTime()) < 6 * 36e5) return { skip: 'Baru dibalas tim/AI beberapa jam lalu' };
+
+  const ins = msgs.filter(m => m.dir === 'in').map(m => m.body || '');
+  const inTxt = ins.join('\n'), lowIn = inTxt.toLowerCase();
+  const lowOut = msgs.filter(m => m.dir === 'out' && !(m.type === 'template' || m.tpl)).map(m => m.body || '').join('\n').toLowerCase();
+  const last3 = ins.slice(-3).join(' ').toLowerCase();
+  const prevOut = [...msgs.slice(0, li)].reverse().find(m => m.dir === 'out');
+  const askedDest = !!(prevOut && /kota\/kecamatan|kecamatan tujuan|kota tujuan/i.test(prevOut.body || ''));
+
+  const sz = inTxt.match(/(\d{2,3})\s*[x×*]\s*(\d{2,3})(?:\s*[x×*]\s*(\d{2,3}))?/i);
+  const size = sz ? sz[1] + 'x' + sz[2] + (sz[3] ? 'x' + sz[3] : '') + ' cm' : '';
+  let motif = ''; [...inTxt.matchAll(/motif\s+(?!warna|ukuran|apa|yang|nya|ini|itu)([A-Za-zÀ-ÿ]+)/gi)].forEach(m => { motif = m[1]; });
+  if (!motif) { const k = lowIn.match(/\b(bunga|anak|minimalis|polos|garis|kartun)\b/); if (k) motif = k[1]; }
+  let warna = ''; [...inTxt.matchAll(/warna\s+(?!apa|yang|nya)([A-Za-zÀ-ÿ]+)/gi)].forEach(m => { warna = m[1]; });
+  const bedcover = /bed ?cover/.test(lowIn);
+  let topic = bedcover ? 'sprei beserta bedcover' : 'sprei';
+  if (motif) topic += ' motif ' + fuCap(motif);
+  if (warna) topic += ' warna ' + fuCap(warna);
+  if (size) topic += ' ukuran ' + size;
+  if (topic === 'sprei') topic = 'sprei Confetti';
+  const greetOnly = ins.length <= 1 && /^(halo|hai|hi|hello|p|permisi|assalamualaikum|selamat (pagi|siang|sore|malam))[\s!.,🙏😊]*$/i.test((lastIn.body || '').trim());
+  if (greetOnly) return { skip: 'Pelanggan baru menyapa, belum menyampaikan kebutuhan' };
+
+  let dest = '';
+  const d1 = inTxt.match(/kecamatan(?:nya)?\s+([A-Za-zÀ-ÿ]+(?:\s[A-Za-zÀ-ÿ]+)?)/i) || inTxt.match(/(?:kota|kabupaten|kab\.?)\s+([A-Za-zÀ-ÿ]+(?:\s[A-Za-zÀ-ÿ]+)?)/i);
+  if (d1) dest = fuCap(fuTrimStop(d1[1])); else if (r.city) dest = fuCap(r.city); else dest = 'alamat tujuan Bunda';
+
+  const paidInfo = /rekening|no\.? ?rek|nomor rekening|transfer ke|virtual account|qris|\bbca\b|\bbni\b|\bbri\b|mandiri/.test(lowOut) && !/sudah (tf|transfer|bayar)|udah (tf|transfer|bayar)|bukti/.test(lowIn);
+  let sc = 'minat';
+  if (paidInfo) sc = 'bayar';
+  else if (/reseller|grosir|\bagen\b|partai|dropship|distributor|hotel|jumlah banyak/.test(lowIn)) sc = 'reseller';
+  else if (askedDest || /ongkir|ongkos|biaya kirim|kecamatan|kirim ke/.test(last3)) sc = 'ongkir';
+  else if (/harga|rp ?\d|\d{2,3}\.\d{3}|paket/.test(lowOut)) sc = 'harga';
+  else if (/katalog|gambar|foto|contoh|motif apa|model apa|lihat motif/.test(lowIn) && !size) sc = 'katalog';
+  if (tplAfter.length === 1) sc = 'terakhir';
+
+  const closing = /^(oke|ok|baik|siap|makasih|terima ?kasih|thanks|sip)[\s!.🙏😊]*$/i.test((lastIn.body || '').trim());
+  return { sc, topic, dest, lastText: String(lastIn.body || '').replace(/\s+/g, ' ').slice(0, 110), lastAt: lastIn.created_at, closing };
+}
+
+/* Pilih template yang sudah disetujui; jika template utama belum ready pakai cadangan */
+function fuResolve(a, live) {
+  const ok = t => t && (!live || t.status === 'APPROVED');
+  for (const sc of [a.sc, 'minat', 'terakhir']) {
+    const t = FU.tpl[FU_SCEN[sc].tpl];
+    if (!ok(t)) continue;
+    if (sc === 'katalog' && !FU.catalog) continue;
+    return { sc, t };
+  }
+  return null;
+}
+
+async function waiFuOpen() {
+  if (blockIfOwner && blockIfOwner()) return;
+  const ov = document.getElementById('modal-ov'); if (!ov) return;
+  const mm = ov.querySelector('.modal'); if (mm) mm.style.maxWidth = '900px';
+  document.getElementById('m-title').textContent = 'Follow-Up Kemarin';
+  document.getElementById('m-body').innerHTML = '<div style="padding:22px;text-align:center;color:var(--text2)">Membaca chat pelanggan…</div>';
+  document.getElementById('m-foot').innerHTML = '<button class="btn-sm btn-cancel" onclick="closeModal()">Tutup</button>';
+  ov.classList.add('open');
+  await waiFuReload();
+}
+async function waiFuReload() {
+  if (FU.loading) return; FU.loading = true;
+  try {
+    const [cands, tpls, st] = await Promise.all([
+      waiRpc('wa_fu_candidates', { p_user_id: waiMe(), p_min_hours: 12, p_max_days: FU.days }),
+      waiRpc('wa_tpl_list', { p_user_id: waiMe() }),
+      dbQ(d => d.from('wa_settings').select('business_name,brand_profile').eq('id', 1).maybeSingle())
+    ]);
+    const bp = (st && st.data && st.data.brand_profile) || {};
+    FU.brand = bp.brand || (st && st.data && st.data.business_name) || 'Confetti Bedsheet';
+    FU.catalog = bp.catalog || bp.katalog || bp.catalog_link || FU_FALLBACK_CATALOG;
+    FU.tpl = {}; (tpls || []).forEach(t => { FU.tpl[t.name] = t; });
+    FU.rows = (cands || []).map(c => {
+      const a = fuAnalyze(c), row = { id: c.id, name: c.name || '', phone: c.wa_phone, agent: c.agent_name, humanQ: !!c.needs_human, live: c.account_mode === 'live', a, sel: false, st: '', err: '' };
+      if (a.skip) { row.skip = a.skip; return row; }
+      const pick = fuResolve(a, row.live);
+      if (!pick) { row.blocked = 'Template belum disetujui Meta'; return row; }
+      row.sc = pick.sc; row.t = pick.t;
+      row.vars = fuVars(pick.sc, fuFirstName(c.name), a.topic, a.dest, FU.catalog);
+      row.sel = !!row.vars[0] && !a.closing;
+      return row;
+    });
+  } catch (e) {
+    document.getElementById('m-body').innerHTML = '<div style="padding:18px;color:var(--red)">' + escHtml(/function|schema|wa_fu/.test(e.message) ? 'Jalankan migrate_followup.sql dulu.' : waiErr(e)) + '</div>';
+    FU.loading = false; return;
+  }
+  FU.loading = false; fuRender();
+}
+function fuRender() {
+  const tplNames = Object.values(FU_SCEN).map(s => s.tpl), all = tplNames.map(n => FU.tpl[n]).filter(Boolean);
+  const cnt = s => all.filter(t => t.status === s).length, draft = all.filter(t => t.status === 'draft' || t.status === 'REJECTED');
+  const pend = all.filter(t => t.status === 'PENDING').length, appr = cnt('APPROVED');
+  const banner = `<div class="wai-card" style="margin-bottom:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <div style="flex:1;min-width:220px;font-size:12px;line-height:1.5"><b>Template follow-up Meta</b> — ${appr}/${tplNames.length} disetujui${pend ? ` · ${pend} menunggu review` : ''}${draft.length ? ` · ${draft.length} belum diajukan` : ''}.<br><span style="color:var(--text2)">Di luar 24 jam Meta hanya menerima template yang sudah disetujui.</span></div>
+    ${draft.length ? `<button class="btn-sm btn-gold" onclick="waiFuSubmitAll()">Ajukan ${draft.length} template ke Meta</button>` : ''}
+    <button class="btn-sm btn-cancel" onclick="waiFuSync()">⟲ Cek status Meta</button></div>`;
+  const ctl = `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+    <span style="font-size:12px;color:var(--text2)">Chat terakhir pelanggan:</span>
+    ${FU_RANGES.map(r => `<button class="btn-sm ${String(FU.days) === r[0] ? 'btn-gold' : 'btn-cancel'}" onclick="waiFuRange(${r[0]})">${r[1]}</button>`).join('')}
+    <span style="flex:1"></span>
+    <button class="btn-sm btn-cancel" onclick="waiFuAll(true)">Pilih semua</button><button class="btn-sm btn-cancel" onclick="waiFuAll(false)">Kosongkan</button></div>`;
+  const cards = FU.rows.length ? FU.rows.map((r, i) => fuRowHtml(r, i)).join('') : '<div style="padding:26px;text-align:center;color:var(--text2)">Tidak ada chat yang perlu di-follow-up pada rentang ini. 🎉</div>';
+  document.getElementById('m-body').innerHTML = banner + ctl + `<div id="fu-list" style="display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow:auto">${cards}</div>`;
+  fuFoot();
+}
+function fuRowHtml(r, i) {
+  const a = r.a || {}, head = `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-size:13px">${escHtml(r.name || r.phone || '—')}</b>
+    <span style="font-size:11px;color:var(--text2)">${escHtml(r.phone || '')}${r.agent ? ' · ' + escHtml(r.agent) : ''}${a.lastAt ? ' · chat terakhir ' + fuAgo(a.lastAt) : ''}</span>
+    ${r.humanQ ? '<span class="role-pill" style="background:rgba(224,104,92,.14);color:#e0685c">Butuh manusia</span>' : ''}</div>`;
+  const wrap = body => `<div class="wai-card" id="fu-row-${i}" style="padding:10px 12px">${head}${body}</div>`;
+  if (r.skip) return wrap(`<div style="font-size:11.5px;color:var(--text2);margin-top:4px">Dilewati — ${escHtml(r.skip)}</div>`);
+  if (r.blocked) return wrap(`<div style="font-size:11.5px;color:#e0685c;margin-top:4px">${escHtml(r.blocked)} — ajukan template di atas, lalu klik “Cek status Meta”.</div>`);
+  const sc = FU_SCEN[r.sc], dis = r.st === 'ok';
+  return wrap(`
+    <div style="font-size:11.5px;margin-top:5px;color:var(--text2)"><span class="role-pill" style="background:rgba(201,169,110,.16);color:var(--gold)">${sc.label}</span>
+      ${a.closing ? '<span class="role-pill" style="background:rgba(128,128,128,.16)">Pelanggan menutup chat</span>' : ''}
+      Pesan terakhir pelanggan: “${escHtml(a.lastText || '')}”</div>
+    <div id="fu-pv-${i}" style="white-space:pre-wrap;font-size:12.5px;padding:9px 10px;margin-top:7px;border:1px solid var(--border-hi);border-radius:8px">${escHtml(fuFill(r.t.body, r.vars))}</div>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:7px;flex-wrap:wrap">
+      <label style="display:flex;gap:6px;align-items:center;font-size:12px"><input type="checkbox" id="fu-ck-${i}" ${r.sel ? 'checked' : ''} ${dis ? 'disabled' : ''} onchange="waiFuToggle(${i},this.checked)"> Kirim</label>
+      <span style="font-size:11px;color:var(--text2)">Nama:</span><input class="fi" style="width:130px;padding:4px 8px;${r.vars[0] ? '' : 'border-color:#e0685c'}" value="${escHtml(r.vars[0] || '')}" placeholder="wajib diisi" oninput="waiFuName(${i},this.value)" ${dis ? 'disabled' : ''}>
+      <span id="fu-st-${i}" style="font-size:11.5px">${fuStat(r)}</span></div>`);
+}
+function fuStat(r) {
+  if (r.st === 'sending') return '⏳ mengirim…';
+  if (r.st === 'ok') return '<span style="color:#4fb37a">✓ terkirim</span>';
+  if (r.st === 'err') return '<span style="color:#e0685c">✗ ' + escHtml(r.err) + '</span>';
+  return '';
+}
+function fuFoot() {
+  const n = FU.rows.filter(r => r.sel && r.st !== 'ok').length;
+  document.getElementById('m-foot').innerHTML = `<button class="btn-sm btn-cancel" onclick="closeModal()">Tutup</button>
+    <button class="btn-sm btn-gold" id="fu-send" ${n && !FU.sending ? '' : 'disabled'} onclick="waiFuSend()">${FU.sending ? 'Mengirim…' : 'Kirim ' + n + ' follow-up sekarang'}</button>`;
+}
+function waiFuRange(d) { FU.days = d; document.getElementById('m-body').innerHTML = '<div style="padding:22px;text-align:center;color:var(--text2)">Membaca chat pelanggan…</div>'; waiFuReload(); }
+function waiFuAll(on) { FU.rows.forEach((r, i) => { if (r.t && r.vars && r.vars[0] && r.st !== 'ok') { r.sel = on; const c = document.getElementById('fu-ck-' + i); if (c) c.checked = on; } }); fuFoot(); }
+function waiFuToggle(i, on) { const r = FU.rows[i]; if (!r) return; r.sel = !!on && !!r.vars[0]; const c = document.getElementById('fu-ck-' + i); if (c) c.checked = r.sel; fuFoot(); }
+function waiFuName(i, v) {
+  const r = FU.rows[i]; if (!r) return; r.vars[0] = v.trim();
+  const pv = document.getElementById('fu-pv-' + i); if (pv) pv.textContent = fuFill(r.t.body, r.vars);
+  if (!r.vars[0]) { r.sel = false; const c = document.getElementById('fu-ck-' + i); if (c) c.checked = false; }
+  fuFoot();
+}
+function fuSet(i) { const el = document.getElementById('fu-st-' + i); if (el) el.innerHTML = fuStat(FU.rows[i]); }
+async function waiFuSend() {
+  if (FU.sending) return;
+  const todo = FU.rows.map((r, i) => ({ r, i })).filter(x => x.r.sel && x.r.st !== 'ok' && x.r.t && x.r.vars.every(v => String(v).trim()));
+  if (!todo.length) return;
+  if (!(await waiAsk(`Kirim ${todo.length} pesan follow-up ke pelanggan sekarang? Pesan memakai template Meta yang sudah disetujui dan tidak bisa ditarik setelah terkirim.`))) return;
+  FU.sending = true; fuFoot(); let ok = 0, bad = 0;
+  for (const { r, i } of todo) {
+    r.st = 'sending'; r.err = ''; fuSet(i);
+    try {
+      const q = await waiRpc('wa_queue_template', { p_user_id: waiMe(), p_conv_id: r.id, p_tpl_id: r.t.id, p_vars: r.vars });
+      if (q && q.mode === 'live') {
+        const f = await dbQ(d => d.functions.invoke(WAI_FN.send, { body: { message_id: q.message_id } }));
+        if (!f || f.error) throw new Error(await waiFnError(f));
+        if (f.data && f.data.ok === false) throw new Error(f.data.error);
+      }
+      r.st = 'ok'; r.sel = false; ok++;
+    } catch (e) { r.st = 'err'; r.err = String(e.message || e).slice(0, 140); bad++; }
+    fuSet(i);
+    const c = document.getElementById('fu-ck-' + i); if (c) { c.checked = r.sel; c.disabled = r.st === 'ok'; }
+    await new Promise(res => setTimeout(res, 1100));
+  }
+  FU.sending = false; fuFoot();
+  toast(`Follow-up: ${ok} terkirim${bad ? `, ${bad} gagal` : ''}`);
+  try { if (typeof waiRefresh === 'function') waiRefresh(true); } catch (_) { /* abaikan */ }
+}
+async function waiFuSubmitAll() {
+  const names = Object.values(FU_SCEN).map(s => s.tpl), list = names.map(n => FU.tpl[n]).filter(t => t && (t.status === 'draft' || t.status === 'REJECTED'));
+  if (!list.length) return;
+  if (!(await waiAsk(`Ajukan ${list.length} template follow-up ke Meta? Setelah diajukan isinya tidak bisa diubah. Persetujuan biasanya beberapa menit sampai 24 jam.`))) return;
+  let ok = 0;
+  for (const t of list) { toast('Mengajukan ' + t.name + '…'); const r = await waiTplFn('tpl_submit', t.id); if (r) ok++; }
+  toast(`✓ ${ok}/${list.length} template diajukan ke Meta`);
+  await waiFuSync(true);
+}
+async function waiFuSync(quiet) {
+  if (!quiet) toast('Mengambil status dari Meta…');
+  const r = await waiTplFn('tpl_sync');
+  if (r && !quiet) toast('✓ Status diperbarui');
+  FU.rows = []; await waiFuReload();
+}
 
 </script>
 </body>
