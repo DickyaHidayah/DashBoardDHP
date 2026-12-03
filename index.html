@@ -5709,6 +5709,23 @@ html.wa-only .nav-sec-lbl:not(#ns-wa){display:none!important}
 .cs-sec.cs-dragover .cs-bar{outline:2px dashed var(--gold)}
 
 </style>
+<style id="wai-quote-css">
+.wai-b{position:relative}
+.wai-q{border-left:3px solid #25a56a;background:rgba(0,0,0,.06);border-radius:6px;padding:4px 8px;margin:0 0 4px;font-size:12px;cursor:pointer;max-width:100%}
+.wai-q b{display:block;font-size:11px;color:#1f8a58}
+.wai-q span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;opacity:.85}
+.wai-rb{position:absolute;top:2px;right:4px;border:0;background:rgba(255,255,255,.85);color:#555;border-radius:50%;width:22px;height:22px;font-size:13px;line-height:22px;padding:0;cursor:pointer;opacity:0;transition:opacity .15s}
+.wai-b.out .wai-rb{right:auto;left:4px}
+.wai-b:hover .wai-rb,.wai-b:focus-within .wai-rb{opacity:1}
+@media (hover:none){.wai-rb{opacity:.7}}
+.wai-hl{animation:waihl 1.4s ease}
+@keyframes waihl{0%,60%{box-shadow:0 0 0 3px rgba(37,165,106,.55)}100%{box-shadow:none}}
+.wai-rq{display:none;width:100%;flex:0 0 100%;order:-1}
+.wai-rqi{display:flex;gap:8px;align-items:center;border-left:3px solid #25a56a;background:rgba(37,165,106,.1);border-radius:8px;padding:6px 10px;margin-bottom:6px;font-size:12px}
+.wai-rqi>div{flex:1;min-width:0}.wai-rqi b{display:block;color:#1f8a58;font-size:11px}
+.wai-rqi span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}
+.wai-rqi button{border:0;background:none;font-size:15px;cursor:pointer;color:inherit}
+</style>
 </head>
 <body class="light">
 <div id="dhp-splash" role="status" aria-live="polite" aria-label="Memuat">
@@ -32512,7 +32529,7 @@ function waiRenderThread(scroll) {
     if (dl !== day) { day = dl; html += `<div class="wai-day">${dl}</div>`; }
     const isAi = m.sender === 'ai';
     const by = m.dir === 'out' ? `<div class="by">${isAi ? '🤖 AI' : escHtml(m.sender_name || 'Agen')}</div>` : '';
-    html += `<div class="wai-b ${m.dir} ${isAi ? 'ai' : ''}" data-mid="${m.id}"${isAi && waiIsFresh(m) ? ' data-fresh="1"' : ''}>${by}<span class="bt">${waiBody(m.body)}</span><div class="ft">${waiTime(m.created_at)} ${waiTick(m)}${isAi && m.dir === 'out' ? `<span class="wai-fb"><button onclick="event.stopPropagation();waiFb('${m.id}','good')" title="Jawaban AI ini bagus" aria-label="Bagus"><svg class="wai-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg></button><button onclick="event.stopPropagation();waiFb('${m.id}','bad')" title="Kurang tepat — beri koreksi" aria-label="Kurang tepat"><svg class="wai-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg></button></span>` : ''}${waiIsMod() ? ` <span onclick="event.stopPropagation();waiDelMsg('${m.id}')" title="Hapus pesan ini" style="cursor:pointer;opacity:.5">🗑</span>` : ''}${m.error ? `<div class="er">${escHtml(m.error)}</div>` : ''}</div></div>`;
+    html += `<div class="wai-b ${m.dir} ${isAi ? 'ai' : ''}" data-mid="${m.id}"${isAi && waiIsFresh(m) ? ' data-fresh="1"' : ''}>${by}${m.quote ? `<div class="wai-q" onclick="waiJumpTo('${m.reply_to}')"><b>${m.quote.dir === 'in' ? 'Pelanggan' : 'Kamu'}</b><span>${escHtml(String(m.quote.body || '').replace(/\[(gambar|dokumen)[^\]]*\]/g, '📎'))}</span></div>` : ''}<span class="bt">${waiBody(m.body)}</span>${waiIsOwner() ? '' : `<button class="wai-rb" onclick="event.stopPropagation();waiReplyTo('${m.id}')" title="Balas pesan ini" aria-label="Balas pesan ini">↩</button>`}<div class="ft">${waiTime(m.created_at)} ${waiTick(m)}${isAi && m.dir === 'out' ? `<span class="wai-fb"><button onclick="event.stopPropagation();waiFb('${m.id}','good')" title="Jawaban AI ini bagus" aria-label="Bagus"><svg class="wai-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg></button><button onclick="event.stopPropagation();waiFb('${m.id}','bad')" title="Kurang tepat — beri koreksi" aria-label="Kurang tepat"><svg class="wai-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg></button></span>` : ''}${waiIsMod() ? ` <span onclick="event.stopPropagation();waiDelMsg('${m.id}')" title="Hapus pesan ini" style="cursor:pointer;opacity:.5">🗑</span>` : ''}${m.error ? `<div class="er">${escHtml(m.error)}</div>` : ''}</div></div>`;
   });
   const open = waiWindowOpen(c);
   const agentOpts = (WAI.agents || []).map(a => `<option value="${a.user_id}" ${a.user_id === c.assigned_to ? 'selected' : ''}>${escHtml(a.name)}</option>`).join('');
@@ -32536,6 +32553,7 @@ function waiRenderThread(scroll) {
     ${!open ? '<div class="wai-notice">Sudah lewat 24 jam sejak pelanggan terakhir chat. Meta hanya mengizinkan pesan <b>template</b> yang sudah disetujui — pakai tombol <b>📨 Template</b> di bawah, atau tunggu pelanggan membalas.</div>' : ''}
     ${waiIsOwner() ? '<div class="wai-notice">👁 Akun Owner hanya bisa melihat percakapan.</div>' : `<div class="wai-pre" id="wai-pre"></div><div class="wai-comp">
       <div class="wai-emo" id="wai-emo"></div>
+      <div class="wai-rq" id="wai-rq"></div>
       <div class="wai-qrp" id="wai-qrp"></div>
       <input type="file" id="wai-f-img" accept="image/*" multiple hidden onchange="waiAddFiles(this.files);this.value=''"/>
       <input type="file" id="wai-f-cam" accept="image/*" capture="environment" hidden onchange="waiAddFiles(this.files);this.value=''"/>
@@ -32557,6 +32575,7 @@ function waiRenderThread(scroll) {
     </div>`}`;
   const ta = document.getElementById('wai-txt');
   if (ta) { ta.onkeydown = e => { if (waiQrKey(e)) return; if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); waiSend(); } }; ta.oninput = waiQrInput; if (/^\/\S*$/.test(ta.value)) waiQrInput(); }
+  try { waiRqRender(); } catch (_) {}
   if (ta) ta.onpaste = e => { const fs = e.clipboardData && e.clipboardData.files; if (fs && fs.length) { e.preventDefault(); waiAddFiles(fs); } };
   { const ch = document.getElementById('wai-chat');
     if (ch && !waiIsOwner() && open) {
@@ -33271,8 +33290,22 @@ async function waiSend() {
   ta.disabled = true;
   try { await waiQueue(body); ta.value = ''; } catch (e) { toast(waiErr(e)); } finally { ta.disabled = false; }
 }
+function waiReplyTo(id) {
+  const m = ((WAI.thread && WAI.thread.messages) || []).find(x => x.id === id); if (!m) return;
+  WAI.rq = { id, conv: WAI.cur, dir: m.dir, body: String(m.body || '') };
+  waiRqRender(); const ta = document.getElementById('wai-txt'); if (ta) ta.focus();
+}
+function waiReplyClear() { WAI.rq = null; waiRqRender(); }
+function waiRqRender() {
+  const el = document.getElementById('wai-rq'); if (!el) return;
+  const q = WAI.rq && WAI.rq.conv === WAI.cur ? WAI.rq : null;
+  el.innerHTML = q ? `<div class="wai-rqi"><div><b>Membalas ${q.dir === 'in' ? 'pelanggan' : 'pesan kamu'}</b><span>${escHtml(q.body.replace(/\[(gambar|dokumen)[^\]]*\]/g, '📎').slice(0, 140))}</span></div><button onclick="waiReplyClear()" aria-label="Batal balas">✕</button></div>` : '';
+  el.style.display = q ? 'block' : 'none';
+}
+function waiJumpTo(id) { const b = document.querySelector('.wai-b[data-mid="' + id + '"]'); if (b) { b.scrollIntoView({ block: 'center', behavior: 'smooth' }); b.classList.add('wai-hl'); setTimeout(() => b.classList.remove('wai-hl'), 1400); } }
 async function waiQueue(body) {
-  const r = await waiRpc('wa_queue_message', { p_user_id: waiMe(), p_conv_id: WAI.cur, p_body: body });
+  const r = await waiRpc('wa_queue_message', { p_user_id: waiMe(), p_conv_id: WAI.cur, p_body: body, p_reply_to: (WAI.rq && WAI.rq.conv === WAI.cur) ? WAI.rq.id : null });
+  WAI.rq = null; try { waiRqRender(); } catch (_) {}
   if (r && r.mode === 'live') {
     const f = await dbQ(d => d.functions.invoke(WAI_FN.send, { body: { message_id: r.message_id } }));
     if (!f || f.error) toast('Pesan tersimpan tapi belum terkirim: ' + await waiFnError(f) + ' — jika 401, matikan Enforce JWT Verification di fungsi smooth-worker.');
