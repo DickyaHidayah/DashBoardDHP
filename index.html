@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <link rel="manifest" id="pwa-manifest" href="manifest.webmanifest"/>
+<script>try{if(/[?&]app=wa(&|$)/.test(location.search)){window.WA_ONLY=true;document.documentElement.classList.add("wa-only");document.title="AI WhatsApp"}}catch(e){}</script>
 <link rel="apple-touch-icon" id="pwa-touch" href="icon-192.png"/>
 <title>DHP Creative — Command Portal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
@@ -5265,6 +5266,18 @@ body.light .ng-wa>.nav-grp-head .nav-icon svg{filter:none!important;opacity:1!im
 .nav-grp.open .nav-grp-inner{opacity:1;padding-top:3px;padding-bottom:3px}
 .nav-grp-inner .nav-item{padding:8px 9px;font-size:12.5px}
 .nav-grp-inner .nav-item .nav-icon{transform:scale(.92)}
+
+
+/* ── Aplikasi AI WhatsApp terpisah (?app=wa) + tombol pasang ── */
+html.wa-only #sb-nav>*:not(.ng-wa):not(#ns-wa){display:none!important}
+html.wa-only .nav-sec-lbl:not(#ns-wa){display:none!important}
+.wa-inst{display:inline-flex;align-items:center;gap:7px;padding:7px 15px;border-radius:999px;border:1px solid rgba(201,169,110,.55);background:linear-gradient(135deg,rgba(232,204,153,.20),rgba(160,104,64,.10));color:var(--gold,#c9a96e);font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;cursor:pointer;transition:all .22s ease;white-space:nowrap;font-family:inherit}
+.wa-inst svg{width:14px;height:14px;flex:0 0 14px}
+.wa-inst:hover{background:linear-gradient(135deg,#e8cc99,#c9a96e 55%,#a06840);color:#1a1206;border-color:transparent;box-shadow:0 8px 20px rgba(201,169,110,.35);transform:translateY(-1px)}
+.wa-inst:active{transform:translateY(0)}
+.pwa-link{display:flex;gap:8px;align-items:center;margin:0 0 12px;padding:9px 10px 9px 12px;border:1px solid var(--border,#eee);border-radius:11px;background:var(--surface2,#f4f4f4);font-size:11.5px;color:var(--muted,#888)}
+.pwa-link code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:ui-monospace,monospace}
+.pwa-link button{border:0;background:transparent;color:var(--gold,#c9a96e);font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
 
 /* ── Pasang di HP (PWA) ── */
 #pwa-btn{display:none}
@@ -32254,7 +32267,7 @@ function waiTabsAllowed() {
 }
 function waiRenderActs() {
   const acts = document.getElementById('wai-acts');
-  if (acts) acts.innerHTML = WAI.tab === 'inbox' || WAI.tab === 'hud' ? '<button class="btn-sm btn-cancel" onclick="waiSoundToggle()" title="Bunyi saat chat masuk">' + (waiSoundOn() ? '🔔 Suara: Aktif' : '🔕 Suara: Mati') + '</button> <button class="btn-sm btn-cancel" onclick="waiFuOpen()" title="Follow-up chat kemarin dengan template profesional">📨 Follow-Up Kemarin</button> <button class="btn-sm btn-gold" onclick="waiRefresh()">⟲ Muat Ulang</button>' + (WAI.tab === 'inbox' && waiIsMod() ? ' <button class="btn-sm btn-cancel" onclick="waiSelToggle()">' + (WAI.sel ? '✕ Batal Pilih' : '☑ Pilih Chat') + '</button> <button class="btn-sm btn-cancel" style="color:#c0392b;border-color:#c0392b" onclick="waiPurge()">🗑 Hapus Semua</button>' : '') : '';
+  if (acts) acts.innerHTML = WAI.tab === 'inbox' || WAI.tab === 'hud' ? waAppBtn() + '<button class="btn-sm btn-cancel" onclick="waiSoundToggle()" title="Bunyi saat chat masuk">' + (waiSoundOn() ? '🔔 Suara: Aktif' : '🔕 Suara: Mati') + '</button> <button class="btn-sm btn-cancel" onclick="waiFuOpen()" title="Follow-up chat kemarin dengan template profesional">📨 Follow-Up Kemarin</button> <button class="btn-sm btn-gold" onclick="waiRefresh()">⟲ Muat Ulang</button>' + (WAI.tab === 'inbox' && waiIsMod() ? ' <button class="btn-sm btn-cancel" onclick="waiSelToggle()">' + (WAI.sel ? '✕ Batal Pilih' : '☑ Pilih Chat') + '</button> <button class="btn-sm btn-cancel" style="color:#c0392b;border-color:#c0392b" onclick="waiPurge()">🗑 Hapus Semua</button>' : '') : '';
 }
 function waiRenderShell() {
   const root = document.getElementById('wai-root'); if (!root) return;
@@ -34450,11 +34463,13 @@ function navGrpAll() { Object.keys(NAV_GROUPS).forEach(navGrpUpdate); }
       var base = location.href.split('#')[0].split('?')[0];
       var man = { name: name + ' — Command Portal', short_name: name.length > 12 ? name.split(' ')[0] : name, description: 'Portal ' + name, start_url: base, scope: base.replace(/[^/]*$/, ''), display: 'standalone', orientation: 'portrait', background_color: '#0d0d0d', theme_color: '#0d0d0d',
         icons: [{ src: i192, sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: i512, sizes: '512x512', type: 'image/png', purpose: 'any' }, { src: i512, sizes: '512x512', type: 'image/png', purpose: 'maskable' }] };
+      if (window.WA_ONLY) { var wb = base + '?app=wa'; man.id = wb; man.start_url = wb; man.name = 'AI WhatsApp — ' + name; man.short_name = 'AI WhatsApp'; man.description = 'Chat pelanggan WhatsApp & AI otomatis ' + name; man.orientation = 'any'; }
       var url = URL.createObjectURL(new Blob([JSON.stringify(man)], { type: 'application/manifest+json' }));
       var l = $('pwa-manifest'); if (l) l.href = url;
       var t = $('pwa-touch'); if (t) t.href = i192;
       var im = $('pwa-ic'); if (im) im.src = i192;
-      var tt = $('pwa-ttl'); if (tt) tt.textContent = 'Pasang ' + name;
+      var tt = $('pwa-ttl'); if (tt) tt.textContent = window.WA_ONLY ? 'Pasang AI WhatsApp' : 'Pasang ' + name;
+      if (window.WA_ONLY) { var st = $('pwa-sub'); if (st) st.textContent = 'Chat pelanggan & balasan AI, langsung dari layar utama.'; }
     } catch (e) { /* abaikan */ }
   };
   function body() {
@@ -34467,6 +34482,7 @@ function navGrpAll() { Object.keys(NAV_GROUPS).forEach(navGrpUpdate); }
       el.innerHTML = '<ol class="pwa-steps"><li><span>Ketuk menu <b>⋮</b> (titik tiga) di pojok kanan atas Chrome.</span></li><li><span>Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.</span></li><li><span>Ketuk <b>Instal</b>. Selesai — buka dari ikon di layar utama.</span></li></ol><button class="pwa-later" onclick="pwaClose(true)">Mengerti</button>';
     }
   }
+  window._pwaH = { standalone: standalone, isIOS: isIOS, isMobile: isMobile, body: body };
   window.pwaOpen = function (manual) { if (standalone()) return; body(); var s = $('pwa-sheet'); if (s) s.classList.add('on'); };
   window.pwaClose = function (remember) { var s = $('pwa-sheet'); if (s) s.classList.remove('on'); if (remember) store.set('dhp_pwa_dismiss', String(Date.now())); };
   window.pwaInstall = async function () {
@@ -34484,7 +34500,7 @@ function navGrpAll() { Object.keys(NAV_GROUPS).forEach(navGrpUpdate); }
   window.addEventListener('appinstalled', function () { deferred = null; document.body.classList.remove('pwa-can'); pwaClose(false); try { if (window.toast) toast('Aplikasi terpasang ✓'); } catch (e) {} });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') pwaClose(true); });
   function init() {
-    if (standalone() || !isMobile()) return;
+    if (standalone() || (!isMobile() && !window.WA_ONLY)) return;
     document.body.classList.add('pwa-can'); pwaRefresh();
     if ('serviceWorker' in navigator && /^https:/.test(location.protocol)) { fetch('sw.js', { method: 'HEAD' }).then(function (r) { if (r.ok) navigator.serviceWorker.register('sw.js').catch(function () {}); }).catch(function () {}); }
   }
@@ -34497,6 +34513,101 @@ function navGrpAll() { Object.keys(NAV_GROUPS).forEach(navGrpUpdate); }
   window.applyBrandIdentity=function(d){ var r=oa.apply(this,arguments);
     try{ if(d){ var p=d.photo&&String(d.photo).length<250000?d.photo:''; localStorage.setItem('dhp_brand_splash',JSON.stringify({name:d.name||'',photo:p})); } }catch(e){}
     return r; };
+})();
+</script>
+
+
+<script id="wa-app-js">
+/* ===== AI WhatsApp sebagai aplikasi terpisah (PWA ?app=wa) + notifikasi HP =====
+   - Buka  index.html?app=wa  → hanya modul AI WhatsApp (tampilan sama), bisa dipasang sendiri di layar utama.
+   - Notifikasi: bunyi + getar + banner (lewat service worker, jalan di Android/iOS 16.4+ setelah dipasang),
+     badge angka di ikon aplikasi. Notifikasi saat aplikasi benar-benar tertutup butuh Web Push (tahap berikutnya). */
+(function(){
+  var WA_ONLY = !!window.WA_ONLY;
+  function base(){ return location.href.split('#')[0].split('?')[0]; }
+  function waUrl(){ return base() + '?app=wa'; }
+  function $(id){ return document.getElementById(id); }
+  function standalone(){ return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true; }
+  var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M12 7.5v6M9.4 11.2L12 13.8l2.6-2.6"/><path d="M10.5 18.6h3"/></svg>';
+  window.waAppBtn = function(){
+    if (WA_ONLY && standalone()) return '';
+    return '<button class="wa-inst" onclick="waAppOpen()" title="Pasang AI WhatsApp sebagai aplikasi di HP / komputer">' + ICON + (WA_ONLY ? 'Pasang Aplikasi' : 'Pasang App WA') + '</button> ';
+  };
+
+  var perks0 = null, ttl0 = null, sub0 = null;
+  function perks(h){ var p = document.querySelector('#pwa-sheet .pwa-perks'); if (!p) return; if (perks0 == null) perks0 = p.innerHTML; p.innerHTML = h; }
+  window.waAppRestore = function(){
+    var p = document.querySelector('#pwa-sheet .pwa-perks'); if (p && perks0 != null) p.innerHTML = perks0;
+    if (ttl0 != null && $('pwa-ttl')) $('pwa-ttl').textContent = ttl0;
+    if (sub0 != null && $('pwa-sub')) $('pwa-sub').textContent = sub0;
+  };
+  var _close = window.pwaClose; window.pwaClose = function(r){ try { _close && _close(r); } catch(e){} setTimeout(waAppRestore, 250); };
+
+  window.waAppOpen = function(){
+    var sh = $('pwa-sheet'); if (!sh) return;
+    if (ttl0 == null && $('pwa-ttl')) { ttl0 = $('pwa-ttl').textContent; sub0 = $('pwa-sub') ? $('pwa-sub').textContent : ''; }
+    perks('<div><em>🔔</em>Bunyi saat chat masuk</div><div><em>💬</em>Khusus Chat & AI WhatsApp</div><div><em>⚡</em>Buka sekali ketuk</div>');
+    if ($('pwa-ttl')) $('pwa-ttl').textContent = 'Pasang AI WhatsApp';
+    if ($('pwa-sub')) $('pwa-sub').textContent = 'Aplikasi terpisah: hanya chat pelanggan & balasan AI.';
+    if (WA_ONLY) {
+      try { if (window._pwaH && _pwaH.standalone()) return; pwaOpen(true); } catch(e){}
+      sh.classList.add('on'); return;
+    }
+    var ios = window._pwaH && _pwaH.isIOS();
+    $('pwa-body').innerHTML =
+      '<div class="pwa-link"><code>' + waUrl().replace(/</g,'&lt;') + '</code><button onclick="waAppCopy()">Salin</button></div>' +
+      '<button class="pwa-go" onclick="waAppGo()">Buka &amp; Pasang Aplikasi</button>' +
+      '<ol class="pwa-steps" style="margin-top:12px"><li><span>Halaman <b>AI WhatsApp</b> terbuka di tab baru.</span></li><li><span>' +
+      (ios ? 'Di <b>Safari</b> ketuk <b>Bagikan</b> lalu <b>Tambah ke Layar Utama</b>.' : 'Ketuk <b>Pasang Aplikasi</b> (atau menu <b>⋮ → Instal aplikasi</b>).') +
+      '</span></li><li><span>Login seperti biasa, lalu izinkan <b>notifikasi</b> agar bunyi saat chat masuk.</span></li></ol>' +
+      '<button class="pwa-later" onclick="pwaClose(false)">Tutup</button>';
+    sh.classList.add('on');
+  };
+  window.waAppGo = function(){ window.open(waUrl(), '_blank', 'noopener'); };
+  window.waAppCopy = function(){
+    var u = waUrl();
+    (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function(){ toast('✓ Tautan disalin'); }).catch(function(){ try { prompt('Salin tautan ini:', u); } catch(e){} });
+  };
+
+  /* ── mode aplikasi: langsung ke Chat setelah login ── */
+  if (WA_ONLY) {
+    var _ls = window.loginSuccess;
+    if (typeof _ls === 'function') window.loginSuccess = function(){
+      var r = _ls.apply(this, arguments);
+      [900, 2200].forEach(function(ms){ setTimeout(function(){ try { var pg = $('pg-wa_inbox'); if (!pg || !pg.classList.contains('active')) navTo('wa_inbox'); } catch(e){} }, ms); });
+      return r;
+    };
+    // izin notifikasi di sentuhan pertama (syarat browser)
+    var ask = function(){ try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch(e){} };
+    document.addEventListener('pointerup', ask, { once: true });
+  }
+
+  /* ── notifikasi lewat service worker (jalan di Android, bunyi + getar) ── */
+  window.waiDesktop = function(c){
+    try {
+      if (!document.hidden || !('Notification' in window) || Notification.permission !== 'granted') return;
+      var title = 'Chat WhatsApp baru', body = (c.name || c.contact_name || 'Pelanggan') + ': ' + String(c.last_text || '').replace(/\[(gambar|berkas|dokumen):[^\]]*\]/g, '📎').slice(0, 90);
+      var opt = { body: body, tag: 'wai-' + (c.id || 'new'), renotify: true, vibrate: [180, 80, 180], data: { conv: c.id || null, url: waUrl() }, icon: ($('pwa-touch') && $('pwa-touch').href) || undefined };
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
+        navigator.serviceWorker.getRegistration().then(function(reg){
+          if (reg && reg.showNotification) reg.showNotification(title, opt);
+          else { var n = new Notification(title, opt); n.onclick = function(){ window.focus(); n.close(); }; }
+        }).catch(function(){});
+      } else { var n = new Notification(title, opt); n.onclick = function(){ window.focus(); n.close(); }; }
+    } catch(e){}
+  };
+  // badge angka di ikon aplikasi
+  var _alert = window.waiAlert;
+  if (typeof _alert === 'function') window.waiAlert = function(list){
+    var r = _alert.apply(this, arguments);
+    try { var n = (list || []).reduce(function(t, c){ return t + (c.unread || 0); }, 0); if (n && navigator.setAppBadge) navigator.setAppBadge(n); else if (navigator.clearAppBadge) navigator.clearAppBadge(); } catch(e){}
+    return r;
+  };
+  // klik notifikasi → buka percakapannya
+  if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'wa-open') return;
+    try { WAI.status = 'open'; navTo('wa_inbox'); if (d.conv) setTimeout(function(){ waiOpenConv(d.conv); }, 700); } catch(er){}
+  });
 })();
 </script>
 
