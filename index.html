@@ -6020,15 +6020,27 @@ html.wa-only .nav-sec-lbl:not(#ns-wa){display:none!important}
       </div>
       <!-- ══ GUDANG (PPIC & Staf Gudang) ══ -->
       <div class="nav-sec-lbl" id="ns-wh" style="display:none" data-grp="1"><span class="sec-name">Gudang</span></div>
-      <button class="nav-item" onclick="navTo('gudang',this);whTab('dash')" id="n-wh-dash" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 4l9 6.5V20H3z"/><path d="M8 20v-6h8v6M8 17h8"/></svg></span><span>Gudang</span></button>
-      <button class="nav-item" onclick="navTo('gudang',this);whTab('monitor')" id="n-wh-monitor" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 8s2.3-4.5 6.5-4.5S14.5 8 14.5 8 12.2 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="1.9"/></svg></span><span>Monitoring</span></button>
-      <button class="nav-item" onclick="navTo('gudang',this);whTab('stok')" id="n-wh-stok" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5 8 2.5l6 3v5l-6 3-6-3v-5z"/><path d="M2 5.5l6 3 6-3M8 8.5V13.5"/></svg></span><span>Stok</span></button>
-      <button class="nav-item" onclick="navTo('gudang',this);whTab('mutasi')" id="n-wh-mutasi" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h9M9.5 2.5 12 5l-2.5 2.5M13 11H4M6.5 8.5 4 11l2.5 2.5"/></svg></span><span>Mutasi Stok</span></button>
-      <button class="nav-item" onclick="navTo('gudang',this);whTab('bundling')" id="n-wh-bundling" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="12" height="8" rx="1.5"/><path d="M1.5 4h13v2h-13zM8 4v10M8 4C8 2.5 6.5 2 5.5 2.7 4.6 3.4 5.3 4 8 4zm0 0c0-1.5 1.5-2 2.5-1.3.9.7.2 1.3-2.5 1.3z"/></svg></span><span>Bundling</span></button>
-      <button class="nav-item" onclick="navTo('gudang',this);whTab('invoice')" id="n-wh-invoice" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 1.8h9v12.4l-1.5-1-1.5 1-1.5-1-1.5 1-1.5-1-1.5 1z"/><path d="M5.8 5h4.4M5.8 7.6h4.4M5.8 10.2h2.4"/></svg></span><span>Invoice</span></button>
-      <button class="nav-item" onclick="navTo('gudang',this);whTab('konsinyasi')" id="n-wh-konsinyasi" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.5l3-1.5 3 1 3-2 3 1.5v3.5l-3 1.5-3-1-3 2-3-1.5z"/><path d="M5 7v5M11 6.5v5"/></svg></span><span>Konsinyasi</span></button>
-      <button class="nav-item" onclick="navTo('gudang',this);whTab('gudang')" id="n-wh-gudang" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5 8 2.5l6 4V14H2z"/><path d="M5.5 14V9.5h5V14"/></svg></span><span>Gudang &amp; Akses</span></button>
-      <button class="nav-item" onclick="navTo('gudang',this);whTab('import')" id="n-wh-import" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8M5 7l3 3 3-3M3 13h10"/></svg></span><span>Import / Export</span></button>
+      <div class="nav-grp" id="ng-wh">
+        <button class="nav-item nav-grp-head" id="n-ng-wh" style="display:none" onclick="navGrpToggle('ng-wh')" aria-expanded="false">
+          <span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 4l9 6.5V20H3z"/><path d="M8 20v-6h8v6M8 17h8"/></svg></span>
+          <span class="nav-grp-name"><span>Gudang</span><small id="ng-wh-sub"></small></span>
+          <i class="nav-grp-dot" id="ng-wh-dot" style="display:none"></i>
+          <span class="nav-grp-count" id="ng-wh-count">0</span>
+          <svg class="nav-grp-chev" width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="nav-grp-body"><div class="nav-grp-inner">
+          <button class="nav-item" onclick="navTo('gudang',this);whTab('dash')" id="n-wh-dash" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span><span>Dashboard Gudang</span></button>
+          <button class="nav-item" onclick="navTo('gudang',this);whTab('katalog')" id="n-wh-katalog" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.5 9 4.5-9 4.5L3 8z"/><path d="m3 12.5 9 4.5 9-4.5M3 16.8l9 4.5 9-4.5"/></svg></span><span>Katalog Sprei</span></button>
+          <button class="nav-item" onclick="navTo('gudang',this);whTab('stok')" id="n-wh-stok" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg></span><span>Stok Barang</span></button>
+          <button class="nav-item" onclick="navTo('gudang',this);whTab('mutasi')" id="n-wh-mutasi" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 6.5H20M8.5 12H20M8.5 17.5H20"/><circle cx="4.7" cy="6.5" r=".9"/><circle cx="4.7" cy="12" r=".9"/><circle cx="4.7" cy="17.5" r=".9"/></svg></span><span>Mutasi Stok</span></button>
+          <button class="nav-item" onclick="navTo('gudang',this);whTab('bundling')" id="n-wh-bundling" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5 12.5V20h14v-7.5M12 8.5V20"/><path d="M12 8.5C10 8.5 7.5 8 7.5 6 7.5 4.5 9 4 10 4.6c1.2.7 2 2.4 2 3.9zM12 8.5c2 0 4.5-.5 4.5-2.5 0-1.5-1.5-2-2.5-1.4-1.2.7-2 2.4-2 3.9z"/></svg></span><span>Bundling</span></button>
+          <button class="nav-item" onclick="navTo('gudang',this);whTab('invoice')" id="n-wh-invoice" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12V21l-2.5-1.6L13 21l-2-1.6L8.5 21 6 19.4z"/><path d="M9 8h6M9 11.5h6M9 15h3"/></svg></span><span>Invoice</span></button>
+          <button class="nav-item" onclick="navTo('gudang',this);whTab('konsinyasi')" id="n-wh-konsinyasi" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 10 18.7l1-1"/></svg></span><span>Konsinyasi</span></button>
+          <button class="nav-item" onclick="navTo('gudang',this);whTab('gudang')" id="n-wh-gudang" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 4l9 6.5V20H3z"/><path d="M8 20v-6h8v6M8 17h8"/></svg></span><span>Gudang &amp; Akses</span></button>
+          <button class="nav-item" onclick="navTo('gudang',this);whTab('import')" id="n-wh-import" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v14m0 0-3-3m3 3 3-3M16 20V6m0 0-3 3m3-3 3 3"/></svg></span><span>Import / Export</span></button>
+          <button class="nav-item" onclick="navTo('gudang',this);whTab('monitor')" id="n-wh-monitor" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></span><span>Monitoring</span></button>
+        </div></div>
+      </div>
       <!-- ══ PERFORMA SAYA — tersedia untuk SEMUA role, dashboard bulanan bergrafik ══ -->
       <button class="nav-item" onclick="navTo('my_performance',this)" id="n-my-performance">
         <span class="nav-icon">
@@ -9911,9 +9923,11 @@ async function initDashboard() {
   navShow('n-leaderboard',    !can.isWarehouse(r)); // v87: Leaderboard sekarang bisa dilihat SEMUA role (termasuk Host Live, Content Creator, dll) — bukan cuma cs_hunter/admin/b2b/Mod/Owner
   // v56: Bantuan — FAQ & Quick Reply (cs_hunter + b2b_marketing + admin lihat, Mod/Owner lihat semua; isi hanya editable Moderator)
   { const whOn = can.whAny(r), whBossR = can.whBoss(r);
-    navShow('ns-wh', false);   // satu menu "Gudang"; semua sub-sistem ada sebagai tab di dalam halaman
-    navShow('n-wh-dash', whOn);
-    ['monitor','stok','mutasi','bundling','invoice','konsinyasi','gudang','import'].forEach(k => navShow('n-wh-' + k, false)); }
+    navShow('ns-wh', false);
+    ['dash','katalog','stok','mutasi','bundling','invoice'].forEach(k => navShow('n-wh-' + k, whOn));
+    navShow('n-wh-monitor', isMod || isOwner);
+    navShow('n-wh-konsinyasi', whBossR || isOwner);
+    navShow('n-wh-gudang', whBossR); navShow('n-wh-import', whBossR); }
   navShow('ns-wa',            isMod || isOwner || can.isNdbStaff(r)); // v125
   navShow('n-wa-inbox',       isMod || isOwner || can.isNdbStaff(r));
   ['n-wa-agents','n-wa-ai','n-wa-numbers','n-wa-sim'].forEach(i => navShow(i, isMod));
@@ -34486,7 +34500,7 @@ function waiTypingIndicator() {
 
 
 /* ── Modul sidebar yang bisa dilipat ── */
-const NAV_GROUPS = { 'ng-wa': [], 'ng-ads': ['n-ad-task'], 'ng-crm': ['n-crm-unreach'], 'ng-live': [], 'ng-tools': [], 'ng-admin': [] };
+const NAV_GROUPS = { 'ng-wh': [], 'ng-wa': [], 'ng-ads': ['n-ad-task'], 'ng-crm': ['n-crm-unreach'], 'ng-live': [], 'ng-tools': [], 'ng-admin': [] };
 function navGrpText(el, t) { if (el && el.textContent !== t) el.textContent = t; }
 function navGrpUpdate(id) {
   const g = document.getElementById(id); if (!g) return;
@@ -34715,7 +34729,7 @@ function whAllowedTab(t) {
 async function whTab(t, ev) {
   if (WH.loaded && !whAllowedTab(t)) t = 'dash';
   WH.tab = t;
-  document.querySelectorAll('.nav-item[id^="n-wh-"]').forEach(n => n.classList.toggle('active', n.id === 'n-wh-dash'));
+  document.querySelectorAll('.nav-item[id^="n-wh-"]').forEach(n => n.classList.toggle('active', n.id === 'n-wh-' + t));
   whShell(); document.getElementById('wh-body').innerHTML = '<div class="wh-empty">Memuat…</div>';
   await whTabData(); whRender();
 }
@@ -35574,6 +35588,182 @@ async function whCbSave() {
 }
 const _whBundling0 = whBundling;
 whBundling = function () { let h = _whBundling0(); if (whBoss()) h = h.replace('<span class="grow"></span>', `<span class="grow"></span><button class="btn-sm btn-cancel" onclick="whBundleCustom()">${whIc('scissors')} Bundling Custom</button>`); return h; };
+
+</script>
+<style id="wh-css3">
+#pg-gudang .wh-tabs{display:none}
+#pg-gudang .ph{margin-bottom:18px}
+#pg-gudang .pt{display:flex;align-items:center;gap:8px}
+.wd-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}
+.wd-kpi{display:flex;gap:13px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:15px 16px;min-width:0}
+.wd-kpi.warn{border-color:rgba(232,184,110,.6)}.wd-kpi.warn .wd-kv{color:var(--amber)}
+.wd-ki{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(201,169,110,.2),rgba(201,169,110,.05));color:var(--gold);flex:none}
+.wd-ki .wh-i{width:21px;height:21px;stroke-width:1.4}
+.wd-kv{font-size:20px;font-weight:700;line-height:1.15;color:var(--text);overflow-wrap:anywhere}.wd-kl{font-size:12px;color:var(--text2);margin-top:2px}.wd-ks{font-size:10.5px;color:var(--muted);margin-top:1px}
+.wd-row{display:grid;gap:14px;margin-bottom:14px}
+.wd-row.r21{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}.wd-row.r2{grid-template-columns:repeat(2,minmax(0,1fr))}.wd-row.r3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:1000px){.wd-row.r21,.wd-row.r2,.wd-row.r3{grid-template-columns:minmax(0,1fr)}}
+.wd-c{padding:16px 18px;min-width:0;margin-bottom:0}
+.wd-row+.wh-card,.wd-c+.wh-note{margin-top:0}
+.wd-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.wd-h>span{font-weight:600;font-size:13.5px;color:var(--text);display:inline-flex;align-items:center;gap:7px}
+.wd-h>span .wh-i{color:var(--gold);width:16px;height:16px}
+.wd-h small{font-size:11px;color:var(--muted)}
+.wd-svg{width:100%;height:auto;display:block;overflow:visible}
+.wd-g{stroke:var(--border);stroke-width:1;stroke-dasharray:3 4;opacity:.8}
+.wd-ax{fill:var(--muted);font-size:10.5px;font-family:inherit}
+.wd-ln{stroke-width:2.2;stroke-linecap:round}
+.wd-k0{stroke:var(--gold)}.wd-k1{stroke:#5fb3a2}.wd-k2{stroke:#e0a458}.wd-k3{stroke:#d9695f}.wd-k4{stroke:#6f9bd6}.wd-k5{stroke:#9a86d6}
+.wd-f0{fill:var(--gold)}.wd-f1{fill:#5fb3a2}
+.wd-s0{stop-color:var(--gold)}.wd-s1{stop-color:#5fb3a2}
+.wd-dot{stroke:var(--surface);stroke-width:2}
+.wd-b0{background:var(--gold)}.wd-b1{background:#5fb3a2}.wd-b2{background:#e0a458}.wd-b3{background:#d9695f}.wd-b4{background:#6f9bd6}.wd-b5{background:#9a86d6}
+.wd-leg{display:flex;gap:18px;margin-top:8px;font-size:11.5px;color:var(--text2);flex-wrap:wrap}
+.wd-leg i,.wd-donut li i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.wd-leg b{color:var(--text);margin-left:3px}
+.wd-donut{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center}
+.wd-donut svg{width:150px;height:150px;flex:none}
+.wd-dn{fill:none;stroke-width:14;stroke-linecap:round}.wd-dn-bg{fill:none;stroke:var(--surface2);stroke-width:14}
+.wd-dc1{font-size:24px;font-weight:700;fill:var(--text)}.wd-dc2{font-size:10px;fill:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.wd-donut ul{list-style:none;margin:0;padding:0;flex:1;min-width:150px;display:flex;flex-direction:column;gap:8px}
+.wd-donut li{display:flex;align-items:center;font-size:12px;color:var(--text2);gap:0}
+.wd-donut li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wd-donut li b{color:var(--text);margin-left:8px}.wd-donut li small{color:var(--muted);width:34px;text-align:right}
+.wd-hb{display:flex;flex-direction:column;gap:11px}
+.wd-hr{display:grid;grid-template-columns:minmax(78px,32%) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:12px}
+.wd-hl{color:var(--text);display:flex;flex-direction:column;line-height:1.2;min-width:0;overflow-wrap:anywhere}.wd-hl small{font-size:10px;color:var(--muted)}
+.wd-ht{height:8px;border-radius:99px;background:var(--surface2);overflow:hidden}
+.wd-ht i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),rgba(201,169,110,.55))}.wd-ht i.b1{background:linear-gradient(90deg,#5fb3a2,rgba(95,179,162,.5))}
+.wd-hr b{color:var(--text);min-width:28px;text-align:right}
+.wd-ring{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center}.wd-ring svg{width:130px;height:130px;flex:none}
+.wd-ring b{display:block;font-size:14px;color:var(--text)}.wd-ring span{display:block;font-size:11.5px;color:var(--text2);margin-top:3px;max-width:170px;line-height:1.4}
+.wd-att{display:flex;flex-direction:column;gap:12px}
+.wd-ar{display:grid;grid-template-columns:minmax(0,1fr) 72px auto;gap:10px;align-items:center;font-size:12px}
+.wd-ar b{display:block;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wd-ar small{color:var(--muted);font-size:10px}
+.wd-bar{height:6px;border-radius:99px;background:var(--surface2);overflow:hidden}.wd-bar i{display:block;height:100%;background:#e0a458;border-radius:99px}.wd-bar i.red{background:#d9695f}
+.wd-ar em{font-style:normal;font-weight:700;color:var(--amber);min-width:44px;text-align:right}.wd-ar em.red{color:#d9695f}.wd-ar em small{font-weight:400}
+.wd-nd{display:flex;flex-direction:column;align-items:center;gap:8px;padding:28px 10px;color:var(--muted);font-size:12px;text-align:center}.wd-nd .wh-i{width:26px;height:26px;stroke-width:1.2;opacity:.7}
+.wd-c .wh-t{min-width:0}
+</style>
+<script id="wh-js3">
+/* ═══════════ GUDANG v3 — tiap sistem jadi menu sendiri (dropdown sidebar) + Dashboard Gudang bergrafik ═══════════ */
+const WH_TTL = {
+  dash: ['Dashboard Gudang', 'Ringkasan stok, pergerakan barang, dan penjualan'], katalog: ['Katalog Sprei', 'Stok per jenis sprei dan ukuran'],
+  monitor: ['Monitoring', 'Pengawasan aktivitas gudang untuk Moderator'], stok: ['Stok Barang', 'Stok per gudang, masuk, keluar, dan pindah'],
+  mutasi: ['Mutasi Stok', 'Riwayat semua pergerakan stok'], bundling: ['Bundling', 'Paket sprei: resep tetap dan custom'],
+  invoice: ['Invoice', 'Penjualan yang otomatis mengurangi stok'], konsinyasi: ['Konsinyasi', 'Barang titipan mitra, tempo, dan beban perusahaan'],
+  gudang: ['Gudang & Akses', 'Daftar gudang dan staf yang memegangnya'], import: ['Import / Export', 'Data Excel masuk dan keluar']
+};
+const _whShell1 = whShell;
+whShell = function () {
+  _whShell1();
+  const t = WH_TTL[WH.tab] || WH_TTL.dash, pt = document.querySelector('#pg-gudang .pt'), sub = document.getElementById('wh-sub');
+  if (pt) pt.textContent = t[0]; if (sub) sub.textContent = t[1];
+};
+const _whTD1 = whTabData;
+whTabData = async function () { await _whTD1(); if (WH.tab === 'dash' && WH.loaded) { try { WH.moves = await whCall('wh_moves_list', { p_limit: 1000 }); } catch (e) { } } };
+
+/* ───────── Pembantu grafik SVG ───────── */
+let _whGid = 0;
+const whTicks = max => { if (!(max > 0)) return [0, 1, 2, 3, 4]; let st = Math.ceil(max / 4); if (st > 10) { const p = Math.pow(10, Math.floor(Math.log10(st))), f = st / p; st = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; } return [0, 1, 2, 3, 4].map(i => i * st); };
+const whK = n => n >= 1e6 ? (n / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' jt' : n >= 1e3 ? (n / 1e3).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' rb' : String(Math.round(n * 10) / 10);
+const whDays = n => { const a = []; for (let i = n - 1; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); a.push(d.toLocaleDateString('en-CA')); } return a; };
+const whLD = s => { try { return new Date(s).toLocaleDateString('en-CA'); } catch (e) { return ''; } };
+const whNoData = m => `<div class="wd-nd">${whIc('layers')}<span>${m || 'Belum ada data'}</span></div>`;
+function whCurve(p) { let d = `M${p[0][0].toFixed(1)},${p[0][1].toFixed(1)}`; for (let i = 0; i < p.length - 1; i++) { const x0 = p[i][0], y0 = p[i][1], x1 = p[i + 1][0], y1 = p[i + 1][1], cx = (x0 + x1) / 2; d += ` C${cx.toFixed(1)},${y0.toFixed(1)} ${cx.toFixed(1)},${y1.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)}`; } return d; }
+function whAxes(W, H, L, R, T, B, tk, top, fmt) {
+  const y = v => T + (H - T - B) * (1 - v / top);
+  return tk.map(t => `<line class="wd-g" x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}"/><text class="wd-ax" x="${L - 8}" y="${y(t) + 3}" text-anchor="end">${fmt(t)}</text>`).join('');
+}
+function whLineChart(labels, series) {
+  const W = 560, H = 230, L = 40, R = 16, T = 14, B = 28, all = series.flatMap(s => s.vals), max = Math.max(...all, 0);
+  if (!max) return whNoData('Belum ada pergerakan barang di 14 hari terakhir');
+  const tk = whTicks(max), top = tk[tk.length - 1], x = i => L + (W - L - R) * (labels.length < 2 ? .5 : i / (labels.length - 1)), y = v => T + (H - T - B) * (1 - v / top), id = 'g' + (++_whGid);
+  let s = `<svg class="wd-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Tren barang masuk dan keluar"><defs>${series.map((q, k) => `<linearGradient id="${id}${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="wd-s${k}" stop-opacity=".28"/><stop offset="1" class="wd-s${k}" stop-opacity="0"/></linearGradient>`).join('')}</defs>`;
+  s += whAxes(W, H, L, R, T, B, tk, top, whK);
+  const st = Math.ceil(labels.length / 7);
+  labels.forEach((d, i) => { if (i % st === 0 || i === labels.length - 1) s += `<text class="wd-ax" x="${x(i)}" y="${H - 8}" text-anchor="middle">${d.slice(8)}/${d.slice(5, 7)}</text>`; });
+  series.forEach((q, k) => {
+    const p = q.vals.map((v, i) => [x(i), y(v)]), d = whCurve(p);
+    s += `<path d="${d} L${p[p.length - 1][0]},${H - B} L${p[0][0]},${H - B}Z" fill="url(#${id}${k})"/><path d="${d}" class="wd-ln wd-k${k}" fill="none"/>`;
+    const li = p.length - 1; s += `<circle cx="${p[li][0]}" cy="${p[li][1]}" r="4" class="wd-dot wd-f${k}"/><circle cx="${p[li][0]}" cy="${p[li][1]}" r="8" class="wd-f${k}" opacity=".16"/>`;
+  });
+  return s + '</svg><div class="wd-leg">' + series.map((q, k) => `<span><i class="wd-b${k}"></i>${q.name} <b>${whNum(q.vals.reduce((a, b) => a + b, 0))}</b></span>`).join('') + '</div>';
+}
+function whBarChart(labels, vals, fmt) {
+  const W = 560, H = 220, L = 46, R = 12, T = 14, B = 28, max = Math.max(...vals, 0); if (!max) return whNoData('Belum ada invoice terbit di 14 hari terakhir');
+  const tk = whTicks(max), top = tk[tk.length - 1], n = vals.length, slot = (W - L - R) / n, bw = Math.min(26, slot * .56), y = v => T + (H - T - B) * (1 - v / top), id = 'g' + (++_whGid);
+  let s = `<svg class="wd-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Omzet invoice per hari"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="wd-s0"/><stop offset="1" class="wd-s0" stop-opacity=".35"/></linearGradient></defs>` + whAxes(W, H, L, R, T, B, tk, top, fmt);
+  vals.forEach((v, i) => {
+    const cx = L + slot * i + slot / 2, h = Math.max(v ? 3 : 0, (H - T - B) * v / top);
+    if (v) s += `<rect x="${cx - bw / 2}" y="${H - B - h}" width="${bw}" height="${h}" rx="4" fill="url(#${id})"><title>${labels[i]}: ${fmt(v)}</title></rect>`;
+    if (i % 2 === 0 || i === n - 1) s += `<text class="wd-ax" x="${cx}" y="${H - 8}" text-anchor="middle">${labels[i].slice(8)}/${labels[i].slice(5, 7)}</text>`;
+  });
+  return s + '</svg>';
+}
+function whDonut(sl, big, small) {
+  const R = 62, C = 2 * Math.PI * R, tot = sl.reduce((a, s) => a + s.v, 0); if (!tot) return whNoData('Belum ada stok');
+  let off = 0; const gap = sl.filter(s => s.v > 0).length > 1 ? 4 : 0;
+  const seg = sl.map((s, k) => { if (!s.v) return ''; const len = s.v / tot * C, d = `<circle class="wd-dn wd-k${k % 6}" cx="80" cy="80" r="${R}" stroke-dasharray="${Math.max(len - gap, .5)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 80 80)"><title>${s.l}: ${whNum(s.v)}</title></circle>`; off += len; return d; }).join('');
+  return `<div class="wd-donut"><svg viewBox="0 0 160 160" role="img" aria-label="Komposisi stok per gudang"><circle class="wd-dn-bg" cx="80" cy="80" r="${R}"/>${seg}<text class="wd-dc1" x="80" y="82" text-anchor="middle">${big}</text><text class="wd-dc2" x="80" y="98" text-anchor="middle">${small}</text></svg><ul>${sl.map((s, k) => `<li><i class="wd-b${k % 6}"></i><span>${whEsc(s.l)}</span><b>${whNum(s.v)}</b><small>${Math.round(s.v / tot * 100)}%</small></li>`).join('')}</ul></div>`;
+}
+function whHBars(rows, fmt) {
+  if (!rows.length) return whNoData('Belum ada data');
+  const max = Math.max(1, ...rows.map(r => r.v)); fmt = fmt || whNum;
+  return `<div class="wd-hb">${rows.map(r => `<div class="wd-hr"><span class="wd-hl">${whEsc(r.l)}${r.s ? `<small>${whEsc(r.s)}</small>` : ''}</span><span class="wd-ht"><i class="${r.cls || ''}" style="width:${Math.max(2, r.v / max * 100)}%"></i></span><b>${fmt(r.v)}</b></div>`).join('')}</div>`;
+}
+function whRing(pct, label, sub, cls) {
+  const R = 54, C = 2 * Math.PI * R;
+  return `<div class="wd-ring"><svg viewBox="0 0 140 140" role="img" aria-label="${label}"><circle class="wd-dn-bg" cx="70" cy="70" r="${R}"/><circle class="wd-dn ${cls || 'wd-k1'}" cx="70" cy="70" r="${R}" stroke-dasharray="${Math.max(pct / 100 * C - 2, 0)} ${C}" transform="rotate(-90 70 70)"/><text class="wd-dc1" x="70" y="74" text-anchor="middle">${Math.round(pct)}%</text></svg><div><b>${label}</b><span>${sub}</span></div></div>`;
+}
+
+/* ───────── DASHBOARD GUDANG ───────── */
+function whDashPro() {
+  const boss = whBoss(), viewer = WH.role === 'viewer', money = boss || viewer;
+  const items = WH.items, ym = new Date().toLocaleDateString('en-CA').slice(0, 7), today = new Date().toLocaleDateString('en-CA');
+  let units = 0, val = 0; const low = [], zero = [], okN = []; const bySize = {}, byCat = {}, byWh = {};
+  items.forEach(i => {
+    const t = whTotal(i.id); if (!i.is_bundle) units += t; val += t * (Number(i.cost) || 0);
+    if (i.min_stock > 0) { if (t <= 0) zero.push({ i, t }); else if (t <= i.min_stock) low.push({ i, t }); else okN.push(i); }
+    if (!i.is_bundle && t > 0) { const k = (i.w && i.l) ? `${i.w}×${i.l}` : null; if (k && !i.is_custom) { const o = bySize[k] = bySize[k] || { v: 0, w: i.w, l: i.l }; o.v += t; } byCat[i.category || 'lainnya'] = (byCat[i.category || 'lainnya'] || 0) + t; }
+    WH.whs.forEach(w => { const q = whQty(i.id, w.id); if (q > 0) byWh[w.id] = (byWh[w.id] || 0) + q; });
+  });
+  const need = low.length + zero.length + okN.length, health = need ? okN.length / need * 100 : 100;
+  const unver = WH.moves.filter(m => !m.verified && !m.voided && ['masuk', 'keluar', 'transfer_in', 'transfer_out'].includes(m.type)).length;
+  const invOk = WH.inv.filter(v => v.status !== 'draft' && v.status !== 'batal'), invM = invOk.filter(v => String(v.date).slice(0, 7) === ym), omset = invM.reduce((a, v) => a + Number(v.total || 0), 0), draft = WH.inv.filter(v => v.status === 'draft').length;
+  const conVal = (WH.con || []).reduce((s, c) => s + c.lines.reduce((a, l) => a + (l.out - l.sold - l.ret - l.beban) * l.cost, 0), 0);
+  const due = (WH.con || []).filter(c => c.status === 'berjalan' && c.due && c.due <= today).length;
+  const days = whDays(14), IN = ['masuk', 'import'], OUT = ['keluar', 'invoice_out'];
+  const mi = days.map(() => 0), mo = days.map(() => 0);
+  WH.moves.forEach(m => { if (m.voided) return; const k = days.indexOf(whLD(m.at)); if (k < 0) return; const q = Math.abs(Number(m.qty)); if (IN.includes(m.type)) mi[k] += q; else if (OUT.includes(m.type)) mo[k] += q; });
+  const om = days.map(() => 0); invOk.forEach(v => { const k = days.indexOf(String(v.date).slice(0, 10)); if (k >= 0) om[k] += Number(v.total || 0); });
+  const kpi = (ic, lbl, v, sub, cls) => `<div class="wd-kpi ${cls || ''}"><span class="wd-ki">${whIc(ic)}</span><div><div class="wd-kv">${v}</div><div class="wd-kl">${lbl}</div><div class="wd-ks">${sub}</div></div></div>`;
+  let h = '<div class="wd-kpis">';
+  h += kpi('box', 'Total unit stok', whNum(units), `${items.filter(i => !i.is_bundle).length} SKU · ${WH.whs.length} gudang`);
+  if (money) h += kpi('coin', 'Nilai stok (HPP)', whRp(val), 'estimasi dari HPP barang');
+  h += kpi('alert', 'Perlu restok', low.length + zero.length, zero.length ? `${zero.length} sudah habis` : 'di bawah batas minimum', low.length + zero.length ? 'warn' : '');
+  h += kpi('receipt', 'Omzet bulan ini', whRp(omset), `${invM.length} invoice · ${draft} draft`);
+  if (boss) h += kpi('check', 'Belum diverifikasi', unver, 'input stok manual staf', unver ? 'warn' : '');
+  if (money) h += kpi('link', 'Stok konsinyasi', whRp(conVal), due ? `${due} sudah jatuh tempo` : 'nilai HPP sisa', due ? 'warn' : '');
+  h += '</div>' + whFlowStrip();
+  h += `<div class="wd-row r21"><div class="wh-card wd-c"><div class="wd-h"><span>${whIc('trend')}Pergerakan barang · 14 hari</span><small>masuk dan keluar (pcs)</small></div>${whLineChart(days, [{ name: 'Masuk', vals: mi }, { name: 'Keluar', vals: mo }])}</div>`;
+  h += `<div class="wh-card wd-c"><div class="wd-h"><span>${whIc('wh')}Stok per gudang</span><small>total unit</small></div>${whDonut(WH.whs.map(w => ({ l: w.name, v: byWh[w.id] || 0 })), whNum(Object.values(byWh).reduce((a, b) => a + b, 0)), 'unit')}</div></div>`;
+  const sz = Object.values(bySize).sort((a, b) => a.w - b.w || a.l - b.l).map(o => ({ l: `${o.w}×${o.l}`, s: o.l === 200 ? (WH_SZ[o.w] || '') : '', v: o.v }));
+  const ct = Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ l: k, v, cls: 'b1' }));
+  h += `<div class="wd-row r3"><div class="wh-card wd-c"><div class="wd-h"><span>${whIc('ruler')}Stok per ukuran</span><small>ukuran standar</small></div>${whHBars(sz)}</div>`;
+  h += `<div class="wh-card wd-c"><div class="wd-h"><span>${whIc('layers')}Stok per kategori</span><small>unit</small></div>${whHBars(ct)}</div>`;
+  h += `<div class="wh-card wd-c"><div class="wd-h"><span>${whIc('check')}Kesehatan stok</span><small>barang dengan batas minimum</small></div>${need ? whRing(health, 'Stok aman', `${okN.length} aman · ${low.length} menipis · ${zero.length} habis`, health < 60 ? 'wd-k3' : health < 85 ? 'wd-k2' : 'wd-k1') : whNoData('Isi batas stok minimum di tiap barang')}</div></div>`;
+  h += `<div class="wd-row r2"><div class="wh-card wd-c"><div class="wd-h"><span>${whIc('receipt')}Omzet invoice · 14 hari</span><small>invoice terbit</small></div>${whBarChart(days, om, whK)}</div>`;
+  const att = zero.concat(low).slice(0, 7);
+  h += `<div class="wh-card wd-c"><div class="wd-h"><span>${whIc('alert')}Perlu restok</span><small>${att.length ? 'paling mendesak' : ''}</small></div>`;
+  h += att.length ? `<div class="wd-att">${att.map(x => { const p = Math.min(100, x.t / x.i.min_stock * 100); return `<div class="wd-ar"><div><b>${whEsc(x.i.name)}</b><small>${whEsc(x.i.sku)}</small></div><span class="wd-bar"><i class="${x.t <= 0 ? 'red' : ''}" style="width:${Math.max(3, p)}%"></i></span><em class="${x.t <= 0 ? 'red' : ''}">${whNum(x.t)}<small>/${whNum(x.i.min_stock)}</small></em></div>`; }).join('')}</div>` : whNoData('Semua stok di atas batas minimum');
+  h += '</div></div>';
+  h += `<div class="wh-card wd-c"><div class="wd-h"><span>${whIc('list')}Aktivitas terbaru</span><button class="btn-sm btn-cancel" onclick="whTab('mutasi')">Lihat semua</button></div>`;
+  h += WH.moves.length ? `<table class="wh-t"><tbody>${WH.moves.slice(0, 7).map(m => `<tr><td><b>${whEsc(m.name)}</b><div class="s">${whEsc(m.user)} · ${whDate(m.at)} · ${whEsc(m.wh)}</div></td><td class="r">${whMoveBadge(m)}</td></tr>`).join('')}</tbody></table>` : whNoData('Belum ada aktivitas');
+  h += '</div>';
+  if (boss && unver) h += `<div class="wh-note">${whIc('check')} Ada <b>${unver}</b> input stok manual yang belum diverifikasi. <button class="btn-sm btn-gold" onclick="whTab('mutasi')">Buka Mutasi Stok</button></div>`;
+  return h;
+}
+whDash = function () { return whDashPro(); };
 
 </script>
 <script id="wa-app-js">
