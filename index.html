@@ -6020,7 +6020,7 @@ html.wa-only .nav-sec-lbl:not(#ns-wa){display:none!important}
       </div>
       <!-- ══ GUDANG (PPIC & Staf Gudang) ══ -->
       <div class="nav-sec-lbl" id="ns-wh" style="display:none" data-grp="1"><span class="sec-name">Gudang</span></div>
-      <button class="nav-item" onclick="navTo('gudang',this);whTab('dash')" id="n-wh-dash" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="5" height="6" rx="1.2"/><rect x="9" y="2" width="5" height="3.5" rx="1.2"/><rect x="9" y="7.5" width="5" height="6.5" rx="1.2"/><rect x="2" y="10" width="5" height="4" rx="1.2"/></svg></span><span>Gudang</span></button>
+      <button class="nav-item" onclick="navTo('gudang',this);whTab('dash')" id="n-wh-dash" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 4l9 6.5V20H3z"/><path d="M8 20v-6h8v6M8 17h8"/></svg></span><span>Gudang</span></button>
       <button class="nav-item" onclick="navTo('gudang',this);whTab('monitor')" id="n-wh-monitor" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 8s2.3-4.5 6.5-4.5S14.5 8 14.5 8 12.2 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="1.9"/></svg></span><span>Monitoring</span></button>
       <button class="nav-item" onclick="navTo('gudang',this);whTab('stok')" id="n-wh-stok" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5 8 2.5l6 3v5l-6 3-6-3v-5z"/><path d="M2 5.5l6 3 6-3M8 8.5V13.5"/></svg></span><span>Stok</span></button>
       <button class="nav-item" onclick="navTo('gudang',this);whTab('mutasi')" id="n-wh-mutasi" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h9M9.5 2.5 12 5l-2.5 2.5M13 11H4M6.5 8.5 4 11l2.5 2.5"/></svg></span><span>Mutasi Stok</span></button>
@@ -35303,6 +35303,277 @@ async function whImpGo() {
     WH.imp = null; await whLoad();
   } catch (e) { toast('Gagal import: ' + whErr(e)); } finally { whBusy(btn, false); }
 }
+
+</script>
+<style id="wh-css2">
+.wh-i{width:1.15em;height:1.15em;vertical-align:-.22em;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wh-ico{display:inline-flex;align-items:center;margin-right:.2em}
+.wh-ico .wh-i{width:1.2em;height:1.2em}
+.wh-tab .wh-i{width:15px;height:15px;margin-right:6px;vertical-align:-3px}
+.wh-kpi .k-ico{font-size:0;color:var(--gold)}
+.wh-kpi .k-ico .wh-ico{margin:0}
+.wh-kpi .k-ico .wh-i{width:22px;height:22px;stroke-width:1.4}
+.wh-card-h .wh-i,.wh-note .wh-i{color:var(--gold)}
+.wh-empty.big{display:flex;flex-direction:column;align-items:center;gap:8px;padding:44px 16px}
+.wh-empty.big b{font-size:15px;color:var(--text)}
+.wh-i.xl{width:44px;height:44px;stroke-width:1.1;color:var(--gold)}
+.wh-flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px;margin-bottom:18px}
+.wh-fs{position:relative;display:flex;align-items:center;gap:10px;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;cursor:pointer;color:var(--text);font:inherit;transition:.15s}
+.wh-fs:hover{border-color:var(--gold)}
+.wh-fs .wh-i{width:26px;height:26px;stroke-width:1.3;color:var(--gold)}
+.wh-fs .fs-n{position:absolute;top:6px;right:9px;font-size:10px;font-weight:700;color:var(--muted)}
+.wh-fs .fs-t{display:flex;flex-direction:column;min-width:0}
+.wh-fs b{font-size:18px;line-height:1.1}.wh-fs i{font-style:normal;font-size:11.5px;color:var(--text2);margin-top:2px}.wh-fs small{font-size:10.5px;color:var(--muted)}
+.wh-mx th small{display:block;font-weight:500;font-size:10px;color:var(--muted);text-transform:none;letter-spacing:0}
+.wh-mx .mx-cat td{background:var(--surface2);font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);padding:6px 12px}
+.wh-mx .mx-n{min-width:170px}
+.wh-mx .mx-na{color:var(--muted)}
+.wh-mx .mx-tot td{font-weight:700;border-top:2px solid var(--border)}
+.mx-c{min-width:44px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:8px;padding:5px 9px;font:600 12.5px inherit;cursor:pointer}
+.mx-c:hover{border-color:var(--gold)}
+.mx-c.q0{background:rgba(192,57,43,.12);border-color:rgba(192,57,43,.5);color:#c0392b}
+.mx-c.ql{background:rgba(232,184,110,.16);border-color:rgba(232,184,110,.6);color:var(--amber)}
+.mx-c.cu{font-weight:500;font-size:11.5px}
+.wh-legend{display:flex;gap:14px;margin-top:10px;font-size:11.5px;color:var(--text2)}
+.wh-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid var(--border)}
+.wh-legend .q0{background:rgba(192,57,43,.3)}.wh-legend .ql{background:rgba(232,184,110,.45)}.wh-legend .ok{background:var(--surface)}
+.fi.mini{width:100px;padding:5px 8px}
+</style>
+<script id="wh-js2">
+/* ═══════════ GUDANG v2 — ikon vektor, Katalog Sprei, Ukuran Custom, Bundling Custom, alur penjualan ═══════════ */
+/* ───────── Ikon SVG (garis tipis, sudut membulat) ───────── */
+const WHI = {
+  box: '<path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/>',
+  wh: '<path d="M3 10.5 12 4l9 6.5V20H3z"/><path d="M8 20v-6h8v6M8 17h8"/>',
+  coin: '<circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.5-.9-1.5-1.4-2.8-1.4-1.6 0-2.6.8-2.6 1.9 0 2.7 5.4 1.2 5.4 4 0 1.1-1.1 1.9-2.8 1.9-1.3 0-2.4-.5-2.9-1.5M12 6.5v1.3M12 16.2v1.3"/>',
+  alert: '<path d="M12 4 21 19.5H3z"/><path d="M12 10v4.2M12 16.8v.2"/>',
+  check: '<circle cx="12" cy="12" r="8.5"/><path d="m8.2 12.3 2.6 2.6 5-5.4"/>',
+  receipt: '<path d="M6 3.5h12V21l-2.5-1.6L13 21l-2-1.6L8.5 21 6 19.4z"/><path d="M9 8h6M9 11.5h6M9 15h3"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 10 18.7l1-1"/>',
+  trend: '<path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/>',
+  circ: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.8v5M12 16v.2"/>',
+  users: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3 20c.4-3.4 3-5.5 6-5.5s5.6 2.1 6 5.5"/><path d="M16 5.6a3 3 0 0 1 0 5.8M18 14.8c1.7.6 2.8 2.2 3 4.7"/>',
+  heart: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z"/>',
+  gift: '<rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5 12.5V20h14v-7.5M12 8.5V20"/><path d="M12 8.5C10 8.5 7.5 8 7.5 6 7.5 4.5 9 4 10 4.6c1.2.7 2 2.4 2 3.9zM12 8.5c2 0 4.5-.5 4.5-2.5 0-1.5-1.5-2-2.5-1.4-1.2.7-2 2.4-2 3.9z"/>',
+  ruler: '<path d="M3.5 15.5 15.5 3.5l5 5-12 12z"/><path d="m7.5 12 2.2 2.2M10.5 9l2.2 2.2M13.5 6l1.6 1.6"/>',
+  clip: '<rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 4.5V3.5h6v1M9 11h6M9 15h4"/>',
+  swap: '<path d="M4 8h14l-3-3M20 16H6l3 3"/>',
+  down: '<path d="M12 4v12m0 0-4.5-4.5M12 16l4.5-4.5M5 20h14"/>',
+  up: '<path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 20h14"/>',
+  printer: '<path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/>',
+  pencil: '<path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z"/><path d="m14.5 6.5 3 3"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  layers: '<path d="m12 3.5 9 4.5-9 4.5L3 8z"/><path d="m3 12.5 9 4.5 9-4.5M3 16.8l9 4.5 9-4.5"/>',
+  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  list: '<path d="M8.5 6.5H20M8.5 12H20M8.5 17.5H20"/><circle cx="4.7" cy="6.5" r=".9"/><circle cx="4.7" cy="12" r=".9"/><circle cx="4.7" cy="17.5" r=".9"/>',
+  io: '<path d="M8 4v14m0 0-3-3m3 3 3-3M16 20V6m0 0-3 3m3-3 3 3"/>',
+  truck: '<path d="M3 6.5h11v9H3zM14 9.5h4l3 3v3h-7"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  scissors: '<circle cx="6.5" cy="6.5" r="2.5"/><circle cx="6.5" cy="17.5" r="2.5"/><path d="M8.5 8 20 18M8.5 16 20 6"/>'
+};
+const whIc = (n, c) => `<svg class="wh-i ${c || ''}" viewBox="0 0 24 24" aria-hidden="true">${WHI[n] || ''}</svg>`;
+const WH_EMO = { '📦': 'box', '💰': 'coin', '⚠': 'alert', '✅': 'check', '✓': 'check', '🧾': 'receipt', '🤝': 'link', '📉': 'trend', '🚨': 'circ', '👍': 'check', '👥': 'users', '💛': 'heart', '🎁': 'gift', '📐': 'ruler', '📋': 'clip', '⇄': 'swap', '⬇': 'down', '⬆': 'up', '🖨': 'printer', '✎': 'pencil', '✕': 'x' };
+const WH_EMO_RE = /(?:📦|💰|⚠|✅|✓|🧾|🤝|📉|🚨|👍|👥|💛|🎁|📐|📋|⇄|⬇|⬆|🖨|✎|✕)️?/g;
+function whIconize(root) {
+  if (!root) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => (WH_EMO_RE.lastIndex = 0, WH_EMO_RE.test(n.nodeValue) && !/^(OPTION|TEXTAREA|SCRIPT|STYLE|TITLE)$/.test(n.parentNode.nodeName)) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
+  const list = []; while (w.nextNode()) list.push(w.currentNode);
+  list.forEach(n => {
+    const frag = document.createDocumentFragment(); let last = 0; const s = n.nodeValue; WH_EMO_RE.lastIndex = 0; let m;
+    while ((m = WH_EMO_RE.exec(s))) {
+      if (m.index > last) frag.appendChild(document.createTextNode(s.slice(last, m.index)));
+      const sp = document.createElement('span'); sp.className = 'wh-ico'; sp.innerHTML = whIc(WH_EMO[m[0].replace('️', '')] || 'check'); frag.appendChild(sp); last = m.index + m[0].length;
+    }
+    if (last < s.length) frag.appendChild(document.createTextNode(s.slice(last)));
+    n.parentNode.replaceChild(frag, n);
+  });
+}
+(function () {
+  let pend = false, obs;
+  const run = () => {
+    pend = false; obs.disconnect();
+    try {
+      whIconize(document.getElementById('wh-root'));
+      const mb = document.getElementById('m-body');
+      if (mb && mb.querySelector('[class^="wh-"],[class*=" wh-"]')) { whIconize(mb); whIconize(document.getElementById('m-title')); whIconize(document.getElementById('m-foot')); }
+    } catch (e) { }
+    attach();
+  };
+  const attach = () => { ['wh-root', 'modal-ov'].forEach(id => { const el = document.getElementById(id); if (el) obs.observe(el, { childList: true, subtree: true, characterData: true }); }); };
+  obs = new MutationObserver(() => { if (!pend) { pend = true; requestAnimationFrame(run); } });
+  attach(); setTimeout(attach, 1500);
+})();
+
+/* ───────── Tab baru + ikon tab ───────── */
+if (!WH_TABS.some(t => t[0] === 'katalog')) WH_TABS.splice(1, 0, ['katalog', 'Katalog Sprei', 'all']);
+const WH_TAB_IC = { dash: 'grid', katalog: 'layers', monitor: 'eye', stok: 'box', mutasi: 'list', bundling: 'gift', invoice: 'receipt', konsinyasi: 'link', gudang: 'wh', import: 'io' };
+const _whShell0 = whShell;
+whShell = function () {
+  _whShell0();
+  document.querySelectorAll('#wh-tabs .wh-tab').forEach(b => { if (b.querySelector('.wh-i')) return; const m = /whTab\('(\w+)'\)/.exec(b.getAttribute('onclick') || ''); if (m && WH_TAB_IC[m[1]]) b.insertAdjacentHTML('afterbegin', whIc(WH_TAB_IC[m[1]])); });
+};
+whRender = function () {
+  const body = document.getElementById('wh-body'); if (!body || !WH.loaded) return;
+  const dl = document.getElementById('wh-dl');
+  if (dl) dl.innerHTML = WH.items.map(i => `<option value="${whEsc(i.sku + ' · ' + i.name)}"></option>`).join('');
+  whShell();
+  const fn = { dash: whDash, katalog: whKatalog, monitor: whMonitor, stok: whStok, mutasi: whMutasi, bundling: whBundling, invoice: whInvoice, konsinyasi: whKonsinyasi, gudang: whGudang, import: whImport }[WH.tab] || whDash;
+  body.innerHTML = fn();
+};
+
+/* ───────── Alur penjualan sprei (strip di Ringkasan) ───────── */
+function whFlowStrip() {
+  const boss = whBoss() || WH.role === 'viewer';
+  const today = new Date().toISOString().slice(0, 10), ym = today.slice(0, 7);
+  const inToday = WH.moves.filter(m => m.type === 'masuk' && !m.voided && String(m.at).slice(0, 10) === today).reduce((a, m) => a + Number(m.qty), 0);
+  let ready = 0, bun = 0; WH.items.forEach(i => { const t = whTotal(i.id); if (i.is_bundle) bun += t; else ready += t; });
+  const invM = WH.inv.filter(v => v.status !== 'draft' && v.status !== 'batal' && String(v.date).slice(0, 7) === ym).length;
+  const draft = WH.inv.filter(v => v.status === 'draft').length;
+  const steps = [
+    ['box', 'Stok masuk', whNum(inToday), 'pcs hari ini', 'stok'],
+    ['layers', 'Siap jual', whNum(ready), 'pcs sprei & aksesori', 'katalog'],
+    ['gift', 'Bundling', whNum(bun), 'paket tersedia', 'bundling'],
+    ['receipt', 'Invoice', String(invM), `terbit bulan ini · ${draft} draft`, 'invoice']
+  ];
+  if (boss) { const open = (WH.con || []).filter(c => c.status === 'berjalan').length; steps.push(['link', 'Konsinyasi', String(open), 'sedang berjalan', 'konsinyasi']); }
+  return `<div class="wh-flow">${steps.map((s, k) => `<button class="wh-fs" onclick="whTab('${s[4]}')"><span class="fs-n">${k + 1}</span>${whIc(s[0])}<span class="fs-t"><b>${s[2]}</b><i>${s[1]}</i><small>${s[3]}</small></span></button>`).join('')}</div>`;
+}
+const _whDash0 = whDash;
+whDash = function () { return whFlowStrip() + _whDash0(); };
+
+/* ───────── KATALOG SPREI: jenis × ukuran ───────── */
+const WH_SZ = { 90: 'Single', 100: 'Single+', 120: 'Super Single', 160: 'Queen', 180: 'King', 200: 'Super King' };
+const WH_STD = [[90, 200], [100, 200], [120, 200], [160, 200], [180, 200], [200, 200]];
+const whBase = i => String(i.name || '').replace(/\s+(custom\s+)?\d+\s*[x×]\s*\d+(\s*[x×]\s*\d+)?\s*$/i, '').trim();
+const whSzKey = i => (i.w && i.l) ? `${i.w}×${i.l}` : '';
+function whKatalog() {
+  const boss = whBoss(), items = WH.items.filter(i => !i.is_bundle);
+  const qty = i => WH.f.kw ? whQty(i.id, WH.f.kw) : whTotal(i.id);
+  let h = `<div class="wh-bar"><select class="fi" onchange="WH.f.kw=this.value;whRender()"><option value="">Semua gudang</option>${WH.whs.map(w => `<option value="${w.id}" ${WH.f.kw === w.id ? 'selected' : ''}>${whEsc(w.name)}</option>`).join('')}</select><span class="wh-hint">Baris = jenis sprei, kolom = ukuran. Klik angka untuk kartu stok.</span><span class="grow"></span>`;
+  if (boss) h += `<button class="btn-sm btn-gold" onclick="whCatForm()">＋ Jenis Sprei</button><button class="btn-sm btn-cancel" onclick="whCustomForm()">${whIc('ruler')} Ukuran Custom</button><button class="btn-sm btn-cancel" onclick="whBundleCustom()">${whIc('scissors')} Bundling Custom</button>`;
+  h += '</div>';
+  if (!items.length) return h + `<div class="wh-empty big">${whIc('layers', 'xl')}<b>Katalog masih kosong</b><span>${boss ? 'Mulai dengan satu jenis sprei. Semua ukuran standarnya dibuat sekaligus.' : 'Minta PPIC membuat katalog jenis sprei.'}</span>${boss ? '<button class="btn-sm btn-gold" onclick="whCatForm()">＋ Buat Jenis Sprei Pertama</button>' : ''}</div>`;
+  const std = items.filter(i => !i.is_custom && i.w && i.l);
+  const cols = [...new Map(std.map(i => [whSzKey(i), { k: whSzKey(i), w: i.w, l: i.l }])).values()].sort((a, b) => a.w - b.w || a.l - b.l);
+  const groups = {};
+  items.forEach(i => { const b = whBase(i), k = (i.category || 'lainnya') + '|' + b; (groups[k] = groups[k] || { cat: i.category || 'lainnya', base: b, mat: i.material, col: i.color, items: [] }).items.push(i); });
+  const hasPlain = items.some(i => !i.is_custom && !(i.w && i.l)), hasCust = items.some(i => i.is_custom);
+  const span = cols.length + 1 + (hasPlain ? 1 : 0) + (hasCust ? 1 : 0);
+  const tot = new Array(cols.length).fill(0); let totPlain = 0, totCust = 0;
+  h += `<div class="wh-card flush"><div class="wh-scroll"><table class="wh-t wh-mx"><thead><tr><th>Jenis</th>${cols.map(c => `<th class="r">${c.w}×${c.l}${WH_SZ[c.w] && c.l === 200 ? `<small>${WH_SZ[c.w]}</small>` : ''}</th>`).join('')}${hasPlain ? '<th class="r">Tanpa ukuran</th>' : ''}${hasCust ? '<th class="r">Custom</th>' : ''}</tr></thead><tbody>`;
+  let lastCat = '';
+  Object.values(groups).sort((a, b) => a.cat.localeCompare(b.cat) || a.base.localeCompare(b.base)).forEach(g => {
+    if (g.cat !== lastCat) { h += `<tr class="mx-cat"><td colspan="${span}">${whEsc(g.cat)}</td></tr>`; lastCat = g.cat; }
+    h += `<tr><td class="mx-n"><b>${whEsc(g.base)}</b><div class="s">${whEsc([g.mat, g.col].filter(Boolean).join(' · ') || '—')}</div></td>`;
+    cols.forEach((c, ci) => {
+      const it = g.items.find(i => !i.is_custom && whSzKey(i) === c.k);
+      if (!it) { h += '<td class="r mx-na">·</td>'; return; }
+      const q = qty(it); tot[ci] += q; const cls = q <= 0 ? 'q0' : (it.min_stock > 0 && q <= it.min_stock ? 'ql' : '');
+      h += `<td class="r"><button class="mx-c ${cls}" title="${whEsc(it.sku)}" onclick="whCard('${it.id}')">${whNum(q)}</button></td>`;
+    });
+    if (hasPlain) { const p = g.items.filter(i => !i.is_custom && !(i.w && i.l)); const q = p.reduce((a, i) => a + qty(i), 0); totPlain += q; h += p.length ? `<td class="r"><button class="mx-c ${q <= 0 ? 'q0' : ''}" onclick="whCard('${p[0].id}')">${whNum(q)}</button></td>` : '<td class="r mx-na">·</td>'; }
+    if (hasCust) { const cu = g.items.filter(i => i.is_custom); const q = cu.reduce((a, i) => a + qty(i), 0); totCust += q; h += cu.length ? `<td class="r"><button class="mx-c cu" onclick="WH.f.q='${whEsc(g.base).replace(/'/g, '')}';whTab('stok')">${cu.length} ukuran · ${whNum(q)}</button></td>` : '<td class="r mx-na">·</td>'; }
+    h += '</tr>';
+  });
+  h += `<tr class="mx-tot"><td>Total</td>${tot.map(q => `<td class="r">${whNum(q)}</td>`).join('')}${hasPlain ? `<td class="r">${whNum(totPlain)}</td>` : ''}${hasCust ? `<td class="r">${whNum(totCust)}</td>` : ''}</tr></tbody></table></div></div>`;
+  h += '<div class="wh-legend"><span><i class="q0"></i>Habis</span><span><i class="ql"></i>Di bawah minimum</span><span><i class="ok"></i>Aman</span></div>';
+  return h;
+}
+
+/* ───────── Jenis Sprei baru: buat semua ukuran sekaligus ───────── */
+function whCatForm() {
+  if (blockIfOwner()) return;
+  WH.cg = { rows: WH_STD.map(([w, l]) => ({ w, l, on: w !== 100, cost: '', price: '', min: '' })) };
+  whModal('Jenis Sprei Baru', `<div class="wh-form"><div class="hintbox">Isi satu jenis sprei, pilih ukuran, dan semua varian ukurannya dibuat sekaligus dengan SKU otomatis. Stok awal diisi lewat Stok Masuk atau Import.</div>
+    <div class="wh-row3"><label>Nama jenis<input class="fi" id="wcg-name" placeholder="mis. Sprei Kaos Polos Abu"/></label><label>Kode SKU<input class="fi" id="wcg-code" placeholder="mis. KP-ABU"/></label><label>Kategori<select class="fi" id="wcg-cat">${WH_CATS.map(c => `<option>${c}</option>`).join('')}</select></label></div>
+    <div class="wh-row3"><label>Bahan<input class="fi" id="wcg-mat" placeholder="Kaos / Katun / Tencel…"/></label><label>Warna / motif<input class="fi" id="wcg-col"/></label><label>Tinggi / kantong (cm)<input class="fi" type="number" id="wcg-h" value="30"/></label></div>
+    <div class="wh-sec sm">Ukuran & harga</div>
+    <div class="wh-row4"><label>HPP semua<input class="fi" type="number" id="wcg-ac"/></label><label>Harga semua<input class="fi" type="number" id="wcg-ap"/></label><label>Min. stok semua<input class="fi" type="number" id="wcg-am"/></label><label>&nbsp;<button class="btn-sm btn-cancel" type="button" onclick="whCgAll()">Terapkan ke semua</button></label></div>
+    <div class="wh-scroll"><table class="wh-t"><thead><tr><th></th><th>Ukuran</th><th class="r">HPP</th><th class="r">Harga jual</th><th class="r">Min. stok</th></tr></thead><tbody id="wcg-rows"></tbody></table></div>
+    <div class="wh-row2"><label>Tambah ukuran lain (pisah koma)<input class="fi" id="wcg-x" placeholder="mis. 140x200, 150x200"/></label><label>&nbsp;<button class="btn-sm btn-cancel" type="button" onclick="whCgAdd()">＋ Tambah ke daftar</button></label></div><div id="wcg-res"></div></div>`,
+    '<button class="btn-sm btn-cancel" onclick="closeModal()">Tutup</button><button class="btn-sm btn-gold" id="wcg-save" onclick="whCatSave()">Buat Semua Ukuran</button>', '820px');
+  whCgRows();
+}
+function whCgRows() {
+  document.getElementById('wcg-rows').innerHTML = WH.cg.rows.map((r, i) => `<tr><td><input type="checkbox" ${r.on ? 'checked' : ''} onchange="WH.cg.rows[${i}].on=this.checked"/></td><td class="nw"><b>${r.w}×${r.l}</b>${WH_SZ[r.w] && r.l === 200 ? ` <span class="s">${WH_SZ[r.w]}</span>` : ''}</td><td class="r"><input class="fi mini" type="number" value="${r.cost}" oninput="WH.cg.rows[${i}].cost=this.value"/></td><td class="r"><input class="fi mini" type="number" value="${r.price}" oninput="WH.cg.rows[${i}].price=this.value"/></td><td class="r"><input class="fi mini" type="number" value="${r.min}" oninput="WH.cg.rows[${i}].min=this.value"/></td></tr>`).join('');
+}
+function whCgAll() { const g = x => document.getElementById(x).value; WH.cg.rows.forEach(r => { if (g('wcg-ac') !== '') r.cost = g('wcg-ac'); if (g('wcg-ap') !== '') r.price = g('wcg-ap'); if (g('wcg-am') !== '') r.min = g('wcg-am'); }); whCgRows(); }
+function whCgAdd() {
+  const t = document.getElementById('wcg-x').value; let n = 0;
+  t.split(',').forEach(p => { const m = /^\s*(\d+)\s*[x×]\s*(\d+)\s*$/i.exec(p); if (m && !WH.cg.rows.some(r => r.w == m[1] && r.l == m[2])) { WH.cg.rows.push({ w: +m[1], l: +m[2], on: true, cost: '', price: '', min: '' }); n++; } });
+  if (!n) return toast('Format ukuran: 140x200'); document.getElementById('wcg-x').value = ''; whCgRows();
+}
+async function whCatSave() {
+  const g = x => document.getElementById(x).value.trim(), name = g('wcg-name'), code = g('wcg-code').toUpperCase().replace(/\s+/g, '-');
+  const rows = WH.cg.rows.filter(r => r.on);
+  if (!name || !code) return toast('Isi nama jenis dan kode SKU'); if (!rows.length) return toast('Pilih minimal satu ukuran');
+  const btn = document.getElementById('wcg-save'); whBusy(btn, true); let ok = 0; const bad = [];
+  for (const r of rows) {
+    try { await whCall('wh_item_save', { p: { sku: `${code}-${r.w}x${r.l}`, name: `${name} ${r.w}x${r.l}`, category: g('wcg-cat'), material: g('wcg-mat'), color: g('wcg-col'), w: r.w, l: r.l, h: g('wcg-h'), cost: r.cost, price: r.price, min_stock: r.min } }); ok++; }
+    catch (e) { bad.push(`${r.w}×${r.l}: ${whErr(e)}`); }
+  }
+  whBusy(btn, false);
+  await whLoad(); whRender();
+  if (!bad.length) { closeModal(); toast(`✓ ${ok} ukuran dibuat untuk ${name}`); }
+  else { document.getElementById('wcg-res').innerHTML = `<div class="hintbox bad">${ok} berhasil, ${bad.length} gagal:<br>${bad.map(whEsc).join('<br>')}</div>`; }
+}
+
+/* ───────── Ukuran Custom: pilih jenis, acuan harga otomatis ───────── */
+const _whCustomForm0 = whCustomForm;
+whCustomForm = function () {
+  _whCustomForm0();
+  const f = document.querySelector('#m-body .wh-form'); if (!f) return;
+  const bases = {}; WH.items.filter(i => !i.is_bundle && !i.is_custom).forEach(i => { bases[whBase(i)] = true; });
+  f.insertAdjacentHTML('afterbegin', `<label>Pilih jenis sprei<select class="fi" id="wc-jenis" onchange="whCustomPick()"><option value="">— ketik manual di bawah —</option>${Object.keys(bases).sort().map(b => `<option>${whEsc(b)}</option>`).join('')}</select></label><div class="hintbox" id="wc-hint">Pilih jenis dan isi ukuran, acuan harga dari ukuran standar terdekat muncul di sini.</div>`);
+  ['wc-w', 'wc-l'].forEach(id => document.getElementById(id).addEventListener('input', whCustomHint));
+};
+function whCustomPick() {
+  const b = document.getElementById('wc-jenis').value; if (!b) return;
+  const it = WH.items.find(i => !i.is_bundle && !i.is_custom && whBase(i) === b); if (!it) return;
+  const set = (id, v) => { const e = document.getElementById(id); if (e && v != null) e.value = v; };
+  set('wc-base', b); set('wc-mat', it.material || ''); set('wc-col', it.color || ''); if (whBoss()) { set('wc-cost', it.cost); set('wc-price', it.price); } whCustomHint();
+}
+function whCustomHint() {
+  const b = document.getElementById('wc-jenis').value, w = +document.getElementById('wc-w').value, l = +document.getElementById('wc-l').value, el = document.getElementById('wc-hint'); if (!el) return;
+  if (!b || !w || !l) return;
+  const sib = WH.items.filter(i => !i.is_bundle && !i.is_custom && whBase(i) === b && i.w && i.l); if (!sib.length) return;
+  sib.sort((a, c) => (Math.abs(a.w - w) + Math.abs(a.l - l)) - (Math.abs(c.w - w) + Math.abs(c.l - l)));
+  const n = sib[0], r = (w * l) / (n.w * n.l), est = Math.round((Number(n.price) || 0) * r / 1000) * 1000, estc = Math.round((Number(n.cost) || 0) * r / 1000) * 1000;
+  el.innerHTML = `Ukuran standar terdekat: <b>${n.w}×${n.l}</b> (harga ${whRp(n.price)}). Estimasi custom ${w}×${l} berdasarkan luas: harga <b>${whRp(est)}</b>${whBoss() ? `, HPP ${whRp(estc)}` : ''}. <button class="btn-sm btn-cancel" type="button" onclick="document.getElementById('wc-price').value=${est};document.getElementById('wc-cost').value=${estc}">Pakai estimasi</button>`;
+}
+
+/* ───────── Bundling Custom: susun, simpan resep, langsung rakit ───────── */
+function whBundleCustom() {
+  if (blockIfOwner()) return;
+  WH.bf = { lines: [{ item: '', qty: 1 }, { item: '', qty: 1 }] };
+  const mine = WH.whs.filter(w => w.kind !== 'konsinyasi' || whBoss()), def = (mine.find(w => w.kind === 'bundling') || mine[0] || {}).id;
+  whModal('Bundling Custom', `<div class="wh-form"><div class="hintbox">Untuk pesanan paket di luar resep tetap. Pilih komponen bebas (sprei, sarung bantal, guling, dll), sistem menyimpan resepnya dan langsung merakit.</div>
+    <div class="wh-row3"><label>Nama paket<input class="fi" id="wcb-name" placeholder="mis. Paket Pengantin Ibu Rina"/></label><label>Harga jual paket<input class="fi" type="number" id="wcb-price"/></label><label>Jumlah paket<input class="fi" type="number" min="1" id="wcb-q" value="1"/></label></div>
+    <div class="wh-row2"><label>Rakit di gudang<select class="fi" id="wcb-wh" onchange="whCbTot()">${mine.map(w => `<option value="${w.id}" ${w.id === def ? 'selected' : ''}>${whEsc(w.name)}</option>`).join('')}</select></label><label>Catatan pesanan<input class="fi" id="wcb-n" placeholder="nama pemesan / no. order"/></label></div>
+    <div class="wh-sec sm">Komponen per 1 paket</div><div id="wh-lines-b" class="wh-lines" oninput="whCbTot()"></div><button class="btn-sm btn-cancel" onclick="whLineAdd('b')">＋ Komponen</button><div id="wcb-tot"></div></div>`,
+    '<button class="btn-sm btn-cancel" onclick="closeModal()">Batal</button><button class="btn-sm btn-gold" id="wcb-save" onclick="whCbSave()">Simpan &amp; Rakit</button>', '820px');
+  whLinesRender('b'); whCbTot();
+}
+function whCbTot() {
+  const el = document.getElementById('wcb-tot'); if (!el) return; const wh = document.getElementById('wcb-wh').value, q = Number(document.getElementById('wcb-q').value) || 1;
+  let price = 0, cost = 0, ok = true; const miss = [];
+  WH.bf.lines.forEach(l => { const it = WH.im[l.item] || (WH.byLabel[l.item]); if (!it) return; const n = Number(l.qty) || 0; price += n * (Number(it.price) || 0); cost += n * (Number(it.cost) || 0); if (whQty(it.id, wh) < n * q) { ok = false; miss.push(it.name); } });
+  el.innerHTML = `<div class="hintbox ${ok ? '' : 'bad'}" style="margin-top:10px">Total harga satuan komponen: <b>${whRp(price)}</b>${whBoss() ? ` · HPP <b>${whRp(cost)}</b>` : ''}. ${ok ? 'Stok komponen cukup di gudang ini.' : 'Stok kurang di gudang ini: ' + whEsc(miss.join(', '))}</div>`;
+}
+async function whCbSave() {
+  const g = x => document.getElementById(x).value, q = Number(g('wcb-q'));
+  const lines = WH.bf.lines.filter(l => l.item || l.qty).map(l => ({ item: (WH.byLabel[l.item] || WH.im[l.item] || {}).id, qty: Number(l.qty) }));
+  if (!g('wcb-name').trim()) return toast('Isi nama paket'); if (!lines.length || lines.some(l => !l.item || !(l.qty > 0))) return toast('Lengkapi komponen (barang & jumlah)'); if (!(q > 0)) return toast('Jumlah paket harus lebih dari 0');
+  const btn = document.getElementById('wcb-save'); whBusy(btn, true); let id = null;
+  try {
+    const r = await whCall('wh_bundle_save', { p: { id: null, name: g('wcb-name').trim(), sku: 'BDC-' + Date.now().toString(36).toUpperCase(), price: g('wcb-price'), components: lines } }); id = r.id;
+    await whCall('wh_make_bundle', { p_bundle: id, p_wh: g('wcb-wh'), p_qty: q, p_note: g('wcb-n') });
+    closeModal(); toast(`✓ ${q} paket "${g('wcb-name').trim()}" dirakit`); await whLoad(); whRender();
+  } catch (e) { toast((id ? 'Resep tersimpan, tapi rakit gagal: ' : 'Gagal: ') + whErr(e)); if (id) { await whLoad(); } } finally { whBusy(btn, false); }
+}
+const _whBundling0 = whBundling;
+whBundling = function () { let h = _whBundling0(); if (whBoss()) h = h.replace('<span class="grow"></span>', `<span class="grow"></span><button class="btn-sm btn-cancel" onclick="whBundleCustom()">${whIc('scissors')} Bundling Custom</button>`); return h; };
 
 </script>
 <script id="wa-app-js">
