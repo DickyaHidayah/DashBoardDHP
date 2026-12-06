@@ -6204,6 +6204,10 @@ html.wa-only .nav-sec-lbl:not(#ns-wa){display:none!important}
         </span>
         <span data-i18n="liveDashboard">Live Dashboard</span>
       </button>
+      <button class="nav-item" onclick="navTo('live_hub',this)" id="n-live-hub" style="display:none">
+        <span class="nav-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.2" stroke="currentColor" stroke-width="1.4"/><path d="M8 4.6V8l2.4 1.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+        <span>Live Hub</span>
+      </button>
         </div></div>
       </div>
       <!-- ══ MANAGE ADS — Moderator / Admin / B2B Marketing ══ -->
@@ -7256,6 +7260,12 @@ html.wa-only .nav-sec-lbl:not(#ns-wa){display:none!important}
           </div>
         </div>
         <div id="myperf-view"><div class="myperf-empty">Memuat performa…</div></div>
+      </div>
+
+      <!-- LIVE HUB — impor marketplace, absensi host, target 6 jam, laporan -->
+      <div class="sp" id="pg-live_hub">
+        <div class="ph"><div class="ph-left"><div class="pt"><span>Live Hub</span><span class="role-pill" style="background:rgba(201,169,110,.14);color:var(--gold-hi);border:1px solid rgba(201,169,110,.32)"><span class="pill-dot" style="background:var(--gold)"></span> Moderator</span></div><div class="ps">Impor data live TikTok &amp; Shopee, kehadiran host, target jam live harian, dan laporan</div></div><div class="ph-acts"><button class="btn-sm btn-gold" onclick="lhRender()" title="Muat ulang">⟲ Muat Ulang</button></div></div>
+        <div id="lh-root"></div>
       </div>
 
       <div class="sp" id="pg-live_dashboard">
@@ -9915,7 +9925,8 @@ async function initDashboard() {
   navShow('n-content-studio', isContent || isMod || isOwner);
   navShow('ns-live',          isLive || isMod || isOwner);
   navShow('n-live-studio',    isLive || isMod || isOwner);
-  navShow('n-live-dashboard', isMod || isOwner);   // Live Dashboard (perbandingan seluruh host)
+  navShow('n-live-dashboard', isMod || isOwner);
+  navShow('n-live-hub', isMod || isOwner);   // Live Dashboard (perbandingan seluruh host)
   navShow('ns-all-dash',      false);   // v63: Overview Tim / "Laporan Performa Tim" dihapus dari sistem — Owner & Moderator sekarang cukup pakai Leaderboard untuk pantau performa tim
   navShow('n-all-dashboard',  false);   // v63: dihapus sesuai permintaan (dulu isMod || isOwner)
   // v45: CS Hunter (non-mod) tidak lagi punya "Tugas Saya/Tugas Harian" &
@@ -24972,7 +24983,7 @@ function navTo(page, btn) {
   // Schedule, Manage Customer CRM, dan Budget Marketing. Di luar daftar
   // ini (halaman kerja mentah moderator seperti Progress Tugas Tim,
   // Target, Users, Settings, Ads Customers/Task) tetap terkunci.
-  const OWNER_ALLOWED_PAGES = ['gudang','stokview','wa_inbox','content_studio','live_studio','live_dashboard','ad_scheduler','crm','budget_marketing','cs_hunter','tracking_report','faq','quick_reply','leaderboard','exec_dash']; // v63: 'all_dashboard' & 'followup' dihapus dari akses Owner
+  const OWNER_ALLOWED_PAGES = ['gudang','stokview','wa_inbox','content_studio','live_studio','live_dashboard','live_hub','ad_scheduler','crm','budget_marketing','cs_hunter','tracking_report','faq','quick_reply','leaderboard','exec_dash']; // v63: 'all_dashboard' & 'followup' dihapus dari akses Owner
   if (isOwnerNav && !OWNER_ALLOWED_PAGES.includes(page)) {
     toast('👁 Akun Owner hanya bisa melihat halaman: Laporan Tim, Content Studio, Live Studio, Live Dashboard, Ads Schedule, Manage CRM & Budget Marketing.');
     return;
@@ -24992,6 +25003,7 @@ function navTo(page, btn) {
   if (page === 'content_studio' && !can.isContent(r) && !can.isMod(r) && !isOwnerNav) { toast('Content Creator access required'); return; }
   if (page === 'live_studio'    && !can.isHostLive(r) && !can.isMod(r) && !isOwnerNav) { toast('Host Live access required'); return; }
   if (page === 'live_dashboard' && !can.isMod(r) && !isOwnerNav) { toast('Moderator access required'); return; }
+  if (page === 'live_hub' && !can.isMod(r) && !isOwnerNav) { toast('Moderator access required'); return; }
   if (page === 'all_dashboard') { toast('Laporan Performa Tim sudah tidak tersedia — gunakan Leaderboard'); return; } // v63: fitur dihapus total (dulu khusus Moderator/Owner)
   if (page === 'cs_hunter') { return; } // v115: halaman disembunyikan
   if (page === 'cs_hunter'      && !can.isCsHunter(r) && !can.isMod(r) && !isOwnerNav) { toast('CS Hunter / Moderator access required'); return; }
@@ -25032,6 +25044,7 @@ function loadPageData(page) {
   if (page === 'content_studio')  { renderContentStudio(); crpLoad(); if (typeof csLayoutInit === 'function') csLayoutInit(); }
   if (page === 'live_studio')     renderLiveStudio();
   if (page === 'live_dashboard')  loadLiveDashboard();
+  if (page === 'live_hub')        lhOpen();
   if (page === 'all_dashboard')   loadAllRoleDashboard();
   if (page === 'cs_hunter')       loadCsHunterPage();
   if (page === 'followup')        renderFollowupPage();
@@ -37068,6 +37081,433 @@ function whInvForm(id) { return fkForm(id); }
     } catch (e) { /* abaikan */ }
   }, 12000);
 })();
+</script>
+<style id="lh-css">
+/* ── Live Hub ── */
+#lh-root .grow{flex:1}
+.lh-tabs{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:14px;border-bottom:1px solid var(--border)}
+.lh-tabs>button{border:0;background:transparent;color:var(--text2);font:600 13px inherit;padding:10px 14px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.lh-tabs>button.on{color:var(--text);border-bottom-color:var(--gold)}
+.lh-tg{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:6px;padding-bottom:6px}.lh-tg input{width:58px;padding:5px 7px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:8px;font:inherit}
+.lh-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.lh-bar .fi{width:auto;min-width:0;padding:8px 10px;font-size:12.5px}
+.lh-dl{font-weight:600;font-size:13px;color:var(--text)}
+.lh-live{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#2e9e6a}.lh-live i{width:7px;height:7px;border-radius:50%;background:#2e9e6a;animation:fkp 2s infinite}
+.lh-empty{padding:50px 10px;text-align:center;color:var(--muted);font-size:13px}
+.lh-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.lh-kpi{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:13px 15px;display:flex;flex-direction:column;gap:2px}.lh-kpi.good{border-color:rgba(46,158,106,.5)}
+.lh-kpi span{font:600 10.5px inherit;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}.lh-kpi b{font-size:21px;color:var(--text)}.lh-kpi b em{font-style:normal;color:var(--muted);font-size:15px}.lh-kpi small{font-size:11px;color:var(--muted)}
+.lh-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px}
+.lh-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:13px;min-width:0;border-top:3px solid var(--border)}
+.lh-card.ok{border-top-color:#2e9e6a}.lh-card.short{border-top-color:#d99a2b}.lh-card.bad{border-top-color:#c0504d}
+.lh-chd{display:flex;align-items:center;gap:11px}.lh-av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:16px;flex:none}
+.lh-hn{flex:1;min-width:0}.lh-hn b{display:block;font-size:15px}.lh-hn small{color:var(--muted);font-size:11px}
+.lh-badge{font-size:11.5px;font-weight:700;padding:4px 11px;border-radius:99px;white-space:nowrap}
+.lh-badge.ok{background:rgba(46,158,106,.14);color:#2e9e6a}.lh-badge.warn{background:rgba(217,154,43,.16);color:#c98a14}.lh-badge.bad{background:rgba(192,80,77,.13);color:#c0504d}.lh-badge.off,.lh-badge.none{background:var(--surface2);color:var(--muted)}
+.lh-attr{display:flex;flex-direction:column;gap:6px}.lh-attr>span{font:600 10.5px inherit;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.lh-chs{display:flex;gap:6px;flex-wrap:wrap}
+.lh-ch{border:1px solid var(--border);background:var(--surface);color:var(--text2);font:600 12px inherit;padding:6px 13px;border-radius:99px;cursor:pointer}.lh-ch:disabled{cursor:default;opacity:.7}
+.lh-ch:not(:disabled):hover{border-color:var(--gold)}.lh-ch.on.ok{background:#2e9e6a;border-color:#2e9e6a;color:#fff}.lh-ch.on.off{background:#6b7280;border-color:#6b7280;color:#fff}.lh-ch.on.bad{background:#c0504d;border-color:#c0504d;color:#fff}
+.lh-rr{display:flex;gap:16px;align-items:center}.lh-ring{width:112px;height:112px;flex:none}.lh-ring circle{fill:none;stroke-width:9}.lh-ring .bg{stroke:var(--surface2)}.lh-ring .fg{stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dasharray .6s}
+.lh-ring .t1{font-size:19px;font-weight:700;fill:var(--text);text-anchor:middle}.lh-ring .t2{font-size:9.5px;fill:var(--muted);text-anchor:middle}
+.lh-nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}.lh-big{font-size:20px;font-weight:700}.lh-big small{font-size:12px;font-weight:400;color:var(--muted)}
+.lh-pb{display:grid;grid-template-columns:50px 1fr 52px;gap:8px;align-items:center;font-size:11.5px;color:var(--text2)}.lh-pb>div{height:6px;border-radius:99px;background:var(--surface2);overflow:hidden}.lh-pb i{display:block;height:100%;border-radius:99px}.lh-pb b{text-align:right;color:var(--text);font-size:11px}
+.lh-mini{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.lh-tl{padding-top:2px}.lh-tlb{position:relative;height:16px;border-radius:6px;background:var(--surface2);overflow:hidden}
+.lh-blk{position:absolute;top:0;bottom:0;border-radius:3px;opacity:.92}.lh-blk.tk{background:#1fb5a8}.lh-blk.sp{background:#ee6a3c}.lh-blk.both{background:linear-gradient(90deg,#1fb5a8,#ee6a3c)}
+.lh-tlh{position:relative;height:14px;font-size:9.5px;color:var(--muted);margin-top:3px}.lh-tlh span{position:absolute;transform:translateX(-50%)}.lh-tlh span:first-child{transform:none}.lh-tlh span:last-child{transform:translateX(-100%)}
+.lh-sw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.lh-st,.lh-it,.lh-rt,.lh-mx{width:100%;border-collapse:collapse;min-width:0;font-size:12.5px}
+.lh-st th,.lh-it th,.lh-rt th,.lh-mx th{font:600 10px inherit;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);white-space:nowrap;background:var(--surface2)}
+.lh-st td,.lh-it td,.lh-rt td,.lh-mx td{padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:middle}.lh-st tr:last-child td,.lh-it tr:last-child td,.lh-rt tr:last-child td,.lh-mx tr:last-child td{border-bottom:0}
+.lh-st .r,.lh-it .r,.lh-rt .r{text-align:right}.nw{white-space:nowrap}
+.lh-st small,.lh-it small,.lh-rt small{display:block;font-size:10.5px;color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0}
+.lh-st th{background:transparent;padding-left:0}.lh-st td:first-child{padding-left:0}
+.lh-nosess{font-size:12px;color:var(--muted);padding:8px 0}
+.lh-pl{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;color:#fff;white-space:nowrap}.lh-pl.tk{background:#1fb5a8}.lh-pl.sp{background:#ee6a3c}.lh-pl.both{background:linear-gradient(90deg,#1fb5a8,#ee6a3c)}
+.lh-mv,.lh-hs{width:auto!important;min-width:0;padding:5px 8px!important;font-size:12px!important}
+.lh-note{font-size:11.5px;color:var(--muted);margin:12px 2px 0}
+.lh-help{background:rgba(201,169,110,.1);border:1px solid rgba(201,169,110,.35);border-radius:12px;padding:11px 14px;font-size:12.5px;color:var(--text2);margin-bottom:12px;line-height:1.5}.lh-help b{color:var(--text)}
+.lh-drop{border:2px dashed var(--border);border-radius:16px;padding:28px 16px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;text-align:center;transition:.15s;margin-bottom:12px}
+.lh-drop:hover,.lh-drop.on{border-color:var(--gold);background:rgba(201,169,110,.07)}.lh-dic{font-size:30px;color:var(--gold);line-height:1}.lh-drop small{color:var(--muted);font-size:11.5px}
+.lh-fl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:11.5px}.lh-fl span{background:var(--surface2);border:1px solid var(--border);border-radius:99px;padding:3px 10px;color:var(--text2)}
+.lh-itool{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;font-size:12px;color:var(--text2)}.lh-itool .fi{width:auto;min-width:0;padding:6px 9px;font-size:12px}.lh-itool .fi.pct{width:62px}
+.lh-itool.rule{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:8px 12px}.lh-ck{display:flex;gap:7px;align-items:center;cursor:pointer}
+.lh-card2{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:12px}
+.lh-it tr.skip td{opacity:.55}.lh-tt{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lh-tag{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:99px;margin:1px 3px 1px 0;white-space:nowrap}.lh-tag.new{background:rgba(46,158,106,.14);color:#2e9e6a}.lh-tag.info{background:rgba(79,134,214,.14);color:#3f78cc}.lh-tag.warn{background:rgba(217,154,43,.16);color:#c98a14}
+.lh-go{position:sticky;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px 14px;box-shadow:0 -4px 18px rgba(0,0,0,.08)}
+.lh-go .btn-sm:disabled{opacity:.5;cursor:not-allowed}
+.lh-h4{margin:18px 0 8px;font-size:13px;color:var(--text)}.lh-hl{display:flex;flex-direction:column;gap:6px}
+.lh-hr{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:9px 13px}.lh-hr small{display:block;color:var(--muted);font-size:11px}
+.lh-rh{display:flex;flex-direction:column;margin-bottom:10px}.lh-rh b{font-size:16px}.lh-rh span{font-size:12px;color:var(--muted)}
+.lh-ins{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;font-size:12.5px;color:var(--text2);background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:12px;padding:11px 14px;line-height:1.5}
+.lh-ins b{color:var(--text)}.lh-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
+.lh-pg{height:7px;border-radius:99px;background:var(--surface2);overflow:hidden;min-width:90px}.lh-pg i{display:block;height:100%;border-radius:99px}.lh-pg i.ok{background:#2e9e6a}.lh-pg i.warn{background:#d99a2b}.lh-pg i.bad{background:#c0504d}
+.lh-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:6px}.lh-cc{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:13px 15px;min-width:0}.lh-cc.wide{grid-column:1/-1}
+.lh-cc h5{margin:0 0 8px;font-size:12.5px;color:var(--text)}.lh-cv{position:relative;height:230px}.lh-cc.wide .lh-cv{height:250px}
+.lh-mx td{text-align:center}.lh-mx td:first-child{text-align:left}.lh-mx th{text-align:center}.lh-mx th:first-child{text-align:left}
+.lh-cell{display:inline-flex;flex-direction:column;align-items:center;min-width:76px;padding:4px 10px;border-radius:9px;font-size:12px;font-weight:700;line-height:1.2}.lh-cell small{font-size:10px;font-weight:600;opacity:.85}
+.lh-cell.ok{background:rgba(46,158,106,.15);color:#2e9e6a}.lh-cell.short{background:rgba(217,154,43,.18);color:#b87d0f}.lh-cell.off{background:var(--surface2);color:var(--text2)}.lh-cell.bad{background:rgba(192,80,77,.15);color:#c0504d}.lh-cell.none,.lh-cell.future{background:transparent;color:var(--muted);border:1px dashed var(--border);font-weight:500}
+.lh-lg{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.lh-lg .lh-cell{min-width:0;padding:3px 10px;font-weight:600}
+@media(max-width:860px){
+ .lh-cards{grid-template-columns:minmax(0,1fr)}.lh-charts{grid-template-columns:minmax(0,1fr)}
+ .lh-rr{gap:12px}.lh-ring{width:92px;height:92px}
+ .lh-bar{gap:6px}.lh-bar .btn-sm{flex:0 0 auto}.lh-tabs>button{padding:9px 10px;font-size:12.5px}
+ .lh-it thead,.lh-rt thead{display:none}.lh-it,.lh-it tbody,.lh-rt,.lh-rt tbody{display:block}
+ .lh-it tbody tr,.lh-rt tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:12px 13px;border-bottom:1px solid var(--border)}
+ .lh-it td,.lh-rt td{padding:0!important;border:0!important;text-align:left!important}
+ .lh-it td::before,.lh-rt td::before{content:attr(data-l);display:block;font:600 9.5px inherit;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+ .lh-it td[data-l=Platform],.lh-it td[data-l=Status],.lh-rt td[data-l=Host],.lh-rt td[data-l=Capaian]{grid-column:1/-1}
+ .lh-tt{max-width:none}.lh-go{flex-direction:column;align-items:stretch;text-align:center}
+ .lh-mx .lh-cell{min-width:62px}.lh-itool.rule{align-items:flex-start}
+}
+</style>
+<script id="lh-js">
+/* ═════════ LIVE HUB — impor marketplace, absensi host, target 6 jam, laporan ═════════ */
+const LH = { tab: 'today', date: '', rng: { mode: 'week', from: '', to: '' }, hosts: [], sched: [], att: {}, imp: { rows: [], ex: {}, ov: [], files: [], busy: false }, charts: [], target: 6, last: null, batches: null };
+try { const t = Number(localStorage.getItem('lh_target')); if (t > 0) LH.target = t; } catch (e) { /* abaikan */ }
+const LH_ATT = [['Hadir', 'Masuk', 'ok'], ['Libur', 'Libur', 'off'], ['Izin', 'Izin', 'off'], ['Sakit', 'Sakit', 'off'], ['Alpha', 'Absen', 'bad']];
+const LH_COL = ['#d6336c', '#c9a96e', '#3f78cc', '#2e9e6a'];
+const LH_PL = { TikTok: '#1fb5a8', Shopee: '#ee6a3c' };
+const lhE = s => escHtml(String(s == null ? '' : s));
+const lhMod = () => !!(currentUser && can.isMod(currentUser.role));
+const lhISO = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+const lhToday = () => lhISO(new Date());
+const lhAdd = (s, n) => { const d = new Date(s + 'T00:00:00'); d.setDate(d.getDate() + n); return lhISO(d); };
+const lhMon = s => { const d = new Date(s + 'T00:00:00'); const k = (d.getDay() + 6) % 7; d.setDate(d.getDate() - k); return lhISO(d); };
+const lhDays = (a, b) => { const o = []; for (let d = a; d <= b; d = lhAdd(d, 1)) { o.push(d); if (o.length > 400) break; } return o; };
+const LH_MN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'], LH_DN = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+const lhFD = s => { const d = new Date(s + 'T00:00:00'); return `${d.getDate()} ${LH_MN[d.getMonth()]} ${d.getFullYear()}`; };
+const lhFDs = s => { const d = new Date(s + 'T00:00:00'); return `${LH_DN[d.getDay()]}, ${d.getDate()} ${LH_MN[d.getMonth()]}`; };
+const lhRp = n => 'Rp' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+const lhN = n => Math.round(Number(n) || 0).toLocaleString('id-ID');
+const lhDur = m => { m = Math.max(0, Math.round(m)); const h = Math.floor(m / 60), mm = m % 60; return h ? (mm ? `${h}j ${mm}m` : `${h}j`) : `${mm}m`; };
+const lhHM = t => String(t || '').slice(0, 5);
+const lhTm = t => { const p = String(t || '0:0:0').split(':'); return (+p[0]) * 60 + (+p[1]) + (+p[2] || 0) / 60; };
+function lhHosts() {
+  if (LH.hosts.length) return LH.hosts;
+  LH.hosts = Object.entries(LOCAL_USERS).filter(([, u]) => u.role === 'host_live').map(([id, u], i) => ({ id, name: u.name || id, color: LH_COL[i % LH_COL.length] }));
+  return LH.hosts;
+}
+
+/* ───────── data ───────── */
+async function lhFetch(from, to) {
+  const ids = lhHosts().map(h => h.id); if (!db) return { sched: [], att: {} };
+  const [s, a] = await Promise.all([
+    dbQ(d => d.from('live_schedule').select('id,host_user_id,schedule_date,session_no,time_start,time_end,platform,show_title,status,viewers_count,products_sold,gmv_amount,duration_sec,source,import_batch').in('host_user_id', ids).gte('schedule_date', from).lte('schedule_date', to).eq('status', 'completed').order('schedule_date').order('time_start').limit(3000)),
+    dbQ(d => d.from('attendance').select('user_id,att_date,status,note').in('user_id', ids).gte('att_date', from).lte('att_date', to).limit(3000))
+  ]);
+  const att = {}; ((a && a.data) || []).forEach(r => { att[r.user_id + '|' + String(r.att_date).slice(0, 10)] = r; });
+  return { sched: (s && s.data) || [], att };
+}
+function lhUnion(iv) { iv = iv.slice().sort((a, b) => a[0] - b[0]); let tot = 0, cs = null, ce = null; for (const [s, e] of iv) { if (cs === null) { cs = s; ce = e; } else if (s <= ce) ce = Math.max(ce, e); else { tot += ce - cs; cs = s; ce = e; } } if (cs !== null) tot += ce - cs; return tot; }
+function lhCompute(sched, att, from, to) {
+  const days = lhDays(from, to), today = lhToday(), T = LH.target * 60, hosts = lhHosts(), per = {}, tot = {};
+  hosts.forEach(h => { per[h.id] = {}; tot[h.id] = { min: 0, tk: 0, sp: 0, sess: 0, views: 0, items: 0, gmv: 0, gmvTk: 0, gmvSp: 0, workdays: 0, okdays: 0, offdays: 0, absdays: 0, targetMin: 0, doneMin: 0, hour: Array(24).fill(0) }; });
+  days.forEach(d => hosts.forEach(h => { per[h.id][d] = { date: d, sess: [], iv: [], ivTk: [], ivSp: [], views: 0, items: 0, gmv: 0, att: (att[h.id + '|' + d] || {}).status || '', note: (att[h.id + '|' + d] || {}).note || '' }; }));
+  sched.forEach(r => { const c = per[r.host_user_id] && per[r.host_user_id][String(r.schedule_date).slice(0, 10)]; if (!c) return; const s = lhTm(r.time_start), e = lhTm(r.time_end); if (e <= s) return;
+    c.sess.push(r); c.iv.push([s, e]); if (/tik/i.test(r.platform)) c.ivTk.push([s, e]); if (/shopee/i.test(r.platform)) c.ivSp.push([s, e]);
+    c.views += Number(r.viewers_count) || 0; c.items += Number(r.products_sold) || 0; c.gmv += Number(r.gmv_amount) || 0; });
+  days.forEach(d => hosts.forEach(h => {
+    const c = per[h.id][d], t = tot[h.id]; c.min = lhUnion(c.iv); c.tk = lhUnion(c.ivTk); c.sp = lhUnion(c.ivSp);
+    const off = ['Libur', 'Izin', 'Sakit'].includes(c.att);
+    if (d > today) c.k = 'future'; else if (off) c.k = 'off'; else if (c.att === 'Alpha') c.k = 'bad'; else if (c.min >= T - 0.5) c.k = 'ok'; else if (c.min > 0 || c.att === 'Hadir' || c.att === 'WFH') c.k = 'short'; else c.k = 'none';
+    c.miss = (c.k === 'short' || c.k === 'bad') ? Math.max(0, T - c.min) : 0;
+    t.min += c.min; t.tk += c.tk; t.sp += c.sp; t.sess += c.sess.length; t.views += c.views; t.items += c.items; t.gmv += c.gmv;
+    c.sess.forEach(r => { if (/tik/i.test(r.platform)) t.gmvTk += Number(r.tiktok_gmv_amount != null ? r.tiktok_gmv_amount : (/shopee/i.test(r.platform) ? 0 : r.gmv_amount)) || 0; else t.gmvSp += Number(r.gmv_amount) || 0;
+      const s = lhTm(r.time_start), e = lhTm(r.time_end); for (let hr = 0; hr < 24; hr++) { const o = Math.min(e, (hr + 1) * 60) - Math.max(s, hr * 60); if (o > 0) t.hour[hr] += o; } });
+    if (c.k === 'ok' || c.k === 'short' || c.k === 'bad') { t.workdays++; t.targetMin += T; t.doneMin += c.min; if (c.k === 'ok') t.okdays++; if (c.k === 'bad') t.absdays++; }
+    if (c.k === 'off') t.offdays++;
+  }));
+  return { days, per, tot, from, to, T };
+}
+const lhKLab = { ok: 'Tercapai', short: 'Kurang', off: 'Libur/Izin', bad: 'Absen', none: 'Belum ada data', future: '—' };
+
+/* ───────── halaman ───────── */
+function lhOpen() {
+  if (!LH.date) { LH.date = lhToday(); const t = lhToday(), m = lhMon(t); LH.rng = { mode: 'week', from: m, to: lhAdd(m, 6) }; }
+  lhShell(); lhRender();
+}
+function lhShell() {
+  const root = document.getElementById('lh-root'); if (!root) return;
+  const tabs = [['today', 'Hari Ini & Target'], ['import', 'Impor Marketplace'], ['report', 'Laporan']];
+  root.innerHTML = `<div class="lh-tabs">${tabs.map(t => `<button class="${LH.tab === t[0] ? 'on' : ''}" onclick="lhTab('${t[0]}')">${t[1]}</button>`).join('')}<span class="grow"></span><label class="lh-tg" title="Target jam live per host per hari">Target <input type="number" min="1" max="24" step="0.5" value="${LH.target}" onchange="lhSetTarget(this.value)"/> jam/hari</label></div><div id="lh-body"></div>`;
+}
+function lhTab(t) { LH.tab = t; lhShell(); lhRender(); }
+function lhSetTarget(v) { v = Number(v); if (!(v > 0)) return; LH.target = v; try { localStorage.setItem('lh_target', v); } catch (e) { /* abaikan */ } lhRender(); }
+async function lhRender() {
+  const b = document.getElementById('lh-body'); if (!b) return;
+  if (LH.tab === 'today') return lhToday_();
+  if (LH.tab === 'import') return lhImpView();
+  return lhReport();
+}
+
+/* ───────── TAB 1: hari ini ───────── */
+async function lhToday_() {
+  const b = document.getElementById('lh-body'); if (!b) return; const d = LH.date;
+  if (!LH.last || LH.last.date !== d) b.innerHTML = '<div class="lh-empty">Memuat data live…</div>';
+  const r = await lhFetch(d, d); LH.last = { date: d, r };
+  if (LH.tab !== 'today') return;
+  const C = lhCompute(r.sched, r.att, d, d), hosts = lhHosts(), mod = lhMod(), today = lhToday();
+  const cells = hosts.map(h => C.per[h.id][d]);
+  const okN = cells.filter(c => c.k === 'ok').length, targN = cells.filter(c => ['ok', 'short', 'bad'].includes(c.k)).length;
+  const kp = (l, v, s, cls) => `<div class="lh-kpi ${cls || ''}"><span>${l}</span><b>${v}</b><small>${s || ''}</small></div>`;
+  b.innerHTML = `<div class="lh-bar"><button class="btn-sm btn-cancel" onclick="lhShiftDay(-1)">‹</button><input class="fi" type="date" value="${d}" onchange="lhSetDay(this.value)"/><button class="btn-sm btn-cancel" onclick="lhShiftDay(1)">›</button>${d !== today ? '<button class="btn-sm btn-cancel" onclick="lhSetDay(lhToday())">Hari ini</button>' : ''}<span class="lh-dl">${lhFDs(d)}</span><span class="grow"></span><span class="lh-live"><i></i>Realtime</span></div>
+  <div class="lh-kpis">${kp('Target tercapai', `${okN}<em>/${targN || hosts.length}</em>`, `target ${LH.target} jam per host`, okN && okN === targN ? 'good' : '')}${kp('Total jam live', lhDur(cells.reduce((s, c) => s + c.min, 0)), `${cells.reduce((s, c) => s + c.sess.length, 0)} sesi`)}${kp('Penonton', lhN(cells.reduce((s, c) => s + c.views, 0)), 'semua platform')}${kp('GMV bersih', lhRp(cells.reduce((s, c) => s + c.gmv, 0)), `${lhN(cells.reduce((s, c) => s + c.items, 0))} item terjual`)}</div>
+  <div class="lh-cards">${hosts.map((h, i) => lhHostCard(h, C.per[h.id][d], C.T, mod, d)).join('')}</div>
+  <p class="lh-note">Jam live dihitung dari gabungan waktu sesi (sesi TikTok &amp; Shopee yang jalan bersamaan tidak dihitung dobel). Libur / Izin / Sakit tidak dihitung ke target; Absen dihitung tidak tercapai.</p>`;
+}
+function lhRing(min, T, color) {
+  const p = Math.min(1, min / T), R = 40, Cc = 2 * Math.PI * R;
+  return `<svg class="lh-ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="${R}" class="bg"/><circle cx="50" cy="50" r="${R}" class="fg" style="stroke:${color};stroke-dasharray:${(Cc * p).toFixed(1)} ${Cc.toFixed(1)}"/><text x="50" y="49" class="t1">${Math.round(min / T * 100)}%</text><text x="50" y="63" class="t2">${lhDur(min)}</text></svg>`;
+}
+function lhHostCard(h, c, T, mod, d) {
+  const k = c.k, badge = { ok: ['ok', '✓ Tercapai'], short: ['warn', `Kurang ${lhDur(c.miss)}`], off: ['off', c.att || 'Libur'], bad: ['bad', 'Absen'], none: ['none', 'Belum ada data'], future: ['none', 'Belum waktunya'] }[k];
+  const ringColor = { ok: '#2e9e6a', short: '#d99a2b', bad: '#c0504d', off: '#8a8a8a', none: '#8a8a8a', future: '#8a8a8a' }[k];
+  const chips = LH_ATT.map(a => `<button class="lh-ch ${a[2]} ${c.att === a[0] ? 'on' : ''}" ${mod ? `onclick="lhSetAtt('${h.id}','${d}','${a[0]}')"` : 'disabled'}>${a[1]}</button>`).join('');
+  const tl = c.sess.map(r => { const s = lhTm(r.time_start), e = lhTm(r.time_end), l = Math.max(0, (s - 360) / 1080 * 100), w = Math.max(1.2, (Math.min(e, 1440) - Math.max(s, 360)) / 1080 * 100), tt = /tik/i.test(r.platform), sp = /shopee/i.test(r.platform);
+    return `<i class="lh-blk ${tt && sp ? 'both' : tt ? 'tk' : 'sp'}" style="left:${l}%;width:${w}%" title="${lhHM(r.time_start)}–${lhHM(r.time_end)} · ${lhE(r.platform)}"></i>`; }).join('');
+  const hrs = [6, 9, 12, 15, 18, 21, 24].map(x => `<span style="left:${(x - 6) / 18 * 100}%">${String(x % 24).padStart(2, '0')}</span>`).join('');
+  const bar = (lbl, m, col) => `<div class="lh-pb"><span>${lbl}</span><div><i style="width:${Math.min(100, m / T * 100)}%;background:${col}"></i></div><b>${lhDur(m)}</b></div>`;
+  const rows = c.sess.length ? `<div class="lh-sw"><table class="lh-st"><thead><tr><th>Jam</th><th>Platform</th><th class="r">Penonton</th><th class="r">Item</th><th class="r">GMV</th>${mod ? '<th>Host</th>' : ''}</tr></thead><tbody>${c.sess.map(r => `<tr><td class="nw">${lhHM(r.time_start)}–${lhHM(r.time_end)}<small>${lhDur(lhTm(r.time_end) - lhTm(r.time_start))}${r.source === 'import' ? ' · impor' : ''}</small></td><td><span class="lh-pl ${/tik/i.test(r.platform) && /shopee/i.test(r.platform) ? 'both' : /tik/i.test(r.platform) ? 'tk' : 'sp'}">${lhE(r.platform)}</span></td><td class="r">${lhN(r.viewers_count)}</td><td class="r">${lhN(r.products_sold)}</td><td class="r">${lhRp(r.gmv_amount)}</td>${mod ? `<td><select class="fi lh-mv" onchange="lhMove('${r.id}',this.value)">${lhHosts().map(x => `<option value="${x.id}" ${x.id === h.id ? 'selected' : ''}>${lhE(x.name)}</option>`).join('')}</select></td>` : ''}</tr>`).join('')}</tbody></table></div>` : '<div class="lh-nosess">Belum ada sesi live tercatat. Impor data marketplace di tab “Impor Marketplace”.</div>';
+  return `<div class="lh-card ${k}"><div class="lh-chd"><div class="lh-av" style="background:${h.color}">${lhE(h.name[0])}</div><div class="lh-hn"><b>${lhE(h.name)}</b><small>Host Live</small></div><span class="lh-badge ${badge[0]}">${badge[1]}</span></div>
+  <div class="lh-attr"><span>Kehadiran</span><div class="lh-chs">${chips}</div></div>
+  <div class="lh-rr">${lhRing(c.min, T, ringColor)}<div class="lh-nm"><div class="lh-big">${lhDur(c.min)}<small> / ${LH.target} jam</small></div>${bar('TikTok', c.tk, LH_PL.TikTok)}${bar('Shopee', c.sp, LH_PL.Shopee)}<div class="lh-mini"><span>${lhN(c.views)} penonton</span><span>${lhN(c.items)} item</span><span>${lhRp(c.gmv)}</span></div></div></div>
+  <div class="lh-tl"><div class="lh-tlb">${tl}</div><div class="lh-tlh">${hrs}</div></div>${rows}</div>`;
+}
+function lhSetDay(v) { if (v) { LH.date = v; lhToday_(); } }
+function lhShiftDay(n) { LH.date = lhAdd(LH.date, n); lhToday_(); }
+async function lhSetAtt(host, date, st) {
+  if (!lhMod() || !db) return; const cur = ((LH.last && LH.last.r.att[host + '|' + date]) || {}).status;
+  const name = (lhHosts().find(h => h.id === host) || {}).name || host;
+  const res = cur === st ? await dbQ(d => d.rpc('moderator_clear_attendance', { p_moderator_id: currentUser.id, p_target_user: host, p_att_date: date }))
+    : await dbQ(d => d.rpc('moderator_set_attendance', { p_moderator_id: currentUser.id, p_target_user: host, p_att_date: date, p_status: st, p_note: null }));
+  if (res && res.error) return toast('Gagal: ' + res.error.message);
+  toast(cur === st ? `Status ${name} dihapus` : `${name} → ${(LH_ATT.find(a => a[0] === st) || [])[1] || st}`); if (LH.tab === 'today') lhToday_(); else lhRender();
+}
+async function lhMove(id, host) {
+  if (!lhMod() || !db) return; const res = await dbQ(d => d.rpc('live_reassign', { p_moderator: currentUser.id, p_id: id, p_host: host }));
+  if (res && res.error) return toast('Gagal: ' + res.error.message); toast('✓ Sesi dipindahkan ke ' + ((lhHosts().find(h => h.id === host) || {}).name || host)); lhRender();
+}
+
+/* ───────── TAB 2: impor ───────── */
+function lhNum(v) {
+  if (typeof v === 'number') return v; let s = String(v == null ? '' : v).replace(/[^\d.,]/g, ''); if (!s) return 0;
+  const lc = s.lastIndexOf(','), ld = s.lastIndexOf('.');
+  if (lc > -1 && ld > -1) s = lc > ld ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+  else if (lc > -1) s = (/,\d{1,2}$/.test(s) && s.split(',').length === 2) ? s.replace(',', '.') : s.replace(/,/g, '');
+  else if (ld > -1 && (s.split('.').length > 2 || /\.\d{3}$/.test(s))) s = s.replace(/\./g, '');
+  return parseFloat(s) || 0;
+}
+const lhP2 = n => String(n).padStart(2, '0');
+const lhFmt = d => `${d.getFullYear()}-${lhP2(d.getMonth() + 1)}-${lhP2(d.getDate())} ${lhP2(d.getHours())}:${lhP2(d.getMinutes())}:${lhP2(d.getSeconds())}`;
+async function lhParseFile(file) {
+  if (!window.XLSX) throw new Error('Pustaka Excel belum termuat');
+  const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' }); const ws = wb.Sheets[wb.SheetNames[0]];
+  const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' });
+  const hi = aoa.findIndex(r => r.includes('Room ID') || r.includes('Nama Livestream')); if (hi < 0) throw new Error('Format tidak dikenali (bukan ekspor live TikTok / Shopee)');
+  const H = aoa[hi].map(x => String(x).trim()), tt = H.includes('Room ID'), ix = n => H.indexOf(n), out = [];
+  for (let i = hi + 1; i < aoa.length; i++) {
+    const r = aoa[i]; if (!r || !r.some(x => String(x).trim() !== '')) continue; let o;
+    if (tt) {
+      const st = String(r[ix('Start Time')]).trim(), en = String(r[ix('End Time')]).trim(); if (!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(st) || !/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(en)) continue;
+      const a = new Date(st.replace(' ', 'T')), z = new Date(en.replace(' ', 'T')); const dur = Math.round((z - a) / 1000); if (!(dur > 0)) continue;
+      o = { plat: 'TikTok', key: 'tiktok:' + String(r[ix('Room ID')]).trim(), title: String(r[ix('Room Title')] || 'TikTok Live').trim(), start: lhFmt(a), end: lhFmt(z), dur, views: lhNum(r[ix('Views')]), items: lhNum(r[ix('Attributed items sold')]), orders: lhNum(r[ix('Attributed orders')]), gross: lhNum(r[ix('Attributed GMV')]) };
+    } else {
+      const m = /(\d{2})-(\d{2})-(\d{4})\s+(\d{2}):(\d{2})/.exec(String(r[ix('Start Time')])); if (!m) continue;
+      const d = /(\d+):(\d+):(\d+)/.exec(String(r[ix('Durasi:')]) || String(r[ix('Durasi')])); const dur = d ? (+d[1]) * 3600 + (+d[2]) * 60 + (+d[3]) : 0; if (!(dur > 0)) continue;
+      const a = new Date(+m[3], +m[2] - 1, +m[1], +m[4], +m[5], 0), z = new Date(a.getTime() + dur * 1000); const sk = lhFmt(a);
+      const g = ix('Penjualan(Pesanan Dibuat)') >= 0 ? r[ix('Penjualan(Pesanan Dibuat)')] : r[ix('Penjualan(Pesanan Siap Dikirim)')];
+      o = { plat: 'Shopee', key: 'shopee:' + String(r[ix('User Id')] || '').trim() + ':' + sk, title: String(r[ix('Nama Livestream')] || 'Shopee Live').replace(/[‍️]/g, '').trim(), start: sk, end: lhFmt(z), dur, views: lhNum(r[ix('Penonton')]), items: lhNum(r[ix('Produk Terjual(Pesanan Dibuat)')]), orders: lhNum(r[ix('Pesanan(Pesanan Dibuat)')]), gross: lhNum(g) };
+    }
+    o.host = ''; out.push(o);
+  }
+  return out;
+}
+async function lhImpFiles(files) {
+  const imp = LH.imp; imp.busy = true; lhImpView(); const msgs = [];
+  for (const f of Array.from(files)) { try { const rows = await lhParseFile(f); rows.forEach(r => { if (!imp.rows.some(x => x.key === r.key)) imp.rows.push(r); }); msgs.push(`${f.name}: ${rows.length} sesi`); } catch (e) { msgs.push(`${f.name}: gagal — ${e.message}`); } }
+  imp.rows.sort((a, b) => b.start.localeCompare(a.start)); imp.files = (imp.files || []).concat(msgs); imp.busy = false; await lhImpCheck(); lhImpView();
+}
+async function lhImpCheck() {
+  const imp = LH.imp; imp.ex = {}; imp.ov = []; if (!imp.rows.length || !db) return;
+  const ds = imp.rows.map(r => r.start.slice(0, 10)).sort(); const ids = lhHosts().map(h => h.id);
+  const res = await dbQ(d => d.from('live_schedule').select('id,host_user_id,schedule_date,time_start,time_end,platform,status,source,import_key').in('host_user_id', ids).gte('schedule_date', ds[0]).lte('schedule_date', ds[ds.length - 1]).in('status', ['scheduled', 'completed']).limit(3000));
+  const data = (res && res.data) || []; data.forEach(x => { if (x.import_key) imp.ex[x.import_key] = x.host_user_id; }); imp.ov = data.filter(x => !x.import_key);
+  const last = await dbQ(d => d.from('live_schedule').select('shopee_deduct_pct,tiktok_deduct_pct').or('shopee_deduct_pct.not.is.null,tiktok_deduct_pct.not.is.null').order('schedule_date', { ascending: false }).limit(40));
+  if (last && last.data && !imp.dedLoaded) { const s = last.data.find(x => x.shopee_deduct_pct != null), t = last.data.find(x => x.tiktok_deduct_pct != null); imp.dSp = s ? Number(s.shopee_deduct_pct) : 25; imp.dTk = t ? Number(t.tiktok_deduct_pct) : 11; imp.dedLoaded = true; }
+}
+function lhOverlaps(r, host) { if (!host) return 0; const d = r.start.slice(0, 10), s = lhTm(r.start.slice(11)), e = r.end.slice(0, 10) > d ? 1439.9 : lhTm(r.end.slice(11)); return LH.imp.ov.filter(x => x.host_user_id === host && String(x.schedule_date).slice(0, 10) === d && lhTm(x.time_start) < e && lhTm(x.time_end) > s).length; }
+function lhImpView() {
+  const b = document.getElementById('lh-body'); if (!b) return; const imp = LH.imp, hosts = lhHosts(), mod = lhMod();
+  if (imp.dSp == null) { imp.dSp = 25; imp.dTk = 11; }
+  const drop = `<div class="lh-drop" id="lh-drop" ondragover="event.preventDefault();this.classList.add('on')" ondragleave="this.classList.remove('on')" ondrop="event.preventDefault();this.classList.remove('on');lhImpFiles(event.dataTransfer.files)" onclick="document.getElementById('lh-file').click()">
+    <input type="file" id="lh-file" accept=".xlsx,.xls,.csv" multiple hidden onchange="lhImpFiles(this.files);this.value=''"/>
+    <div class="lh-dic">${imp.busy ? '⏳' : '⇪'}</div><b>${imp.busy ? 'Membaca file…' : 'Tarik file ekspor live ke sini'}</b><small>TikTok Shop (Live performance detail) &amp; Shopee (Live List) — bisa banyak file sekaligus, format .xlsx</small></div>`;
+  const sel = r => `<select class="fi lh-hs" onchange="lhImpHost('${lhE(r.key)}',this.value)"><option value="">— lewati —</option>${hosts.map(h => `<option value="${h.id}" ${r.host === h.id ? 'selected' : ''}>${lhE(h.name)}</option>`).join('')}</select>`;
+  const n = imp.rows.length, chosen = imp.rows.filter(r => r.host).length;
+  let tbl = '';
+  if (n) tbl = `<div class="lh-itool"><b>${chosen}/${n} sesi dipilih</b><span class="grow"></span>${hosts.map(h => `<button class="btn-sm btn-cancel" onclick="lhImpAll('${h.id}')">Semua → ${lhE(h.name)}</button>`).join('')}<button class="btn-sm btn-cancel" onclick="lhImpAll('')">Kosongkan</button></div>
+    <div class="lh-itool rule"><span>Atur otomatis menurut jam mulai:</span>sebelum <input class="fi" type="time" id="lh-cut" value="${imp.cut || '13:00'}" onchange="LH.imp.cut=this.value"/> →<select class="fi" id="lh-h1">${hosts.map((h, i) => `<option value="${h.id}" ${(imp.h1 ? imp.h1 === h.id : i === 0) ? 'selected' : ''}>${lhE(h.name)}</option>`).join('')}</select> sisanya →<select class="fi" id="lh-h2">${hosts.map((h, i) => `<option value="${h.id}" ${(imp.h2 ? imp.h2 === h.id : i === 1) ? 'selected' : ''}>${lhE(h.name)}</option>`).join('')}</select><button class="btn-sm btn-cancel" onclick="lhImpRule()">Terapkan</button></div>
+    <div class="lh-itool rule"><label class="lh-ck"><input type="checkbox" id="lh-rep" ${imp.rep === false ? '' : 'checked'} onchange="LH.imp.rep=this.checked"/> Ganti jadwal/laporan manual yang waktunya bertumpuk (bisa dibatalkan)</label><span class="grow"></span><span>Potongan GMV: TikTok <input class="fi pct" type="number" min="0" max="100" step="0.1" value="${imp.dTk}" onchange="LH.imp.dTk=+this.value"/>% · Shopee <input class="fi pct" type="number" min="0" max="100" step="0.1" value="${imp.dSp}" onchange="LH.imp.dSp=+this.value"/>%</span></div>
+    <div class="lh-card2"><div class="lh-sw"><table class="lh-it"><thead><tr><th>Tanggal</th><th>Jam</th><th>Platform</th><th class="r">Penonton</th><th class="r">Item</th><th class="r">GMV kotor</th><th>Host</th><th>Status</th></tr></thead><tbody>${imp.rows.map(r => { const ov = lhOverlaps(r, r.host), ex = imp.ex[r.key];
+      return `<tr class="${r.host ? '' : 'skip'}"><td class="nw" data-l="Tanggal">${lhFDs(r.start.slice(0, 10))}</td><td class="nw" data-l="Jam">${r.start.slice(11, 16)}–${r.end.slice(11, 16)}<small>${lhDur(r.dur / 60)}</small></td><td data-l="Platform"><span class="lh-pl ${r.plat === 'TikTok' ? 'tk' : 'sp'}">${r.plat}</span><small class="lh-tt">${lhE(r.title)}</small></td><td class="r" data-l="Penonton">${lhN(r.views)}</td><td class="r" data-l="Item">${lhN(r.items)}</td><td class="r" data-l="GMV kotor">${lhRp(r.gross)}</td><td data-l="Host">${sel(r)}</td><td data-l="Status">${ex ? `<span class="lh-tag info">Sudah diimpor (${lhE((hosts.find(h => h.id === ex) || {}).name || ex)})</span>` : '<span class="lh-tag new">Baru</span>'}${ov ? `<span class="lh-tag warn" title="Ada ${ov} sesi manual yang waktunya bertumpuk">⚠ ${ov} bertumpuk</span>` : ''}</td></tr>`; }).join('')}</tbody></table></div></div>
+    <div class="lh-go"><span>${chosen ? `${chosen} sesi akan masuk ke data host` : 'Pilih host untuk tiap sesi dulu'}</span><button class="btn-sm btn-gold" ${chosen && mod && !imp.busy ? '' : 'disabled'} onclick="lhImpCommit()">Impor ${chosen} sesi</button></div>`;
+  b.innerHTML = `<div class="lh-help"><b>Cara pakai:</b> ① unduh data live dari TikTok Shop &amp; Shopee ② tarik file ke kotak di bawah ③ pilih siapa host tiap sesi (Kayla / Putri) ④ Impor → otomatis masuk ke jadwal, laporan, target 6 jam &amp; Live Dashboard mereka.</div>${drop}${imp.files && imp.files.length ? `<div class="lh-fl">${imp.files.map(x => `<span>${lhE(x)}</span>`).join('')}<button class="btn-sm btn-cancel" onclick="LH.imp.rows=[];LH.imp.files=[];lhImpView()">Bersihkan</button></div>` : ''}${tbl}<div id="lh-hist"></div>`;
+  lhHist();
+}
+function lhImpHost(key, h) { const r = LH.imp.rows.find(x => x.key === key); if (r) { r.host = h; lhImpView(); } }
+function lhImpAll(h) { LH.imp.rows.forEach(r => { r.host = h; }); lhImpView(); }
+function lhImpRule() { const imp = LH.imp, cut = document.getElementById('lh-cut').value || '13:00'; imp.cut = cut; imp.h1 = document.getElementById('lh-h1').value; imp.h2 = document.getElementById('lh-h2').value; imp.rows.forEach(r => { r.host = r.start.slice(11, 16) < cut ? imp.h1 : imp.h2; }); lhImpView(); }
+async function lhImpCommit() {
+  const imp = LH.imp; if (!lhMod() || imp.busy) return; const pick = imp.rows.filter(r => r.host); if (!pick.length) return toast('Pilih host dulu');
+  const rep = document.getElementById('lh-rep') ? document.getElementById('lh-rep').checked : true;
+  const ovN = pick.reduce((s, r) => s + lhOverlaps(r, r.host), 0);
+  if (!(await waiAsk(`Impor ${pick.length} sesi live ke data host?${rep && ovN ? ` ${ovN} sesi manual yang bertumpuk akan diganti (bisa dibatalkan).` : ''}`))) return;
+  imp.busy = true; lhImpView(); const batch = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14); let ins = 0, upd = 0, sup = 0, skip = 0, err = '';
+  for (let i = 0; i < pick.length; i += 80) {
+    const part = pick.slice(i, i + 80).map(r => ({ host: r.host, platform: r.plat, title: r.title, start: r.start, end: r.end, dur: r.dur, views: r.views, items: r.items, gross: r.gross, deduct: r.plat === 'TikTok' ? imp.dTk : imp.dSp, key: r.key }));
+    const res = await dbQ(d => d.rpc('live_import_commit', { p_moderator: currentUser.id, p_rows: part, p_replace: rep, p_batch: batch }));
+    if (!res || res.error) { err = res && res.error ? res.error.message : 'tidak ada koneksi'; break; } const o = res.data || {}; ins += o.inserted || 0; upd += o.updated || 0; sup += o.superseded || 0; skip += o.skipped || 0;
+  }
+  imp.busy = false; if (err) { toast('Gagal impor: ' + err); lhImpView(); return; }
+  toast(`✓ Impor selesai: ${ins} baru, ${upd} diperbarui${sup ? `, ${sup} sesi manual diganti` : ''}${skip ? `, ${skip} dilewati` : ''}`);
+  imp.rows = []; imp.files = []; imp.batches = null; LH.batches = null; await lhImpCheck(); lhImpView();
+}
+async function lhHist() {
+  const el = document.getElementById('lh-hist'); if (!el || !db) return;
+  if (!LH.batches) { const res = await dbQ(d => d.from('live_schedule').select('import_batch,host_user_id,schedule_date,updated_at').eq('source', 'import').not('import_batch', 'is', null).order('updated_at', { ascending: false }).limit(1000)); const m = {}; ((res && res.data) || []).forEach(r => { const o = m[r.import_batch] = m[r.import_batch] || { id: r.import_batch, n: 0, a: r.schedule_date, z: r.schedule_date, at: r.updated_at, hosts: {} }; o.n++; if (r.schedule_date < o.a) o.a = r.schedule_date; if (r.schedule_date > o.z) o.z = r.schedule_date; o.hosts[r.host_user_id] = (o.hosts[r.host_user_id] || 0) + 1; }); LH.batches = Object.values(m).sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 8); }
+  if (!document.getElementById('lh-hist')) return;
+  el.innerHTML = LH.batches.length ? `<h4 class="lh-h4">Riwayat impor</h4><div class="lh-hl">${LH.batches.map(x => `<div class="lh-hr"><div><b>${x.n} sesi</b><small>${lhFD(String(x.a).slice(0, 10))} – ${lhFD(String(x.z).slice(0, 10))} · ${Object.entries(x.hosts).map(([h, c]) => `${lhE((lhHosts().find(y => y.id === h) || {}).name || h)} ${c}`).join(', ')}</small></div>${lhMod() ? `<button class="btn-sm btn-cancel lh-und" onclick="lhUndo('${x.id}')">Batalkan impor</button>` : ''}</div>`).join('')}</div>` : '';
+}
+async function lhUndo(batch) {
+  if (!(await waiAsk('Batalkan impor ini? Sesi hasil impor dihapus dan sesi manual yang diganti dipulihkan.'))) return;
+  const res = await dbQ(d => d.rpc('live_import_undo', { p_moderator: currentUser.id, p_batch: batch })); if (!res || res.error) return toast('Gagal: ' + (res && res.error ? res.error.message : 'tidak ada koneksi'));
+  const o = res.data || {}; toast(`✓ ${o.deleted || 0} sesi dihapus, ${o.restored || 0} dipulihkan`); LH.batches = null; await lhImpCheck(); lhImpView();
+}
+
+/* ───────── TAB 3: laporan ───────── */
+function lhRange() {
+  const r = LH.rng, t = lhToday();
+  if (r.mode === 'day') return [t, t]; if (r.mode === 'week') return [r.from, r.to]; if (r.mode === 'month') return [r.from, r.to]; return [r.from, r.to];
+}
+function lhSetMode(m) {
+  const t = lhToday(), r = LH.rng; r.mode = m;
+  if (m === 'day') { r.from = r.to = t; } else if (m === 'week') { r.from = lhMon(t); r.to = lhAdd(r.from, 6); } else if (m === 'month') { r.from = t.slice(0, 8) + '01'; const d = new Date(+t.slice(0, 4), +t.slice(5, 7), 0); r.to = lhISO(d); }
+  lhReport();
+}
+function lhShiftRng(n) {
+  const r = LH.rng; if (r.mode === 'day') { r.from = r.to = lhAdd(r.from, n); } else if (r.mode === 'week') { r.from = lhAdd(r.from, 7 * n); r.to = lhAdd(r.from, 6); } else if (r.mode === 'month') { const d = new Date(+r.from.slice(0, 4), +r.from.slice(5, 7) - 1 + n, 1); r.from = lhISO(d); r.to = lhISO(new Date(d.getFullYear(), d.getMonth() + 1, 0)); } else { const len = lhDays(r.from, r.to).length; r.from = lhAdd(r.from, n * len); r.to = lhAdd(r.to, n * len); }
+  lhReport();
+}
+function lhCustom(k, v) { if (!v) return; LH.rng.mode = 'custom'; LH.rng[k] = v; if (LH.rng.from > LH.rng.to) { if (k === 'from') LH.rng.to = v; else LH.rng.from = v; } lhReport(); }
+function lhKill() { LH.charts.forEach(c => { try { c.destroy(); } catch (e) { /* abaikan */ } }); LH.charts = []; }
+async function lhReport() {
+  const b = document.getElementById('lh-body'); if (!b) return; const [from, to] = lhRange(); lhKill();
+  b.innerHTML = '<div class="lh-empty">Menyusun laporan…</div>'; const r = await lhFetch(from, to); if (LH.tab !== 'report') return;
+  const C = lhCompute(r.sched, r.att, from, to); LH.rep = { C, r }; const hosts = lhHosts(), m = LH.rng.mode;
+  const seg = [['day', 'Hari ini'], ['week', 'Minggu'], ['month', 'Bulan'], ['custom', 'Kustom']];
+  const hostRows = hosts.map(h => { const t = C.tot[h.id], pct = t.targetMin ? t.doneMin / t.targetMin * 100 : 0; return `<tr><td data-l="Host"><span class="lh-dot" style="background:${h.color}"></span><b>${lhE(h.name)}</b></td><td class="r" data-l="Hari kerja">${t.workdays}<small>${t.offdays ? t.offdays + ' libur/izin' : ''}${t.absdays ? ' · ' + t.absdays + ' absen' : ''}</small></td><td class="r" data-l="Tercapai">${t.okdays}/${t.workdays}</td><td class="r" data-l="Jam live"><b>${lhDur(t.min)}</b><small>target ${lhDur(t.targetMin)}</small></td><td data-l="Capaian"><div class="lh-pg"><i class="${pct >= 100 ? 'ok' : pct >= 70 ? 'warn' : 'bad'}" style="width:${Math.min(100, pct)}%"></i></div><small>${pct.toFixed(0)}% ${t.targetMin > t.doneMin ? '· kurang ' + lhDur(t.targetMin - t.doneMin) : ''}</small></td><td class="r" data-l="Sesi">${t.sess}</td><td class="r" data-l="Penonton">${lhN(t.views)}</td><td class="r" data-l="Item">${lhN(t.items)}</td><td class="r" data-l="GMV"><b>${lhRp(t.gmv)}</b></td></tr>`; }).join('');
+  const matrix = `<div class="lh-sw"><table class="lh-mx"><thead><tr><th>Tanggal</th>${hosts.map(h => `<th>${lhE(h.name)}</th>`).join('')}</tr></thead><tbody>${C.days.map(d => `<tr><td class="nw">${lhFDs(d)}</td>${hosts.map(h => { const c = C.per[h.id][d]; return `<td><span class="lh-cell ${c.k}" title="${lhE(c.note)}">${c.k === 'off' ? (LH_ATT.find(a => a[0] === c.att) || [0, c.att])[1] : c.k === 'bad' ? 'Absen' : c.k === 'none' || c.k === 'future' ? '—' : lhDur(c.min)}${c.k === 'short' ? `<small>−${lhDur(c.miss)}</small>` : c.k === 'ok' ? '<small>✓</small>' : ''}</span></td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
+  b.innerHTML = `<div class="lh-bar"><div class="sv-seg sm lh-seg">${seg.map(s => `<button class="${m === s[0] ? 'on' : ''}" onclick="lhSetMode('${s[0]}')">${s[1]}</button>`).join('')}</div><button class="btn-sm btn-cancel" onclick="lhShiftRng(-1)">‹</button><input class="fi" type="date" value="${from}" onchange="lhCustom('from',this.value)"/><span>–</span><input class="fi" type="date" value="${to}" onchange="lhCustom('to',this.value)"/><button class="btn-sm btn-cancel" onclick="lhShiftRng(1)">›</button><span class="grow"></span>
+    <button class="btn-sm btn-cancel" onclick="lhCopyWA()">Salin untuk WA</button><button class="btn-sm btn-cancel" onclick="lhXlsx()">Excel</button><button class="btn-sm btn-gold" onclick="lhPdf()">Unduh PDF</button></div>
+  <div class="lh-rh"><b>Laporan Live Host</b><span>${lhFD(from)}${from !== to ? ' – ' + lhFD(to) : ''} · target ${LH.target} jam/hari</span></div>
+  <div class="lh-ins">${lhInsights(C).map(x => `<div>${x}</div>`).join('')}</div>
+  <div class="lh-card2"><div class="lh-sw"><table class="lh-rt"><thead><tr><th>Host</th><th class="r">Hari kerja</th><th class="r">Tercapai</th><th class="r">Jam live</th><th>Capaian target</th><th class="r">Sesi</th><th class="r">Penonton</th><th class="r">Item</th><th class="r">GMV</th></tr></thead><tbody>${hostRows}</tbody></table></div></div>
+  <div class="lh-charts"><div class="lh-cc wide"><h5>Jam live per hari vs target</h5><div class="lh-cv"><canvas id="lh-c1"></canvas></div></div><div class="lh-cc"><h5>Total jam vs target per host</h5><div class="lh-cv"><canvas id="lh-c2"></canvas></div></div><div class="lh-cc"><h5>Jam per platform</h5><div class="lh-cv"><canvas id="lh-c3"></canvas></div></div><div class="lh-cc wide"><h5>Jam tayang (sebaran jam dalam sehari)</h5><div class="lh-cv"><canvas id="lh-c4"></canvas></div></div><div class="lh-cc"><h5>GMV bersih per host</h5><div class="lh-cv"><canvas id="lh-c5"></canvas></div></div></div>
+  <h4 class="lh-h4">Rekap harian</h4><div class="lh-card2">${matrix}</div><div class="lh-lg"><span class="lh-cell ok">Tercapai</span><span class="lh-cell short">Kurang</span><span class="lh-cell off">Libur/Izin/Sakit</span><span class="lh-cell bad">Absen</span><span class="lh-cell none">Belum ada data</span></div>`;
+  lhMakeCharts(['lh-c1', 'lh-c2', 'lh-c3', 'lh-c4', 'lh-c5'].map(i => document.getElementById(i)), C, null);
+}
+function lhInsights(C) {
+  const hosts = lhHosts(), o = []; const T = C.tot;
+  hosts.forEach(h => { const t = T[h.id]; if (!t.workdays) { o.push(`<b>${lhE(h.name)}</b>: belum ada hari kerja terhitung pada periode ini.`); return; }
+    const avg = t.min / Math.max(1, t.workdays), peak = t.hour.indexOf(Math.max(...t.hour));
+    o.push(`<b>${lhE(h.name)}</b> mencapai target ${t.okdays} dari ${t.workdays} hari, rata-rata ${lhDur(avg)}/hari${t.min ? `, paling sering tayang jam ${lhP2(peak)}.00` : ''}${t.targetMin > t.doneMin ? `. Kurang total ${lhDur(t.targetMin - t.doneMin)} dari target.` : '. Target periode terpenuhi.'}`); });
+  const top = hosts.slice().sort((a, b) => T[b.id].gmv - T[a.id].gmv)[0]; if (top && T[top.id].gmv > 0) o.push(`GMV bersih tertinggi: <b>${lhE(top.name)}</b> (${lhRp(T[top.id].gmv)}).`);
+  return o;
+}
+function lhMakeCharts(cv, C, fixed) {
+  if (!window.Chart) return []; const hosts = lhHosts(), st = getComputedStyle(document.body);
+  const tc = fixed ? '#444' : (st.getPropertyValue('--text2').trim() || '#888'), gc = fixed ? '#ddd' : 'rgba(128,128,128,.18)', out = [];
+  const base = (extra) => Object.assign({ responsive: !fixed, maintainAspectRatio: false, animation: fixed ? false : { duration: 500 }, plugins: { legend: { labels: { color: tc, boxWidth: 10, font: { size: 11 } } } }, scales: { x: { ticks: { color: tc, font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: tc, font: { size: 10 } }, grid: { color: gc }, beginAtZero: true } } }, extra || {});
+  const bg = { id: 'bg', beforeDraw(c) { if (!fixed) return; const x = c.ctx; x.save(); x.globalCompositeOperation = 'destination-over'; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.restore(); } };
+  const mk = (i, cfg) => { if (!cv[i]) return; cfg.plugins = [bg]; const ch = new Chart(cv[i], cfg); out.push(ch); return ch; };
+  const hr = m => Math.round(m / 6) / 10;
+  const labels = C.days.map(d => d.slice(8) + '/' + d.slice(5, 7));
+  mk(0, { type: 'bar', data: { labels, datasets: hosts.map(h => ({ type: 'bar', label: h.name, data: C.days.map(d => hr(C.per[h.id][d].min)), backgroundColor: h.color, borderRadius: 4 })).concat([{ type: 'line', label: `Target ${LH.target} jam`, data: C.days.map(() => LH.target), borderColor: '#c0504d', borderDash: [6, 4], pointRadius: 0, borderWidth: 2 }]) }, options: base({ scales: { x: { ticks: { color: tc, font: { size: 10 }, maxRotation: 0, autoSkip: true }, grid: { display: false } }, y: { ticks: { color: tc, font: { size: 10 }, callback: v => v + 'j' }, grid: { color: gc }, beginAtZero: true } } }) });
+  mk(1, { type: 'bar', data: { labels: hosts.map(h => h.name), datasets: [{ label: 'Jam live', data: hosts.map(h => hr(C.tot[h.id].min)), backgroundColor: hosts.map(h => h.color), borderRadius: 6 }, { label: 'Target', data: hosts.map(h => hr(C.tot[h.id].targetMin)), backgroundColor: fixed ? '#ccc' : 'rgba(128,128,128,.35)', borderRadius: 6 }] }, options: base() });
+  mk(2, { type: 'bar', data: { labels: hosts.map(h => h.name), datasets: [{ label: 'TikTok', data: hosts.map(h => hr(C.tot[h.id].tk)), backgroundColor: LH_PL.TikTok, borderRadius: 4 }, { label: 'Shopee', data: hosts.map(h => hr(C.tot[h.id].sp)), backgroundColor: LH_PL.Shopee, borderRadius: 4 }] }, options: base({ scales: { x: { stacked: true, ticks: { color: tc }, grid: { display: false } }, y: { stacked: true, ticks: { color: tc }, grid: { color: gc }, beginAtZero: true } } }) });
+  const hrs = Array.from({ length: 18 }, (_, i) => i + 6);
+  mk(3, { type: 'line', data: { labels: hrs.map(h => lhP2(h) + '.00'), datasets: hosts.map(h => ({ label: h.name, data: hrs.map(x => hr(C.tot[h.id].hour[x])), borderColor: h.color, backgroundColor: h.color + '33', fill: true, tension: .35, pointRadius: 2, borderWidth: 2 })) }, options: base({ scales: { x: { ticks: { color: tc, font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: tc, font: { size: 10 }, callback: v => v + 'j' }, grid: { color: gc }, beginAtZero: true } } }) });
+  mk(4, { type: 'bar', data: { labels: hosts.map(h => h.name), datasets: [{ label: 'GMV bersih (Rp)', data: hosts.map(h => Math.round(C.tot[h.id].gmv)), backgroundColor: hosts.map(h => h.color), borderRadius: 6 }] }, options: base({ plugins: { legend: { display: false } }, scales: { x: { ticks: { color: tc }, grid: { display: false } }, y: { ticks: { color: tc, font: { size: 10 }, callback: v => v >= 1e6 ? (v / 1e6) + 'jt' : v >= 1e3 ? (v / 1e3) + 'rb' : v }, grid: { color: gc }, beginAtZero: true } } }) });
+  if (!fixed) LH.charts = out; return out;
+}
+
+/* ───────── ekspor ───────── */
+function lhWAText() {
+  if (!LH.rep) return ''; const C = LH.rep.C, hosts = lhHosts(); const L = [`*LAPORAN LIVE HOST*`, `${lhFD(C.from)}${C.from !== C.to ? ' – ' + lhFD(C.to) : ''}`, `Target ${LH.target} jam/hari`, ''];
+  hosts.forEach(h => { const t = C.tot[h.id]; L.push(`*${h.name}*`, `• Jam live: ${lhDur(t.min)} (target ${lhDur(t.targetMin)}) — ${t.targetMin ? Math.round(t.doneMin / t.targetMin * 100) : 0}%`, `• Hari tercapai: ${t.okdays}/${t.workdays}${t.offdays ? ` (libur/izin ${t.offdays})` : ''}${t.absdays ? `, absen ${t.absdays}` : ''}`, `• TikTok ${lhDur(t.tk)} · Shopee ${lhDur(t.sp)}`, `• ${t.sess} sesi · ${lhN(t.views)} penonton · ${lhN(t.items)} item · ${lhRp(t.gmv)}`);
+    const sh = C.days.filter(d => C.per[h.id][d].k === 'short' || C.per[h.id][d].k === 'bad'); if (sh.length && sh.length <= 8) L.push('• Kurang: ' + sh.map(d => `${d.slice(8)}/${d.slice(5, 7)} (−${lhDur(C.per[h.id][d].miss)})`).join(', ')); L.push(''); });
+  return L.join('\n').trim();
+}
+async function lhCopyWA() { const t = lhWAText(); try { await navigator.clipboard.writeText(t); toast('✓ Ringkasan disalin — tinggal tempel di WA'); } catch (e) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('✓ Ringkasan disalin'); } catch (x) { toast('Gagal menyalin'); } ta.remove(); } }
+function lhXlsx() {
+  if (!LH.rep || !window.XLSX) return toast('Pustaka Excel belum termuat'); const { C, r } = LH.rep, hosts = lhHosts(), wb = XLSX.utils.book_new(), nm = h => (hosts.find(x => x.id === h) || {}).name || h;
+  const s1 = [['Laporan Live Host'], [`${lhFD(C.from)} – ${lhFD(C.to)}`], [`Target ${LH.target} jam/hari`], [], ['Host', 'Hari kerja', 'Hari tercapai', 'Libur/Izin/Sakit', 'Absen', 'Jam live', 'Target jam', 'Capaian %', 'Jam TikTok', 'Jam Shopee', 'Sesi', 'Penonton', 'Item', 'GMV bersih']];
+  hosts.forEach(h => { const t = C.tot[h.id]; s1.push([h.name, t.workdays, t.okdays, t.offdays, t.absdays, +(t.min / 60).toFixed(2), +(t.targetMin / 60).toFixed(2), t.targetMin ? +(t.doneMin / t.targetMin * 100).toFixed(1) : 0, +(t.tk / 60).toFixed(2), +(t.sp / 60).toFixed(2), t.sess, t.views, t.items, Math.round(t.gmv)]); });
+  const s2 = [['Tanggal', 'Host', 'Kehadiran', 'Jam live', 'Jam TikTok', 'Jam Shopee', 'Kurang (jam)', 'Status', 'Sesi', 'Penonton', 'Item', 'GMV bersih']];
+  C.days.forEach(d => hosts.forEach(h => { const c = C.per[h.id][d]; s2.push([d, h.name, c.att || '', +(c.min / 60).toFixed(2), +(c.tk / 60).toFixed(2), +(c.sp / 60).toFixed(2), +(c.miss / 60).toFixed(2), lhKLab[c.k], c.sess.length, c.views, c.items, Math.round(c.gmv)]); }));
+  const s3 = [['Tanggal', 'Host', 'Platform', 'Mulai', 'Selesai', 'Durasi (menit)', 'Judul', 'Penonton', 'Item', 'GMV bersih', 'Sumber']]; r.sched.forEach(x => s3.push([String(x.schedule_date).slice(0, 10), nm(x.host_user_id), x.platform, lhHM(x.time_start), lhHM(x.time_end), Math.round(lhTm(x.time_end) - lhTm(x.time_start)), x.show_title || '', x.viewers_count || 0, x.products_sold || 0, Number(x.gmv_amount) || 0, x.source === 'import' ? 'Impor marketplace' : 'Laporan host']));
+  [['Ringkasan', s1], ['Harian', s2], ['Sesi', s3]].forEach(([n, a]) => { const ws = XLSX.utils.aoa_to_sheet(a); ws['!cols'] = a[a.length > 4 ? 4 : 0].map(() => ({ wch: 16 })); XLSX.utils.book_append_sheet(wb, ws, n); });
+  XLSX.writeFile(wb, `Laporan-Live_${C.from}_${C.to}.xlsx`);
+}
+async function lhPdf() {
+  if (!LH.rep) return; if (!window.jspdf) return toast('Pustaka PDF belum termuat'); toast('Menyusun PDF…');
+  const { C, r } = LH.rep, hosts = lhHosts(), { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'mm', format: 'a4' }), W = 210, M = 12; let logo = null;
+  try { if (typeof whCoLoad === 'function') { const co = await whCoLoad(); if (co && co.logo) logo = co.logo; } } catch (e) { /* tanpa logo */ }
+  const nm = h => (hosts.find(x => x.id === h) || {}).name || h;
+  doc.setFillColor(250, 246, 238); doc.rect(0, 0, W, 34, 'F'); doc.setDrawColor(201, 169, 110); doc.setLineWidth(.6); doc.line(0, 34, W, 34);
+  let tx = M; if (logo) { try { const sz = await fkImgSize(logo); if (sz) { const k = Math.min(34 / sz.w, 20 / sz.h); doc.addImage(logo, /jpe?g/i.test(logo.slice(0, 25)) ? 'JPEG' : 'PNG', M, 7 + (20 - sz.h * k) / 2, sz.w * k, sz.h * k); tx = M + 40; } } catch (e) { /* abaikan */ } }
+  doc.setTextColor(40); doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.text('Laporan Live Host', tx, 16); doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(90);
+  doc.text(`${lhFD(C.from)}${C.from !== C.to ? ' – ' + lhFD(C.to) : ''}`, tx, 23); doc.text(`Target ${LH.target} jam per host per hari · TikTok & Shopee`, tx, 28.5);
+  doc.setFontSize(8); doc.text('Dibuat ' + lhFD(lhToday()), W - M, 28.5, { align: 'right' });
+  let y = 42; doc.setTextColor(40);
+  /* ringkasan kpi */
+  const kp = [['Total jam live', lhDur(hosts.reduce((s, h) => s + C.tot[h.id].min, 0))], ['Sesi', String(hosts.reduce((s, h) => s + C.tot[h.id].sess, 0))], ['Penonton', lhN(hosts.reduce((s, h) => s + C.tot[h.id].views, 0))], ['GMV bersih', lhRp(hosts.reduce((s, h) => s + C.tot[h.id].gmv, 0))]], bw = (W - 2 * M - 9) / 4;
+  kp.forEach((k, i) => { const x = M + i * (bw + 3); doc.setFillColor(247, 244, 238); doc.roundedRect(x, y, bw, 17, 2, 2, 'F'); doc.setFontSize(7.5); doc.setTextColor(120); doc.text(k[0].toUpperCase(), x + 3, y + 6); doc.setFontSize(12.5); doc.setFont('helvetica', 'bold'); doc.setTextColor(30); doc.text(k[1], x + 3, y + 13.2); doc.setFont('helvetica', 'normal'); });
+  y += 23;
+  doc.autoTable({
+    startY: y, margin: { left: M, right: M }, theme: 'grid', styles: { fontSize: 8.5, cellPadding: 2, lineColor: [225, 220, 210], lineWidth: .2, textColor: 40 }, headStyles: { fillColor: [201, 169, 110], textColor: 255, fontStyle: 'bold' },
+    head: [['Host', 'Hari kerja', 'Tercapai', 'Jam live', 'Target', 'Capaian', 'Sesi', 'Penonton', 'Item', 'GMV bersih']],
+    body: hosts.map(h => { const t = C.tot[h.id]; return [h.name, t.workdays, `${t.okdays}/${t.workdays}`, lhDur(t.min), lhDur(t.targetMin), (t.targetMin ? Math.round(t.doneMin / t.targetMin * 100) : 0) + '%', t.sess, lhN(t.views), lhN(t.items), lhRp(t.gmv)]; }),
+    columnStyles: { 0: { fontStyle: 'bold' }, 5: { fontStyle: 'bold' } },
+    didParseCell: d => { if (d.section === 'body' && d.column.index === 5) { const p = parseInt(d.cell.raw, 10); d.cell.styles.textColor = p >= 100 ? [46, 158, 106] : p >= 70 ? [201, 138, 20] : [192, 80, 77]; } }
+  });
+  y = doc.lastAutoTable.finalY + 5; doc.setFontSize(8.5); doc.setTextColor(70);
+  lhInsights(C).forEach(t => { const txt = t.replace(/<[^>]+>/g, ''); const ln = doc.splitTextToSize('• ' + txt, W - 2 * M); if (y + ln.length * 4 > 280) { doc.addPage(); y = 16; } doc.text(ln, M, y); y += ln.length * 4 + 1; });
+  /* grafik */
+  const cvs = [900, 900, 900, 900, 900].map((w, i) => { const c = document.createElement('canvas'); c.width = i === 0 || i === 3 ? 1100 : 540; c.height = 400; return c; });
+  const ch = lhMakeCharts(cvs, C, true); const imgs = cvs.map(c => c.toDataURL('image/png')); ch.forEach(c => c.destroy());
+  const titles = ['Jam live per hari vs target', 'Total jam vs target per host', 'Jam per platform', 'Jam tayang (sebaran jam dalam sehari)', 'GMV bersih per host'];
+  y += 4; const full = W - 2 * M, half = (full - 4) / 2, hh = full * 400 / 1100, hh2 = half * 400 / 540; const need = h => { if (y + h + 6 > 284) { doc.addPage(); y = 16; } };
+  const put = (i, x, yy, w, h) => { doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(50); doc.text(titles[i], x, yy); doc.setFont('helvetica', 'normal'); doc.addImage(imgs[i], 'PNG', x, yy + 2, w, h); };
+  need(hh + 8); put(0, M, y, full, hh); y += hh + 10; need(hh2 + 8); put(1, M, y, half, hh2); put(2, M + half + 4, y, half, hh2); y += hh2 + 10; need(hh + 8); put(3, M, y, full, hh); y += hh + 10; need(hh2 + 8); put(4, M, y, half, hh2);
+  /* rekap harian */
+  doc.addPage(); doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(40); doc.text('Rekap harian', M, 16);
+  const fillOf = k => ({ ok: [222, 244, 232], short: [252, 240, 212], off: [232, 232, 232], bad: [248, 224, 222], none: [255, 255, 255], future: [255, 255, 255] }[k]);
+  doc.autoTable({ startY: 20, margin: { left: M, right: M }, theme: 'grid', styles: { fontSize: 8.5, cellPadding: 1.8, lineColor: [225, 220, 210], lineWidth: .2, textColor: 40, halign: 'center' }, headStyles: { fillColor: [201, 169, 110], textColor: 255 }, columnStyles: { 0: { halign: 'left', cellWidth: 36 } },
+    head: [['Tanggal'].concat(hosts.map(h => h.name))], body: C.days.map(d => [lhFDs(d)].concat(hosts.map(h => { const c = C.per[h.id][d]; return c.k === 'off' ? (LH_ATT.find(a => a[0] === c.att) || [0, c.att])[1] : c.k === 'bad' ? 'Absen' : c.k === 'none' || c.k === 'future' ? '—' : lhDur(c.min) + (c.k === 'short' ? `  (−${lhDur(c.miss)})` : '  ✓'); }))),
+    didParseCell: d => { if (d.section === 'body' && d.column.index > 0) d.cell.styles.fillColor = fillOf(C.per[hosts[d.column.index - 1].id][C.days[d.row.index]].k); } });
+  /* daftar sesi */
+  if (r.sched.length) { doc.addPage(); doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.text('Daftar sesi live', M, 16);
+    doc.autoTable({ startY: 20, margin: { left: M, right: M }, theme: 'striped', styles: { fontSize: 7.8, cellPadding: 1.5, textColor: 40 }, headStyles: { fillColor: [201, 169, 110], textColor: 255 }, head: [['Tanggal', 'Host', 'Platform', 'Jam', 'Durasi', 'Penonton', 'Item', 'GMV bersih']], columnStyles: { 5: { halign: 'right' }, 6: { halign: 'right' }, 7: { halign: 'right' } },
+      body: r.sched.map(x => [lhFD(String(x.schedule_date).slice(0, 10)), nm(x.host_user_id), x.platform, `${lhHM(x.time_start)}–${lhHM(x.time_end)}`, lhDur(lhTm(x.time_end) - lhTm(x.time_start)), lhN(x.viewers_count), lhN(x.products_sold), lhRp(x.gmv_amount)]) }); }
+  const n = doc.getNumberOfPages(); for (let p = 1; p <= n; p++) { doc.setPage(p); doc.setFont('helvetica', 'italic'); doc.setFontSize(8); doc.setTextColor(130); doc.text(`Halaman ${p} dari ${n}`, W - M, 291, { align: 'right' }); doc.text('Confetti Bedsheet · Laporan Live', M, 291); }
+  doc.save(`Laporan-Live_${C.from}_${C.to}.pdf`); toast('✓ PDF diunduh');
+}
+
+/* realtime: segarkan tab Hari Ini tiap 30 detik */
+setInterval(() => { try { const pg = document.getElementById('pg-live_hub'); if (!pg || !pg.classList.contains('active') || document.hidden || LH.tab !== 'today') return; if (document.getElementById('modal-ov').classList.contains('open')) return; lhToday_(); } catch (e) { /* abaikan */ } }, 30000);
 </script>
 </body>
 </html>
