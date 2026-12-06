@@ -37161,6 +37161,34 @@ function whInvForm(id) { return fkForm(id); }
  .lh-tt{max-width:none}.lh-go{flex-direction:column;align-items:stretch;text-align:center}
  .lh-mx .lh-cell{min-width:62px}.lh-itool.rule{align-items:flex-start}
 }
+
+/* rekap harian */
+.lh-dh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 8px}
+.lh-dt{display:flex;align-items:center;gap:9px;font-size:15px}.lh-av.sm{width:28px;height:28px;font-size:13px;display:grid;place-items:center;border-radius:50%;color:#fff;font-weight:700}
+.lh-dc{display:flex;gap:6px;flex-wrap:wrap}.lh-dc span{font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--surface2);color:var(--text2)}.lh-dc .ok{background:rgba(46,158,106,.14);color:#2e9e6a}.lh-dc .bad{background:rgba(192,80,77,.13);color:#c0504d}.lh-dc .mt{color:var(--muted)}
+.lh-dtb{width:100%;border-collapse:collapse;min-width:0;font-size:12.5px}
+.lh-dtb th{font:600 10px inherit;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);text-align:left;padding:9px 11px;border-bottom:1px solid var(--border);white-space:nowrap;background:var(--surface2)}
+.lh-dtb td{padding:10px 11px;border-bottom:1px solid var(--border);vertical-align:middle}.lh-dtb .r{text-align:right}
+.lh-dtb td small{display:block;font-size:10px;color:var(--muted)}.lh-dtb .mt,.mt{color:var(--muted)}.lh-sg{font-size:12px;color:var(--text2);min-width:130px}
+.lh-dtb tr.lh-r{border-left:3px solid transparent}.lh-dtb tr.lh-r.ok td{background:rgba(46,158,106,.07)}.lh-dtb tr.lh-r.ok td:first-child{box-shadow:inset 3px 0 #2e9e6a}
+.lh-dtb tr.lh-r.short td{background:rgba(217,154,43,.07)}.lh-dtb tr.lh-r.short td:first-child{box-shadow:inset 3px 0 #d99a2b}
+.lh-dtb tr.lh-r.bad td{background:rgba(192,80,77,.08)}.lh-dtb tr.lh-r.bad td:first-child{box-shadow:inset 3px 0 #c0504d}
+.lh-dtb tr.lh-r.off td{background:var(--surface2);color:var(--text2)}.lh-dtb tr.lh-r.none td,.lh-dtb tr.lh-r.future td{color:var(--muted)}
+.lh-dtb tfoot td{padding:11px;font-weight:600;background:var(--surface2);border-bottom:0;font-size:12.5px}
+.lh-dtb .pos{color:#2e9e6a}.lh-dtb .neg{color:#c0504d}
+.lh-st-b{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap}.lh-st-b.ok{background:#2e9e6a;color:#fff}.lh-st-b.short{background:rgba(217,154,43,.2);color:#b87d0f}.lh-st-b.bad{background:#c0504d;color:#fff}.lh-st-b.off{background:var(--surface);color:var(--text2);border:1px solid var(--border)}.lh-st-b.none{color:var(--muted);font-weight:500}
+.lh-at{font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px}.lh-at.ok{background:rgba(46,158,106,.14);color:#2e9e6a}.lh-at.off{background:var(--surface);color:var(--text2);border:1px solid var(--border)}.lh-at.bad{background:rgba(192,80,77,.14);color:#c0504d}
+@media(max-width:860px){
+ .lh-dtb thead,.lh-dtb tfoot{display:none}.lh-dtb,.lh-dtb tbody{display:block}
+ .lh-dtb tbody tr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 10px;padding:12px 13px;border-bottom:1px solid var(--border);position:relative}
+ .lh-dtb td{padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;text-align:left!important}
+ .lh-dtb td::before{content:attr(data-l);display:block;font:600 9.5px inherit;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+ .lh-dtb td[data-l=Tanggal]{grid-column:1/3}.lh-dtb td[data-l=Status]{grid-column:3/4;grid-row:1;text-align:right!important}.lh-dtb td[data-l=Status]::before,.lh-dtb td[data-l=Tanggal]::before{display:none}
+ .lh-dtb td[data-l="Jam tayang"],.lh-dtb td[data-l=Capaian]{grid-column:1/-1}
+ .lh-dtb tr.lh-r.ok{background:rgba(46,158,106,.08);box-shadow:inset 3px 0 #2e9e6a}.lh-dtb tr.lh-r.short{background:rgba(217,154,43,.08);box-shadow:inset 3px 0 #d99a2b}.lh-dtb tr.lh-r.bad{background:rgba(192,80,77,.09);box-shadow:inset 3px 0 #c0504d}.lh-dtb tr.lh-r.off{background:var(--surface2)}
+}
+
+@media(max-width:860px){.lh-dtb tr.lh-r.none td:not([data-l=Tanggal]):not([data-l=Status]),.lh-dtb tr.lh-r.future td:not([data-l=Tanggal]):not([data-l=Status]){display:none}.lh-dtb tr.lh-r.none,.lh-dtb tr.lh-r.future{padding:9px 13px}}
 </style>
 <script id="lh-js">
 /* ═════════ LIVE HUB — impor marketplace, absensi host, target 6 jam, laporan ═════════ */
@@ -37230,7 +37258,7 @@ function lhOpen() {
 }
 function lhShell() {
   const root = document.getElementById('lh-root'); if (!root) return;
-  const tabs = [['today', 'Hari Ini & Target'], ['import', 'Impor Marketplace'], ['report', 'Laporan']];
+  const tabs = [['today', 'Hari Ini & Target'], ['daily', 'Rekap Harian'], ['import', 'Impor Marketplace'], ['report', 'Laporan']];
   root.innerHTML = `<div class="lh-tabs">${tabs.map(t => `<button class="${LH.tab === t[0] ? 'on' : ''}" onclick="lhTab('${t[0]}')">${t[1]}</button>`).join('')}<span class="grow"></span><label class="lh-tg" title="Target jam live per host per hari">Target <input type="number" min="1" max="24" step="0.5" value="${LH.target}" onchange="lhSetTarget(this.value)"/> jam/hari</label></div><div id="lh-body"></div>`;
 }
 function lhTab(t) { LH.tab = t; lhShell(); lhRender(); }
@@ -37239,6 +37267,7 @@ async function lhRender() {
   const b = document.getElementById('lh-body'); if (!b) return;
   if (LH.tab === 'today') return lhToday_();
   if (LH.tab === 'import') return lhImpView();
+  if (LH.tab === 'daily') return lhDaily();
   return lhReport();
 }
 
@@ -37386,6 +37415,36 @@ async function lhUndo(batch) {
   const o = res.data || {}; toast(`✓ ${o.deleted || 0} sesi dihapus, ${o.restored || 0} dipulihkan`); LH.batches = null; await lhImpCheck(); lhImpView();
 }
 
+
+/* ───────── TAB: rekap harian per host ───────── */
+function lhSegs(iv) { iv = iv.slice().sort((a, b) => a[0] - b[0]); const o = []; for (const [s, e] of iv) { if (o.length && s <= o[o.length - 1][1]) o[o.length - 1][1] = Math.max(o[o.length - 1][1], e); else o.push([s, e]); } return o; }
+const lhHMm = m => lhP2(Math.floor(m / 60) % 24) + ':' + lhP2(Math.round(m % 60) % 60);
+function lhRangeBar(from, to, extra) {
+  const m = LH.rng.mode, seg = [['day', 'Hari ini'], ['week', 'Minggu'], ['month', 'Bulan'], ['custom', 'Kustom']];
+  return `<div class="lh-bar"><div class="sv-seg sm lh-seg">${seg.map(s => `<button class="${m === s[0] ? 'on' : ''}" onclick="lhSetMode('${s[0]}')">${s[1]}</button>`).join('')}</div><button class="btn-sm btn-cancel" onclick="lhShiftRng(-1)">‹</button><input class="fi" type="date" value="${from}" onchange="lhCustom('from',this.value)"/><span>–</span><input class="fi" type="date" value="${to}" onchange="lhCustom('to',this.value)"/><button class="btn-sm btn-cancel" onclick="lhShiftRng(1)">›</button><span class="grow"></span>${extra || ''}</div>`;
+}
+async function lhDaily() {
+  const b = document.getElementById('lh-body'); if (!b) return; const [from, to] = lhRange();
+  b.innerHTML = '<div class="lh-empty">Menyusun rekap harian…</div>'; const r = await lhFetch(from, to); if (LH.tab !== 'daily') return;
+  const C = lhCompute(r.sched, r.att, from, to); LH.rep = { C, r }; const hosts = lhHosts(), T = LH.target * 60;
+  const blocks = hosts.map(h => {
+    const t = C.tot[h.id]; const rows = C.days.map(d => {
+      const c = C.per[h.id][d], dd = new Date(d + 'T00:00:00'), wk = dd.getDay() === 0 || dd.getDay() === 6;
+      const segs = lhSegs(c.iv).map(x => `${lhHMm(x[0])}–${lhHMm(x[1])}`).join(' · ');
+      const pct = Math.min(100, c.min / T * 100), diff = c.min - T;
+      const stat = { ok: `<span class="lh-st-b ok">✓ ${LH.target} jam tercapai</span>`, short: `<span class="lh-st-b short">Kurang ${lhDur(c.miss)}</span>`, off: `<span class="lh-st-b off">${lhE((LH_ATT.find(a => a[0] === c.att) || [0, c.att])[1])}</span>`, bad: '<span class="lh-st-b bad">Absen</span>', none: '<span class="lh-st-b none">Belum ada data</span>', future: '<span class="lh-st-b none">—</span>' }[c.k];
+      const selisih = (c.k === 'ok' || c.k === 'short' || c.k === 'bad') ? (diff >= 0 ? `<b class="pos">+${lhDur(diff)}</b>` : `<b class="neg">−${lhDur(-diff)}</b>`) : '<span class="mt">—</span>';
+      return `<tr class="lh-r ${c.k}"><td data-l="Tanggal" class="nw"><b>${lhFDs(d)}</b>${wk ? '<small>akhir pekan</small>' : ''}</td><td data-l="Kehadiran">${c.att ? `<span class="lh-at ${(LH_ATT.find(a => a[0] === c.att) || [0, 0, 'ok'])[2]}">${lhE((LH_ATT.find(a => a[0] === c.att) || [0, c.att])[1])}</span>` : '<span class="mt">—</span>'}</td><td data-l="Jam tayang" class="lh-sg">${segs || '<span class="mt">—</span>'}</td><td class="r" data-l="TikTok">${c.tk ? lhDur(c.tk) : '<span class="mt">—</span>'}</td><td class="r" data-l="Shopee">${c.sp ? lhDur(c.sp) : '<span class="mt">—</span>'}</td><td class="r" data-l="Total jam"><b>${c.min ? lhDur(c.min) : '<span class="mt">0</span>'}</b></td><td data-l="Capaian"><div class="lh-pg"><i class="${c.k === 'ok' ? 'ok' : pct >= 70 ? 'warn' : 'bad'}" style="width:${['off', 'future', 'none'].includes(c.k) && !c.min ? 0 : pct}%"></i></div></td><td class="r" data-l="Selisih">${selisih}</td><td data-l="Status">${stat}</td></tr>`;
+    }).join('');
+    const short = C.days.filter(d => C.per[h.id][d].k === 'short' || C.per[h.id][d].k === 'bad').length;
+    return `<div class="lh-dh"><div class="lh-dt"><span class="lh-av sm" style="background:${h.color}">${lhE(h.name[0])}</span><b>${lhE(h.name)}</b></div><div class="lh-dc"><span class="ok">${t.okdays} hari tercapai</span><span class="${short ? 'bad' : 'mt'}">${short} hari kurang</span><span class="mt">${t.offdays} libur/izin</span><span>${lhDur(t.min)} total</span>${t.targetMin > t.doneMin ? `<span class="bad">kurang ${lhDur(t.targetMin - t.doneMin)}</span>` : '<span class="ok">target periode terpenuhi</span>'}</div></div>
+    <div class="lh-card2"><div class="lh-sw"><table class="lh-dtb"><thead><tr><th>Tanggal</th><th>Kehadiran</th><th>Jam tayang</th><th class="r">TikTok</th><th class="r">Shopee</th><th class="r">Total jam</th><th>Capaian ${LH.target}j</th><th class="r">Selisih</th><th>Status</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td colspan="3">Total periode</td><td class="r">${lhDur(t.tk)}</td><td class="r">${lhDur(t.sp)}</td><td class="r"><b>${lhDur(t.min)}</b></td><td></td><td class="r">${t.targetMin ? (t.doneMin >= t.targetMin ? `<b class="pos">+${lhDur(t.doneMin - t.targetMin)}</b>` : `<b class="neg">−${lhDur(t.targetMin - t.doneMin)}</b>`) : '—'}</td><td>${t.okdays}/${t.workdays} hari tercapai</td></tr></tfoot></table></div></div>`;
+  }).join('');
+  b.innerHTML = lhRangeBar(from, to, '<button class="btn-sm btn-cancel" onclick="lhCopyWA()">Salin untuk WA</button><button class="btn-sm btn-cancel" onclick="lhXlsx()">Excel</button><button class="btn-sm btn-gold" onclick="lhPdf()">Unduh PDF</button>')
+    + `<div class="lh-rh"><b>Rekap Harian per Host</b><span>${lhFD(from)}${from !== to ? ' – ' + lhFD(to) : ''} · hijau = target ${LH.target} jam tercapai · merah/kuning = jam kurang</span></div>${blocks}
+  <div class="lh-lg"><span class="lh-cell ok">Tercapai</span><span class="lh-cell short">Kurang</span><span class="lh-cell off">Libur/Izin/Sakit</span><span class="lh-cell bad">Absen</span><span class="lh-cell none">Belum ada data</span></div>`;
+}
+
 /* ───────── TAB 3: laporan ───────── */
 function lhRange() {
   const r = LH.rng, t = lhToday();
@@ -37394,13 +37453,13 @@ function lhRange() {
 function lhSetMode(m) {
   const t = lhToday(), r = LH.rng; r.mode = m;
   if (m === 'day') { r.from = r.to = t; } else if (m === 'week') { r.from = lhMon(t); r.to = lhAdd(r.from, 6); } else if (m === 'month') { r.from = t.slice(0, 8) + '01'; const d = new Date(+t.slice(0, 4), +t.slice(5, 7), 0); r.to = lhISO(d); }
-  lhReport();
+  lhRender();
 }
 function lhShiftRng(n) {
   const r = LH.rng; if (r.mode === 'day') { r.from = r.to = lhAdd(r.from, n); } else if (r.mode === 'week') { r.from = lhAdd(r.from, 7 * n); r.to = lhAdd(r.from, 6); } else if (r.mode === 'month') { const d = new Date(+r.from.slice(0, 4), +r.from.slice(5, 7) - 1 + n, 1); r.from = lhISO(d); r.to = lhISO(new Date(d.getFullYear(), d.getMonth() + 1, 0)); } else { const len = lhDays(r.from, r.to).length; r.from = lhAdd(r.from, n * len); r.to = lhAdd(r.to, n * len); }
-  lhReport();
+  lhRender();
 }
-function lhCustom(k, v) { if (!v) return; LH.rng.mode = 'custom'; LH.rng[k] = v; if (LH.rng.from > LH.rng.to) { if (k === 'from') LH.rng.to = v; else LH.rng.from = v; } lhReport(); }
+function lhCustom(k, v) { if (!v) return; LH.rng.mode = 'custom'; LH.rng[k] = v; if (LH.rng.from > LH.rng.to) { if (k === 'from') LH.rng.to = v; else LH.rng.from = v; } lhRender(); }
 function lhKill() { LH.charts.forEach(c => { try { c.destroy(); } catch (e) { /* abaikan */ } }); LH.charts = []; }
 async function lhReport() {
   const b = document.getElementById('lh-body'); if (!b) return; const [from, to] = lhRange(); lhKill();
@@ -37498,6 +37557,14 @@ async function lhPdf() {
   doc.autoTable({ startY: 20, margin: { left: M, right: M }, theme: 'grid', styles: { fontSize: 8.5, cellPadding: 1.8, lineColor: [225, 220, 210], lineWidth: .2, textColor: 40, halign: 'center' }, headStyles: { fillColor: [201, 169, 110], textColor: 255 }, columnStyles: { 0: { halign: 'left', cellWidth: 36 } },
     head: [['Tanggal'].concat(hosts.map(h => h.name))], body: C.days.map(d => [lhFDs(d)].concat(hosts.map(h => { const c = C.per[h.id][d]; return c.k === 'off' ? (LH_ATT.find(a => a[0] === c.att) || [0, c.att])[1] : c.k === 'bad' ? 'Absen' : c.k === 'none' || c.k === 'future' ? '—' : lhDur(c.min) + (c.k === 'short' ? `  (−${lhDur(c.miss)})` : '  ✓'); }))),
     didParseCell: d => { if (d.section === 'body' && d.column.index > 0) d.cell.styles.fillColor = fillOf(C.per[hosts[d.column.index - 1].id][C.days[d.row.index]].k); } });
+
+  hosts.forEach(h => { const t = C.tot[h.id]; doc.addPage(); doc.setFont('helvetica', 'bold'); doc.setFontSize(11.5); doc.setTextColor(40); doc.text(`Rekap harian — ${h.name}`, M, 16); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(90);
+    doc.text(`${t.okdays} hari tercapai · ${C.days.filter(d => ['short', 'bad'].includes(C.per[h.id][d].k)).length} hari kurang · total ${lhDur(t.min)}${t.targetMin > t.doneMin ? ' · kurang ' + lhDur(t.targetMin - t.doneMin) + ' dari target' : ' · target periode terpenuhi'}`, M, 21.5);
+    const rowsD = C.days.map(d => { const c = C.per[h.id][d], T6 = LH.target * 60, df = c.min - T6, tr = ['ok', 'short', 'bad'].includes(c.k); return [lhFDs(d), c.att ? (LH_ATT.find(a => a[0] === c.att) || [0, c.att])[1] : '—', lhSegs(c.iv).map(x => lhHMm(x[0]) + '-' + lhHMm(x[1])).join(', ') || '—', c.tk ? lhDur(c.tk) : '—', c.sp ? lhDur(c.sp) : '—', c.min ? lhDur(c.min) : '0', tr ? (df >= 0 ? '+' : '-') + lhDur(Math.abs(df)) : '—', { ok: 'TERCAPAI', short: 'KURANG ' + lhDur(c.miss), off: 'Libur/Izin', bad: 'ABSEN', none: 'Belum ada data', future: '—' }[c.k]]; });
+    doc.autoTable({ startY: 25, margin: { left: M, right: M }, theme: 'grid', styles: { fontSize: 7.8, cellPadding: 1.6, lineColor: [225, 220, 210], lineWidth: .2, textColor: 40 }, headStyles: { fillColor: [201, 169, 110], textColor: 255 },
+      head: [['Tanggal', 'Hadir', 'Jam tayang', 'TikTok', 'Shopee', 'Total', 'Selisih', 'Status']], body: rowsD, columnStyles: { 3: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right', fontStyle: 'bold' }, 6: { halign: 'right' }, 7: { fontStyle: 'bold' } },
+      foot: [['Total periode', '', '', lhDur(t.tk), lhDur(t.sp), lhDur(t.min), t.targetMin ? (t.doneMin >= t.targetMin ? '+' : '-') + lhDur(Math.abs(t.doneMin - t.targetMin)) : '—', `${t.okdays}/${t.workdays} hari`]], footStyles: { fillColor: [247, 244, 238], textColor: 40, fontStyle: 'bold' },
+      didParseCell: d => { if (d.section === 'body') { const k = C.per[h.id][C.days[d.row.index]].k; d.cell.styles.fillColor = fillOf(k); if (d.column.index === 7) d.cell.styles.textColor = { ok: [46, 158, 106], short: [184, 125, 15], bad: [192, 80, 77] }[k] || [110, 110, 110]; if (d.column.index === 6 && String(d.cell.raw).startsWith('-')) d.cell.styles.textColor = [192, 80, 77]; } } }); });
   /* daftar sesi */
   if (r.sched.length) { doc.addPage(); doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.text('Daftar sesi live', M, 16);
     doc.autoTable({ startY: 20, margin: { left: M, right: M }, theme: 'striped', styles: { fontSize: 7.8, cellPadding: 1.5, textColor: 40 }, headStyles: { fillColor: [201, 169, 110], textColor: 255 }, head: [['Tanggal', 'Host', 'Platform', 'Jam', 'Durasi', 'Penonton', 'Item', 'GMV bersih']], columnStyles: { 5: { halign: 'right' }, 6: { halign: 'right' }, 7: { halign: 'right' } },
