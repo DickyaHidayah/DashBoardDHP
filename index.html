@@ -37576,5 +37576,154 @@ async function lhPdf() {
 /* realtime: segarkan tab Hari Ini tiap 30 detik */
 setInterval(() => { try { const pg = document.getElementById('pg-live_hub'); if (!pg || !pg.classList.contains('active') || document.hidden || LH.tab !== 'today') return; if (document.getElementById('modal-ov').classList.contains('open')) return; lhToday_(); } catch (e) { /* abaikan */ } }, 30000);
 </script>
+<style id="sy-css">/* ── Sinkron: ringkasan operasional ── */
+#sy-ops{margin-top:6px}
+.sy-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.sy-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.sy-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.sy-h b{font-size:14px;color:var(--text)}
+.sy-nd,.sy-sub{font-size:12px;color:var(--muted)}
+.sy-lr{display:flex;flex-direction:column;gap:5px;padding:8px 0;border-top:1px solid var(--border)}.sy-lr:first-of-type{border-top:0}
+.sy-ln{display:flex;align-items:center;gap:7px;font-size:13px}.sy-ln .sy-bd{margin-left:auto}
+.sy-bd{font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;background:rgba(150,150,150,.15);color:var(--muted)}
+.sy-bd.ok{background:rgba(46,158,106,.14);color:#2e9e6a}.sy-bd.warn{background:rgba(217,154,43,.16);color:#c98a14}.sy-bd.bad{background:rgba(192,80,77,.13);color:#c0504d}
+.sy-bar{height:7px;border-radius:9px;background:var(--surface2);overflow:hidden}.sy-bar i{display:block;height:100%;border-radius:9px;background:#9aa0a6}
+.sy-bar i.ok{background:#2e9e6a}.sy-bar i.warn{background:#d99a2b}.sy-bar i.bad{background:#c0504d}
+.sy-lr small{font-size:11px;color:var(--muted)}
+.sy-chips{display:flex;gap:6px;flex-wrap:wrap}
+.sy-lst>div{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:6px 0;border-top:1px solid var(--border)}.sy-lst span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.sy-lst b.bad{color:#c0504d}.sy-lst b.warn{color:#c98a14}
+.sy-kv{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sy-kv span{display:block;font-size:11px;color:var(--muted)}.sy-kv b{font-size:15px;color:var(--text)}
+.sy-ex{display:inline-flex;gap:6px}
+@media(max-width:980px){.sy-grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script id="sy-js">
+/* ═════════ SINKRON — ringkasan operasional dashboard, aktivitas realtime, ekspor seragam ═════════ */
+const SY = { ops: { t: 0, busy: false }, ch: null, tmr: {} };
+const syE = s => escHtml(String(s == null ? '' : s));
+const syRp = n => 'Rp' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+const syActive = id => { const e = document.getElementById(id); return !!(e && e.classList.contains('active')); };
+const syModalOpen = () => { const m = document.getElementById('modal-ov'); return !!(m && m.classList.contains('open')); };
+const syTyping = () => { const a = document.activeElement; return !!(a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)); };
+
+/* ───────── ekspor seragam (kop Confetti) ───────── */
+async function syBrand() { try { if (typeof whCoLoad === 'function') return (await whCoLoad()) || {}; } catch (e) { /* tanpa logo */ } return {}; }
+async function syPdfHeader(doc, title, sub, co) {
+  const W = doc.internal.pageSize.getWidth(), M = 12; doc.setFillColor(250, 246, 238); doc.rect(0, 0, W, 30, 'F'); doc.setDrawColor(201, 169, 110); doc.setLineWidth(.6); doc.line(0, 30, W, 30);
+  let tx = M; if (co && co.logo) { try { const sz = await fkImgSize(co.logo); if (sz) { const k = Math.min(32 / sz.w, 18 / sz.h); doc.addImage(co.logo, /jpe?g/i.test(co.logo.slice(0, 25)) ? 'JPEG' : 'PNG', M, 6 + (18 - sz.h * k) / 2, sz.w * k, sz.h * k); tx = M + 38; } } catch (e) { /* abaikan */ } }
+  doc.setTextColor(40); doc.setFont('helvetica', 'bold'); doc.setFontSize(16); doc.text(title, tx, 14); doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(95); if (sub) doc.text(sub, tx, 20.5);
+  doc.setFontSize(8); doc.text((co && co.name ? co.name + ' · ' : '') + 'Dicetak ' + new Date().toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }), tx, 26); doc.setTextColor(40); return 38;
+}
+function syPdfFooter(doc, label) { const n = doc.getNumberOfPages(), W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(); for (let p = 1; p <= n; p++) { doc.setPage(p); doc.setFont('helvetica', 'italic'); doc.setFontSize(8); doc.setTextColor(130); doc.text(label || 'Confetti Bedsheet', 12, H - 6); doc.text(`Halaman ${p} dari ${n}`, W - 12, H - 6, { align: 'right' }); } }
+async function syTablePdf(o) {
+  if (!window.jspdf) return toast('Pustaka PDF belum termuat'); const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: o.landscape ? 'landscape' : 'portrait' }), co = await syBrand();
+  let y = await syPdfHeader(doc, o.title, o.sub, co);
+  if (o.kpis) { const W = doc.internal.pageSize.getWidth(), bw = (W - 24 - (o.kpis.length - 1) * 3) / o.kpis.length; o.kpis.forEach((k, i) => { const x = 12 + i * (bw + 3); doc.setFillColor(247, 244, 238); doc.roundedRect(x, y, bw, 15, 2, 2, 'F'); doc.setFontSize(7); doc.setTextColor(120); doc.text(String(k[0]).toUpperCase(), x + 3, y + 5); doc.setFont('helvetica', 'bold'); doc.setFontSize(11.5); doc.setTextColor(30); doc.text(String(k[1]), x + 3, y + 11.5); doc.setFont('helvetica', 'normal'); }); y += 20; }
+  doc.autoTable({ startY: y, margin: { left: 12, right: 12, bottom: 14 }, theme: 'grid', styles: { fontSize: o.fs || 8.5, cellPadding: 1.9, lineColor: [225, 220, 210], lineWidth: .2, textColor: 40 }, headStyles: { fillColor: [201, 169, 110], textColor: 255, fontStyle: 'bold' }, head: [o.head], body: o.body, columnStyles: o.cols || {}, showHead: 'everyPage',
+    didParseCell: d => { if (o.fill && d.section === 'body') { const f = o.fill(d.row.index, d.column.index, d.cell.raw); if (f) { if (f.bg) d.cell.styles.fillColor = f.bg; if (f.fg) d.cell.styles.textColor = f.fg; if (f.bold) d.cell.styles.fontStyle = 'bold'; } } } });
+  syPdfFooter(doc, (co && co.name) || 'Confetti Bedsheet'); doc.save(o.file); toast('✓ PDF diunduh');
+}
+function syXlsx(file, sheets) { if (!window.XLSX) return toast('Pustaka Excel belum termuat'); const wb = XLSX.utils.book_new(); sheets.forEach(([n, rows]) => { const ws = XLSX.utils.aoa_to_sheet(rows); ws['!cols'] = (rows[0] || []).map((_, i) => ({ wch: Math.min(40, Math.max(10, ...rows.slice(0, 60).map(r => String(r[i] == null ? '' : r[i]).length)) + 2) })); XLSX.utils.book_append_sheet(wb, ws, n); }); XLSX.writeFile(wb, file); toast('✓ Excel diunduh'); }
+const syStamp = () => new Date().toISOString().slice(0, 10);
+
+/* Cek Stok */
+function syStokRows() {
+  if (!SV.data) return null; const isJ = SV.tab === 'jadi', q = (SV.q || '').toLowerCase();
+  let it = SV.data.items.filter(i => isJ ? i.type !== 'bahan' : i.type === 'bahan');
+  if (SV.st !== 'all') it = it.filter(i => svSt(i) === SV.st); if (isJ && SV.cat) it = it.filter(i => i.category === SV.cat); if (q) it = it.filter(i => (i.name + ' ' + i.sku + ' ' + (i.category || '')).toLowerCase().includes(q));
+  it.sort((a, b) => String(a.category || '').localeCompare(String(b.category || '')) || String(a.name).localeCompare(String(b.name))); return { isJ, it };
+}
+function syStokPdf() {
+  const r = syStokRows(); if (!r) return; const { isJ, it } = r;
+  const cnt = {}; it.forEach(i => { const s = svSt(i); cnt[s] = (cnt[s] || 0) + 1; });
+  syTablePdf({ title: isJ ? 'Stok Barang Jadi' : 'Stok Bahan Baku', sub: `${it.length} item · data realtime gudang${SV.st !== 'all' ? ' · filter: ' + SV_LBL[SV.st] : ''}`, file: `Stok-${isJ ? 'BarangJadi' : 'Bahan'}_${syStamp()}.pdf`,
+    kpis: Object.keys(cnt).map(k => [SV_LBL[k], cnt[k]]), head: isJ ? ['SKU', 'Nama', 'Kategori', 'Stok', 'Status', 'Harga'] : ['SKU', 'Nama', 'Kategori', 'Stok', 'Status'],
+    body: it.map(i => { const s = svSt(i), base = [i.sku || '', whBase(i) + ((i.w && i.l) ? ` ${i.w}×${i.l}` : ''), i.category || '', `${whNum(i.qty)} ${i.unit || ''}`, SV_LBL[s] + (s === 'po' ? ` (${svPoTxt(i).toLowerCase()})` : '')]; return isJ ? base.concat([i.price ? whRp(i.price) : '—']) : base; }),
+    cols: { 3: { halign: 'right', fontStyle: 'bold' }, 5: { halign: 'right' } },
+    fill: (ri, ci) => { if (ci !== 4) return null; const s = svSt(it[ri]); return { fg: { ready: [46, 158, 106], ok: [46, 158, 106], ltd: [184, 125, 15], low: [184, 125, 15], po: [63, 120, 204], out: [192, 80, 77] }[s], bold: true }; } });
+}
+function syStokXlsx() { const r = syStokRows(); if (!r) return; syXlsx(`Stok-${r.isJ ? 'BarangJadi' : 'Bahan'}_${syStamp()}.xlsx`, [['Stok', [['SKU', 'Nama', 'Kategori', 'Ukuran', 'Stok', 'Satuan', 'Status', 'Stok minimum', 'Harga']].concat(r.it.map(i => [i.sku || '', whBase(i), i.category || '', (i.w && i.l) ? `${i.w}x${i.l}` : '', Number(i.qty) || 0, i.unit || '', SV_LBL[svSt(i)], Number(i.min) || 0, i.price ? Number(i.price) : '']))]]); }
+(function () { const o = window.svRender; window.svRender = function () { o(); const top = document.querySelector('#sv-root .sv-upd'); if (top && SV.data && !top.querySelector('.sy-ex')) top.insertAdjacentHTML('beforeend', '<span class="sy-ex"><button class="btn-sm btn-cancel" onclick="syStokPdf()">PDF</button><button class="btn-sm btn-cancel" onclick="syStokXlsx()">Excel</button></span>'); }; })();
+
+/* Daftar faktur */
+function syInvRows() { const q = (WH.ivf.q || '').toLowerCase().trim(), st = WH.ivf.st; return WH.inv.filter(v => (!st || v.status === st) && (!q || [v.no, v.customer, v.po_no, v.phone, v.channel].join(' ').toLowerCase().includes(q))); }
+function syInvPdf() {
+  const rows = syInvRows(), act = rows.filter(v => v.status !== 'batal'), sum = f => act.filter(f).reduce((s, v) => s + (Number(v.total) || 0), 0);
+  syTablePdf({ title: 'Daftar Faktur Penjualan', sub: `${rows.length} faktur${WH.ivf.st ? ' · status: ' + WH.ivf.st : ''}`, landscape: true, file: `Daftar-Faktur_${syStamp()}.pdf`, kpis: [['Total penjualan', syRp(sum(() => true))], ['Belum dibayar', syRp(sum(v => v.status === 'terbit'))], ['Lunas', syRp(sum(v => v.status === 'lunas'))], ['Draft', syRp(sum(v => v.status === 'draft'))]],
+    head: ['Nomor', 'Tanggal', 'Pelanggan', 'Channel', 'Gudang', 'Jatuh tempo', 'Status', 'Total'], cols: { 7: { halign: 'right', fontStyle: 'bold' } },
+    body: rows.map(v => [v.no, fkD(v.date), v.customer, v.channel || '', v.wh || '', v.due_date ? fkD(v.due_date) : '', FK_ST[v.status] || v.status, syRp(v.total)]),
+    fill: (ri, ci) => { if (ci !== 6) return null; const s = rows[ri].status; return { fg: { draft: [184, 125, 15], terbit: [63, 120, 204], lunas: [46, 158, 106], batal: [192, 80, 77] }[s], bold: true }; } });
+}
+function syInvXlsx() { const rows = syInvRows(); syXlsx(`Daftar-Faktur_${syStamp()}.xlsx`, [['Faktur', [['Nomor', 'Tanggal', 'Pelanggan', 'Telepon', 'Channel', 'Gudang', 'PO No', 'Syarat', 'Jatuh tempo', 'Status', 'Sub total', 'Diskon', 'PPN', 'Biaya lain', 'Total']].concat(rows.map(v => [v.no, String(v.date).slice(0, 10), v.customer, v.phone || '', v.channel || '', v.wh || '', v.po_no || '', v.terms || '', v.due_date ? String(v.due_date).slice(0, 10) : '', FK_ST[v.status] || v.status, Number(v.subtotal) || 0, Number(v.discount) || 0, Number(v.ppn_amt) || 0, Number(v.shipping) || 0, Number(v.total) || 0]))],
+    ['Barang', [['Nomor', 'Pelanggan', 'SKU', 'Barang', 'Kts', 'Harga', 'Diskon', 'Jumlah']].concat(rows.flatMap(v => (v.lines || []).map(l => [v.no, v.customer, l.sku || '', l.name, Number(l.qty) || 0, Number(l.price) || 0, Number(l.disc) || 0, (Number(l.qty) || 0) * (Number(l.price) || 0) - (Number(l.disc) || 0)])))]]); }
+(function () { const o = window.whInvoice; window.whInvoice = function () { return o().replace('<span class="grow"></span>', '<span class="grow"></span><button class="btn-sm btn-cancel" onclick="syInvPdf()">PDF</button><button class="btn-sm btn-cancel" onclick="syInvXlsx()">Excel</button>'); }; })();
+
+/* Mutasi stok */
+function syMovePdf() {
+  const q = (WH.mf.q || '').trim().toLowerCase(), mv = WH.moves.filter(m => !q || `${m.name} ${m.sku} ${m.user} ${m.note || ''} ${m.ref_no || ''}`.toLowerCase().includes(q)); if (!mv.length) return toast('Belum ada mutasi');
+  syTablePdf({ title: 'Mutasi Stok Gudang', sub: `${mv.length} mutasi sesuai filter`, landscape: true, file: `Mutasi-Stok_${syStamp()}.pdf`, head: ['Waktu', 'Barang', 'Gudang', 'Jenis', 'Jumlah', 'Saldo', 'Oleh', 'Status'], cols: { 4: { halign: 'right', fontStyle: 'bold' }, 5: { halign: 'right' } },
+    body: mv.map(m => [whDate(m.at), `${m.name}${m.ref_no ? ' · ' + m.ref_no : ''}`, m.wh || '', WH_TYPE[m.type] || m.type, (m.qty >= 0 ? '+' : '') + whNum(m.qty), whNum(m.bal), m.user || '', m.voided ? 'Dibatalkan' : m.verified ? 'Terverifikasi' : 'Otomatis/menunggu']),
+    fill: (ri, ci) => ci === 4 ? { fg: mv[ri].qty < 0 ? [192, 80, 77] : [46, 158, 106], bold: true } : null });
+}
+function syMoveXlsx() { const mv = WH.moves; syXlsx(`Mutasi-Stok_${syStamp()}.xlsx`, [['Mutasi', [['Waktu', 'SKU', 'Barang', 'Gudang', 'Jenis', 'Jumlah', 'Saldo', 'Referensi', 'Catatan', 'Oleh', 'Status']].concat(mv.map(m => [whDate(m.at), m.sku || '', m.name || '', m.wh || '', WH_TYPE[m.type] || m.type, Number(m.qty) || 0, Number(m.bal) || 0, m.ref_no || '', m.note || '', m.user || '', m.voided ? 'Dibatalkan' : m.verified ? 'Terverifikasi' : 'Otomatis']))]]); }
+(function () { const o = window.whMutasi; if (!o) return; window.whMutasi = function () { return o().replace('<span class="grow"></span>', '<span class="grow"></span><button class="btn-sm btn-cancel" onclick="syMovePdf()">PDF</button><button class="btn-sm btn-cancel" onclick="syMoveXlsx()">Excel</button>'); }; })();
+
+/* ───────── Ringkasan operasional (dashboard) ───────── */
+const syCan = () => !!(currentUser && (can.isMod(currentUser.role) || can.isOwnerView(currentUser.role)));
+function syEnsureBox() { let b = document.getElementById('sy-ops'); if (b) return b; const g = document.getElementById('exd-root'); if (!g) return null; g.insertAdjacentHTML('afterend', '<div id="sy-ops"></div>'); return document.getElementById('sy-ops'); }
+async function syOps(force) {
+  if (!syCan() || !db) return; const box = syEnsureBox(); if (!box) return; const o = SY.ops; if (o.busy || (!force && Date.now() - o.t < 15000)) return; o.busy = true;
+  try {
+    const today = lhToday(), mon = today.slice(0, 7);
+    const [lv, st, inv] = await Promise.all([lhFetch(today, today).catch(() => null), whCall('wh_stock_view').catch(() => null), whCall('wh_invoices', { p_limit: 300 }).catch(() => null)]);
+    let liveH = '<div class="sy-nd">Data live tidak tersedia</div>';
+    if (lv) { const C = lhCompute(lv.sched, lv.att, today, today); liveH = lhHosts().map(h => { const c = C.per[h.id][today], pct = Math.min(100, c.min / C.T * 100), cls = { ok: 'ok', short: 'warn', bad: 'bad', off: 'off', none: 'off', future: 'off' }[c.k];
+      const lab = { ok: '✓ Tercapai', short: `Kurang ${lhDur(c.miss)}`, off: (c.att || 'Libur'), bad: 'Absen', none: 'Belum live', future: '—' }[c.k];
+      return `<div class="sy-lr"><div class="sy-ln"><span class="lh-dot" style="background:${h.color}"></span><b>${syE(h.name)}</b><span class="sy-bd ${cls}">${syE(lab)}</span></div><div class="sy-bar"><i class="${cls}" style="width:${pct}%"></i></div><small>${lhDur(c.min)} / ${LH.target} jam · ${c.sess.length} sesi · ${lhRp(c.gmv)}</small></div>`; }).join(''); }
+    let stH = '<div class="sy-nd">Data stok tidak tersedia</div>';
+    if (st && st.items) { const jd = st.items.filter(i => i.type !== 'bahan'), c = { ready: 0, ltd: 0, po: 0, out: 0 }; jd.forEach(i => c[svSt(i)]++); const low = jd.filter(i => ['ltd', 'out'].includes(svSt(i)) && !(svSt(i) === 'out' && i.po_ok)).sort((a, b) => a.qty - b.qty).slice(0, 4), bh = st.items.filter(i => i.type === 'bahan' && svSt(i) !== 'ok').length;
+      stH = `<div class="sy-chips"><span class="sv-b sv-ready"><i></i>Ready ${c.ready}</span><span class="sv-b sv-ltd"><i></i>Terbatas ${c.ltd}</span><span class="sv-b sv-po"><i></i>PO ${c.po}</span><span class="sv-b sv-out"><i></i>Habis ${c.out}</span></div>${bh ? `<div class="sy-sub">${bh} bahan baku menipis / habis</div>` : ''}${low.length ? `<div class="sy-lst">${low.map(i => `<div><span>${syE(whBase(i))}</span><b class="${Number(i.qty) <= 0 ? 'bad' : 'warn'}">${whNum(i.qty)}</b></div>`).join('')}</div>` : '<div class="sy-sub">Tidak ada barang jadi yang menipis</div>'}`; }
+    let ivH = '<div class="sy-nd">Data faktur tidak tersedia</div>';
+    if (inv) { const act = inv.filter(v => v.status !== 'batal'), sum = f => act.filter(f).reduce((s, v) => s + (Number(v.total) || 0), 0), late = inv.filter(v => v.status === 'terbit' && v.due_date && String(v.due_date).slice(0, 10) < today).length, dr = inv.filter(v => v.status === 'draft').length;
+      ivH = `<div class="sy-kv"><div><span>Penjualan bulan ini</span><b>${syRp(sum(v => v.status !== 'draft' && String(v.date).slice(0, 7) === mon))}</b></div><div><span>Belum dibayar</span><b>${syRp(sum(v => v.status === 'terbit'))}</b></div></div><div class="sy-chips">${dr ? `<span class="fk-b draft">${dr} draft</span>` : ''}${late ? `<span class="fk-b batal">${late} lewat jatuh tempo</span>` : ''}<span class="fk-b terbit">${inv.filter(v => v.status === 'terbit').length} terbit</span></div><div class="sy-lst">${inv.slice(0, 3).map(v => `<div><span>${syE(v.no)} · ${syE(v.customer)}</span><b>${syRp(v.total)}</b></div>`).join('') || '<div class="sy-sub">Belum ada faktur</div>'}</div>`; }
+    const link = (pg, nav, t) => `<button class="btn-sm btn-cancel" onclick="syGo('${pg}','${nav}')">${t} ›</button>`;
+    box.innerHTML = `<div class="ph" style="margin:22px 0 10px"><div class="ph-left"><div class="pt">Ringkasan Operasional</div><div class="ps">Live, gudang &amp; faktur — sinkron realtime dengan modulnya masing-masing</div></div><div class="ph-acts"><span class="lh-live"><i></i><span id="sy-ts">${new Date().toLocaleTimeString('id-ID')}</span></span></div></div>
+    <div class="sy-grid"><div class="sy-card"><div class="sy-h"><b>Live hari ini</b>${link('live_hub', 'n-live-hub', 'Live Hub')}</div>${liveH}</div><div class="sy-card"><div class="sy-h"><b>Stok gudang</b>${link('stokview', 'n-stokview', 'Cek Stok')}</div>${stH}</div><div class="sy-card"><div class="sy-h"><b>Faktur penjualan</b>${link('gudang', 'n-wh-invoice', 'Faktur')}</div>${ivH}</div></div>`;
+    o.t = Date.now();
+  } catch (e) { /* abaikan */ } finally { o.busy = false; }
+}
+function syGo(pg, nav) { navTo(pg, document.getElementById(nav)); if (nav === 'n-wh-invoice') { try { whTab('invoice'); } catch (e) { /* abaikan */ } } }
+(function () { const o = window.renderStats; window.renderStats = function () { o.apply(this, arguments); try { if (syCan()) { syEnsureBox(); syOps(); } } catch (e) { /* abaikan */ } }; })();
+
+/* ───────── realtime lintas modul ───────── */
+function syRefresh(kind) {
+  clearTimeout(SY.tmr.r); SY.tmr.r = setTimeout(async () => {
+    try {
+      syOps(true);
+      if (kind === 'wh') { if (syActive('pg-gudang') && !syModalOpen() && !syTyping() && WH.loaded) { await whLoad(); await whTabData(); whRender(); } if (syActive('pg-stokview') && !syTyping()) svLoad(); }
+      if (kind === 'live') { if (syActive('pg-live_hub') && !syModalOpen() && !syTyping() && LH.tab !== 'import') lhRender(); if (syActive('pg-live_dashboard') && typeof loadLiveDashboard === 'function' && !syModalOpen()) loadLiveDashboard(); }
+    } catch (e) { /* abaikan */ }
+  }, 700);
+}
+const SY_RX = /^\[(Gudang|Faktur)\]|^(Impor data live|Impor live|Absensi|Sesi live)/;
+function syFeedRow(a) {
+  if (!a || !SY_RX.test(a.message || '')) return;
+  if (activityLog.slice(0, 12).some(x => x.msg === a.message)) return;
+  pushActivity(a.message, 'info'); syRefresh(/^\[(Gudang|Faktur)\]/.test(a.message) ? 'wh' : 'live');
+}
+function sySubscribe() {
+  if (SY.ch || !db || !currentUser || !db.channel) return;
+  try {
+    SY.ch = db.channel('dhp_sync_' + currentUser.id)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'activity_feed' }, p => syFeedRow(p.new))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'live_schedule' }, () => syRefresh('live'))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'attendance' }, () => syRefresh('live'))
+      .subscribe();
+  } catch (e) { SY.ch = null; }
+}
+(function () { const o = window.initDashboard; window.initDashboard = async function () { try { return await o.apply(this, arguments); } finally { try { sySubscribe(); if (syCan()) { syEnsureBox(); syOps(true); } } catch (e) { /* abaikan */ } } }; })();
+/* cadangan: bila koneksi realtime putus, segarkan berkala */
+setInterval(() => { try { if (document.hidden || !syCan()) return; const b = document.getElementById('sy-ops'); if (b && b.offsetParent) syOps(); } catch (e) { /* abaikan */ } }, 45000);
+
+</script>
 </body>
 </html>
