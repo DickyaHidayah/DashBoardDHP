@@ -37675,8 +37675,8 @@ async function syOps(force) {
   try {
     const today = lhToday(), mon = today.slice(0, 7);
     const [lv, st, inv] = await Promise.all([lhFetch(today, today).catch(() => null), whCall('wh_stock_view').catch(() => null), whCall('wh_invoices', { p_limit: 300 }).catch(() => null)]);
-    let liveH = '<div class="sy-nd">Data live tidak tersedia</div>';
-    if (lv) { const C = lhCompute(lv.sched, lv.att, today, today); liveH = lhHosts().map(h => { const c = C.per[h.id][today], pct = Math.min(100, c.min / C.T * 100), cls = { ok: 'ok', short: 'warn', bad: 'bad', off: 'off', none: 'off', future: 'off' }[c.k];
+    let liveH = '<div class="sy-nd">Data live tidak tersedia</div>', CC = null;
+    if (lv) { const C = lhCompute(lv.sched, lv.att, today, today); CC = C; liveH = lhHosts().map(h => { const c = C.per[h.id][today], pct = Math.min(100, c.min / C.T * 100), cls = { ok: 'ok', short: 'warn', bad: 'bad', off: 'off', none: 'off', future: 'off' }[c.k];
       const lab = { ok: '✓ Tercapai', short: `Kurang ${lhDur(c.miss)}`, off: (c.att || 'Libur'), bad: 'Absen', none: 'Belum live', future: '—' }[c.k];
       return `<div class="sy-lr"><div class="sy-ln"><span class="lh-dot" style="background:${h.color}"></span><b>${syE(h.name)}</b><span class="sy-bd ${cls}">${syE(lab)}</span></div><div class="sy-bar"><i class="${cls}" style="width:${pct}%"></i></div><small>${lhDur(c.min)} / ${LH.target} jam · ${c.sess.length} sesi · ${lhRp(c.gmv)}</small></div>`; }).join(''); }
     let stH = '<div class="sy-nd">Data stok tidak tersedia</div>';
@@ -37688,7 +37688,7 @@ async function syOps(force) {
     const link = (pg, nav, t) => `<button class="btn-sm btn-cancel" onclick="syGo('${pg}','${nav}')">${t} ›</button>`;
     box.innerHTML = `<div class="ph" style="margin:22px 0 10px"><div class="ph-left"><div class="pt">Ringkasan Operasional</div><div class="ps">Live, gudang &amp; faktur — sinkron realtime dengan modulnya masing-masing</div></div><div class="ph-acts"><span class="lh-live"><i></i><span id="sy-ts">${new Date().toLocaleTimeString('id-ID')}</span></span></div></div>
     <div class="sy-grid"><div class="sy-card"><div class="sy-h"><b>Live hari ini</b>${link('live_hub', 'n-live-hub', 'Live Hub')}</div>${liveH}</div><div class="sy-card"><div class="sy-h"><b>Stok gudang</b>${link('stokview', 'n-stokview', 'Cek Stok')}</div>${stH}</div><div class="sy-card"><div class="sy-h"><b>Faktur penjualan</b>${link('gudang', 'n-wh-invoice', 'Faktur')}</div>${ivH}</div></div>`;
-    o.t = Date.now();
+    o.t = Date.now(); SY.data = { today, mon, C: CC, st, inv }; if (window.uxCC) uxCC();
   } catch (e) { /* abaikan */ } finally { o.busy = false; }
 }
 function syGo(pg, nav) { navTo(pg, document.getElementById(nav)); if (nav === 'n-wh-invoice') { try { whTab('invoice'); } catch (e) { /* abaikan */ } } }
@@ -37717,12 +37717,207 @@ function sySubscribe() {
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'activity_feed' }, p => syFeedRow(p.new))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'live_schedule' }, () => syRefresh('live'))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'attendance' }, () => syRefresh('live'))
-      .subscribe();
+      .subscribe(st => { if (window.uxConn) uxConn(st); });
   } catch (e) { SY.ch = null; }
 }
 (function () { const o = window.initDashboard; window.initDashboard = async function () { try { return await o.apply(this, arguments); } finally { try { sySubscribe(); if (syCan()) { syEnsureBox(); syOps(true); } } catch (e) { /* abaikan */ } } }; })();
 /* cadangan: bila koneksi realtime putus, segarkan berkala */
 setInterval(() => { try { if (document.hidden || !syCan()) return; const b = document.getElementById('sy-ops'); if (b && b.offsetParent) syOps(); } catch (e) { /* abaikan */ } }, 45000);
+
+</script>
+<style id="ux-css">/* ═══ UX: pusat komando ═══ */
+#ux-cc{margin:4px 0 18px}
+.ux-hero{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.ux-sal{font-family:'Cormorant Garamond',serif;font-size:27px;font-weight:600;color:var(--text);line-height:1.1}
+.ux-dt{font-size:12.5px;color:var(--muted);margin-top:4px}
+.ux-qa{display:flex;gap:8px;flex-wrap:wrap}
+.ux-qa kbd{font:600 10px ui-monospace,Menlo,monospace;padding:1px 5px;border:1px solid var(--border-hi);border-radius:5px;margin-left:6px;opacity:.7}
+.ux-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.ux-kpi{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:15px 16px 14px;display:flex;flex-direction:column;gap:3px;overflow:hidden;min-width:0}
+.ux-kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gold)}
+.ux-kpi.ok::before{background:#2e9e6a}.ux-kpi.w::before{background:#d99a2b}.ux-kpi.b::before{background:#4f86d6}
+.ux-kpi span{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.ux-kpi b{font-family:'Cormorant Garamond',serif;font-size:25px;font-weight:600;color:var(--text);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ux-kpi small{font-size:11.5px;color:var(--text2)}
+.ux-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 16px}
+.ux-ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.ux-ch b{font-size:14px;color:var(--text)}
+.ux-n{font-size:11px;font-weight:700;padding:2px 10px;border-radius:99px;background:rgba(217,154,43,.16);color:#c98a14}.ux-n.ok{background:rgba(46,158,106,.14);color:#2e9e6a}
+.ux-acts{display:flex;flex-direction:column}
+.ux-act{display:flex;align-items:center;gap:11px;padding:10px 4px;border:0;border-top:1px solid var(--border);background:none;color:var(--text);text-align:left;cursor:pointer;font:inherit;font-size:13px;border-radius:0}
+.ux-act:first-child{border-top:0}.ux-act:hover{background:var(--surface2)}
+.ux-act i{width:8px;height:8px;border-radius:50%;flex:0 0 8px;background:#d99a2b}.ux-act.bad i{background:#c0504d;box-shadow:0 0 0 3px rgba(192,80,77,.15)}
+.ux-act span{flex:1;min-width:0}.ux-act em{font-style:normal;color:var(--muted);font-size:17px}
+.ux-ok{padding:12px 4px;font-size:13px;color:#2e9e6a;font-weight:600}
+/* koneksi */
+.ux-conn{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--muted);padding:0 4px}
+.ux-conn i{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.ux-conn.on{color:#2e9e6a}.ux-conn.on i{background:#2e9e6a;animation:fkp 2s infinite}
+.ux-conn.off{color:#c0504d}.ux-conn.off i{background:#c0504d}
+/* pencarian */
+#ux-pal{position:fixed;inset:0;z-index:100060;background:rgba(0,0,0,.45);backdrop-filter:blur(3px);display:none;align-items:flex-start;justify-content:center;padding:11vh 14px 0}
+#ux-pal.open{display:flex}
+.ux-pbox{width:100%;max-width:580px;background:var(--surface);border:1px solid var(--border-hi);border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.45);overflow:hidden}
+#ux-pin{width:100%;border:0;border-bottom:1px solid var(--border);background:transparent;color:var(--text);padding:17px 20px;font:inherit;font-size:15px;outline:none}
+#ux-plist{max-height:46vh;overflow:auto;padding:6px}
+#ux-plist button{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;padding:9px 13px;border:0;background:none;border-radius:10px;cursor:pointer;color:var(--text);font:inherit}
+#ux-plist button.on{background:var(--surface2);box-shadow:inset 3px 0 0 var(--gold)}
+#ux-plist b{font-size:13.5px;font-weight:600}#ux-plist small{font-size:11.5px;color:var(--muted)}
+.ux-pe{padding:22px;text-align:center;color:var(--muted);font-size:13px}
+.ux-ph{display:flex;gap:16px;padding:9px 16px;border-top:1px solid var(--border);font-size:11px;color:var(--muted)}
+/* navigasi bawah HP */
+#ux-bnav{display:none}
+/* ═══ keseragaman antar modul ═══ */
+:is(#wh-root,#sv-root,#lh-root,#sy-ops,#ux-cc) .btn-sm{border-radius:10px;font-weight:600;letter-spacing:.01em;transition:background .15s,border-color .15s,transform .1s}
+:is(#wh-root,#sv-root,#lh-root,#sy-ops,#ux-cc) .btn-sm:active{transform:scale(.97)}
+:is(#wh-root,#sv-root,#lh-root) .fi{border-radius:10px}
+:is(#wh-root,#sv-root,#lh-root,#sy-ops,#ux-cc) :is(button,input,select,textarea,a):focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+:is(#wh-root,#sv-root,#lh-root) table th{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.sy-card,.ux-card,.ux-kpi,.fk-card,.wd-kpi{transition:border-color .2s,box-shadow .2s}
+.sy-card:hover,.ux-card:hover,.ux-kpi:hover{border-color:var(--border-hi);box-shadow:0 4px 22px rgba(0,0,0,.06)}
+.ux-sk{border-radius:12px;background:linear-gradient(90deg,var(--surface2),var(--surface3),var(--surface2));background-size:200% 100%;animation:uxsk 1.3s infinite}
+@keyframes uxsk{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media(max-width:980px){.ux-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:768px){
+ .ux-sal{font-size:22px}.ux-qa{width:100%}.ux-qa .btn-sm{flex:1 1 auto;justify-content:center}.ux-qa kbd{display:none}
+ .ux-kpi b{font-size:20px}.ux-kpi{padding:13px 13px 12px}
+ body.has-bnav{padding-bottom:68px}
+ #ux-bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:900;background:var(--surface);border-top:1px solid var(--border-hi);padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(0,0,0,.12)}
+ #ux-bnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:var(--muted);font:inherit;font-size:10.5px;font-weight:600;padding:6px 2px;border-radius:12px;cursor:pointer;min-height:48px}
+ #ux-bnav button.on{color:var(--gold);background:rgba(201,169,110,.12)}
+ body.nav-on #ux-bnav{display:none}
+ #toast{bottom:84px}
+ .ux-conn span{display:none}
+ #ux-pal{padding-top:6vh}
+}
+</style>
+<script id="ux-js">
+/* ═════════ UX — pusat komando, navigasi HP, pencarian global, umpan balik ═════════ */
+const UX = { pal: { i: 0, items: [] }, conn: 'init' };
+const uxE = s => escHtml(String(s == null ? '' : s));
+const uxVis = id => { const e = document.getElementById(id); return !!(e && e.style.display !== 'none'); };
+
+/* ───────── pesan galat yang ramah ───────── */
+(function () {
+  const o = window.toast; if (typeof o !== 'function') return;
+  window.toast = function (msg) {
+    let m = String(msg == null ? '' : msg);
+    if (/failed to fetch|networkerror|load failed|network request failed/i.test(m)) m = 'Koneksi bermasalah. Periksa internet lalu coba lagi.';
+    else if (/row-level security|permission denied|not authorized|jwt/i.test(m)) m = 'Akses ditolak untuk akun ini.';
+    else if (/duplicate key|already exists/i.test(m)) m = 'Data sudah ada, tidak bisa dibuat dua kali.';
+    return o.call(this, m);
+  };
+})();
+
+/* ───────── indikator koneksi realtime ───────── */
+function uxConn(st) {
+  UX.conn = st; const b = document.getElementById('ux-conn'); if (!b) return;
+  const ok = st === 'SUBSCRIBED', bad = /CLOSED|ERROR|TIMED_OUT/.test(String(st));
+  b.className = 'ux-conn ' + (ok ? 'on' : bad ? 'off' : 'wait'); b.title = ok ? 'Realtime terhubung' : bad ? 'Realtime terputus — data diperbarui berkala' : 'Menghubungkan…';
+  b.querySelector('span').textContent = ok ? 'Live' : bad ? 'Offline' : '…';
+}
+window.addEventListener('offline', () => { try { uxConn('CLOSED'); toast('Koneksi terputus. Perubahan tidak akan tersimpan sampai tersambung lagi.'); } catch (e) { /* abaikan */ } });
+window.addEventListener('online', () => { try { toast('Koneksi tersambung kembali.'); if (window.syRefresh) { syRefresh('wh'); syRefresh('live'); } } catch (e) { /* abaikan */ } });
+
+/* ───────── animasi angka ───────── */
+function uxCount(root) {
+  const rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  (root || document).querySelectorAll('[data-count]').forEach(el => {
+    const to = Number(el.dataset.count) || 0, pre = el.dataset.pre || '', suf = el.dataset.suf || '', fmt = n => pre + Math.round(n).toLocaleString('id-ID') + suf;
+    const from = Number(el.dataset.from) || 0; el.dataset.from = to; if (rm || from === to) { el.textContent = fmt(to); return; }
+    const t0 = performance.now(), d = 650; const step = t => { const k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step);
+  });
+}
+
+/* ───────── pusat komando (dashboard Moderator / Owner) ───────── */
+function uxBox() { let b = document.getElementById('ux-cc'); if (b) return b; const g = document.getElementById('exd-root'); if (!g) return null; g.insertAdjacentHTML('beforebegin', '<div id="ux-cc"></div>'); return document.getElementById('ux-cc'); }
+function uxWait(fn) { let n = 0; const t = setInterval(() => { n++; try { if (WH.loaded || n > 20) { clearInterval(t); if (WH.loaded) fn(); } } catch (e) { clearInterval(t); } }, 250); }
+function uxQuick(k) {
+  if (k === 'faktur') { syGo('gudang', 'n-wh-invoice'); uxWait(() => { if (typeof fkForm === 'function' && whWrite()) fkForm(); }); }
+  else if (k === 'masuk') { navTo('gudang', document.getElementById('n-wh-mutasi')); try { whTab('mutasi'); } catch (e) { /* abaikan */ } uxWait(() => { if (typeof whEntry === 'function' && whWrite()) whEntry('masuk'); }); }
+  else if (k === 'stok') syGo('stokview', 'n-stokview');
+  else if (k === 'live') syGo('live_hub', 'n-live-hub');
+}
+function uxActions(D) {
+  const A = [], today = D.today;
+  if (D.C) lhHosts().forEach(h => { const c = D.C.per[h.id][today]; if (!c) return;
+    if (c.k === 'bad') A.push(['bad', `${h.name} belum absen dan belum ada sesi live`, 'live_hub', 'n-live-hub']);
+    else if (c.k === 'short') A.push(['warn', `${h.name} baru ${lhDur(c.min)} — kurang ${lhDur(c.miss)} dari target ${LH.target} jam`, 'live_hub', 'n-live-hub']); });
+  if (D.inv) { const late = D.inv.filter(v => v.status === 'terbit' && v.due_date && String(v.due_date).slice(0, 10) < today), dr = D.inv.filter(v => v.status === 'draft');
+    if (late.length) A.push(['bad', `${late.length} faktur lewat jatuh tempo (${syRp(late.reduce((s, v) => s + (Number(v.total) || 0), 0))})`, 'gudang', 'n-wh-invoice']);
+    if (dr.length) A.push(['warn', `${dr.length} faktur masih draft — belum terbit, stok belum terpotong`, 'gudang', 'n-wh-invoice']); }
+  if (D.st && D.st.items) { const jd = D.st.items.filter(i => i.type !== 'bahan'), out = jd.filter(i => svSt(i) === 'out'), ltd = jd.filter(i => svSt(i) === 'ltd'), bh = D.st.items.filter(i => i.type === 'bahan' && svSt(i) !== 'ok');
+    if (out.length) A.push(['bad', `${out.length} barang jadi habis dan tidak bisa PO`, 'stokview', 'n-stokview']);
+    if (ltd.length) A.push(['warn', `${ltd.length} barang jadi stoknya terbatas`, 'stokview', 'n-stokview']);
+    if (bh.length) A.push(['warn', `${bh.length} bahan baku menipis atau habis`, 'stokview', 'n-stokview']); }
+  return A.sort((a, b) => (a[0] === 'bad' ? 0 : 1) - (b[0] === 'bad' ? 0 : 1));
+}
+function uxCC() {
+  if (!syCan() || !SY.data) return; const box = uxBox(); if (!box) return; const D = SY.data, today = D.today;
+  const hr = new Date().getHours(), sal = hr < 11 ? 'Selamat pagi' : hr < 15 ? 'Selamat siang' : hr < 19 ? 'Selamat sore' : 'Selamat malam', nm = (currentUser.name || currentUser.id || '').split(' ')[0];
+  const dt = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  let sales = 0, unpaid = 0; if (D.inv) { D.inv.filter(v => v.status !== 'batal').forEach(v => { const t = Number(v.total) || 0; if (v.status !== 'draft' && String(v.date).slice(0, 7) === D.mon) sales += t; if (v.status === 'terbit') unpaid += t; }); }
+  let tot = 0, goal = 0; if (D.C) lhHosts().forEach(h => { const c = D.C.per[h.id][today]; if (c && !['off', 'future'].includes(c.k)) { tot += c.min; goal += D.C.T; } });
+  let crit = 0; if (D.st && D.st.items) crit = D.st.items.filter(i => ['out', 'ltd', 'low'].includes(svSt(i)) && !(svSt(i) === 'out' && i.po_ok)).length;
+  const kp = (cls, lb, val, sub) => `<div class="ux-kpi ${cls}"><span>${lb}</span><b ${typeof val === 'number' ? `data-count="${val}" data-pre="Rp"` : ''}>${typeof val === 'number' ? '' : val}</b><small>${sub}</small></div>`;
+  const A = uxActions(D), act = A.length ? A.slice(0, 7).map(a => `<button class="ux-act ${a[0]}" onclick="syGo('${a[2]}','${a[3]}')"><i></i><span>${uxE(a[1])}</span><em>›</em></button>`).join('') : '<div class="ux-ok">✓ Semua aman — tidak ada yang perlu ditindak sekarang.</div>';
+  box.innerHTML = `<div class="ux-hero"><div><div class="ux-sal">${sal}, ${uxE(nm)}</div><div class="ux-dt">${dt}</div></div><div class="ux-qa"><button class="btn-sm btn-gold" onclick="uxQuick('faktur')">＋ Faktur</button><button class="btn-sm btn-cancel" onclick="uxQuick('masuk')">＋ Stok masuk</button><button class="btn-sm btn-cancel" onclick="uxQuick('live')">Live Hub</button><button class="btn-sm btn-cancel" onclick="uxPal(true)">⌕ Cari <kbd>Ctrl K</kbd></button></div></div>
+  <div class="ux-kpis">${kp('g', 'Penjualan bulan ini', sales, D.inv ? 'faktur terbit &amp; lunas' : '—')}${kp(goal && tot >= goal ? 'ok' : 'w', 'Live hari ini', goal ? `${lhDur(tot)} / ${lhDur(goal)}` : '—', goal ? Math.round(tot / goal * 100) + '% dari target gabungan' : 'belum ada host aktif')}${kp(crit ? 'w' : 'ok', 'Stok perlu perhatian', crit ? crit + ' barang' : 'Aman', 'habis atau terbatas')}${kp(unpaid ? 'b' : 'ok', 'Belum dibayar', unpaid, 'faktur terbit')}</div>
+  <div class="ux-card"><div class="ux-ch"><b>Perlu tindakan hari ini</b><span class="ux-n ${A.length ? 'w' : 'ok'}">${A.length || 'Beres'}</span></div><div class="ux-acts">${act}</div></div>`;
+  uxCount(box);
+}
+(function () { const o = window.syOps; if (typeof o !== 'function') return; /* pusat komando dirender oleh syOps lewat uxCC */ })();
+
+/* ───────── navigasi bawah (HP) ───────── */
+const UX_NAV = [
+  ['Beranda', ['n-exec-dash', 'n-my-performance', 'n-tracking-report'], 'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],
+  ['Gudang', ['n-wh-dash'], 'M3 9l9-6 9 6v11H3zM9 20v-6h6v6'],
+  ['Stok', ['n-stokview'], 'M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10'],
+  ['Live', ['n-live-hub', 'n-live-studio', 'n-content-studio', 'n-followup', 'n-cs-hunter'], 'M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2']
+];
+function uxBnav() {
+  if (!currentUser) return; let bar = document.getElementById('ux-bnav');
+  if (!bar) { document.body.insertAdjacentHTML('beforeend', '<nav id="ux-bnav" aria-label="Navigasi cepat"></nav>'); bar = document.getElementById('ux-bnav'); }
+  const items = UX_NAV.map(([lb, ids, d]) => { const id = ids.find(uxVis); return id ? { lb, id, d } : null; }).filter(Boolean);
+  const dash = document.getElementById('dash'); if (!dash || dash.style.display === 'none') { bar.style.display = 'none'; document.body.classList.remove('has-bnav'); return; } bar.style.display = ''; document.body.classList.add('has-bnav');
+  bar.innerHTML = items.map(i => `<button data-id="${i.id}" onclick="uxGoNav('${i.id}')"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${i.d}"/></svg><span>${i.lb}</span></button>`).join('') + '<button data-id="menu" onclick="navOpen()"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>';
+  uxBnavActive();
+}
+function uxGoNav(id) { const b = document.getElementById(id); if (b) b.click(); setTimeout(uxBnavActive, 50); }
+function uxBnavActive() { const bar = document.getElementById('ux-bnav'); if (!bar) return; bar.querySelectorAll('button').forEach(b => { const n = document.getElementById(b.dataset.id); b.classList.toggle('on', !!(n && n.classList.contains('active'))); }); }
+(function () { const o = window.navTo; if (typeof o !== 'function') return; window.navTo = function () { const r = o.apply(this, arguments); setTimeout(uxBnavActive, 60); return r; }; })();
+
+/* ───────── pencarian global (Ctrl+K) ───────── */
+function uxSearchBtn() { if (document.getElementById('ux-sbtn')) return; const tr = document.querySelector('.topbar-right'); if (!tr) return; tr.insertAdjacentHTML('afterbegin', '<button class="tb-btn" id="ux-sbtn" onclick="uxPal(true)" title="Cari (Ctrl K)" aria-label="Cari"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.4"/><path d="M10.6 10.6L14 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button><span class="ux-conn wait" id="ux-conn"><i></i><span>…</span></span>'); }
+function uxPalData() {
+  const L = [];
+  document.querySelectorAll('.sb .nav-item').forEach(b => { if (b.style.display === 'none' || !/navTo\(/.test(b.getAttribute('onclick') || '')) return; const lb = (b.querySelector('.nav-label,.nav-txt,span:not(.nav-icon):not(.nav-badge)') || b).textContent.replace(/\s+/g, ' ').trim(); if (lb && lb.length < 40) L.push({ t: lb, s: 'Halaman', k: 'p', run: () => b.click() }); });
+  try { if (SV.data && SV.data.items) SV.data.items.filter(i => i.type !== 'bahan').slice(0, 400).forEach(i => L.push({ t: whBase(i), s: `Stok · ${whNum(i.qty)} ${i.unit || ''} · ${i.sku || ''}`, k: 'b', run: () => { navTo('stokview', document.getElementById('n-stokview')); SV.q = i.sku || whBase(i); svRender(); } })); } catch (e) { /* abaikan */ }
+  try { if (WH.inv) WH.inv.slice(0, 300).forEach(v => L.push({ t: `${v.no} · ${v.customer}`, s: `Faktur · ${FK_ST[v.status] || v.status} · ${syRp(v.total)}`, k: 'f', run: () => { syGo('gudang', 'n-wh-invoice'); uxWait(() => fkView(v.id)); } })); } catch (e) { /* abaikan */ }
+  if (syCan()) [['＋ Faktur baru', 'faktur'], ['＋ Stok masuk', 'masuk']].forEach(([t, k]) => L.push({ t, s: 'Aksi cepat', k: 'a', run: () => uxQuick(k) }));
+  return L;
+}
+function uxPal(open) {
+  let p = document.getElementById('ux-pal');
+  if (open === false) { if (p) p.classList.remove('open'); return; }
+  if (!p) { document.body.insertAdjacentHTML('beforeend', '<div id="ux-pal" onclick="if(event.target===this)uxPal(false)"><div class="ux-pbox"><input id="ux-pin" placeholder="Cari halaman, barang, faktur, atau aksi…" autocomplete="off" oninput="uxPalFilter()" onkeydown="uxPalKey(event)"/><div id="ux-plist"></div><div class="ux-ph"><span>↑↓ pilih</span><span>Enter buka</span><span>Esc tutup</span></div></div></div>'); p = document.getElementById('ux-pal'); }
+  UX.pal.all = uxPalData(); p.classList.add('open'); const i = document.getElementById('ux-pin'); i.value = ''; uxPalFilter(); setTimeout(() => i.focus(), 30);
+}
+function uxPalFilter() {
+  const q = document.getElementById('ux-pin').value.trim().toLowerCase(), words = q.split(/\s+/).filter(Boolean);
+  let r = UX.pal.all.filter(x => !words.length || words.every(w => (x.t + ' ' + x.s).toLowerCase().includes(w)));
+  if (!words.length) r = r.filter(x => x.k === 'p' || x.k === 'a'); UX.pal.items = r.slice(0, 30); UX.pal.i = 0; uxPalDraw();
+}
+function uxPalDraw() { const l = document.getElementById('ux-plist'); l.innerHTML = UX.pal.items.length ? UX.pal.items.map((x, n) => `<button class="${n === UX.pal.i ? 'on' : ''}" onmousemove="UX.pal.i=${n};uxPalMark()" onclick="uxPalRun(${n})"><b>${uxE(x.t)}</b><small>${uxE(x.s)}</small></button>`).join('') : '<div class="ux-pe">Tidak ada hasil.</div>'; }
+function uxPalMark() { document.querySelectorAll('#ux-plist button').forEach((b, n) => b.classList.toggle('on', n === UX.pal.i)); }
+function uxPalRun(n) { const x = UX.pal.items[n]; uxPal(false); if (x) try { x.run(); } catch (e) { /* abaikan */ } }
+function uxPalKey(e) { if (e.key === 'ArrowDown') { UX.pal.i = Math.min(UX.pal.items.length - 1, UX.pal.i + 1); uxPalMark(); e.preventDefault(); const b = document.querySelectorAll('#ux-plist button')[UX.pal.i]; if (b) b.scrollIntoView({ block: 'nearest' }); } else if (e.key === 'ArrowUp') { UX.pal.i = Math.max(0, UX.pal.i - 1); uxPalMark(); e.preventDefault(); const b = document.querySelectorAll('#ux-plist button')[UX.pal.i]; if (b) b.scrollIntoView({ block: 'nearest' }); } else if (e.key === 'Enter') { uxPalRun(UX.pal.i); } else if (e.key === 'Escape') uxPal(false); }
+document.addEventListener('keydown', e => { if (!currentUser) return; if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); uxPal(true); } });
+
+/* ───────── pasang ───────── */
+function uxBoot() { try { uxSearchBtn(); uxBnav(); if (SY.ch) uxConn(UX.conn === 'init' ? 'SUBSCRIBED' : UX.conn); if (syCan() && SY.data) uxCC(); } catch (e) { /* abaikan */ } }
+(function () { const o = window.initDashboard; window.initDashboard = async function () { try { return await o.apply(this, arguments); } finally { setTimeout(uxBoot, 300); } }; })();
+setInterval(() => { try { if (currentUser) { uxSearchBtn(); uxBnavActive(); } } catch (e) { /* abaikan */ } }, 2500);
 
 </script>
 </body>
