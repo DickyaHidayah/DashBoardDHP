@@ -34135,7 +34135,7 @@ async function waiOrderCard() {
   const miss = ['penerima', 'hp', 'alamat', 'kec', 'kota', 'pos'].filter(k => !f[k]).length;
   const card = document.createElement('div'); card.className = 'wai-ordcard';
   card.innerHTML = `<div class="wai-sub" style="margin-top:16px">Data pesanan ${r.stage === 'form-lengkap' ? '<span class="wai-pill" style="background:rgba(37,211,102,.15);color:#1faa59;margin-left:6px">LENGKAP</span>' : miss && (f.penerima || f.alamat || f.hp) ? '<span class="wai-pill" style="background:rgba(212,160,23,.18);color:#b9791f;margin-left:6px">' + miss + ' BELUM</span>' : ''}</div>
-    ${r.kind === 'motif' ? row('Produk', 'Sprei motif ' + (r.gallery || '')) + row('Motif sarung bantal & guling', r.motif) + row('Warna sprei', r.color) : r.kind === 'polos' ? row('Produk', 'Sprei polos') + row('Warna', r.color) : row('Produk / motif', prod)}${row('Ukuran', size)}${row('Jumlah', r.qty ? r.qty + ' pcs' : '')}
+    ${f.paket === 'saja' ? row('Paket', 'Sprei saja (tanpa sarung bantal & guling)') + row('Warna sprei', r.color) : (r.kind ? row('Paket', f.paket === 'set' ? 'Sprei set (+ sarung bantal & guling)' : '') : '') + (r.kind === 'motif' ? row('Produk', 'Sprei motif ' + (r.gallery || '')) + row('Motif sarung bantal & guling', r.motif) + row('Warna sprei', r.color) : r.kind === 'polos' ? row('Produk', 'Sprei polos') + row('Warna', r.color) : row('Produk / motif', prod))}${row('Ukuran', size)}${row('Jumlah', r.qty ? r.qty + ' pcs' : '')}
     ${(f.penerima || f.hp || f.alamat) ? row('Penerima', f.penerima) + row('No. HP', f.hp) + row('Alamat', [f.alamat, f.rumah && 'No. ' + f.rumah, f.kec && 'Kec. ' + f.kec, f.kota, f.pos].filter(Boolean).join(', ')) + (f.pengirim ? row('Pengirim', f.pengirim) : '') : ''}`;
   el.appendChild(card);
 }
