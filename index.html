@@ -38468,6 +38468,13 @@ setInterval(() => { try { if (currentUser && tpOk() && !document.getElementById(
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - TP.last > 20000) tpCompute(); });
 try { if (typeof db !== 'undefined' && db) db.channel('tp_trk').on('postgres_changes', { event: '*', schema: 'public', table: 'tracking_reports' }, () => setTimeout(tpCompute, 600)).subscribe(); } catch (e) { /* abaikan */ }
 
+/* logout / ganti akun → popup harus ikut hilang */
+function tpClear() { clearInterval(TP.t); TP.t = null; TP.miss = []; TP.uid = null; TP.by = ''; const e = document.getElementById('tp-pop'); if (e) e.remove(); }
+(function () {
+  const lo = window.handleLogout; if (typeof lo === 'function') window.handleLogout = function () { try { tpClear(); } catch (e) { /* abaikan */ } return lo.apply(this, arguments); };
+})();
+setInterval(() => { try { const e = document.getElementById('tp-pop'); if (e && (!currentUser || !tpOk())) tpClear(); } catch (er) { /* abaikan */ } }, 1500);
+
 </script>
 </body>
 </html>
