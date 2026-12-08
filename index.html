@@ -37576,7 +37576,8 @@ async function lhPdf() {
 /* realtime: segarkan tab Hari Ini tiap 30 detik */
 setInterval(() => { try { const pg = document.getElementById('pg-live_hub'); if (!pg || !pg.classList.contains('active') || document.hidden || LH.tab !== 'today') return; if (document.getElementById('modal-ov').classList.contains('open')) return; lhToday_(); } catch (e) { /* abaikan */ } }, 30000);
 </script>
-<style id="sy-css">/* ── Sinkron: ringkasan operasional ── */
+<style id="sy-css">
+/* ── Sinkron: ringkasan operasional ── */
 #sy-ops{margin-top:6px}
 .sy-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .sy-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
@@ -37595,6 +37596,7 @@ setInterval(() => { try { const pg = document.getElementById('pg-live_hub'); if 
 .sy-kv{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sy-kv span{display:block;font-size:11px;color:var(--muted)}.sy-kv b{font-size:15px;color:var(--text)}
 .sy-ex{display:inline-flex;gap:6px}
 @media(max-width:980px){.sy-grid{grid-template-columns:minmax(0,1fr)}}
+
 </style>
 <script id="sy-js">
 /* ═════════ SINKRON — ringkasan operasional dashboard, aktivitas realtime, ekspor seragam ═════════ */
@@ -37684,7 +37686,7 @@ async function syOps(force) {
       stH = `<div class="sy-chips"><span class="sv-b sv-ready"><i></i>Ready ${c.ready}</span><span class="sv-b sv-ltd"><i></i>Terbatas ${c.ltd}</span><span class="sv-b sv-po"><i></i>PO ${c.po}</span><span class="sv-b sv-out"><i></i>Habis ${c.out}</span></div>${bh ? `<div class="sy-sub">${bh} bahan baku menipis / habis</div>` : ''}${low.length ? `<div class="sy-lst">${low.map(i => `<div><span>${syE(whBase(i))}</span><b class="${Number(i.qty) <= 0 ? 'bad' : 'warn'}">${whNum(i.qty)}</b></div>`).join('')}</div>` : '<div class="sy-sub">Tidak ada barang jadi yang menipis</div>'}`; }
     let ivH = '<div class="sy-nd">Data faktur tidak tersedia</div>';
     if (inv) { const act = inv.filter(v => v.status !== 'batal'), sum = f => act.filter(f).reduce((s, v) => s + (Number(v.total) || 0), 0), late = inv.filter(v => v.status === 'terbit' && v.due_date && String(v.due_date).slice(0, 10) < today).length, dr = inv.filter(v => v.status === 'draft').length;
-      ivH = `<div class="sy-kv"><div><span>Penjualan bulan ini</span><b>${syRp(sum(v => v.status !== 'draft' && String(v.date).slice(0, 7) === mon))}</b></div><div><span>Belum dibayar</span><b>${syRp(sum(v => v.status === 'terbit'))}</b></div></div><div class="sy-chips">${dr ? `<span class="fk-b draft">${dr} draft</span>` : ''}${late ? `<span class="fk-b batal">${late} lewat jatuh tempo</span>` : ''}<span class="fk-b terbit">${inv.filter(v => v.status === 'terbit').length} terbit</span></div><div class="sy-lst">${inv.slice(0, 3).map(v => `<div><span>${syE(v.no)} · ${syE(v.customer)}</span><b>${syRp(v.total)}</b></div>`).join('') || '<div class="sy-sub">Belum ada faktur</div>'}</div>`; }
+      ivH = `<div class="sy-kv"><div><span>Penjualan bulan ini</span><b>${syRp(sum(v => v.status !== 'draft' && String(v.date).slice(0, 7) === mon))}</b></div><div><span>Belum dibayar</span><b>${syRp(act.filter(v => v.status === 'terbit').reduce((s, v) => s + Math.max((Number(v.total) || 0) - (Number(v.paid) || 0) - (Number(v.credit) || 0), 0), 0))}</b></div></div><div class="sy-chips">${dr ? `<span class="fk-b draft">${dr} draft</span>` : ''}${late ? `<span class="fk-b batal">${late} lewat jatuh tempo</span>` : ''}<span class="fk-b terbit">${inv.filter(v => v.status === 'terbit').length} terbit</span></div><div class="sy-lst">${inv.slice(0, 3).map(v => `<div><span>${syE(v.no)} · ${syE(v.customer)}</span><b>${syRp(v.total)}</b></div>`).join('') || '<div class="sy-sub">Belum ada faktur</div>'}</div>`; }
     const link = (pg, nav, t) => `<button class="btn-sm btn-cancel" onclick="syGo('${pg}','${nav}')">${t} ›</button>`;
     box.innerHTML = `<div class="ph" style="margin:22px 0 10px"><div class="ph-left"><div class="pt">Ringkasan Operasional</div><div class="ps">Live, gudang &amp; faktur — sinkron realtime dengan modulnya masing-masing</div></div><div class="ph-acts"><span class="lh-live"><i></i><span id="sy-ts">${new Date().toLocaleTimeString('id-ID')}</span></span></div></div>
     <div class="sy-grid"><div class="sy-card"><div class="sy-h"><b>Live hari ini</b>${link('live_hub', 'n-live-hub', 'Live Hub')}</div>${liveH}</div><div class="sy-card"><div class="sy-h"><b>Stok gudang</b>${link('stokview', 'n-stokview', 'Cek Stok')}</div>${stH}</div><div class="sy-card"><div class="sy-h"><b>Faktur penjualan</b>${link('gudang', 'n-wh-invoice', 'Faktur')}</div>${ivH}</div></div>`;
@@ -37725,7 +37727,8 @@ function sySubscribe() {
 setInterval(() => { try { if (document.hidden || !syCan()) return; const b = document.getElementById('sy-ops'); if (b && b.offsetParent) syOps(); } catch (e) { /* abaikan */ } }, 45000);
 
 </script>
-<style id="ux-css">/* ═══ UX: pusat komando ═══ */
+<style id="ux-css">
+/* ═══ UX: pusat komando ═══ */
 #ux-cc{margin:4px 0 18px}
 .ux-hero{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
 .ux-sal{font-family:'Cormorant Garamond',serif;font-size:27px;font-weight:600;color:var(--text);line-height:1.1}
@@ -37790,6 +37793,7 @@ setInterval(() => { try { if (document.hidden || !syCan()) return; const b = doc
  .ux-conn span{display:none}
  #ux-pal{padding-top:6vh}
 }
+
 </style>
 <script id="ux-js">
 /* ═════════ UX — pusat komando, navigasi HP, pencarian global, umpan balik ═════════ */
@@ -37816,8 +37820,36 @@ function uxConn(st) {
   b.className = 'ux-conn ' + (ok ? 'on' : bad ? 'off' : 'wait'); b.title = ok ? 'Realtime terhubung' : bad ? 'Realtime terputus — data diperbarui berkala' : 'Menghubungkan…';
   b.querySelector('span').textContent = ok ? 'Live' : bad ? 'Offline' : '…';
 }
-window.addEventListener('offline', () => { try { uxConn('CLOSED'); toast('Koneksi terputus. Perubahan tidak akan tersimpan sampai tersambung lagi.'); } catch (e) { /* abaikan */ } });
-window.addEventListener('online', () => { try { toast('Koneksi tersambung kembali.'); if (window.syRefresh) { syRefresh('wh'); syRefresh('live'); } } catch (e) { /* abaikan */ } });
+/* ───────── #12 peringatan putus koneksi (semua akun) — tulis diblokir, data TIDAK diantrekan ───────── */
+const UXO = { off: false, fails: 0, t: null };
+function uxOffUI(off) {
+  let b = document.getElementById('ux-off'); if (!b) { document.body.insertAdjacentHTML('afterbegin', '<div id="ux-off" role="alert"></div>'); b = document.getElementById('ux-off'); }
+  if (off) { b.className = 'show'; b.innerHTML = '<i></i><span>Koneksi internet terputus — perubahan <u>tidak dapat disimpan</u> dan tidak akan diantrekan. Jangan menutup halaman; kamu bisa lanjut setelah tersambung lagi.</span>'; document.body.classList.add('ux-offline'); }
+  else { b.className = 'show ok'; b.innerHTML = '<span>✓ Tersambung kembali — memuat ulang data…</span>'; document.body.classList.remove('ux-offline'); setTimeout(() => { b.className = ''; }, 3200); }
+}
+function uxSetOff(off) {
+  if (UXO.off === off) return; UXO.off = off; try { uxOffUI(off); uxConn(off ? 'CLOSED' : (SY && SY.ch ? 'SUBSCRIBED' : 'init')); } catch (e) { /* abaikan */ }
+  if (!off) { try { if (window.syRefresh) { syRefresh('wh'); syRefresh('live'); } if (window.WH && WH.loaded && window.whLoad) whLoad().then(() => whTabData && whTabData()).then(() => whRender()).catch(() => {}); } catch (e) { /* abaikan */ } }
+}
+function uxErrOff() { const e = new Error('Tidak ada koneksi internet — perubahan tidak disimpan. Coba lagi setelah tersambung.'); e.offline = true; return e; }
+async function uxPing() {
+  if (!navigator.onLine) { UXO.fails = 2; return uxSetOff(true); }
+  try { const c = new AbortController(), t = setTimeout(() => c.abort(), 6000); await fetch(SUPABASE_URL + '/auth/v1/health', { method: 'GET', cache: 'no-store', signal: c.signal, headers: { apikey: SUPABASE_KEY } }); clearTimeout(t); UXO.fails = 0; uxSetOff(false); }
+  catch (e) { if (++UXO.fails >= 2) uxSetOff(true); }
+}
+window.addEventListener('offline', () => { UXO.fails = 2; uxSetOff(true); });
+window.addEventListener('online', () => { uxPing(); });
+setInterval(() => { if (document.visibilityState === 'visible' || UXO.off) uxPing(); }, 8000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') uxPing(); });
+(function () {
+  const r = window.waiRpc; if (typeof r === 'function') window.waiRpc = async function () { if (UXO.off) throw uxErrOff(); try { return await r.apply(this, arguments); } catch (e) { if (!navigator.onLine || /Failed to fetch|NetworkError|Load failed/i.test(String(e && e.message))) { UXO.fails = 2; uxSetOff(true); } throw e; } };
+  window.uxPatchDb = function () { try {
+    const ofrom = db.from.bind(db), W = ['insert', 'update', 'upsert', 'delete'];
+    db.from = function () { const q = ofrom.apply(null, arguments); W.forEach(m => { const f = q[m]; if (typeof f === 'function') q[m] = function () { if (UXO.off) { const x = f.apply(q, arguments); const err = { message: uxErrOff().message, code: 'OFFLINE' }; const p = Promise.resolve({ data: null, error: err, status: 0 }); const stub = new Proxy(x, { get(t, k) { if (k === 'then') return p.then.bind(p); if (k === 'catch') return p.catch.bind(p); const v = t[k]; return typeof v === 'function' ? function () { return stub; } : v; } }); return stub; } return f.apply(q, arguments); }; }); return q; };
+    const orpc = db.rpc.bind(db); db.rpc = function () { if (UXO.off) return Promise.resolve({ data: null, error: { message: uxErrOff().message, code: 'OFFLINE' } }); return orpc.apply(null, arguments); };
+  } catch (e) { /* abaikan */ } }; uxPatchDb();
+})();
+setTimeout(uxPing, 1500);
 
 /* ───────── animasi angka ───────── */
 function uxCount(root) {
@@ -37844,7 +37876,7 @@ function uxActions(D) {
     if (c.k === 'bad') A.push(['bad', `${h.name} belum absen dan belum ada sesi live`, 'live_hub', 'n-live-hub']);
     else if (c.k === 'short') A.push(['warn', `${h.name} baru ${lhDur(c.min)} — kurang ${lhDur(c.miss)} dari target ${LH.target} jam`, 'live_hub', 'n-live-hub']); });
   if (D.inv) { const late = D.inv.filter(v => v.status === 'terbit' && v.due_date && String(v.due_date).slice(0, 10) < today), dr = D.inv.filter(v => v.status === 'draft');
-    if (late.length) A.push(['bad', `${late.length} faktur lewat jatuh tempo (${syRp(late.reduce((s, v) => s + (Number(v.total) || 0), 0))})`, 'gudang', 'n-wh-invoice']);
+    if (late.length) A.push(['bad', `${late.length} faktur lewat jatuh tempo (${syRp(late.reduce((s, v) => s + Math.max((Number(v.total) || 0) - (Number(v.paid) || 0) - (Number(v.credit) || 0), 0), 0))})`, 'gudang', 'n-wh-invoice']);
     if (dr.length) A.push(['warn', `${dr.length} faktur masih draft — belum terbit, stok belum terpotong`, 'gudang', 'n-wh-invoice']); }
   if (D.st && D.st.items) { const jd = D.st.items.filter(i => i.type !== 'bahan'), out = jd.filter(i => svSt(i) === 'out'), ltd = jd.filter(i => svSt(i) === 'ltd'), bh = D.st.items.filter(i => i.type === 'bahan' && svSt(i) !== 'ok');
     if (out.length) A.push(['bad', `${out.length} barang jadi habis dan tidak bisa PO`, 'stokview', 'n-stokview']);
@@ -37856,13 +37888,13 @@ function uxCC() {
   if (!syCan() || !SY.data) return; const box = uxBox(); if (!box) return; const D = SY.data, today = D.today;
   const hr = new Date().getHours(), sal = hr < 11 ? 'Selamat pagi' : hr < 15 ? 'Selamat siang' : hr < 19 ? 'Selamat sore' : 'Selamat malam', nm = (currentUser.name || currentUser.id || '').split(' ')[0];
   const dt = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-  let sales = 0, unpaid = 0; if (D.inv) { D.inv.filter(v => v.status !== 'batal').forEach(v => { const t = Number(v.total) || 0; if (v.status !== 'draft' && String(v.date).slice(0, 7) === D.mon) sales += t; if (v.status === 'terbit') unpaid += t; }); }
+  let sales = 0, unpaid = 0; if (D.inv) { D.inv.filter(v => v.status !== 'batal').forEach(v => { const t = Number(v.total) || 0; if (v.status !== 'draft' && String(v.date).slice(0, 7) === D.mon) sales += t; if (v.status === 'terbit') unpaid += Math.max(t - (Number(v.paid) || 0) - (Number(v.credit) || 0), 0); }); }
   let tot = 0, goal = 0; if (D.C) lhHosts().forEach(h => { const c = D.C.per[h.id][today]; if (c && !['off', 'future'].includes(c.k)) { tot += c.min; goal += D.C.T; } });
   let crit = 0; if (D.st && D.st.items) crit = D.st.items.filter(i => ['out', 'ltd', 'low'].includes(svSt(i)) && !(svSt(i) === 'out' && i.po_ok)).length;
   const kp = (cls, lb, val, sub) => `<div class="ux-kpi ${cls}"><span>${lb}</span><b ${typeof val === 'number' ? `data-count="${val}" data-pre="Rp"` : ''}>${typeof val === 'number' ? '' : val}</b><small>${sub}</small></div>`;
   const A = uxActions(D), act = A.length ? A.slice(0, 7).map(a => `<button class="ux-act ${a[0]}" onclick="syGo('${a[2]}','${a[3]}')"><i></i><span>${uxE(a[1])}</span><em>›</em></button>`).join('') : '<div class="ux-ok">✓ Semua aman — tidak ada yang perlu ditindak sekarang.</div>';
-  box.innerHTML = `<div class="ux-hero"><div><div class="ux-sal">${sal}, ${uxE(nm)}</div><div class="ux-dt">${dt}</div></div><div class="ux-qa"><button class="btn-sm btn-gold" onclick="uxQuick('faktur')">＋ Faktur</button><button class="btn-sm btn-cancel" onclick="uxQuick('masuk')">＋ Stok masuk</button><button class="btn-sm btn-cancel" onclick="uxQuick('live')">Live Hub</button><button class="btn-sm btn-cancel" onclick="uxPal(true)">⌕ Cari <kbd>Ctrl K</kbd></button></div></div>
-  <div class="ux-kpis">${kp('g', 'Penjualan bulan ini', sales, D.inv ? 'faktur terbit &amp; lunas' : '—')}${kp(goal && tot >= goal ? 'ok' : 'w', 'Live hari ini', goal ? `${lhDur(tot)} / ${lhDur(goal)}` : '—', goal ? Math.round(tot / goal * 100) + '% dari target gabungan' : 'belum ada host aktif')}${kp(crit ? 'w' : 'ok', 'Stok perlu perhatian', crit ? crit + ' barang' : 'Aman', 'habis atau terbatas')}${kp(unpaid ? 'b' : 'ok', 'Belum dibayar', unpaid, 'faktur terbit')}</div>
+  box.innerHTML = `<div class="ux-hero"><div><div class="ux-sal">${sal}, ${uxE(nm)}</div><div class="ux-dt">${dt}</div></div><div class="ux-qa"><button class="btn-sm btn-gold" onclick="uxQuick('faktur')">＋ Faktur</button><button class="btn-sm btn-cancel" onclick="uxQuick('masuk')">＋ Stok masuk</button><button class="btn-sm btn-cancel" onclick="uxQuick('live')">Live Hub</button><button class="btn-sm btn-cancel" onclick="bmDigest()">Ringkasan WA</button><button class="btn-sm btn-cancel" onclick="uxPal(true)">⌕ Cari <kbd>Ctrl K</kbd></button></div></div>
+  <div class="ux-kpis">${kp('g', 'Penjualan bulan ini', sales, D.inv ? 'faktur terbit &amp; lunas' : '—')}${kp(goal && tot >= goal ? 'ok' : 'w', 'Live hari ini', goal ? `${lhDur(tot)} / ${lhDur(goal)}` : '—', goal ? Math.round(tot / goal * 100) + '% dari target gabungan' : 'belum ada host aktif')}${kp(crit ? 'w' : 'ok', 'Stok perlu perhatian', crit ? crit + ' barang' : 'Aman', 'habis atau terbatas')}${kp(unpaid ? 'b' : 'ok', 'Belum dibayar', unpaid, 'sisa tagihan faktur terbit')}</div>
   <div class="ux-card"><div class="ux-ch"><b>Perlu tindakan hari ini</b><span class="ux-n ${A.length ? 'w' : 'ok'}">${A.length || 'Beres'}</span></div><div class="ux-acts">${act}</div></div>`;
   uxCount(box);
 }
@@ -37918,6 +37950,523 @@ document.addEventListener('keydown', e => { if (!currentUser) return; if ((e.ctr
 function uxBoot() { try { uxSearchBtn(); uxBnav(); if (SY.ch) uxConn(UX.conn === 'init' ? 'SUBSCRIBED' : UX.conn); if (syCan() && SY.data) uxCC(); } catch (e) { /* abaikan */ } }
 (function () { const o = window.initDashboard; window.initDashboard = async function () { try { return await o.apply(this, arguments); } finally { setTimeout(uxBoot, 300); } }; })();
 setInterval(() => { try { if (currentUser) { uxSearchBtn(); uxBnavActive(); } } catch (e) { /* abaikan */ } }, 2500);
+
+</script>
+<style id="bm-css">
+/* ═══ BM: piutang · retur · opname · pelanggan · pesanan ═══ */
+.bm-t{width:100%;border-collapse:collapse;font-size:13px}
+.bm-t th{text-align:left;padding:10px 12px;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600;border-bottom:1px solid var(--border);white-space:nowrap}
+.bm-t td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top;color:var(--text)}
+.bm-t tbody tr{cursor:pointer;transition:background .12s}.bm-t tbody tr:hover{background:var(--surface2)}
+.bm-t .r{text-align:right;white-space:nowrap}.bm-t .s{font-size:11.5px;color:var(--muted);margin-top:2px}
+.bm-t2 tbody tr{cursor:default}
+.bm-ac{white-space:nowrap;text-align:right}.bm-ac .btn-sm{margin-left:6px}
+.bm-same{opacity:.55}
+.bm-due{display:inline-block;font-size:11.5px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);padding:2px 9px;border-radius:99px}
+.bm-dn{color:#c0504d}.bm-up{color:#2e9e6a}
+.bm-rsk{font-style:normal;font-size:10.5px;font-weight:700;color:#c0504d;background:rgba(192,80,77,.12);padding:1px 7px;border-radius:99px}
+.bm-crm{font-style:normal;font-size:10px;font-weight:700;color:var(--gold);border:1px solid var(--gold);padding:0 6px;border-radius:99px}
+.bm-pd{color:#d99a2b!important;font-weight:600}
+.bm-ag{padding:16px;margin-bottom:12px}
+.bm-agh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}.bm-agh b{font-size:14px}.bm-agh span{font-size:11.5px;color:var(--muted)}
+.bm-agbar{display:flex;height:14px;border-radius:99px;overflow:hidden;background:var(--surface2)}.bm-agbar i{display:block;height:100%}.bm-agbar em{font-size:11.5px;color:var(--muted);padding:0 8px;font-style:normal;line-height:14px}
+.bm-leg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+.bm-leg button{display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;padding:9px 11px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;cursor:pointer;position:relative}
+.bm-leg button.on{border-color:var(--gold);background:rgba(201,169,110,.1)}
+.bm-leg i{width:8px;height:8px;border-radius:50%;position:absolute;right:10px;top:11px}
+.bm-leg span{font-size:10.5px;color:var(--muted);font-weight:600}.bm-leg b{font-size:13px}.bm-leg em{font-style:normal;font-size:11px;color:var(--muted)}
+.bm-top{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;margin:0 0 12px;font-size:12.5px}.bm-top b{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.bm-top span{background:var(--surface);border:1px solid var(--border);border-radius:99px;padding:4px 12px}.bm-top em{font-style:normal;color:var(--muted)}
+.bm-tool{display:flex;gap:8px}
+.bm-qa{display:flex;gap:8px}
+.bm-ext{margin:0 0 14px}
+.bm-sum{display:flex;gap:8px 18px;flex-wrap:wrap;padding:11px 14px;background:var(--surface2);border-radius:12px;font-size:12.5px;color:var(--text2)}.bm-sum b{color:var(--text);font-size:13.5px}.bm-sum b.g{color:#2e9e6a}.bm-sum b.r{color:#c0504d}
+.bm-warn{margin-top:8px;padding:9px 12px;border-radius:10px;background:rgba(217,154,43,.14);color:#b3790f;font-size:12.5px;font-weight:600}
+.bm-det{margin-top:8px;border:1px solid var(--border);border-radius:12px;padding:2px 12px}.bm-det summary{cursor:pointer;padding:9px 0;font-size:12.5px;font-weight:600}
+.bm-ev{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--border);font-size:13px}.bm-ev .s{font-size:11.5px;color:var(--muted);margin-top:2px}.bm-ev.void{opacity:.5;text-decoration:line-through}.bm-evb{display:flex;gap:6px;align-items:flex-start}
+.bm-ld{font-size:12px;color:var(--muted);padding:8px 2px}
+.bm-proof{text-align:center}.bm-proof img{max-width:100%;max-height:70vh;border-radius:12px}
+.bm-sumbar{display:flex;gap:8px 20px;flex-wrap:wrap;padding:11px 14px;margin:10px 0;background:var(--surface2);border-radius:12px;font-size:12.5px;color:var(--text2)}.bm-sumbar b{color:var(--text);font-size:13.5px}.bm-sumbar b.bm-dn{color:#c0504d}.bm-sumbar b.bm-up{color:#2e9e6a}
+.bm-map{padding:10px 14px;margin-bottom:10px;border:1px dashed var(--border-hi);border-radius:12px;font-size:12.5px}.bm-map>div{display:flex;gap:10px;align-items:center;margin-top:8px}.bm-map code{min-width:110px;font-size:12px}.bm-map select{flex:1}
+.bm-go{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)}
+.bm-up-card{padding:16px;margin-bottom:12px}
+#bm-cs{position:fixed;z-index:100070;display:none;background:var(--surface);border:1px solid var(--border-hi);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.3);max-height:260px;overflow:auto;padding:4px}
+#bm-cs button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;text-align:left;border:0;background:none;color:var(--text);padding:8px 11px;border-radius:8px;cursor:pointer;font:inherit}
+#bm-cs button:hover{background:var(--surface2)}#bm-cs b{font-size:13px}#bm-cs small{font-size:11px;color:var(--muted)}
+/* ═══ #12 offline ═══ */
+#ux-off{position:fixed;left:0;right:0;top:0;z-index:100080;display:none;align-items:center;justify-content:center;gap:10px;padding:10px 14px;background:#b3342f;color:#fff;font-size:13px;font-weight:600;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,.3)}
+#ux-off.show{display:flex}#ux-off.ok{background:#2e9e6a}
+#ux-off i{width:8px;height:8px;border-radius:50%;background:#fff;animation:fkp 1.4s infinite}
+body.ux-offline{padding-top:44px}
+@media(max-width:768px){
+ .bm-leg{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .bm-t thead{display:none}.bm-t,.bm-t tbody,.bm-t tr,.bm-t td{display:block;width:100%}
+ .bm-t,.bm-t tr,.bm-t td{box-sizing:border-box;min-width:0;max-width:100%}.bm-t .r{white-space:normal}
+ .bm-t tr{padding:10px 12px;border-bottom:1px solid var(--border)}.bm-t td{border:0;padding:3px 0;display:flex;justify-content:space-between;gap:10px;text-align:right}
+ .bm-t td::before{content:attr(data-l);color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em;text-align:left;flex:0 0 auto}
+ .bm-t .r{text-align:right}.bm-ac{justify-content:flex-end!important}.bm-ac::before{display:none}
+ .bm-map>div{flex-direction:column;align-items:stretch}.bm-go{flex-direction:column;align-items:stretch}
+}
+
+</style>
+<script id="bm-js">
+/* ═════════ BM — Piutang & pembayaran · Retur · Opname bertahap · Pelanggan · Impor pesanan · Ringkasan WA ═════════ */
+const BM = { ret: [], opn: [], cus: [], mpb: [], pf: { q: '', b: '' }, cf: { q: '' }, custId: null, mp: null, op: null, ref: null };
+const bmE = s => whEsc(s);
+const bmDays = d => Math.floor((new Date(fkToday() + 'T00:00:00') - new Date(String(d).slice(0, 10) + 'T00:00:00')) / 86400000);
+const bmOut = v => Math.max((Number(v.total) || 0) - (Number(v.paid) || 0) - (Number(v.credit) || 0), 0);
+const bmBk = l => l <= 0 ? '0' : l <= 30 ? '1' : l <= 60 ? '2' : l <= 90 ? '3' : '4';
+const BM_BK = [['0', 'Belum jatuh tempo', '#2e9e6a'], ['1', '1–30 hari', '#d99a2b'], ['2', '31–60 hari', '#e0782c'], ['3', '61–90 hari', '#c0504d'], ['4', '> 90 hari', '#8e2f2c']];
+const bmKey = v => v.cust_id || (String(v.phone || '').replace(/\D/g, '') || null) || String(v.customer || '').trim().toLowerCase();
+const bmKp = (ic, val, lbl, sub, warn) => `<div class="wd-kpi ${warn ? 'warn' : ''}"><div class="wd-ki">${whIc(ic)}</div><div><div class="wd-kv">${val}</div><div class="wd-kl">${lbl}</div><div class="wd-ks">${sub}</div></div></div>`;
+const bmNum = s => Number(String(s == null ? '' : s).replace(/[^\d]/g, '')) || 0;
+const bmWaNum = p => { let d = String(p || '').replace(/\D/g, ''); if (!d) return ''; if (d.startsWith('0')) d = '62' + d.slice(1); else if (d.startsWith('8')) d = '62' + d; return d; };
+const bmPh = (h, f) => `<div class="bm-tool"><span class="grow"></span>${h}</div>`;
+
+/* ───────── daftar tab & dispatcher ───────── */
+(function () {
+  const at = WH_TABS.findIndex(t => t[0] === 'invoice');
+  WH_TABS.splice(at + 1, 0, ['piutang', 'Piutang', 'all'], ['retur', 'Retur', 'all'], ['opname', 'Opname', 'all'], ['pelanggan', 'Pelanggan', 'all'], ['pesanan', 'Impor Pesanan', 'all']);
+  Object.assign(WH_TYPE, { retur_in: 'Retur masuk', retur_cancel: 'Batal retur', marketplace_out: 'Pesanan marketplace', marketplace_cancel: 'Batal pesanan MP' });
+})();
+const BM_TAB = { piutang: () => bmPiutang(), retur: () => bmRetur(), opname: () => bmOpname(), pelanggan: () => bmPelanggan(), pesanan: () => bmPesanan() };
+async function bmLoad(t) {
+  if (t === 'piutang') WH.inv = await whCall('wh_invoices', { p_limit: 600 });
+  else if (t === 'retur') { [WH.inv, BM.ret] = await Promise.all([whCall('wh_invoices', { p_limit: 600 }), whCall('wh_returns', { p_limit: 300 })]); }
+  else if (t === 'opname') BM.opn = await whCall('wh_opname_list', { p_limit: 150 });
+  else if (t === 'pelanggan') { [WH.inv, BM.cus] = await Promise.all([whCall('wh_invoices', { p_limit: 600 }), whCall('bm_customers')]); }
+  else if (t === 'pesanan') BM.mpb = await whCall('wh_mp_batches');
+}
+(function () {
+  const r = window.whRender; window.whRender = function () {
+    if (BM_TAB[WH.tab]) { const body = document.getElementById('wh-body'); if (!body || !WH.loaded) return; whShell(); try { fkEnsureStyle(); body.innerHTML = BM_TAB[WH.tab](); } catch (e) { body.innerHTML = `<div class="wh-empty">⚠ ${bmE(e.message)}</div>`; } return; }
+    return r.apply(this, arguments);
+  };
+  const d = window.whTabData; window.whTabData = async function () {
+    if (BM_TAB[WH.tab]) { if (!WH.loaded) return; try { await bmLoad(WH.tab); } catch (e) { toast('Gudang: ' + whErr(e)); } return; }
+    return d.apply(this, arguments);
+  };
+})();
+async function bmReload(keepModal) { try { await whLoad(); await whTabData(); if (!keepModal) whRender(); } catch (e) { /* abaikan */ } }
+
+/* ───────── menu samping ───────── */
+const BM_NAV = [['piutang', 'Piutang', 'M4 6h16v12H4zM4 10h16M8 15h3'], ['retur', 'Retur', 'M9 14l-4-4 4-4M5 10h9a5 5 0 0 1 0 10h-3'], ['opname', 'Opname', 'M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9'], ['pelanggan', 'Pelanggan', 'M16 11a4 4 0 1 0-8 0 4 4 0 0 0 8 0zM4 21a8 8 0 0 1 16 0'], ['pesanan', 'Impor Pesanan', 'M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3']];
+function bmNav() {
+  const ref = document.getElementById('n-wh-invoice'); if (!ref) return;
+  let at = ref;
+  BM_NAV.forEach(([k, lb, d]) => {
+    let b = document.getElementById('n-wh-' + k);
+    if (!b) { b = document.createElement('button'); b.className = 'nav-item'; b.id = 'n-wh-' + k; b.setAttribute('onclick', `navTo('gudang',this);whTab('${k}')`); b.innerHTML = `<span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg></span><span>${lb}</span>`; at.insertAdjacentElement('afterend', b); }
+    b.style.display = ref.style.display; at = b;
+  });
+}
+
+/* ───────── PIUTANG ───────── */
+function bmOutList() {
+  const q = BM.pf.q.toLowerCase().trim();
+  return WH.inv.filter(v => v.status === 'terbit' && bmOut(v) > .5).map(v => ({ v, due: v.due_date || v.date, late: bmDays(v.due_date || v.date), out: bmOut(v) }))
+    .filter(r => (BM.pf.b === '' || bmBk(r.late) === BM.pf.b) && (!q || `${r.v.no} ${r.v.customer} ${r.v.phone || ''}`.toLowerCase().includes(q))).sort((a, b) => b.late - a.late);
+}
+function bmPiutang() {
+  const all = WH.inv.filter(v => v.status === 'terbit' && bmOut(v) > .5).map(v => ({ v, late: bmDays(v.due_date || v.date), out: bmOut(v) }));
+  const tot = all.reduce((s, r) => s + r.out, 0), overdue = all.filter(r => r.late > 0), soon = all.filter(r => r.late <= 0 && r.late >= -7), part = all.filter(r => (Number(r.v.paid) || 0) > 0);
+  const bk = BM_BK.map(b => { const L = all.filter(r => bmBk(r.late) === b[0]); return { id: b[0], lb: b[1], c: b[2], n: L.length, s: L.reduce((x, r) => x + r.out, 0) }; });
+  const bar = tot > 0 ? bk.filter(b => b.s > 0).map(b => `<i style="width:${b.s / tot * 100}%;background:${b.c}" title="${b.lb}: ${whRp(b.s)}"></i>`).join('') : '';
+  const cust = {}; all.forEach(r => { const k = bmKey(r.v); (cust[k] = cust[k] || { n: r.v.customer, s: 0, c: 0, late: -999 }); cust[k].s += r.out; cust[k].c++; cust[k].late = Math.max(cust[k].late, r.late); });
+  const top = Object.values(cust).sort((a, b) => b.s - a.s).slice(0, 5);
+  return `<div class="fk-top"><div><div class="fk-h">Piutang &amp; Pembayaran</div><div class="fk-live" id="fk-live0"><i></i>Realtime · sisa tagihan dihitung dari pembayaran &amp; retur</div></div><span class="grow"></span>
+  <button class="btn-sm btn-cancel" onclick="bmDigest()">Ringkasan WA</button><button class="btn-sm btn-cancel" onclick="bmPiutangPdf()">PDF</button><button class="btn-sm btn-cancel" onclick="bmPiutangXlsx()">Excel</button></div>
+  <div class="wd-kpis">${bmKp('coin', whRp(tot), 'Total piutang', all.length + ' faktur belum lunas', false)}${bmKp('receipt', whRp(overdue.reduce((s, r) => s + r.out, 0)), 'Lewat jatuh tempo', overdue.length + ' faktur', overdue.length > 0)}${bmKp('trend', whRp(soon.reduce((s, r) => s + r.out, 0)), 'Jatuh tempo 7 hari', soon.length + ' faktur', false)}${bmKp('check', part.length, 'Sudah dicicil', 'dibayar sebagian', false)}</div>
+  <div class="sv-card bm-ag"><div class="bm-agh"><b>Umur piutang</b><span>${tot ? 'dihitung dari tanggal jatuh tempo' : 'tidak ada piutang 🎉'}</span></div><div class="bm-agbar">${bar || '<em>Semua faktur sudah lunas.</em>'}</div>
+    <div class="bm-leg">${bk.map(b => `<button class="${BM.pf.b === b.id ? 'on' : ''}" onclick="bmPF('b','${BM.pf.b === b.id ? '' : b.id}')"><i style="background:${b.c}"></i><span>${b.lb}</span><b>${whRp(b.s)}</b><em>${b.n}</em></button>`).join('')}</div></div>
+  ${top.length ? `<div class="bm-top"><b>Piutang terbesar</b>${top.map(t => `<span>${bmE(t.n)} <em>${whRp(t.s)}${t.late > 0 ? ` · lewat ${t.late} hr` : ''}</em></span>`).join('')}</div>` : ''}
+  <div class="sv-bar"><input class="fi" id="bm-pq" placeholder="Cari nomor, pelanggan, telepon…" value="${bmE(BM.pf.q)}" oninput="bmPF('q',this.value)"/></div>
+  <div class="sv-card" id="bm-pl">${bmPiutangRows()}</div>
+  <p class="sv-note">Catat setiap pembayaran (termasuk cicilan) dengan tombol <b>Bayar</b>. Faktur otomatis menjadi Lunas saat sisa tagihan 0. Retur memotong tagihan otomatis.</p>`;
+}
+function bmPiutangRows() {
+  const L = bmOutList(); if (!L.length) return '<div class="wh-empty">Tidak ada piutang yang cocok.</div>'; const w = whWrite();
+  return `<table class="bm-t"><thead><tr><th>Faktur</th><th>Pelanggan</th><th>Jatuh tempo</th><th class="r">Total</th><th class="r">Dibayar</th><th class="r">Sisa</th><th></th></tr></thead><tbody>${L.map(r => { const v = r.v, bk = BM_BK[+bmBk(r.late)];
+    return `<tr onclick="fkView('${v.id}')"><td data-l="Faktur"><b>${bmE(v.no)}</b><div class="s">${fkD(v.date)}</div></td><td data-l="Pelanggan">${bmE(v.customer)}<div class="s">${bmE(v.phone || '')}</div></td>
+    <td data-l="Jatuh tempo"><span class="bm-due" style="--c:${bk[2]}">${r.late > 0 ? 'Lewat ' + r.late + ' hr' : r.late === 0 ? 'Hari ini' : (-r.late) + ' hr lagi'}</span><div class="s">${fkD(r.due)}</div></td>
+    <td class="r" data-l="Total">${whRp(v.total)}</td><td class="r" data-l="Dibayar">${whRp(v.paid)}</td><td class="r" data-l="Sisa"><b>${whRp(r.out)}</b></td>
+    <td class="bm-ac" onclick="event.stopPropagation()">${w ? `<button class="btn-sm btn-gold" onclick="bmPay('${v.id}')">Bayar</button>` : ''}<button class="btn-sm btn-cancel" onclick="bmRemind('${v.id}')">Ingatkan</button></td></tr>`; }).join('')}</tbody></table>`;
+}
+function bmPF(k, v) { BM[k === 'b' || k === 'q' ? 'pf' : 'pf'][k] = v; const l = document.getElementById('bm-pl'); if (l) l.innerHTML = bmPiutangRows(); if (k === 'b') whRender(); }
+function bmRemind(id) {
+  const v = WH.inv.find(x => x.id === id); if (!v) return; const n = bmWaNum(v.phone); if (!n) return toast('Nomor WhatsApp pelanggan belum diisi di faktur ini.');
+  const late = bmDays(v.due_date || v.date), t = `Halo Kak ${v.customer}, kami dari Confetti Bedsheet. Mengingatkan faktur *${v.no}* senilai *${whRp(bmOut(v))}* ${late > 0 ? `yang sudah jatuh tempo ${late} hari (jatuh tempo ${fkD(v.due_date || v.date)})` : `yang jatuh tempo ${fkD(v.due_date || v.date)}`}. Mohon konfirmasi pembayarannya ya Kak. Terima kasih 🙏`;
+  window.open(`https://wa.me/${n}?text=${encodeURIComponent(t)}`, '_blank', 'noopener');
+}
+function bmPiutangPdf() {
+  const L = bmOutList(), tot = L.reduce((s, r) => s + r.out, 0);
+  syTablePdf({ title: 'Laporan Piutang', sub: `${L.length} faktur belum lunas · ${syStamp()}`, landscape: true, file: `Piutang_${syStamp()}.pdf`, kpis: [['Total piutang', syRp(tot)], ['Lewat jatuh tempo', syRp(L.filter(r => r.late > 0).reduce((s, r) => s + r.out, 0))], ['Faktur', L.length]],
+    head: ['Faktur', 'Pelanggan', 'Telepon', 'Jatuh tempo', 'Umur', 'Total', 'Dibayar', 'Sisa'], cols: { 5: { halign: 'right' }, 6: { halign: 'right' }, 7: { halign: 'right', fontStyle: 'bold' } },
+    body: L.map(r => [r.v.no, r.v.customer, r.v.phone || '', fkD(r.due), r.late > 0 ? `Lewat ${r.late} hr` : 'Belum', syRp(r.v.total), syRp(r.v.paid), syRp(r.out)]),
+    fill: (ri, ci) => ci === 4 ? { fg: L[ri].late > 0 ? [192, 80, 77] : [46, 158, 106], bold: true } : null });
+}
+function bmPiutangXlsx() { const L = bmOutList(); syXlsx(`Piutang_${syStamp()}.xlsx`, [['Piutang', [['Faktur', 'Tanggal', 'Pelanggan', 'Telepon', 'Jatuh tempo', 'Umur (hari lewat)', 'Total', 'Dibayar', 'Retur/kredit', 'Sisa']].concat(L.map(r => [r.v.no, String(r.v.date).slice(0, 10), r.v.customer, r.v.phone || '', String(r.due).slice(0, 10), Math.max(r.late, 0), Number(r.v.total) || 0, Number(r.v.paid) || 0, Number(r.v.credit) || 0, r.out]))]]); }
+
+/* ───────── catat pembayaran ───────── */
+function bmImg(file) {
+  return new Promise((res, rej) => { const fr = new FileReader(); fr.onerror = () => rej(new Error('Gagal membaca gambar')); fr.onload = () => { const im = new Image(); im.onerror = () => rej(new Error('File bukan gambar yang valid')); im.onload = () => { let s = Math.min(1, 1280 / Math.max(im.width, im.height)), q = .72, out; for (let i = 0; i < 5; i++) { const c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); out = c.toDataURL('image/jpeg', q); if (out.length < 600000) break; s *= .8; q -= .08; } res(out); }; im.src = fr.result; }; fr.readAsDataURL(file); });
+}
+function bmPay(id, back) {
+  const v = WH.inv.find(x => x.id === id); if (!v) return; if (v.status !== 'terbit') return toast('Pembayaran hanya untuk faktur berstatus Terbit.'); BM.ref = back ? id : null; const out = bmOut(v);
+  whModal('Catat Pembayaran — ' + v.no, `<div class="wh-form"><div class="hintbox"><b>${bmE(v.customer)}</b> · Total ${whRp(v.total)} · Dibayar ${whRp(v.paid)}${Number(v.credit) ? ' · Retur ' + whRp(v.credit) : ''} · <b>Sisa ${whRp(out)}</b></div>
+  <div class="wh-row2"><label>Jumlah dibayar (Rp)<input class="fi" id="bp-amt" inputmode="numeric" value="${Math.round(out).toLocaleString('id-ID')}" onfocus="this.select()" oninput="this.value=bmNum(this.value).toLocaleString('id-ID')"/></label><label>Tanggal bayar<input class="fi" type="date" id="bp-dt" value="${fkToday()}"/></label></div>
+  <div class="wh-row2"><label>Metode<select class="fi" id="bp-m">${['Transfer bank', 'Tunai', 'QRIS', 'Marketplace', 'Giro / cek', 'Lainnya'].map(m => `<option>${m}</option>`).join('')}</select></label><label>No. referensi (opsional)<input class="fi" id="bp-ref" placeholder="mis. nomor transaksi"/></label></div>
+  <label>Bukti bayar (foto / screenshot, opsional)<input class="fi" type="file" accept="image/*" id="bp-pf"/></label><label>Catatan<input class="fi" id="bp-nt" placeholder="mis. DP 50%"/></label>
+  <div class="bm-qa"><button class="btn-sm btn-cancel" type="button" onclick="document.getElementById('bp-amt').value=${Math.round(out).toLocaleString('id-ID').replace(/^/, "'").replace(/$/, "'")}">Lunasi sisa</button><button class="btn-sm btn-cancel" type="button" onclick="document.getElementById('bp-amt').value=${Math.round(out / 2).toLocaleString('id-ID').replace(/^/, "'").replace(/$/, "'")}">50%</button></div></div>`,
+    `<button class="btn-sm btn-cancel" onclick="closeModal()">Batal</button><button class="btn-sm btn-gold" id="bp-save" onclick="bmPaySave('${id}')">Simpan Pembayaran</button>`, '560px');
+}
+async function bmPaySave(id) {
+  const amt = bmNum(document.getElementById('bp-amt').value); if (amt <= 0) return toast('Isi jumlah pembayaran.'); const btn = document.getElementById('bp-save'); btn.disabled = true; btn.textContent = 'Menyimpan…';
+  try {
+    let proof = null; const f = document.getElementById('bp-pf').files[0]; if (f) proof = await bmImg(f);
+    const r = await whCall('wh_pay_add', { p_invoice: id, p_amount: amt, p_date: document.getElementById('bp-dt').value || null, p_method: document.getElementById('bp-m').value, p_ref: document.getElementById('bp-ref').value, p_note: document.getElementById('bp-nt').value, p_proof: proof });
+    toast(r.settled ? '✓ Pembayaran tercatat — faktur LUNAS' : `✓ Pembayaran tercatat — sisa ${whRp(r.outstanding)}`); closeModal(); const back = BM.ref; await bmReload(); if (back) fkView(back);
+  } catch (e) { toast('Gagal: ' + whErr(e)); btn.disabled = false; btn.textContent = 'Simpan Pembayaran'; }
+}
+async function bmPayVoid(pid, inv) {
+  const why = prompt('Alasan membatalkan pembayaran ini?'); if (why === null) return;
+  try { await whCall('wh_pay_void', { p_id: pid, p_reason: why }); toast('✓ Pembayaran dibatalkan'); await bmReload(); fkView(inv); } catch (e) { toast('Gagal: ' + whErr(e)); }
+}
+function bmProof(src) { whModal('Bukti Pembayaran', `<div class="bm-proof"><img src="${src}" alt="Bukti bayar"/></div>`, '<button class="btn-sm btn-cancel" onclick="closeModal()">Tutup</button>', '640px'); }
+
+/* ───────── panel pembayaran & retur di dalam faktur ───────── */
+(function () {
+  const o = window.fkView; if (typeof o !== 'function') return;
+  window.fkView = async function (id) { await o.apply(this, arguments); try { bmInvExt(id); } catch (e) { /* abaikan */ } };
+})();
+async function bmInvExt(id) {
+  const v = WH.inv.find(x => x.id === id); if (!v || v.status === 'draft' || v.status === 'batal') return; const mb = document.getElementById('m-body'); if (!mb) return;
+  const foot = document.querySelector('#m-foot .fk-foot'), w = whWrite();
+  if (foot && w) { const pdf = [...foot.querySelectorAll('button')].find(b => /Unduh PDF/.test(b.textContent)); const h = (v.status === 'terbit' ? `<button class="btn-sm btn-gold" onclick="bmPay('${id}',1)">Catat Pembayaran</button>` : '') + `<button class="btn-sm btn-cancel" onclick="bmRetForm('${id}')">Retur</button>`; if (pdf) pdf.insertAdjacentHTML('beforebegin', h); else foot.insertAdjacentHTML('beforeend', h); }
+  const top = mb.querySelector('.fk-vtop'); if (!top) return; top.insertAdjacentHTML('afterend', '<div class="bm-ext" id="bm-ext"><div class="bm-ld">Memuat pembayaran…</div></div>');
+  let pays = [], rets = []; try { [pays, rets] = await Promise.all([whCall('wh_payments', { p_invoice: id }), whCall('wh_returns', { p_limit: 300 })]); } catch (e) { const x = document.getElementById('bm-ext'); if (x) x.innerHTML = ''; return; }
+  const box = document.getElementById('bm-ext'); if (!box) return; rets = rets.filter(r => r.invoice_id === id);
+  const paid = pays.filter(p => !p.voided).reduce((s, p) => s + Number(p.amount), 0), cred = rets.filter(r => r.status === 'posted').reduce((s, r) => s + Number(r.total), 0), out = Math.max(Number(v.total) - paid - cred, 0), over = Math.max(paid + cred - Number(v.total), 0), boss = whBoss();
+  box.innerHTML = `<div class="bm-sum"><span>Total <b>${whRp(v.total)}</b></span><span>Dibayar <b class="g">${whRp(paid)}</b></span>${cred ? `<span>Retur <b>${whRp(cred)}</b></span>` : ''}<span>Sisa <b class="${out > 0 ? 'r' : 'g'}">${whRp(out)}</b></span></div>${over > .5 ? `<div class="bm-warn">⚠ Kelebihan bayar ${whRp(over)} — kembalikan ke pelanggan.</div>` : ''}
+  ${pays.length || rets.length ? `<details class="bm-det" ${v.status === 'terbit' ? 'open' : ''}><summary>Riwayat pembayaran &amp; retur (${pays.filter(p => !p.voided).length + rets.filter(r => r.status === 'posted').length})</summary>
+  ${pays.map(p => `<div class="bm-ev ${p.voided ? 'void' : ''}"><div><b>${whRp(p.amount)}</b> · ${bmE(p.method || 'Pembayaran')}${p.ref ? ' · ' + bmE(p.ref) : ''}<div class="s">${fkD(p.date)} · ${bmE(p.by || '')}${p.note ? ' · ' + bmE(p.note) : ''}${p.voided ? ' · DIBATALKAN' + (p.void_reason ? ' (' + bmE(p.void_reason) + ')' : '') : ''}</div></div><div class="bm-evb">${p.proof ? `<button class="btn-sm btn-cancel" onclick="bmProof(this.dataset.s)" data-s="${p.proof}">Bukti</button>` : ''}${boss && !p.voided ? `<button class="btn-sm btn-cancel fk-danger" onclick="bmPayVoid('${p.id}','${id}')">Batalkan</button>` : ''}</div></div>`).join('')}
+  ${rets.map(r => `<div class="bm-ev ${r.status === 'batal' ? 'void' : ''}"><div><b>${bmE(r.no)}</b> · kredit ${whRp(r.total)}<div class="s">${fkD(r.date)} · ${bmE(r.reason || 'Retur')} · ${r.lines.map(l => bmE(l.name) + ' ×' + l.qty).join(', ')}${r.status === 'batal' ? ' · DIBATALKAN' : ''}</div></div></div>`).join('')}</details>` : ''}`;
+}
+
+/* ───────── RETUR ───────── */
+function bmRetur() {
+  const r = BM.ret, act = r.filter(x => x.status === 'posted'), mon = fkToday().slice(0, 7), mr = act.filter(x => String(x.date).slice(0, 7) === mon);
+  const pcs = act.reduce((s, x) => s + x.lines.reduce((a, l) => a + Number(l.qty), 0), 0), bad = act.reduce((s, x) => s + x.lines.filter(l => l.cond === 'rusak').reduce((a, l) => a + Number(l.qty), 0), 0);
+  return `<div class="fk-top"><div><div class="fk-h">Retur &amp; Nota Kredit</div><div class="fk-live" id="fk-live0"><i></i>Barang baik kembali ke stok · kredit memotong tagihan</div></div><span class="grow"></span>
+  <button class="btn-sm btn-cancel" onclick="bmReturPdf()">PDF</button><button class="btn-sm btn-cancel" onclick="bmReturXlsx()">Excel</button>${whWrite() ? `<button class="btn-sm btn-gold" onclick="bmRetForm()">${whIc('plus')} Retur Baru</button>` : ''}</div>
+  <div class="wd-kpis">${bmKp('receipt', act.length, 'Retur tercatat', mr.length + ' bulan ini', false)}${bmKp('coin', whRp(mr.reduce((s, x) => s + Number(x.total), 0)), 'Kredit bulan ini', 'memotong tagihan', false)}${bmKp('trend', pcs, 'Pcs diretur', 'seluruh waktu', false)}${bmKp('check', bad, 'Pcs rusak', 'tidak masuk stok', bad > 0)}</div>
+  <div class="sv-card">${r.length ? `<table class="bm-t"><thead><tr><th>Retur</th><th>Faktur</th><th>Pelanggan</th><th>Barang</th><th>Alasan</th><th class="r">Kredit</th><th>Status</th><th></th></tr></thead><tbody>${r.map(x => `<tr onclick="fkView('${x.invoice_id}')"><td data-l="Retur"><b>${bmE(x.no)}</b><div class="s">${fkD(x.date)}</div></td><td data-l="Faktur">${bmE(x.invoice_no)}</td><td data-l="Pelanggan">${bmE(x.customer)}</td>
+    <td data-l="Barang">${x.lines.map(l => `${bmE(l.name)} ×${l.qty}${l.cond === 'rusak' ? ' <em class="bm-rsk">rusak</em>' : ''}`).join('<br>')}</td><td data-l="Alasan">${bmE(x.reason || '—')}</td><td class="r" data-l="Kredit"><b>${whRp(x.total)}</b></td>
+    <td data-l="Status"><span class="fk-b ${x.status === 'posted' ? 'lunas' : 'batal'}">${x.status === 'posted' ? 'Tercatat' : 'Dibatalkan'}</span></td><td class="bm-ac" onclick="event.stopPropagation()">${whBoss() && x.status === 'posted' ? `<button class="btn-sm btn-cancel fk-danger" onclick="bmRetVoid('${x.id}','${bmE(x.no)}')">Batalkan</button>` : ''}</td></tr>`).join('')}</tbody></table>` : '<div class="wh-empty">Belum ada retur. Buka faktur lalu tekan <b>Retur</b>, atau tombol Retur Baru.</div>'}</div>`;
+}
+async function bmRetForm(invId) {
+  if (!whWrite()) return; fkEnsureStyle(); let rets = []; try { rets = await whCall('wh_returns', { p_limit: 500 }); } catch (e) { /* abaikan */ } BM.ret = rets;
+  const opts = WH.inv.filter(v => ['terbit', 'lunas'].includes(v.status)).map(v => `<option value="${v.id}" ${v.id === invId ? 'selected' : ''}>${bmE(v.no)} · ${bmE(v.customer)} · ${whRp(v.total)}</option>`).join('');
+  whModal('Retur Barang', `<div class="wh-form"><label>Faktur asal<select class="fi" id="br-inv" onchange="bmRetLines()" ${invId ? 'disabled' : ''}><option value="">— pilih faktur —</option>${opts}</select></label><div id="br-lines"></div>
+  <div class="wh-row2"><label>Alasan<select class="fi" id="br-rs">${['Barang cacat / rusak', 'Salah kirim', 'Salah ukuran / warna', 'Tidak sesuai pesanan', 'Pelanggan membatalkan', 'Lainnya'].map(a => `<option>${a}</option>`).join('')}</select></label><label>Tanggal retur<input class="fi" type="date" id="br-dt" value="${fkToday()}"/></label></div><label>Catatan<input class="fi" id="br-nt" placeholder="opsional"/></label>
+  <div class="hintbox" id="br-est">Isi jumlah barang yang diretur.</div></div>`, `<button class="btn-sm btn-cancel" onclick="closeModal()">Batal</button><button class="btn-sm btn-gold" id="br-save" onclick="bmRetSave()">Simpan Retur</button>`, '760px');
+  if (invId) bmRetLines();
+}
+function bmRetLines() {
+  const id = document.getElementById('br-inv').value, box = document.getElementById('br-lines'); if (!id) { box.innerHTML = ''; return; } const v = WH.inv.find(x => x.id === id); if (!v) return;
+  const by = {}; v.lines.filter(l => l.item_id).forEach(l => { const b = (by[l.item_id] = by[l.item_id] || { id: l.item_id, name: l.name, sku: l.sku, q: 0, amt: 0 }); b.q += Number(l.qty); b.amt += Number(l.qty) * Number(l.price) - Number(l.disc || 0); });
+  BM.rt = { v, by }; BM.ret.filter(r => r.invoice_id === id && r.status === 'posted').forEach(r => r.lines.forEach(l => { if (by[l.item_id]) by[l.item_id].r = (by[l.item_id].r || 0) + Number(l.qty); }));
+  box.innerHTML = `<table class="bm-t bm-t2"><thead><tr><th>Barang</th><th class="r">Terjual</th><th class="r">Sudah retur</th><th class="r">Sisa</th><th>Jumlah retur</th><th>Kondisi</th></tr></thead><tbody>${Object.values(by).map(b => { const s = b.q - (b.r || 0); return `<tr><td data-l="Barang"><b>${bmE(b.name)}</b><div class="s">${bmE(b.sku || '')}</div></td><td class="r" data-l="Terjual">${whNum(b.q)}</td><td class="r" data-l="Sudah retur">${whNum(b.r || 0)}</td><td class="r" data-l="Sisa">${whNum(s)}</td>
+    <td data-l="Jumlah retur"><input class="fi br-q" data-i="${b.id}" type="number" min="0" max="${s}" step="1" placeholder="0" ${s <= 0 ? 'disabled' : ''} oninput="bmRetEst()"/></td><td data-l="Kondisi"><select class="fi br-c" data-i="${b.id}" onchange="bmRetEst()"><option value="baik">Baik → masuk stok</option><option value="rusak">Rusak → tidak masuk stok</option></select></td></tr>`; }).join('')}</tbody></table>`;
+  bmRetEst();
+}
+function bmRetEst() {
+  if (!BM.rt) return; const { v, by } = BM.rt; let sum = 0, n = 0, bad = 0;
+  document.querySelectorAll('.br-q').forEach(i => { const q = Number(i.value) || 0; if (q > 0) { const b = by[i.dataset.i]; sum += q * (b.amt / b.q); n += q; if (document.querySelector(`.br-c[data-i="${i.dataset.i}"]`).value === 'rusak') bad += q; } });
+  const cr = Math.round(sum * (1 - (Number(v.subtotal) > 0 ? Number(v.discount || 0) / Number(v.subtotal) : 0)) * (1 + Number(v.ppn_pct || 0) / 100)); const el = document.getElementById('br-est');
+  if (el) el.innerHTML = n ? `<b>${n} pcs</b> diretur${bad ? ` (${bad} rusak, tidak masuk stok)` : ''} · perkiraan nota kredit <b>${whRp(Math.min(cr, Math.max(Number(v.total) - Number(v.credit || 0), 0)))}</b>` : 'Isi jumlah barang yang diretur.';
+}
+async function bmRetSave() {
+  const id = document.getElementById('br-inv').value; if (!id) return toast('Pilih faktur dulu.'); const lines = [...document.querySelectorAll('.br-q')].map(i => ({ item_id: i.dataset.i, qty: Number(i.value) || 0, cond: document.querySelector(`.br-c[data-i="${i.dataset.i}"]`).value })).filter(l => l.qty > 0);
+  if (!lines.length) return toast('Isi jumlah barang yang diretur.'); const b = document.getElementById('br-save'); b.disabled = true; b.textContent = 'Menyimpan…';
+  try {
+    const r = await whCall('wh_return_create', { p: { invoice_id: id, ret_date: document.getElementById('br-dt').value, reason: document.getElementById('br-rs').value, note: document.getElementById('br-nt').value, lines } });
+    toast(`✓ ${r.no} tercatat — kredit ${whRp(r.credit)}${r.overpaid > .5 ? ` · kelebihan bayar ${whRp(r.overpaid)}, kembalikan ke pelanggan` : ''}`); closeModal(); await bmReload(); if (document.getElementById('m-body') && WH.tab === 'invoice') fkView(id);
+  } catch (e) { toast('Gagal: ' + whErr(e)); b.disabled = false; b.textContent = 'Simpan Retur'; }
+}
+async function bmRetVoid(id, no) { if (!(await waiAsk(`Batalkan retur ${no}? Stok barang baik yang masuk akan ditarik kembali dan tagihan kembali naik.`))) return; try { await whCall('wh_return_void', { p_id: id }); toast('✓ Retur dibatalkan'); await bmReload(); } catch (e) { toast('Gagal: ' + whErr(e)); } }
+function bmReturPdf() { const r = BM.ret; syTablePdf({ title: 'Laporan Retur', sub: `${r.length} retur`, landscape: true, file: `Retur_${syStamp()}.pdf`, head: ['Retur', 'Tanggal', 'Faktur', 'Pelanggan', 'Barang', 'Alasan', 'Kredit', 'Status'], cols: { 6: { halign: 'right', fontStyle: 'bold' } }, body: r.map(x => [x.no, fkD(x.date), x.invoice_no, x.customer, x.lines.map(l => `${l.name} ×${l.qty}${l.cond === 'rusak' ? ' (rusak)' : ''}`).join('; '), x.reason || '', syRp(x.total), x.status === 'posted' ? 'Tercatat' : 'Dibatalkan']) }); }
+function bmReturXlsx() { syXlsx(`Retur_${syStamp()}.xlsx`, [['Retur', [['Retur', 'Tanggal', 'Faktur', 'Pelanggan', 'SKU', 'Barang', 'Jumlah', 'Kondisi', 'Alasan', 'Kredit (per retur)', 'Status']].concat(BM.ret.flatMap(x => x.lines.map(l => [x.no, String(x.date).slice(0, 10), x.invoice_no, x.customer, l.sku || '', l.name, Number(l.qty), l.cond, x.reason || '', Number(x.total), x.status]))) ]]); }
+
+/* ───────── OPNAME bertahap ───────── */
+const BM_OS = { draft: ['Draft', 'draft'], diajukan: ['Menunggu persetujuan', 'terbit'], disetujui: ['Disetujui', 'lunas'], ditolak: ['Ditolak', 'batal'] };
+function bmOpname() {
+  const L = BM.opn, pend = L.filter(s => s.status === 'diajukan'), mon = fkToday().slice(0, 7), ap = L.filter(s => s.status === 'disetujui' && String(s.decided_at).slice(0, 7) === mon);
+  return `<div class="fk-top"><div><div class="fk-h">Stok Opname</div><div class="fk-live" id="fk-live0"><i></i>Hitung fisik → ajukan → disetujui PPIC → stok menyesuaikan</div></div><span class="grow"></span>${whWrite() ? `<button class="btn-sm btn-gold" onclick="bmOpForm()">${whIc('plus')} Opname Baru</button>` : ''}</div>
+  <div class="wd-kpis">${bmKp('receipt', pend.length, 'Menunggu persetujuan', whBoss() ? 'perlu keputusanmu' : 'diperiksa PPIC', pend.length > 0 && whBoss())}${bmKp('check', ap.length, 'Disetujui bulan ini', 'stok sudah disesuaikan', false)}${bmKp('trend', (ap.reduce((s, x) => s + Number(x.diff_qty), 0) >= 0 ? '+' : '') + whNum(ap.reduce((s, x) => s + Number(x.diff_qty), 0)), 'Selisih bersih (pcs)', 'bulan ini', false)}${bmKp('coin', whRp(ap.reduce((s, x) => s + Number(x.diff_value), 0)), 'Nilai selisih', 'berdasarkan harga pokok', false)}</div>
+  <div class="sv-card">${L.length ? `<table class="bm-t"><thead><tr><th>Opname</th><th>Gudang</th><th>Dibuat oleh</th><th>Status</th><th class="r">Selisih</th><th class="r">Nilai</th><th></th></tr></thead><tbody>${L.map(s => `<tr onclick="bmOpView('${s.id}')"><td data-l="Opname"><b>${bmE(s.no)}</b><div class="s">${fkD(s.created_at)}</div></td><td data-l="Gudang">${bmE(s.wh)}</td><td data-l="Dibuat oleh">${bmE(s.by || '')}</td><td data-l="Status"><span class="fk-b ${BM_OS[s.status][1]}">${BM_OS[s.status][0]}</span></td>
+    <td class="r" data-l="Selisih"><b class="${Number(s.diff_qty) < 0 ? 'bm-dn' : Number(s.diff_qty) > 0 ? 'bm-up' : ''}">${Number(s.diff_qty) > 0 ? '+' : ''}${whNum(s.diff_qty)}</b></td><td class="r" data-l="Nilai">${whRp(s.diff_value)}</td><td class="bm-ac"><button class="btn-sm btn-cancel">Lihat</button></td></tr>`).join('')}</tbody></table>` : '<div class="wh-empty">Belum ada sesi opname. Mulai dengan tombol Opname Baru.</div>'}</div>
+  <p class="sv-note">Staf menghitung dan mengajukan; PPIC/Moderator menyetujui. Saat disetujui, stok disesuaikan sebesar selisih (fisik − stok sistem saat diajukan) dan tercatat di Mutasi Stok.</p>`;
+}
+function bmOpForm(id) {
+  if (!whWrite()) return; const s = id ? BM.opn.find(x => x.id === id) : null; const whs = WH.whs.filter(w => w.is_active !== false);
+  BM.op = { id: id || null, wh: s ? s.wh_id : (whs.find(w => w.kind === 'utama') || whs[0] || {}).id, note: s ? s.note || '' : '', c: {}, q: '' }; if (s) s.lines.forEach(l => { BM.op.c[l.item] = l.counted; });
+  whModal(id ? 'Lanjutkan Opname ' + s.no : 'Opname Baru', `<div class="wh-form"><div class="wh-row2"><label>Gudang<select class="fi" id="bo-wh" ${id ? 'disabled' : ''} onchange="BM.op.wh=this.value;bmOpRows()">${whs.map(w => `<option value="${w.id}" ${w.id === BM.op.wh ? 'selected' : ''}>${bmE(w.name)}</option>`).join('')}</select></label><label>Catatan<input class="fi" id="bo-nt" value="${bmE(BM.op.note)}" placeholder="mis. Opname akhir bulan"/></label></div>
+  <input class="fi" id="bo-q" placeholder="Cari barang / SKU…" oninput="BM.op.q=this.value;bmOpRows()"/><div class="hintbox">Isi kolom <b>Fisik</b> hanya untuk barang yang sudah dihitung. Baris kosong diabaikan.</div><div class="wh-scroll" style="max-height:46vh" id="bo-rows"></div><div id="bo-sum" class="bm-sumbar"></div></div>`,
+    `<button class="btn-sm btn-cancel" onclick="closeModal()">Tutup</button><button class="btn-sm btn-cancel" onclick="bmOpSave(false)">Simpan Draft</button><button class="btn-sm btn-gold" onclick="bmOpSave(true)">Ajukan untuk Persetujuan</button>`, '820px'); bmOpRows();
+}
+function bmOpRows() {
+  const o = BM.op, q = (o.q || '').toLowerCase().trim(); let it = WH.items.filter(i => i.is_active !== false && (!q || `${i.sku} ${i.name}`.toLowerCase().includes(q))); const tot = it.length; it = it.slice(0, 250);
+  const el = document.getElementById('bo-rows'); if (!el) return;
+  el.innerHTML = `<table class="bm-t bm-t2"><thead><tr><th>Barang</th><th class="r">Sistem</th><th>Fisik</th><th class="r">Selisih</th></tr></thead><tbody>${it.map(i => { const sys = (WH.st[i.id] || {})[o.wh] || 0, c = o.c[i.id]; const d = c === undefined || c === '' ? null : Number(c) - sys;
+    return `<tr><td data-l="Barang"><b>${bmE(i.name)}</b><div class="s">${bmE(i.sku)}${i.item_type === 'bahan' ? ' · bahan' : ''}</div></td><td class="r" data-l="Sistem">${whNum(sys)}</td><td data-l="Fisik"><input class="fi bo-i" type="number" min="0" step="any" value="${c === undefined ? '' : c}" data-i="${i.id}" data-s="${sys}" oninput="bmOpIn(this)"/></td><td class="r" data-l="Selisih"><b id="bd-${i.id}" class="${d < 0 ? 'bm-dn' : d > 0 ? 'bm-up' : ''}">${d === null ? '—' : (d > 0 ? '+' : '') + whNum(d)}</b></td></tr>`; }).join('')}</tbody></table>${tot > 250 ? `<div class="sv-note">Menampilkan 250 dari ${tot} barang — gunakan pencarian.</div>` : ''}`; bmOpSum();
+}
+function bmOpIn(i) { const id = i.dataset.i, v = i.value; if (v === '') delete BM.op.c[id]; else BM.op.c[id] = v; const d = v === '' ? null : Number(v) - Number(i.dataset.s), e = document.getElementById('bd-' + id); if (e) { e.textContent = d === null ? '—' : (d > 0 ? '+' : '') + whNum(d); e.className = d < 0 ? 'bm-dn' : d > 0 ? 'bm-up' : ''; } bmOpSum(); }
+function bmOpSum() { const o = BM.op, ks = Object.keys(o.c); let dq = 0, dv = 0; ks.forEach(k => { const it = WH.im[k]; const d = Number(o.c[k]) - ((WH.st[k] || {})[o.wh] || 0); dq += d; dv += d * (Number(it && it.cost) || 0); }); const e = document.getElementById('bo-sum'); if (e) e.innerHTML = `<span><b>${ks.length}</b> barang dihitung</span><span>Selisih <b class="${dq < 0 ? 'bm-dn' : dq > 0 ? 'bm-up' : ''}">${dq > 0 ? '+' : ''}${whNum(dq)} pcs</b></span><span>Nilai <b>${whRp(dv)}</b></span>`; }
+async function bmOpSave(submit) {
+  const o = BM.op, lines = Object.keys(o.c).map(k => ({ item: k, counted: Number(o.c[k]) })); if (submit && !lines.length) return toast('Isi minimal satu hasil hitung.');
+  if (submit && !(await waiAsk(`Ajukan ${lines.length} barang untuk persetujuan? Setelah diajukan tidak bisa diubah.`))) return;
+  try { const r = await whCall('wh_opname_save', { p: { id: o.id, wh: o.wh, note: document.getElementById('bo-nt').value, lines, submit } }); toast(submit ? '✓ Opname diajukan — menunggu persetujuan' : '✓ Draft opname tersimpan'); closeModal(); await bmReload(); } catch (e) { toast('Gagal: ' + whErr(e)); }
+}
+function bmOpView(id) {
+  const s = BM.opn.find(x => x.id === id); if (!s) return; const boss = whBoss(), mine = s.by && currentUser && (s.by === currentUser.name || true); const b = ['<button class="btn-sm btn-cancel" onclick="closeModal()">Tutup</button>', `<button class="btn-sm btn-cancel" onclick="bmOpPdf('${id}')">PDF</button>`];
+  if (s.status === 'draft' && whWrite()) b.push(`<button class="btn-sm btn-cancel" onclick="bmOpForm('${id}')">Lanjutkan</button>`);
+  if (['draft', 'ditolak'].includes(s.status) && whWrite()) b.push(`<button class="btn-sm btn-cancel fk-danger" onclick="bmOpDel('${id}')">Hapus</button>`);
+  if (s.status === 'diajukan' && boss) b.push(`<button class="btn-sm btn-cancel fk-danger" onclick="bmOpDecide('${id}',false)">Tolak</button><button class="btn-sm btn-gold" onclick="bmOpDecide('${id}',true)">Setujui &amp; Sesuaikan Stok</button>`);
+  const rows = s.lines.map(l => { const d = Number(l.counted) - Number(l.sys); return `<tr class="${d ? '' : 'bm-same'}"><td data-l="Barang"><b>${bmE(l.name)}</b><div class="s">${bmE(l.sku)}</div></td><td class="r" data-l="Sistem">${whNum(l.sys)}</td><td class="r" data-l="Fisik">${whNum(l.counted)}</td><td class="r" data-l="Selisih"><b class="${d < 0 ? 'bm-dn' : d > 0 ? 'bm-up' : ''}">${d > 0 ? '+' : ''}${whNum(d)}</b></td><td class="r" data-l="Nilai">${whRp(d * Number(l.cost))}</td></tr>`; }).join('');
+  whModal('Opname ' + s.no, `<div class="fk-vtop"><span class="fk-b ${BM_OS[s.status][1]}">${BM_OS[s.status][0]}</span><span class="fk-vs">${bmE(s.wh)} · ${bmE(s.by || '')} · ${fkD(s.created_at)}</span></div>${s.note ? `<div class="hintbox">${bmE(s.note)}</div>` : ''}${s.decided_by ? `<div class="hintbox">Diputuskan oleh <b>${bmE(s.decided_by)}</b> · ${fkD(s.decided_at)}${s.decide_note ? ' — ' + bmE(s.decide_note) : ''}</div>` : ''}
+  <div class="bm-sumbar"><span>Selisih <b class="${Number(s.diff_qty) < 0 ? 'bm-dn' : 'bm-up'}">${Number(s.diff_qty) > 0 ? '+' : ''}${whNum(s.diff_qty)} pcs</b></span><span>Nilai <b>${whRp(s.diff_value)}</b></span><span>${s.lines.length} barang</span></div>
+  <div class="wh-scroll" style="max-height:48vh"><table class="bm-t bm-t2"><thead><tr><th>Barang</th><th class="r">Sistem</th><th class="r">Fisik</th><th class="r">Selisih</th><th class="r">Nilai</th></tr></thead><tbody>${rows}</tbody></table></div>`, `<div class="fk-foot">${b.join('')}</div>`, '820px');
+}
+async function bmOpDecide(id, ok) { const note = ok ? '' : prompt('Alasan menolak (opsional):') || ''; if (ok && !(await waiAsk('Setujui opname ini? Stok akan langsung disesuaikan.'))) return; try { await whCall('wh_opname_decide', { p_id: id, p_approve: ok, p_note: note }); toast(ok ? '✓ Opname disetujui — stok disesuaikan' : 'Opname ditolak'); closeModal(); await bmReload(); } catch (e) { toast('Gagal: ' + whErr(e)); } }
+async function bmOpDel(id) { if (!(await waiAsk('Hapus sesi opname ini?'))) return; try { await whCall('wh_opname_delete', { p_id: id }); toast('✓ Dihapus'); closeModal(); await bmReload(); } catch (e) { toast('Gagal: ' + whErr(e)); } }
+function bmOpPdf(id) { const s = BM.opn.find(x => x.id === id); if (!s) return; syTablePdf({ title: 'Berita Acara Stok Opname', sub: `${s.no} · ${s.wh} · ${BM_OS[s.status][0]}`, file: `Opname_${s.no}.pdf`, kpis: [['Selisih (pcs)', whNum(s.diff_qty)], ['Nilai selisih', syRp(s.diff_value)], ['Barang', s.lines.length]], head: ['SKU', 'Barang', 'Sistem', 'Fisik', 'Selisih', 'Nilai'], cols: { 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right', fontStyle: 'bold' }, 5: { halign: 'right' } }, body: s.lines.map(l => [l.sku, l.name, whNum(l.sys), whNum(l.counted), whNum(Number(l.counted) - Number(l.sys)), syRp((Number(l.counted) - Number(l.sys)) * Number(l.cost))]), fill: (ri, ci) => { if (ci !== 4) return null; const d = Number(s.lines[ri].counted) - Number(s.lines[ri].sys); return d ? { fg: d < 0 ? [192, 80, 77] : [46, 158, 106], bold: true } : null; } }); }
+
+/* ───────── PELANGGAN ───────── */
+function bmCusRows() {
+  const q = BM.cf.q.toLowerCase().trim(); const L = BM.cus.filter(c => !q || `${c.name} ${c.phone || ''}`.toLowerCase().includes(q));
+  if (!L.length) return '<div class="wh-empty">Belum ada pelanggan dari faktur.</div>';
+  return `<table class="bm-t"><thead><tr><th>Pelanggan</th><th>Telepon</th><th class="r">Faktur</th><th class="r">Total belanja</th><th class="r">Piutang</th><th>Terakhir</th></tr></thead><tbody>${L.slice(0, 300).map(c => `<tr onclick="bmCusView('${bmE(c.key).replace(/'/g, "\\'")}')"><td data-l="Pelanggan"><b>${bmE(c.name)}</b>${c.cust_id ? ' <em class="bm-crm">CRM</em>' : ''}<div class="s">${bmE(c.channel || '')}</div></td><td data-l="Telepon">${bmE(c.phone || '—')}</td><td class="r" data-l="Faktur">${c.invoices}</td><td class="r" data-l="Total belanja"><b>${whRp(c.sales)}</b></td><td class="r" data-l="Piutang">${Number(c.outstanding) > 0 ? `<b class="bm-dn">${whRp(c.outstanding)}</b>` : '—'}</td><td data-l="Terakhir">${fkD(c.last)}</td></tr>`).join('')}</tbody></table>`;
+}
+function bmPelanggan() {
+  const C = BM.cus, now = fkToday(), act = C.filter(c => bmDays(c.last) <= 90), rep = C.filter(c => c.invoices >= 2);
+  return `<div class="fk-top"><div><div class="fk-h">Pelanggan</div><div class="fk-live" id="fk-live0"><i></i>Dari riwayat faktur · terhubung ke CRM bila dipilih saat membuat faktur</div></div><span class="grow"></span><button class="btn-sm btn-cancel" onclick="bmCusXlsx()">Excel</button></div>
+  <div class="wd-kpis">${bmKp('users', C.length, 'Pelanggan', 'punya faktur', false)}${bmKp('trend', act.length, 'Aktif 90 hari', 'belanja terakhir', false)}${bmKp('check', rep.length, 'Repeat order', 'belanja ≥ 2 faktur', false)}${bmKp('coin', whRp(C.reduce((s, c) => s + Number(c.outstanding), 0)), 'Total piutang', 'semua pelanggan', C.some(c => Number(c.outstanding) > 0))}</div>
+  <div class="sv-bar"><input class="fi" placeholder="Cari nama atau telepon…" value="${bmE(BM.cf.q)}" oninput="BM.cf.q=this.value;document.getElementById('bm-cl').innerHTML=bmCusRows()"/></div><div class="sv-card" id="bm-cl">${bmCusRows()}</div>`;
+}
+function bmCusView(key) {
+  const c = BM.cus.find(x => x.key === key); if (!c) return; const L = WH.inv.filter(v => v.status !== 'batal' && bmKey(v) === key).sort((a, b) => String(b.date).localeCompare(String(a.date))); const n = bmWaNum(c.phone);
+  whModal(c.name, `<div class="bm-sumbar"><span>Faktur <b>${c.invoices}</b></span><span>Total belanja <b>${whRp(c.sales)}</b></span><span>Dibayar <b class="bm-up">${whRp(c.paid)}</b></span><span>Piutang <b class="${Number(c.outstanding) > 0 ? 'bm-dn' : ''}">${whRp(c.outstanding)}</b></span></div><div class="hintbox">${bmE(c.phone || 'Telepon belum diisi')} · pelanggan sejak ${fkD(c.first)}${c.cust_id ? ' · terhubung ke CRM' : ''}</div>
+  <table class="bm-t bm-t2"><thead><tr><th>Faktur</th><th>Tanggal</th><th>Status</th><th class="r">Total</th><th class="r">Sisa</th></tr></thead><tbody>${L.map(v => `<tr onclick="fkView('${v.id}')"><td data-l="Faktur"><b>${bmE(v.no)}</b></td><td data-l="Tanggal">${fkD(v.date)}</td><td data-l="Status"><span class="fk-b ${v.status}">${FK_ST[v.status]}</span></td><td class="r" data-l="Total">${whRp(v.total)}</td><td class="r" data-l="Sisa">${v.status === 'terbit' ? whRp(bmOut(v)) : '—'}</td></tr>`).join('')}</tbody></table>`,
+    `<div class="fk-foot"><button class="btn-sm btn-cancel" onclick="closeModal()">Tutup</button>${n ? `<button class="btn-sm btn-cancel" onclick="window.open('https://wa.me/${n}','_blank','noopener')">WhatsApp</button>` : ''}${whWrite() ? `<button class="btn-sm btn-gold" onclick="bmCusInv('${bmE(key).replace(/'/g, "\\'")}')">＋ Faktur Baru</button>` : ''}</div>`, '780px');
+}
+async function bmCusInv(key) { const c = BM.cus.find(x => x.key === key); closeModal(); await fkForm(); const s = (i, v) => { const e = document.getElementById(i); if (e && v) e.value = v; }; if (c) { s('fk-cus', c.name); s('fk-ph', c.phone); BM.custId = c.cust_id || null; } }
+function bmCusXlsx() { syXlsx(`Pelanggan_${syStamp()}.xlsx`, [['Pelanggan', [['Nama', 'Telepon', 'Channel', 'Jumlah faktur', 'Total belanja', 'Dibayar', 'Piutang', 'Pertama', 'Terakhir']].concat(BM.cus.map(c => [c.name, c.phone || '', c.channel || '', c.invoices, Number(c.sales), Number(c.paid), Number(c.outstanding), String(c.first).slice(0, 10), String(c.last).slice(0, 10)]))]]); }
+
+/* pilih pelanggan di form faktur */
+let bmCsT = null;
+document.addEventListener('input', e => {
+  const t = e.target; if (!t || t.id !== 'fk-cus') return; BM.custId = null; clearTimeout(bmCsT); const q = t.value.trim();
+  if (q.length < 2) return bmCsHide(); bmCsT = setTimeout(async () => { try { const r = await whCall('bm_customer_search', { p_q: q }); bmCsShow(t, r); } catch (er) { /* abaikan */ } }, 260);
+});
+document.addEventListener('mousedown', e => { if (!e.target.closest('#bm-cs') && e.target.id !== 'fk-cus') bmCsHide(); });
+function bmCsHide() { const d = document.getElementById('bm-cs'); if (d) d.style.display = 'none'; }
+function bmCsShow(inp, rows) {
+  let d = document.getElementById('bm-cs'); if (!d) { document.body.insertAdjacentHTML('beforeend', '<div id="bm-cs"></div>'); d = document.getElementById('bm-cs'); }
+  if (!rows.length || document.activeElement !== inp) return bmCsHide(); BM.csr = rows; const r = inp.getBoundingClientRect(); d.style.cssText = `display:block;left:${r.left}px;top:${r.bottom + 4}px;width:${Math.max(r.width, 280)}px`;
+  d.innerHTML = rows.map((x, i) => `<button onmousedown="event.preventDefault();bmCsPick(${i})"><b>${bmE(x.name)}</b><small>${bmE(x.phone || '—')} · ${x.src === 'crm' ? 'CRM' : 'faktur lama'}${x.city ? ' · ' + bmE(String(x.city).slice(0, 40)) : ''}</small></button>`).join('');
+}
+function bmCsPick(i) { const x = BM.csr[i]; if (!x) return; const s = (id, v, force) => { const e = document.getElementById(id); if (e && v && (force || !e.value)) e.value = v; }; s('fk-cus', x.name, true); s('fk-ph', x.phone); s('fk-ad', x.city); BM.custId = x.id || null; bmCsHide(); }
+(function () {
+  const f = window.fkForm; if (typeof f === 'function') window.fkForm = async function () { BM.custId = null; return f.apply(this, arguments); };
+  const o = window.waiRpc; window.waiRpc = async function (n, a) { const r = await o.apply(this, arguments); if (n === 'wh_invoice_save' && BM.custId && r && r.id) { const cid = BM.custId; try { await o('wh_invoice_link_customer', { p_user: a && a.p_user, p_id: r.id, p_customer: cid }); } catch (e) { /* abaikan */ } } return r; };
+  const l = window.fkListHtml; if (typeof l === 'function') window.fkListHtml = function () {
+    const h = l.apply(this, arguments); try { const t = document.createElement('template'); t.innerHTML = h; t.content.querySelectorAll('tr').forEach(tr => { const m = /fkView\('([^']+)'\)/.exec(tr.outerHTML); const v = m && WH.inv.find(x => x.id === m[1]); if (!v || v.status !== 'terbit') return; const p = Number(v.paid) || 0; if (p <= 0) return; const c = tr.querySelector('.c-sx') || tr.querySelector('td:last-child'); if (c) c.insertAdjacentHTML('beforeend', `<div class="s bm-pd">Dibayar ${Math.round(p / Number(v.total) * 100)}% · sisa ${whRp(bmOut(v))}</div>`); }); return t.innerHTML; } catch (e) { return h; }
+  };
+})();
+
+/* ───────── IMPOR PESANAN MARKETPLACE ───────── */
+function bmPesanan() {
+  const whs = WH.whs.filter(w => w.is_active !== false), m = BM.mp;
+  return `<div class="fk-top"><div><div class="fk-h">Impor Pesanan Marketplace</div><div class="fk-live" id="fk-live0"><i></i>Ekspor pesanan TikTok Shop / Shopee → stok gudang terpotong otomatis</div></div></div>
+  <div class="sv-card bm-up-card"><div class="wh-form"><div class="wh-row2"><label>Potong stok dari gudang<select class="fi" id="mp-wh" onchange="if(BM.mp){BM.mp.wh=this.value;bmMpRender()}">${whs.map(w => `<option value="${w.id}" ${m && m.wh === w.id ? 'selected' : ''}>${bmE(w.name)}</option>`).join('')}</select></label>
+  <label>File ekspor pesanan (.xlsx / .csv)<input class="fi" type="file" id="mp-file" accept=".xlsx,.xls,.csv" onchange="bmMpRead(this.files[0])"/></label></div>
+  <div class="hintbox">Kolom dikenali otomatis: <b>No. Pesanan / Order ID</b>, <b>SKU</b> (Nomor Referensi SKU / Seller SKU), <b>Jumlah / Quantity</b>, <b>Status</b>. SKU harus sama dengan SKU di Katalog. Pesanan yang sama tidak akan memotong stok dua kali. Pesanan berstatus batal mengembalikan stok bila sebelumnya sudah dipotong.</div></div></div>
+  <div id="mp-prev">${m ? bmMpPrev() : ''}</div>
+  <div class="sv-card"><div class="bm-agh" style="padding:14px 16px 4px"><b>Riwayat impor</b></div>${BM.mpb.length ? `<table class="bm-t"><thead><tr><th>Batch</th><th>Platform</th><th class="r">Pesanan</th><th class="r">Baris aktif</th><th class="r">Pcs</th><th>Waktu</th><th></th></tr></thead><tbody>${BM.mpb.map(b => `<tr><td data-l="Batch"><b>${bmE(b.batch)}</b></td><td data-l="Platform">${bmE(b.platform)}</td><td class="r" data-l="Pesanan">${b.orders}</td><td class="r" data-l="Baris aktif">${b.active}/${b.rows}</td><td class="r" data-l="Pcs">${whNum(b.qty)}</td><td data-l="Waktu">${whDate(b.at)}</td><td class="bm-ac">${whBoss() && b.active > 0 ? `<button class="btn-sm btn-cancel fk-danger" onclick="bmMpUndo('${bmE(b.batch)}')">Batalkan impor</button>` : ''}</td></tr>`).join('')}</tbody></table>` : '<div class="wh-empty">Belum ada impor pesanan.</div>'}</div>`;
+}
+function bmMpRead(f) {
+  if (!f) return; if (!window.XLSX) return toast('Pustaka Excel belum termuat.'); const fr = new FileReader();
+  fr.onload = () => { try {
+    const wb = XLSX.read(fr.result, { type: 'array' }), ws = wb.Sheets[wb.SheetNames[0]], A = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' });
+    const rx = { on: /^(order id|no\.? ?pesanan|nomor pesanan|order no|order number)/i, sku: /(nomor referensi sku|seller sku|sku reference|variation sku|^sku$)/i, sku2: /(sku induk|parent sku|sku id)/i, qty: /^(quantity|jumlah|qty|kuantitas)$/i, st: /(order status|status pesanan|^status$)/i, nm: /(product name|nama produk)/i, var: /(variation|nama variasi)/i };
+    let hi = -1, ix = {}; for (let r = 0; r < Math.min(8, A.length); r++) { const h = A[r].map(x => String(x || '').trim()); const on = h.findIndex(x => rx.on.test(x)), q = h.findIndex(x => rx.qty.test(x)); let sk = h.findIndex(x => rx.sku.test(x)); if (sk < 0) sk = h.findIndex(x => rx.sku2.test(x)); if (on >= 0 && q >= 0 && sk >= 0) { hi = r; ix = { on, q, sk, st: h.findIndex(x => rx.st.test(x)), nm: h.findIndex(x => rx.nm.test(x)), vr: h.findIndex(x => rx.var.test(x)), shopee: h.some(x => /^no\.? ?pesanan/i.test(x)) }; break; } }
+    if (hi < 0) return toast('Kolom No. Pesanan / SKU / Jumlah tidak ditemukan di file ini.');
+    const plat = ix.shopee ? 'Shopee' : 'TikTok Shop', rows = [];
+    for (let r = hi + 1; r < A.length; r++) { const x = A[r], on = String(x[ix.on] || '').trim(), sku = String(x[ix.sk] || '').trim(), qty = Number(String(x[ix.q] || '').replace(',', '.')); if (!on || !sku || !(qty > 0)) continue; const st = ix.st >= 0 ? String(x[ix.st] || '') : ''; const nm = (ix.nm >= 0 ? String(x[ix.nm] || '') : '') + (ix.vr >= 0 && x[ix.vr] ? ' · ' + x[ix.vr] : '');
+      rows.push({ order_no: on, sku, qty, name: nm, st, cancelled: /(batal|cancel|dibatalkan|returned|dikembalikan)/i.test(st), skip: /(belum bayar|unpaid|awaiting payment|menunggu pembayaran)/i.test(st) }); }
+    if (!rows.length) return toast('Tidak ada baris pesanan yang valid.');
+    BM.mp = { plat, file: f.name, rows, map: {}, wh: document.getElementById('mp-wh').value, batch: 'MP' + new Date().toISOString().replace(/\D/g, '').slice(0, 14) }; bmMpRender();
+  } catch (e) { toast('Gagal membaca file: ' + e.message); } };
+  fr.readAsArrayBuffer(f);
+}
+function bmMpEval() {
+  const m = BM.mp, by = {}; WH.items.forEach(i => { if (i.is_active !== false) by[String(i.sku).toUpperCase()] = i; });
+  const need = {}; m.rows.forEach(r => { const key = String(m.map[r.sku.toUpperCase()] || r.sku).toUpperCase(); r.item = by[key] || null; r.key = key; r.state = r.skip ? 'skip' : r.cancelled ? 'cancel' : !r.item ? 'nosku' : 'ok'; if (r.state === 'ok') { need[key] = (need[key] || 0) + r.qty; const have = (WH.st[r.item.id] || {})[m.wh] || 0; if (need[key] > have) r.state = 'short'; } });
+}
+function bmMpPrev() {
+  const m = BM.mp; bmMpEval(); const c = s => m.rows.filter(r => r.state === s).length, ns = [...new Set(m.rows.filter(r => r.state === 'nosku').map(r => r.sku.toUpperCase()))];
+  const lab = { ok: ['Siap', 'lunas'], short: ['Stok kurang', 'draft'], nosku: ['SKU tidak ada', 'batal'], cancel: ['Batal', 'batal'], skip: ['Belum bayar — dilewati', 'draft'] };
+  return `<div class="sv-card"><div class="bm-agh" style="padding:14px 16px 6px"><b>${bmE(m.plat)} · ${bmE(m.file)}</b><span>${new Set(m.rows.map(r => r.order_no)).size} pesanan · ${m.rows.length} baris</span></div>
+  <div class="bm-sumbar"><span>Siap potong <b class="bm-up">${c('ok')}</b></span><span>Stok kurang <b class="${c('short') ? 'bm-dn' : ''}">${c('short')}</b></span><span>SKU tak dikenal <b class="${ns.length ? 'bm-dn' : ''}">${ns.length}</b></span><span>Batal <b>${c('cancel')}</b></span><span>Dilewati <b>${c('skip')}</b></span></div>
+  ${ns.length ? `<div class="bm-map"><b>Petakan SKU yang tidak dikenal</b>${ns.map(s => `<div><code>${bmE(s)}</code><select class="fi" onchange="BM.mp.map['${bmE(s).replace(/'/g, "\\'")}']=this.value;document.getElementById('mp-prev').innerHTML=bmMpPrev()"><option value="">— abaikan baris ini —</option>${WH.items.filter(i => i.is_active !== false && i.item_type !== 'bahan').map(i => `<option value="${bmE(i.sku)}" ${m.map[s] === i.sku ? 'selected' : ''}>${bmE(i.sku)} · ${bmE(i.name)}</option>`).join('')}</select></div>`).join('')}</div>` : ''}
+  <div class="wh-scroll" style="max-height:340px"><table class="bm-t bm-t2"><thead><tr><th>Pesanan</th><th>SKU</th><th>Barang</th><th class="r">Jml</th><th>Status</th></tr></thead><tbody>${m.rows.slice(0, 200).map(r => `<tr><td data-l="Pesanan">${bmE(r.order_no)}</td><td data-l="SKU">${bmE(r.sku)}</td><td data-l="Barang">${bmE(r.item ? r.item.name : r.name)}</td><td class="r" data-l="Jml">${r.qty}</td><td data-l="Status"><span class="fk-b ${lab[r.state][1]}">${lab[r.state][0]}</span></td></tr>`).join('')}</tbody></table></div>${m.rows.length > 200 ? `<div class="sv-note">Menampilkan 200 dari ${m.rows.length} baris (semua baris tetap diproses).</div>` : ''}
+  <div class="bm-go"><span>Baris yang stoknya kurang atau SKU-nya tidak dikenal dilewati dan dilaporkan setelah impor.</span><button class="btn-sm btn-gold" ${c('ok') + c('cancel') ? '' : 'disabled'} onclick="bmMpGo()">Impor &amp; Potong Stok</button></div></div>`;
+}
+function bmMpRender() { const e = document.getElementById('mp-prev'); if (e) e.innerHTML = BM.mp ? bmMpPrev() : ''; }
+async function bmMpGo() {
+  const m = BM.mp; bmMpEval(); const send = m.rows.filter(r => ['ok', 'short', 'cancel'].includes(r.state)).map(r => ({ order_no: r.order_no, sku: r.key, qty: r.qty, cancelled: r.state === 'cancel' })); if (!send.length) return;
+  if (!(await waiAsk(`Impor ${send.length} baris ${m.plat} dan potong stok dari ${(WH.wm[m.wh] || {}).name || 'gudang'}?`))) return;
+  const agg = { deducted: 0, duplicates: 0, reversed: 0, unmatched: [], short: [] }; toast('Mengimpor… jangan tutup halaman');
+  try { for (let i = 0; i < send.length; i += 150) { const r = await whCall('wh_mp_import', { p: { platform: m.plat, wh: m.wh, batch: m.batch, rows: send.slice(i, i + 150) } }); agg.deducted += r.deducted; agg.duplicates += r.duplicates; agg.reversed += r.reversed; agg.unmatched.push(...r.unmatched); agg.short.push(...r.short); }
+    BM.mp = null; await bmReload(); toast(`✓ ${agg.deducted} baris memotong stok`);
+    whModal('Hasil Impor Pesanan', `<div class="bm-sumbar"><span>Memotong stok <b class="bm-up">${agg.deducted}</b></span><span>Sudah pernah diimpor <b>${agg.duplicates}</b></span><span>Stok dikembalikan (batal) <b>${agg.reversed}</b></span><span>Stok kurang <b class="${agg.short.length ? 'bm-dn' : ''}">${agg.short.length}</b></span></div>${agg.short.length ? `<div class="hintbox"><b>Dilewati — stok tidak cukup:</b><br>${agg.short.map(s => `${bmE(s.name)} (pesanan ${bmE(s.order)}): butuh ${s.need}, tersedia ${s.have}`).join('<br>')}<br><br>Tambah stok lalu impor ulang file yang sama — baris yang sudah terpotong tidak akan dipotong dua kali.</div>` : ''}${agg.unmatched.length ? `<div class="hintbox"><b>SKU tidak dikenal:</b> ${[...new Set(agg.unmatched)].map(bmE).join(', ')}</div>` : ''}`, '<button class="btn-sm btn-gold" onclick="closeModal()">Selesai</button>', '640px');
+  } catch (e) { toast('Gagal: ' + whErr(e)); await bmReload(true); }
+}
+async function bmMpUndo(b) { if (!(await waiAsk(`Batalkan impor ${b}? Stok semua baris aktif di batch ini dikembalikan.`))) return; try { const r = await whCall('wh_mp_undo', { p_batch: b }); toast(`✓ ${r.reversed} baris dikembalikan ke stok`); await bmReload(); } catch (e) { toast('Gagal: ' + whErr(e)); } }
+
+/* ───────── RINGKASAN WA ───────── */
+async function bmDigest() {
+  const D = SY.data; let dg = null, inv = WH.inv && WH.inv.length ? WH.inv : null; try { dg = await whCall('bm_alert_digest'); if (!inv) inv = await whCall('wh_invoices', { p_limit: 500 }); } catch (e) { /* tetap lanjut */ }
+  const dt = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); const L = [`*Ringkasan Operasional Confetti*`, dt, ''];
+  if (D && D.C) { L.push('*Live hari ini*'); lhHosts().forEach(h => { const c = D.C.per[h.id][D.today]; if (c) L.push(`• ${h.name}: ${lhDur(c.min)} / ${LH.target} jam${c.k === 'ok' ? ' ✓' : c.k === 'short' ? ` (kurang ${lhDur(c.miss)})` : c.k === 'bad' ? ' (absen)' : c.k === 'off' ? ` (${c.att || 'libur'})` : ''}`); }); L.push(''); }
+  if (dg) { L.push('*Stok perlu perhatian*'); if (dg.low_stock.length) dg.low_stock.slice(0, 10).forEach(s => L.push(`• ${s.name} — ${Number(s.qty) <= 0 ? 'HABIS' : 'sisa ' + whNum(s.qty)} (min ${whNum(s.min)})`)); else L.push('• Aman'); L.push('');
+    L.push('*Faktur jatuh tempo*'); if (dg.overdue.length) dg.overdue.slice(0, 10).forEach(o => L.push(`• ${o.no} ${o.customer} — ${whRp(o.outstanding)} (lewat ${o.days} hr)`)); else L.push('• Tidak ada'); if (dg.old_drafts) L.push(`• ${dg.old_drafts} faktur draft > 2 hari belum terbit`); L.push(''); }
+  if (inv) { const out = inv.filter(v => v.status === 'terbit').reduce((s, v) => s + bmOut(v), 0); L.push(`*Total piutang:* ${whRp(out)}`); }
+  const saved = (() => { try { return localStorage.getItem('bm_wa') || ''; } catch (e) { return ''; } })();
+  whModal('Ringkasan untuk WhatsApp', `<div class="wh-form"><label>Teks ringkasan (boleh diedit)<textarea class="fi" id="bd-t" rows="14" style="font-family:inherit;line-height:1.5">${bmE(L.join('\n'))}</textarea></label><label>Nomor WhatsApp tujuan (opsional)<input class="fi" id="bd-n" value="${bmE(saved)}" placeholder="08xxxxxxxxxx — kosongkan untuk memilih kontak di WhatsApp"/></label><div class="hintbox">Tombol di bawah membuka WhatsApp dengan teks siap kirim — kamu tinggal menekan Kirim. Pengiriman otomatis terjadwal belum aktif karena butuh nomor WA Business &amp; template Meta yang disetujui.</div></div>`,
+    `<button class="btn-sm btn-cancel" onclick="closeModal()">Tutup</button><button class="btn-sm btn-cancel" onclick="bmDigestCopy()">Salin</button><button class="btn-sm btn-gold" onclick="bmDigestSend()">Buka WhatsApp</button>`, '620px');
+}
+function bmDigestCopy() { const t = document.getElementById('bd-t').value; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('✓ Teks disalin'), () => { document.getElementById('bd-t').select(); document.execCommand('copy'); toast('✓ Teks disalin'); }); }
+function bmDigestSend() { const t = document.getElementById('bd-t').value, nr = document.getElementById('bd-n').value, n = bmWaNum(nr); try { localStorage.setItem('bm_wa', nr); } catch (e) { /* abaikan */ } window.open(`https://wa.me/${n}?text=${encodeURIComponent(t)}`, '_blank', 'noopener'); }
+
+/* ───────── pasang ───────── */
+function bmBoot() { try { bmNav(); } catch (e) { /* abaikan */ } }
+(function () { const o = window.initDashboard; window.initDashboard = async function () { try { return await o.apply(this, arguments); } finally { setTimeout(bmBoot, 400); } }; })();
+setInterval(() => { try { if (currentUser) bmNav(); } catch (e) { /* abaikan */ } }, 3000);
+
+</script>
+<style id="tp-css">
+/* ═══ TP: popup Tracking Report ═══ */
+#tp-pop{position:fixed;right:20px;bottom:20px;z-index:9000;max-width:calc(100vw - 32px);font-family:inherit}
+#tp-pop.ontrk{display:none}
+.tp-card{display:flex;width:340px;background:var(--surface);border:1px solid var(--border-hi);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.28);overflow:hidden;animation:tpin .45s cubic-bezier(.2,.9,.3,1.2)}
+.tp-ac{flex:0 0 4px;background:linear-gradient(180deg,#e0a43a,#c0504d)}
+.tp-body{flex:1;padding:14px 15px 13px;min-width:0}
+.tp-h{display:flex;gap:10px;align-items:flex-start}
+.tp-ic{flex:0 0 32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(224,164,58,.15);color:#d99a2b}
+.tp-h b{display:block;font-size:14px;color:var(--text);line-height:1.25}
+.tp-h small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.tp-x{margin-left:auto;border:0;background:none;color:var(--muted);font-size:20px;line-height:1;cursor:pointer;padding:0 4px;border-radius:6px}.tp-x:hover{color:var(--text);background:var(--surface2)}
+.tp-ch{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.tp-chip{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:10px;padding:5px 10px;cursor:pointer;font:inherit;font-size:12px;font-weight:600;transition:border-color .15s,transform .1s}
+.tp-chip:hover{border-color:#d99a2b}.tp-chip:active{transform:scale(.97)}
+.tp-chip em{font-style:normal;font-size:10.5px;font-weight:500;color:#c0504d}
+.tp-chip.more{justify-content:center;color:var(--muted);font-weight:600}
+.tp-go{width:100%;border:0;border-radius:11px;padding:10px 14px;background:linear-gradient(135deg,#d99a2b,#c9a96e);color:#1a1405;font:inherit;font-size:13px;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:filter .15s,transform .1s}
+.tp-go:hover{filter:brightness(1.07)}.tp-go:active{transform:scale(.98)}
+.tp-pill{display:flex;align-items:center;gap:8px;border:1px solid var(--border-hi);background:var(--surface);color:var(--text);border-radius:99px;padding:9px 15px 9px 12px;font:inherit;font-size:12.5px;cursor:pointer;box-shadow:0 8px 28px rgba(0,0,0,.25);animation:tpin .35s ease}
+.tp-pill svg{color:#d99a2b}.tp-pill b{background:#c0504d;color:#fff;border-radius:99px;min-width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;padding:0 6px}
+#tp-pop.ping .tp-card,#tp-pop.ping .tp-pill{animation:tpping 1s ease 3}
+@keyframes tpin{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes tpping{0%,100%{box-shadow:0 18px 50px rgba(0,0,0,.28)}50%{box-shadow:0 0 0 6px rgba(224,164,58,.35),0 18px 50px rgba(0,0,0,.28)}}
+@media(max-width:768px){#tp-pop{left:12px;right:12px;bottom:76px}.tp-card{width:100%}#tp-pop.min{left:auto}}
+
+</style>
+<script id="tp-js">
+/* ═════════ TP — popup pengingat Tracking Report (Admin · CS Hunter · B2B) ═════════
+   Permanen sampai semua laporan terisi. Bisa diciutkan jadi pil kecil, tidak bisa dihilangkan.
+   Muncul tiap aplikasi dibuka, dan langsung membesar saat moderator menekan "Ingatkan". */
+const TP = { miss: [], by: '', min: false, t: null, busy: false, last: 0, uid: null };
+const tpOk = () => { try { return !!currentUser && can.canTrackingReport(currentUser.role) && !can.isMod(currentUser.role) && !can.isOwnerView(currentUser.role); } catch (e) { return false; } };
+const tpYm = d => String(d).slice(0, 7);
+const tpShort = d => { const x = new Date(String(d).slice(0, 10) + 'T00:00:00'); return x.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' }); };
+async function tpCompute() {
+  if (!tpOk() || TP.busy) return; TP.busy = true;
+  try {
+    const now = trkNowJakarta(), today = trkTodayStr(), prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const yms = [today.slice(0, 7), `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, '0')}`];
+    const res = await Promise.all(yms.map(ym => dbQ(d => d.rpc('get_tracking_report_history_month', { p_user_id: currentUser.id, p_period_ym: ym })).then(r => (r && r.data) || []).catch(() => [])));
+    const rows = res.flat().map(r => ({ ...r, report_date: String(r.report_date).slice(0, 10) })).sort((a, b) => a.report_date.localeCompare(b.report_date));
+    const cut = new Date(now.getTime() - 30 * 86400000), cutS = `${cut.getFullYear()}-${String(cut.getMonth() + 1).padStart(2, '0')}-${String(cut.getDate()).padStart(2, '0')}`;
+    const firstFilled = rows.find(r => r.siang_filled || r.sore_filled);
+    const start = firstFilled ? (firstFilled.report_date > cutS ? firstFilled.report_date : cutS) : (() => { const t = new Date(now.getTime() - 2 * 86400000); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; })();
+    const miss = [];
+    for (const r of rows) {
+      if (r.report_date < start || r.report_date > today) continue;
+      const sun = trkIsSunday(r.report_date); if (sun && !(r.siang_filled || r.sore_filled)) continue;
+      const slots = [];
+      for (const s of TRACKING_SLOTS) {
+        const filled = r[s.key + '_filled'], st = r[s.key + '_status'];
+        if (st === 'rejected') { slots.push({ key: s.key, label: s.label, why: 'Ditolak' }); continue; }
+        if (filled || sun) continue;
+        if (r.report_date < today) slots.push({ key: s.key, label: s.label, why: 'Belum diisi' });
+        else { const dl = trkDeadlineDate(s.key, now); if (now.getTime() >= dl.getTime()) slots.push({ key: s.key, label: s.label, why: 'Terlambat' }); }
+      }
+      if (slots.length) miss.push({ date: r.report_date, slots });
+    }
+    miss.sort((a, b) => b.date.localeCompare(a.date));
+    TP.miss = miss; TP.last = Date.now(); tpRender();
+  } catch (e) { /* abaikan */ } finally { TP.busy = false; }
+}
+function tpOnTrackPage() { const e = document.getElementById('pg-tracking_report'); return !!(e && e.classList.contains('active')); }
+function tpRender(pulse) {
+  let el = document.getElementById('tp-pop');
+  const n = TP.miss.reduce((s, m) => s + m.slots.length, 0);
+  if (!tpOk() || !n) { if (el) el.remove(); return; }
+  if (!el) { document.body.insertAdjacentHTML('beforeend', '<div id="tp-pop" role="alert"></div>'); el = document.getElementById('tp-pop'); }
+  el.className = (TP.min ? 'min ' : '') + (tpOnTrackPage() ? 'ontrk ' : '') + (pulse ? 'ping' : '');
+  const days = TP.miss.length, shown = TP.miss.slice(0, 5), more = TP.miss.length - shown.length;
+  const bell = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
+  if (TP.min) { el.innerHTML = `<button class="tp-pill" onclick="tpMin(false)">${bell}<b>${n}</b> laporan belum diisi</button>`; return; }
+  el.innerHTML = `<div class="tp-card"><div class="tp-ac"></div><div class="tp-body">
+    <div class="tp-h"><span class="tp-ic">${bell}</span><div><b>Tracking Report belum diisi</b><small>${TP.by ? `Diingatkan ${tpE(TP.by)} · ` : ''}${days} hari · ${n} laporan</small></div><button class="tp-x" onclick="tpMin(true)" title="Ciutkan" aria-label="Ciutkan">–</button></div>
+    <div class="tp-ch">${shown.map(m => `<button class="tp-chip" onclick="tpGo('${m.date}','${m.slots[0].key}')"><span>${tpShort(m.date)}</span><em>${m.slots.map(s => s.label + (s.why === 'Ditolak' ? ' · ditolak' : '')).join(' + ')}</em></button>`).join('')}${more > 0 ? `<button class="tp-chip more" onclick="tpGo()">+${more} hari lagi</button>` : ''}</div>
+    <button class="tp-go" onclick="tpGo()">Isi Tracking Report <span>→</span></button></div></div>`;
+}
+const tpE = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function tpMin(v) { TP.min = !!v; try { sessionStorage.setItem('tp_min', v ? '1' : ''); } catch (e) { /* abaikan */ } tpRender(); }
+function tpGo(date, slot) {
+  try { navTo('tracking_report', document.getElementById('n-tracking-report')); } catch (e) { return; }
+  const ym = tpYm(date || (TP.miss[0] && TP.miss[0].date) || trkTodayStr());
+  setTimeout(() => {
+    try { if (ym !== trkHistCurrentYm) trkHistPeriodChange(ym); } catch (e) { /* abaikan */ }
+    setTimeout(() => {
+      const t = document.getElementById('trk-hist-missing-banner') || document.getElementById('trk-hist-tbody'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (date && slot) { try { trkOpenCatchup(date, slot); } catch (e) { /* abaikan */ } }
+    }, 900);
+  }, 350);
+  tpRender();
+}
+function tpStart() {
+  if (!tpOk()) { const e = document.getElementById('tp-pop'); if (e) e.remove(); return; }
+  if (TP.uid !== currentUser.id) { TP.uid = currentUser.id; try { TP.min = false; sessionStorage.removeItem('tp_min'); } catch (e) { /* abaikan */ } }
+  tpCompute(); clearInterval(TP.t); TP.t = setInterval(() => { if (document.visibilityState === 'visible') tpCompute(); }, 60000);
+}
+/* moderator menekan "Ingatkan" → notifikasi masuk → popup membesar & berdenyut */
+(function () {
+  const o = window.pushNotif; if (typeof o !== 'function') return;
+  window.pushNotif = function (n, opts) {
+    if (n && n.type === 'tracking_reminder' && tpOk()) { n.popup = false; const r = o.apply(this, arguments); TP.min = false; TP.by = (n.title && /moderator/i.test(n.msg || n.body || '')) ? 'moderator' : (n.dbId ? 'moderator' : ''); tpCompute().then(() => { tpRender(true); setTimeout(() => { const e = document.getElementById('tp-pop'); if (e) e.classList.remove('ping'); }, 4000); }); return r; }
+    return o.apply(this, arguments);
+  };
+  const nt = window.navTo; if (typeof nt === 'function') window.navTo = function () { const r = nt.apply(this, arguments); setTimeout(() => { try { tpRender(); } catch (e) { /* abaikan */ } }, 120); return r; };
+  const ib = window.initDashboard; if (typeof ib === 'function') window.initDashboard = async function () { try { return await ib.apply(this, arguments); } finally { setTimeout(tpStart, 1800); } };
+  const sub = window.trkSubmitReport || null; /* realtime tracking_reports sudah memicu refresh di bawah */
+})();
+setInterval(() => { try { if (currentUser && tpOk() && !document.getElementById('tp-pop') && TP.miss.length) tpRender(); } catch (e) { /* abaikan */ } }, 5000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - TP.last > 20000) tpCompute(); });
+try { if (typeof db !== 'undefined' && db) db.channel('tp_trk').on('postgres_changes', { event: '*', schema: 'public', table: 'tracking_reports' }, () => setTimeout(tpCompute, 600)).subscribe(); } catch (e) { /* abaikan */ }
 
 </script>
 </body>
