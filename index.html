@@ -27684,14 +27684,31 @@ let _fuMine = [];
    di database tetap true selamanya. Sekarang halaman Follow Up punya
    query SENDIRI, TANPA paginasi, khusus ambil SEMUA customer milik staff
    ini — jadi kiriman moderator PASTI selalu muncul, kapan pun. */
+let _fuLoadP = null;
 async function loadFollowupMine() {
   if (!crmUsesDB() || !currentUser?.id) { return crmData.slice(); }
-  const res = await dbQ(d => d.from('crm_customers').select('*')
-    .eq('owner_id', currentUser.id)
-    .eq('fu_unreachable', false)
-    .order('cust_code', { ascending: true })
-    .limit(10000));
-  return (res && res.data) ? res.data.map(crmFromDb) : [];
+  if (_fuLoadP) return _fuLoadP;                      // gabungkan panggilan bersamaan (badge + halaman + realtime)
+  _fuLoadP = (async () => {
+    // Supabase membatasi 1000 baris per request → ambil per halaman supaya SELURUH database customer ikut (CS dgn 2000–5000 customer sebelumnya terpotong/timeout)
+    const PAGE = 1000, out = [];
+    for (let p = 0; p < 20; p++) {
+      const res = await dbQ(d => d.from('crm_customers').select('*')
+        .eq('owner_id', currentUser.id).eq('fu_unreachable', false)
+        .order('cust_code', { ascending: true }).order('id', { ascending: true })
+        .range(p * PAGE, p * PAGE + PAGE - 1));
+      const rows = (res && res.data) || [];
+      for (const r of rows) { try { out.push(crmFromDb(r)); } catch (e) { console.warn('[DHP] baris customer dilewati:', e); } }
+      if (rows.length < PAGE) break;
+    }
+    return out;
+  })();
+  try { return await _fuLoadP; } finally { _fuLoadP = null; }
+}
+// Jumlah customer yang BENAR-BENAR masuk daftar hari ini (moderator + leads baru + sistem), bukan seluruh database.
+function fuPendingCount(mine) {
+  const keep = _fuMine; _fuMine = mine;
+  try { const g = fuBuildOrder(); return (g.mod || 0) + (g.adsFresh || 0) + (g.sysHeat || 0) + (g.sysOverdue || 0); }
+  catch (e) { return 0; } finally { _fuMine = keep; }
 }
 let _fuOrder = null;
 let _fuSearchQ = '';
@@ -28162,7 +28179,7 @@ function _fuApplyLiveStats() {
   const doneCount = followupDoneTodayIds.size;
   const doneInList = _fuMine.filter(c => followupDoneTodayIds.has(_followupCustKey(c))).length;
   const target = FOLLOWUP_DAILY_TARGET;
-  const pendingCount = Math.max(0, _fuMine.length - doneInList); // sisa = isi daftar yg belum disentuh (bukan dikurangi log luar daftar)
+  const pendingCount = (groupCounts.mod||0) + (groupCounts.adsFresh||0) + (groupCounts.sysHeat||0) + (groupCounts.sysOverdue||0); // sisa = isi daftar yg belum disentuh (bukan dikurangi log luar daftar)
   const pct = target ? Math.min(100, Math.round((doneCount/target)*100)) : 0;
   const hit = doneCount >= target;
   const circ = 2 * Math.PI * 34;
@@ -28206,14 +28223,21 @@ async function initFollowupBadge() {
   try {
     await loadFollowupLogsToday();
     const mine = await loadFollowupMine();
-    const doneInList = mine.filter(c => followupDoneTodayIds.has(_followupCustKey(c))).length;
-    const pending = Math.max(0, mine.length - doneInList);
+    const pending = fuPendingCount(mine);
     const badge = document.getElementById('fu-pending-badge');
     if (badge) { badge.textContent = pending; badge.style.display = pending > 0 ? '' : 'none'; }
   } catch(e) { console.warn('[DHP] initFollowupBadge gagal:', e); }
 }
 
 async function renderFollowupPage() {
+  try { await renderFollowupPageInner(); }
+  catch (e) {
+    console.error('[DHP] renderFollowupPage error:', e);
+    const root = document.getElementById('followup-root');
+    if (root) root.innerHTML = `<div class="myperf-empty" style="padding:20px 0">⚠ Follow Up gagal dimuat: ${escHtml(String(e && e.message || e))}<br><button class="btn-sm btn-gold" style="margin-top:10px" onclick="renderFollowupPage()">Coba lagi</button></div>`;
+  }
+}
+async function renderFollowupPageInner() {
   const root = document.getElementById('followup-root');
   if (!root || !currentUser) return;
   root.innerHTML = `<div class="myperf-empty" style="padding:20px 0">Memuat data follow up…</div>`;
@@ -28231,12 +28255,13 @@ async function renderFollowupPage() {
   const doneInList = mine.filter(c => followupDoneTodayIds.has(_followupCustKey(c))).length;
   const target = FOLLOWUP_DAILY_TARGET;
   const pct = target ? Math.min(100, Math.round((doneCount/target)*100)) : 0;
-  const pendingCount = Math.max(0, mine.length - doneInList);
+  let pendingCount = 0;
   const circ = 2 * Math.PI * 34;
   const hit = doneCount >= target;
 
   _fuMine = mine; _fuOrder = null; _fuSearchQ = '';
   const groupCounts = fuBuildOrder(); // v51: hitung ulang grup Moderator/Sistem-Panas/Sistem-7hari + isi _fuOrder
+  pendingCount = (groupCounts.mod||0) + (groupCounts.adsFresh||0) + (groupCounts.sysHeat||0) + (groupCounts.sysOverdue||0);
   const modFlagCount = groupCounts.mod;
   const modFlagBanner = modFlagCount
     ? `<div class="fu-modflag-banner">${crmIco('sparkle')} <span>${modFlagCount} customer baru dikirim moderator ke daftar kamu — perlu di-follow up segera</span></div>`
