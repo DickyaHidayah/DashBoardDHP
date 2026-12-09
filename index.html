@@ -27684,57 +27684,14 @@ let _fuMine = [];
    di database tetap true selamanya. Sekarang halaman Follow Up punya
    query SENDIRI, TANPA paginasi, khusus ambil SEMUA customer milik staff
    ini — jadi kiriman moderator PASTI selalu muncul, kapan pun. */
-/* v90-FIX — PENYEBAB ASLI customer Follow Up "hilang" untuk akun dengan
-   >1000 customer (mis. Murni 4.451, Yuna 3.319, Nala 2.002, Puji 1.016):
-   Supabase/PostgREST membatasi MAKSIMAL 1.000 baris per request, jadi
-   `.limit(10000)` di versi sebelumnya TETAP hanya mengembalikan 1.000 baris
-   pertama (urut cust_code). Customer di urutan 1.001 dst — termasuk kiriman
-   moderator (fu_flag) — tidak pernah sampai ke halaman ini.
-   Sekarang data diambil BERTAHAP per 1.000 baris (.range) sampai habis,
-   hanya kolom yang dipakai crmFromDb(), dan permintaan yang berbarengan
-   (halaman + badge + realtime) digabung jadi satu supaya tidak membebani. */
-const FU_MINE_COLS = 'id,cust_code,full_name,wa_phone,city,channel,channel_is_ads,ads_title,first_order,total_order,total_spend,status,heat_category,fav_product,admin_note,owner_id,created_by,created_at,updated_at,updated_by,last_followup_at,label_id,last_followup_by,fu_flag,fu_assigned_by,fu_assigned_at,fu_note,previous_owner_name,ownership_transferred_at';
-let _fuMineCache = { uid: null, at: 0, rows: null, promise: null, started: 0 };
-
-async function _fuFetchAllMine(uid) {
-  const BATCH = 1000, out = [];
-  for (let page = 0; page < 60; page++) {            // pengaman: maks 60.000 baris
-    const off = page * BATCH;
-    const res = await dbQ(d => d.from('crm_customers').select(FU_MINE_COLS)
-      .eq('owner_id', uid)
-      .eq('fu_unreachable', false)
-      .order('cust_code', { ascending: true })
-      .order('id', { ascending: true })               // urutan stabil antar-halaman
-      .range(off, off + BATCH - 1));
-    if (!res || res.error || !Array.isArray(res.data)) {
-      throw new Error('Gagal memuat daftar customer' + (res && res.error && res.error.message ? ' (' + res.error.message + ')' : ''));
-    }
-    for (let i = 0; i < res.data.length; i++) out.push(res.data[i]);
-    if (res.data.length < BATCH) break;               // halaman terakhir
-  }
-  return out.map(crmFromDb);
-}
-
-/* opts.maxAgeMs: boleh pakai hasil yang baru diambil (dipakai badge sidebar
-   yang ikut terpicu tiap realtime). Tanpa opts = selalu data terbaru. */
-async function loadFollowupMine(opts) {
+async function loadFollowupMine() {
   if (!crmUsesDB() || !currentUser?.id) { return crmData.slice(); }
-  const uid = currentUser.id;
-  const maxAge = (opts && opts.maxAgeMs) || 0;
-  const c = _fuMineCache;
-  if (c.uid === uid && c.rows && maxAge && (Date.now() - c.at) < maxAge) return c.rows.slice();
-  if (c.uid === uid && c.promise && (Date.now() - c.started) < 2000) return (await c.promise).slice();
-  const started = Date.now();
-  const p = _fuFetchAllMine(uid);
-  _fuMineCache = { uid, at: 0, rows: (c.uid === uid ? c.rows : null), promise: p, started };
-  try {
-    const rows = await p;
-    if (_fuMineCache.promise === p) _fuMineCache = { uid, at: Date.now(), rows, promise: null, started };
-    return rows.slice();
-  } catch (e) {
-    if (_fuMineCache.promise === p) _fuMineCache = { uid: null, at: 0, rows: null, promise: null, started: 0 };
-    throw e;
-  }
+  const res = await dbQ(d => d.from('crm_customers').select('*')
+    .eq('owner_id', currentUser.id)
+    .eq('fu_unreachable', false)
+    .order('cust_code', { ascending: true })
+    .limit(10000));
+  return (res && res.data) ? res.data.map(crmFromDb) : [];
 }
 let _fuOrder = null;
 let _fuSearchQ = '';
@@ -28189,7 +28146,7 @@ function fuRefreshLive() {
     _fuMine = mine;
     _fuOrder = null;
     _fuApplyLiveStats();
-  }).catch(e => console.warn('[DHP] fuRefreshLive gagal:', e));
+  });
 }
 function _fuApplyLiveStats() {
   const groupCounts = fuBuildOrder();
@@ -28248,7 +28205,7 @@ async function initFollowupBadge() {
   }
   try {
     await loadFollowupLogsToday();
-    const mine = await loadFollowupMine({ maxAgeMs: 20000 });
+    const mine = await loadFollowupMine();
     const doneInList = mine.filter(c => followupDoneTodayIds.has(_followupCustKey(c))).length;
     const pending = Math.max(0, mine.length - doneInList);
     const badge = document.getElementById('fu-pending-badge');
@@ -28256,44 +28213,15 @@ async function initFollowupBadge() {
   } catch(e) { console.warn('[DHP] initFollowupBadge gagal:', e); }
 }
 
-/* v90-FIX: sebelumnya kalau ada error/hang saat memuat atau menyusun daftar,
-   tulisan "Memuat data follow up…" tertinggal selamanya (tanpa pesan apa pun),
-   dan kegagalan muat data diam-diam tampil seperti "daftar kosong".
-   Sekarang: error → pesan jelas + tombol "Coba lagi"; timeout; dan render lama
-   yang kalah cepat dari render baru tidak menimpa hasilnya. */
-let _fuRenderTok = 0;
-function fuErrorHtml(e) {
-  const msg = e && e.message ? String(e.message) : '';
-  return `<div class="myperf-empty" style="padding:20px 0">Gagal memuat data follow up.${msg ? '<br><small>' + escHtml(msg) + '</small>' : ''}<br><button type="button" class="btn-sm btn-gold" style="margin-top:12px" onclick="renderFollowupPage()">⟲ Coba lagi</button></div>`;
-}
-function _fuTimeout(p, ms) {
-  let tid;
-  const t = new Promise((_, rej) => { tid = setTimeout(() => rej(new Error('Koneksi lambat / waktu habis, coba lagi')), ms); });
-  return Promise.race([p, t]).finally(() => clearTimeout(tid));
-}
 async function renderFollowupPage() {
-  try { await _renderFollowupPageImpl(); }
-  catch (e) {
-    console.error('[DHP] renderFollowupPage error:', e);
-    const r = document.getElementById('followup-root');
-    if (r) r.innerHTML = fuErrorHtml(e);
-  }
-}
-async function _renderFollowupPageImpl() {
   const root = document.getElementById('followup-root');
   if (!root || !currentUser) return;
-  const _tok = ++_fuRenderTok;
   root.innerHTML = `<div class="myperf-empty" style="padding:20px 0">Memuat data follow up…</div>`;
   let mine = [];
   try {
-    await _fuTimeout(loadFollowupLogsToday(), 25000);
-    mine = await _fuTimeout(loadFollowupMine(), 45000);
-  } catch(e) {
-    console.warn('[DHP] renderFollowupPage gagal muat data:', e);
-    if (_tok === _fuRenderTok) root.innerHTML = fuErrorHtml(e);
-    return;
-  }
-  if (_tok !== _fuRenderTok) return;   // sudah ada render yang lebih baru
+    await loadFollowupLogsToday();
+    mine = await loadFollowupMine();
+  } catch(e) { console.warn('[DHP] renderFollowupPage gagal muat data:', e); }
 
   syncFollowupTargetForCurrentUser();
   // v89-FIX: sama seperti _fuApplyLiveStats() — angka "followed up today"
@@ -32379,7 +32307,7 @@ window.openWeeklyReport = openWeeklyReport; window.openMonthlyReport = openMonth
 
 
 /* ═══ v125 — WA INBOX: percakapan WhatsApp (Cloud API) + pembagian leads ke agen + AI yang bisa dilatih ═══ */
-const WAI = { tab: 'inbox', scope: 'mine', status: 'open', search: '', convs: [], cur: null, thread: null, timer: null, sig: '', ready: false, agents: [], badgeTimer: null };
+const WAI = { hum: false, tab: 'inbox', scope: 'mine', status: 'open', search: '', convs: [], cur: null, thread: null, timer: null, sig: '', ready: false, agents: [], badgeTimer: null };
 // Nama fungsi di Supabase (nama acak dari dashboard)
 const WAI_FN = { send: 'smooth-worker', ai: 'clever-action', hook: 'quick-endpoint' };
 const WAI_KINDS = { flow: 'Alur percakapan (flow)', template: 'Template balasan', faq: 'FAQ', product: 'Produk & harga', example: 'Contoh percakapan bagus', doc: 'Dokumen referensi' };
@@ -32575,6 +32503,7 @@ function waiRenderInbox() {
           <div class="wai-seg" id="wai-status">
             <button data-v="open" class="${WAI.status === 'open' ? 'on' : ''}">Terbuka</button>
             <button data-v="closed" class="${WAI.status === 'closed' ? 'on' : ''}">Selesai</button></div>
+          <div class="wai-seg" id="wai-hum"><button data-v="0" class="${!WAI.hum ? 'on' : ''}">Semua chat</button><button data-v="1" class="${WAI.hum ? 'on' : ''}">🔔 Diteruskan AI ke manusia</button></div>
           <input class="fi" id="wai-search" placeholder="Cari nama / nomor…" value="${escHtml(WAI.search)}" style="padding:8px 10px;font-size:12px"/>
           <div id="wai-avail"></div>
         </div>
@@ -32584,6 +32513,7 @@ function waiRenderInbox() {
       <aside class="wai-info" id="wai-info"></aside>
     </div>`;
   document.querySelectorAll('#wai-scope button').forEach(b => b.onclick = () => { WAI.scope = b.dataset.v; waiRenderInbox(); });
+  document.querySelectorAll('#wai-hum button').forEach(b => b.onclick = () => { WAI.hum = b.dataset.v === '1'; if (WAI.hum) WAI.status = 'open'; waiRenderInbox(); });
   document.querySelectorAll('#wai-status button').forEach(b => b.onclick = () => { WAI.status = b.dataset.v; waiRenderInbox(); });
   let st; document.getElementById('wai-search').oninput = e => { WAI.search = e.target.value; clearTimeout(st); st = setTimeout(() => waiRefresh(), 300); };
   waiRenderAvail();
@@ -32602,7 +32532,10 @@ async function waiRenderAvail() {
 async function waiSetAvail(v) {
   try { await waiRpc('wa_set_availability', { p_user_id: waiMe(), p_active: v }); toast(v ? '✓ Kamu menerima lead baru' : '✓ Kamu tidak menerima lead baru (chat lama tetap milikmu)'); } catch (e) { toast(waiErr(e)); }
 }
+let _waiFuAt = 0;
+function waiFollowupTick() { if (Date.now() - _waiFuAt < 5 * 60e3) return; _waiFuAt = Date.now(); try { dbQ(d => d.functions.invoke(WAI_FN.ai, { body: { action: 'followup_sweep', user_id: waiMe() } })).catch(() => {}); } catch (e) {} }
 async function waiRefresh(silent) {
+  waiFollowupTick();
   if (WAI.tab !== 'inbox') { waiRenderTab(); return; }
   try {
     const rows = await waiRpc('wa_list_conversations', { p_user_id: waiMe(), p_scope: WAI.scope, p_status: WAI.status, p_search: WAI.search || null, p_limit: 150 });
@@ -32640,15 +32573,17 @@ function waiRenderList() {
   const selBar = WAI.sel ? `<div style="position:sticky;top:0;z-index:2;background:var(--bg,#fff);padding:8px;border-bottom:1px solid var(--border);display:flex;gap:6px;flex-wrap:wrap;align-items:center">
       <button class="btn-sm btn-cancel" onclick="waiSelAll()">Pilih semua</button>
       <button class="btn-sm btn-gold" style="background:#c0392b;border-color:#c0392b" onclick="waiDelSel()">🗑 Hapus terpilih (${WAI.sel.size})</button></div>` : '';
-  box.innerHTML = selBar + WAI.convs.map(c => `
+  const shown = WAI.hum ? WAI.convs.filter(c => c.needs_human) : WAI.convs;
+  if (WAI.hum && !shown.length) { box.innerHTML = '<div class="wai-empty">✅ Tidak ada chat yang sedang diteruskan AI ke manusia.</div>'; return; }
+  box.innerHTML = selBar + shown.map(c => `
     <div class="wai-it ${WAI.cur === c.id ? 'on' : ''}" onclick="${WAI.sel ? `waiSelOne('${c.id}')` : `waiOpenConv('${c.id}')`}">
       ${WAI.sel ? `<input type="checkbox" ${WAI.sel.has(c.id) ? 'checked' : ''} style="margin:auto 8px auto 2px;pointer-events:none"/>` : ''}
       <div class="wai-av">${escHtml((c.name || '?').trim().charAt(0).toUpperCase())}</div>
       <div class="wai-it-main">
         <div class="wai-it-top"><span class="wai-it-name">${escHtml(c.name)}</span><span class="wai-it-time">${waiTime(c.last_at)}</span></div>
-        <div class="wai-it-txt">${escHtml(waiLastText(c.last_text))}</div>
+        <div class="wai-it-txt">${escHtml(waiLastText(c.last_text))}</div>${c.needs_human && c.handover_reason ? `<div class="wai-it-txt" style="color:#b9791f">⚠ ${escHtml(c.handover_reason)}</div>` : ''}
         <div class="wai-it-meta">
-          ${c.needs_human ? '<span class="wai-chip hum">🔔 Butuh manusia</span>' : ''}
+          ${c.needs_human ? `<span class="wai-chip hum" title="${escHtml(c.handover_reason || '')}">🔔 Diteruskan${c.handed_at ? ' ' + waiTime(c.handed_at) : ''}</span>` : ''}${c.followup_count === 1 ? '<span class="wai-chip" title="AI sudah follow-up otomatis">↻ Follow-up</span>' : ''}
           ${waiHeatChip(c.ai_heat || c.heat)}
           ${mod ? `<span class="wai-chip">${c.agent_name ? '👤 ' + escHtml(c.agent_name) : '⚠ belum ditugaskan'}</span>` : ''}
           ${c.unread > 0 ? `<span class="wai-unread">${c.unread}</span>` : ''}
