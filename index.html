@@ -6379,6 +6379,10 @@ html.wa-only .nav-sec-lbl:not(#ns-wa){display:none!important}
         </span>
         <span data-i18n="settings">Pengaturan</span>
       </button>
+      <button class="nav-item mod-only" onclick="navTo('modules',this)" id="n-modules" style="display:none">
+        <span class="nav-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="5" height="5" rx="1.2" stroke="currentColor" stroke-width="1.4"/><rect x="9" y="2" width="5" height="5" rx="1.2" stroke="currentColor" stroke-width="1.4"/><rect x="2" y="9" width="5" height="5" rx="1.2" stroke="currentColor" stroke-width="1.4"/><path d="M9.5 11.5l1.6 1.6 3-3.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span>Akses Modul</span>
+      </button>
         </div></div>
       </div>
 
@@ -6665,6 +6669,12 @@ html.wa-only .nav-sec-lbl:not(#ns-wa){display:none!important}
       </div>
 
       <!-- ⑥ SETTINGS (Moderator only) -->
+      <div class="sp" id="pg-modules">
+        <div class="ph"><div class="ph-left"><div class="pt"><span>Akses Modul per User</span><span class="mod-badge">♔ Sovereign</span></div>
+          <div class="ps">Atur menu & fitur apa saja yang bisa dibuka tiap akun — centang lalu simpan.</div></div></div>
+        <div id="modules-root"></div>
+      </div>
+
       <div class="sp" id="pg-settings">
         <div class="ph">
           <div class="ph-left">
@@ -9901,6 +9911,7 @@ async function initDashboard() {
     document.getElementById('sb-rlbl').textContent = rn(r);
   }
 
+  try { await modOwnLoad(); } catch (e) {}   // akses modul per user (diatur Sovereign)
   const isMod    = can.isMod(r);
   const isAdmin  = can.adminUp(r);
   const isContent = can.isContent(r);
@@ -10023,6 +10034,9 @@ async function initDashboard() {
   } else {
     document.body.classList.remove('owner-view');
   }
+
+  try { modApplyOwn(); } catch (e) { console.warn('[DHP] modApplyOwn', e); }
+  navShow('n-modules', isHead);
 
   // Bell tampil untuk semua user — notif login/join terlihat oleh siapa pun.
   document.getElementById('notif-bell').style.display   = '';
@@ -24975,8 +24989,208 @@ async function submitUnlockRequest() {
 /* ═══════════════════════════════════════════════════════════
    ㉔ NAVIGATION
    ═══════════════════════════════════════════════════════════ */
+/* ═══════════════════════════════════════════════════════════════════
+   MODUL & AKSES PER USER — khusus Sovereign Moderator (Dickya)
+   Tiap menu bisa dibuka/ditutup per akun lewat centang. Disimpan di
+   tabel user_module_access (hidden = menu bawaan role yang ditutup,
+   extra = menu di luar role yang dibuka). Berlaku otomatis (≤90 detik)
+   tanpa login ulang. Halaman Users/Pengaturan/Modul tidak ikut dikustom.
+   ═══════════════════════════════════════════════════════════════════ */
+const MOD_GROUPS = {
+  wa: 'WhatsApp AI', gudang: 'Gudang', umum: 'Umum', tools: 'Tools & Bantuan', studio: 'Studio',
+  ads: 'Manage Ads', crm: 'Manage CRM', admin: 'Administrasi'
+};
+const _mR = {
+  mod: r => r === 'head_moderator' || r === 'moderator', owner: r => r === 'owner',
+  wh: r => ['ppic', 'gudang_staff', 'head_moderator', 'moderator', 'owner'].includes(r),
+  whBoss: r => ['ppic', 'head_moderator', 'moderator'].includes(r),
+  staff: r => ['cs_hunter', 'b2b_marketing', 'admin'].includes(r),
+  ads: r => ['head_moderator', 'moderator', 'admin', 'b2b_marketing', 'cs_hunter'].includes(r),
+  mp: r => ['head_moderator', 'moderator', 'owner', 'content_creator', 'host_live', 'b2b_marketing', 'ppic', 'gudang_staff'].includes(r) && r !== 'owner' && !['ppic', 'gudang_staff'].includes(r)
+};
+const MODULES = [
+  { k: 'wa_inbox', g: 'wa', n: 'n-wa-inbox', pages: ['wa_inbox'], sec: 'ns-wa', label: 'Chat WhatsApp (Inbox)', desc: 'Balas chat pelanggan dari semua nomor WA.', def: r => _mR.mod(r) || _mR.owner(r) || _mR.staff(r) },
+  { k: 'wa_hud', g: 'wa', n: 'n-wa-hud', sec: 'ns-wa', label: 'HUD AI', desc: 'Pantau kinerja AI WhatsApp.', def: r => _mR.mod(r) || _mR.owner(r) },
+  { k: 'wa_agents', g: 'wa', n: 'n-wa-agents', sec: 'ns-wa', label: 'Agen WA', desc: 'Atur agen penerima chat.', def: r => _mR.mod(r) },
+  { k: 'wa_ai', g: 'wa', n: 'n-wa-ai', sec: 'ns-wa', label: 'Latih AI', desc: 'Pengetahuan & aturan balasan AI.', def: r => _mR.mod(r) },
+  { k: 'wa_numbers', g: 'wa', n: 'n-wa-numbers', sec: 'ns-wa', label: 'Nomor WA', desc: 'Kelola nomor WhatsApp terhubung.', def: r => _mR.mod(r) },
+  { k: 'wa_sim', g: 'wa', n: 'n-wa-sim', sec: 'ns-wa', label: 'Simulasi Chat', desc: 'Uji coba balasan AI.', def: r => _mR.mod(r) },
+  { k: 'wh_dash', g: 'gudang', n: 'n-wh-dash', pages: ['gudang'], label: 'Gudang · Dashboard', desc: 'Ringkasan stok & aktivitas gudang.', def: r => _mR.wh(r) },
+  { k: 'wh_katalog', g: 'gudang', n: 'n-wh-katalog', label: 'Gudang · Katalog', desc: 'Daftar produk gudang.', def: r => _mR.wh(r) },
+  { k: 'wh_stok', g: 'gudang', n: 'n-wh-stok', label: 'Gudang · Stok', desc: 'Stok per produk.', def: r => _mR.wh(r) },
+  { k: 'wh_mutasi', g: 'gudang', n: 'n-wh-mutasi', label: 'Gudang · Mutasi', desc: 'Barang masuk/keluar.', def: r => _mR.wh(r) },
+  { k: 'wh_produksi', g: 'gudang', n: 'n-wh-produksi', label: 'Gudang · Produksi', desc: 'Pencatatan produksi.', def: r => _mR.wh(r) },
+  { k: 'wh_bundling', g: 'gudang', n: 'n-wh-bundling', label: 'Gudang · Bundling', desc: 'Paket bundling.', def: r => _mR.wh(r) },
+  { k: 'wh_invoice', g: 'gudang', n: 'n-wh-invoice', label: 'Gudang · Invoice', desc: 'Invoice & surat jalan.', def: r => _mR.wh(r) },
+  { k: 'wh_monitor', g: 'gudang', n: 'n-wh-monitor', label: 'Gudang · Monitor', desc: 'Pantau stok & selisih.', def: r => _mR.mod(r) || _mR.owner(r) },
+  { k: 'wh_konsinyasi', g: 'gudang', n: 'n-wh-konsinyasi', label: 'Gudang · Konsinyasi', desc: 'Stok titipan.', def: r => _mR.whBoss(r) || _mR.owner(r) },
+  { k: 'wh_gudang', g: 'gudang', n: 'n-wh-gudang', label: 'Gudang · Master Gudang', desc: 'Pengaturan lokasi gudang.', def: r => _mR.whBoss(r) },
+  { k: 'wh_import', g: 'gudang', n: 'n-wh-import', label: 'Gudang · Import', desc: 'Import data stok massal.', def: r => _mR.whBoss(r) },
+  { k: 'stokview', g: 'umum', n: 'n-stokview', pages: ['stokview'], label: 'Cek Stok', desc: 'Lihat stok (baca saja).', def: r => true },
+  { k: 'my_performance', g: 'umum', n: 'n-my-performance', pages: ['my_performance'], label: 'Performa Saya', desc: 'Rapor kinerja pribadi.', def: r => r !== 'owner' && !['cs_hunter', 'admin', 'ppic', 'gudang_staff'].includes(r) },
+  { k: 'followup', g: 'tools', n: 'n-followup', pages: ['followup'], sec: 'ns-cs-tools', label: 'Follow Up', desc: 'Daftar customer yang dihubungi hari ini.', def: r => _mR.staff(r) },
+  { k: 'tracking_report', g: 'tools', n: 'n-tracking-report', pages: ['tracking_report'], sec: 'ns-cs-tools', label: 'Tracking Report', desc: 'Laporan harian jam 12:00 & 17:00.', def: r => _mR.staff(r) || _mR.mod(r) || _mR.owner(r) },
+  { k: 'leaderboard', g: 'tools', n: 'n-leaderboard', pages: ['leaderboard'], sec: 'ns-cs-tools', label: 'Leaderboard', desc: 'Peringkat performa tim.', def: r => !['ppic', 'gudang_staff'].includes(r) },
+  { k: 'faq', g: 'tools', n: 'n-faq', pages: ['faq'], sec: 'ns-help', label: 'FAQ', desc: 'Jawaban pertanyaan umum.', def: r => _mR.staff(r) || _mR.mod(r) || _mR.owner(r) },
+  { k: 'quick_reply', g: 'tools', n: 'n-quick-reply', pages: ['quick_reply'], sec: 'ns-help', label: 'Quick Reply', desc: 'Template balasan cepat.', def: r => _mR.staff(r) || _mR.mod(r) || _mR.owner(r) },
+  { k: 'content_studio', g: 'studio', n: 'n-content-studio', pages: ['content_studio'], sec: 'ns-content', label: 'Content Studio', desc: 'Kalender & isi konten.', def: r => r === 'content_creator' || _mR.mod(r) || _mR.owner(r) },
+  { k: 'live_studio', g: 'studio', n: 'n-live-studio', pages: ['live_studio'], sec: 'ns-live', label: 'Live Studio', desc: 'Jadwal & laporan live host.', def: r => r === 'host_live' || _mR.mod(r) || _mR.owner(r) },
+  { k: 'live_dashboard', g: 'studio', n: 'n-live-dashboard', pages: ['live_dashboard'], sec: 'ns-live', label: 'Live Dashboard', desc: 'Perbandingan seluruh host.', def: r => _mR.mod(r) || _mR.owner(r) },
+  { k: 'live_hub', g: 'studio', n: 'n-live-hub', pages: ['live_hub'], sec: 'ns-live', label: 'Live Hub', desc: 'Pusat data live.', def: r => _mR.mod(r) || _mR.owner(r) },
+  { k: 'ad_scheduler', g: 'ads', n: 'n-ad-scheduler', pages: ['ad_scheduler'], sec: 'ns-manage', label: 'Ads Schedule', desc: 'Jadwal iklan.', def: r => _mR.ads(r) || _mR.owner(r) },
+  { k: 'ad_customers', g: 'ads', n: 'n-ad-customers', pages: ['ad_customers'], sec: 'ns-manage', label: 'Ads Customers', desc: 'Leads dari iklan.', def: r => _mR.ads(r) },
+  { k: 'ad_task', g: 'ads', n: 'n-ad-task', pages: ['ad_task'], sec: 'ns-manage', label: 'Ads Task', desc: 'Tugas iklan harian.', def: r => _mR.ads(r) },
+  { k: 'crm', g: 'crm', n: 'n-crm', pages: ['crm'], sec: 'ns-crm', label: 'Database Customer', desc: 'Data customer & CRM.', def: r => _mR.ads(r) || _mR.owner(r) },
+  { k: 'crm_unreach', g: 'crm', n: 'n-crm-unreach', pages: ['crm_unreach'], sec: 'ns-crm', label: 'Nomor Ditandai', desc: 'Nomor tidak bisa dihubungi (aksi hapus permanen).', def: r => _mR.mod(r) },
+  { k: 'exec_dash', g: 'admin', n: 'n-exec-dash', pages: ['exec_dash'], label: 'Executive Dashboard', desc: 'Ringkasan eksekutif.', def: r => _mR.mod(r) || _mR.owner(r) },
+  { k: 'team_tasks', g: 'admin', n: 'n-team-tasks', pages: ['team_tasks'], sec: 'ns-admin', label: 'Progress Tugas Tim', desc: 'Pantau tugas seluruh tim.', def: r => _mR.mod(r) },
+  { k: 'mod_target', g: 'admin', n: 'n-mod-target', pages: ['mod_target'], sec: 'ns-admin', label: 'Target', desc: 'Atur target tim.', def: r => _mR.mod(r) },
+  { k: 'budget_marketing', g: 'admin', n: 'n-budget-marketing', pages: ['budget_marketing'], sec: 'ns-admin', label: 'Budget Marketing', desc: 'Anggaran & biaya marketing.', def: r => _mR.mod(r) || _mR.owner(r) },
+  { k: 'kol_affiliate', g: 'admin', n: 'n-kol-affiliate', pages: ['kol_affiliate'], sec: 'ns-admin', label: 'KOL & Affiliate', desc: 'Pencarian & tracking KOL.', def: r => _mR.mod(r) }
+];
+const MOD_BY_KEY = Object.fromEntries(MODULES.map(m => [m.k, m]));
+let _modOwn = { hidden: new Set(), extra: new Set(), sig: '' };
+
+function modOwnLoad() {
+  return (async () => {
+    if (!db || !currentUser || currentUser.id === HEAD_MODERATOR_ID) { _modOwn = { hidden: new Set(), extra: new Set(), sig: '' }; return false; }
+    const res = await Promise.race([
+      dbQ(d => d.from('user_module_access').select('hidden,extra').eq('user_id', currentUser.id).maybeSingle()),
+      new Promise(r => setTimeout(() => r(undefined), 4000))
+    ]);
+    if (res === undefined) return false;                       // timeout → pakai yang lama
+    const row = res && res.data;
+    const hidden = new Set((row && row.hidden) || []), extra = new Set((row && row.extra) || []);
+    const sig = [...hidden].sort().join(',') + '|' + [...extra].sort().join(',');
+    const changed = sig !== _modOwn.sig;
+    _modOwn = { hidden, extra, sig };
+    return changed;
+  })();
+}
+// 'off' | 'on' | null untuk sebuah halaman (navTo)
+function modPageOv(page) {
+  if (!currentUser || currentUser.id === HEAD_MODERATOR_ID) return null;
+  const ms = MODULES.filter(m => (m.pages || []).includes(page));
+  if (!ms.length) return null;
+  if (ms.every(m => _modOwn.hidden.has(m.k))) return 'off';
+  if (ms.some(m => _modOwn.extra.has(m.k))) return 'on';
+  return null;
+}
+function modApplyOwn() {
+  if (!currentUser || currentUser.id === HEAD_MODERATOR_ID) return;
+  const touched = new Set();
+  MODULES.forEach(m => {
+    const el = document.getElementById(m.n); if (!el) return;
+    if (el.dataset.modSet !== undefined && el.style.display === el.dataset.modSet) el.style.display = el.dataset.modBase;   // kembalikan dulu ke bawaan
+    const base = el.style.display;
+    let want = base;
+    if (_modOwn.hidden.has(m.k)) want = 'none';
+    else if (_modOwn.extra.has(m.k)) { want = ''; if (m.sec) touched.add(m.sec); }
+    el.dataset.modBase = base; el.dataset.modSet = want; el.style.display = want;
+  });
+  touched.forEach(id => { const s = document.getElementById(id); if (s) s.style.display = ''; });
+  try { navGrpAll(); } catch (e) {}
+}
+function modEnsureLanding() {
+  const act = document.querySelector('.sp.active'); if (!act) return;
+  const page = act.id.replace(/^pg-/, '');
+  if (modPageOv(page) !== 'off') return;
+  const first = Array.from(document.querySelectorAll('#sb-nav .nav-item')).find(b => !b.classList.contains('nav-grp-head') && getComputedStyle(b).display !== 'none' && b.offsetParent !== null);
+  if (first) { toast('Akses menu ini diubah oleh Moderator'); first.click(); }
+}
+async function modPoll() {
+  try { if (await modOwnLoad()) { modApplyOwn(); modEnsureLanding(); } } catch (e) {}
+}
+setInterval(() => { if (currentUser && !document.hidden) modPoll(); }, 90000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && currentUser) modPoll(); });
+
+/* ───────── Halaman pengaturan (Sovereign) ───────── */
+const MODS = { uid: null, rows: {}, draft: null, q: '', uq: '', loaded: false };
+function modAllUsers() {
+  return Object.entries(LOCAL_USERS).filter(([id]) => id !== HEAD_MODERATOR_ID).map(([id, u]) => ({ id, name: u.name || id, role: u.role }));
+}
+async function renderModulesPage() {
+  const root = document.getElementById('modules-root'); if (!root) return;
+  if (currentUser.id !== HEAD_MODERATOR_ID) { root.innerHTML = '<div class="tbl-empty">Khusus Sovereign Moderator</div>'; return; }
+  root.innerHTML = '<div class="myperf-empty" style="padding:20px 0">Memuat…</div>';
+  const res = await dbQ(d => d.from('user_module_access').select('*'));
+  MODS.rows = {}; ((res && res.data) || []).forEach(r => { MODS.rows[r.user_id] = r; });
+  MODS.loaded = true;
+  const us = modAllUsers(); if (!MODS.uid || !us.some(u => u.id === MODS.uid)) MODS.uid = us[0] && us[0].id;
+  modSelect(MODS.uid, true);
+}
+function modEffective(role, uid) {          // state awal dari DB
+  const row = MODS.rows[uid] || {}; const h = new Set(row.hidden || []), e = new Set(row.extra || []);
+  const st = {}; MODULES.forEach(m => { const d = !!m.def(role); st[m.k] = h.has(m.k) ? false : e.has(m.k) ? true : d; });
+  return st;
+}
+function modSelect(uid, force) {
+  if (!force && MODS.draft && MODS.dirty && !confirm('Ada perubahan yang belum disimpan. Pindah user dan buang perubahan?')) return;
+  MODS.uid = uid; const u = LOCAL_USERS[uid]; if (!u) return;
+  MODS.draft = modEffective(u.role, uid); MODS.dirty = false; modRender();
+}
+function modDiff() {
+  const u = LOCAL_USERS[MODS.uid]; if (!u || !MODS.draft) return { hidden: [], extra: [] };
+  const hidden = [], extra = [];
+  MODULES.forEach(m => { const d = !!m.def(u.role), v = MODS.draft[m.k]; if (d && !v) hidden.push(m.k); else if (!d && v) extra.push(m.k); });
+  return { hidden, extra };
+}
+function modRender() {
+  const root = document.getElementById('modules-root'); if (!root) return;
+  const us = modAllUsers().filter(u => !MODS.uq || (u.name + ' ' + u.id).toLowerCase().includes(MODS.uq));
+  const cnt = id => { const r = MODS.rows[id]; return r ? (r.hidden || []).length + (r.extra || []).length : 0; };
+  const u = LOCAL_USERS[MODS.uid]; const diff = modDiff(); const nChg = diff.hidden.length + diff.extra.length;
+  const q = MODS.q.toLowerCase();
+  const groups = Object.keys(MOD_GROUPS).map(g => {
+    const items = MODULES.filter(m => m.g === g && (!q || (m.label + ' ' + m.desc).toLowerCase().includes(q)));
+    if (!items.length) return '';
+    const on = items.filter(m => MODS.draft[m.k]).length;
+    return `<section class="mdl-grp"><header><b>${MOD_GROUPS[g]}</b><span>${on}/${items.length} aktif</span>
+      <div class="mdl-grp-act"><button type="button" onclick="modGroupSet('${g}',true)">Centang semua</button><button type="button" onclick="modGroupSet('${g}',false)">Kosongkan</button></div></header>
+      ${items.map(m => {
+        const d = !!m.def(u.role), v = !!MODS.draft[m.k], chg = d !== v;
+        return `<label class="mdl-row ${chg ? 'chg' : ''}"><span class="mdl-sw"><input type="checkbox" ${v ? 'checked' : ''} onchange="modToggle('${m.k}',this.checked)"><i></i></span>
+          <span class="mdl-txt"><b>${escHtml(m.label)}</b><small>${escHtml(m.desc)}</small></span>
+          <span class="mdl-tag ${chg ? (v ? 'open' : 'shut') : ''}">${chg ? (v ? 'Dibuka khusus' : 'Ditutup khusus') : (d ? 'Bawaan role' : 'Tidak termasuk role')}</span></label>`;
+      }).join('')}</section>`;
+  }).join('');
+  root.innerHTML = `<div class="mdl-wrap">
+    <aside class="mdl-users"><input class="fi" placeholder="Cari user…" value="${escHtml(MODS.uq)}" oninput="MODS.uq=this.value.toLowerCase();modRenderUsersOnly()" />
+      <div class="mdl-ulist" id="mdl-ulist">${us.map(x => `<button type="button" class="mdl-u ${x.id === MODS.uid ? 'on' : ''}" onclick="modSelect('${x.id}')"><span class="mdl-av">${escHtml(x.name.slice(0, 2).toUpperCase())}</span><span class="mdl-un"><b>${escHtml(x.name)}</b><small>${escHtml(rn(x.role))}</small></span>${cnt(x.id) ? `<em title="Modul dikustom">${cnt(x.id)}</em>` : ''}</button>`).join('')}</div></aside>
+    <main class="mdl-main">
+      <div class="mdl-head"><div><div class="mdl-title">${escHtml(u.name)} <span class="mdl-role">${escHtml(rn(u.role))}</span></div>
+        <div class="mdl-sub">Centang = menu terbuka untuk ${escHtml(u.name)}. Hilangkan centang untuk menutup. Perubahan berlaku otomatis di akunnya (±90 detik).</div></div>
+        <input class="fi mdl-search" placeholder="Cari modul…" value="${escHtml(MODS.q)}" oninput="MODS.q=this.value;modRenderGroupsOnly()"/></div>
+      <div id="mdl-groups">${groups || '<div class="tbl-empty">Tidak ada modul cocok</div>'}</div>
+    </main>
+    <div class="mdl-bar ${nChg ? 'show' : ''}"><span><b>${nChg}</b> perubahan dari bawaan role${MODS.dirty ? ' · belum disimpan' : ''}</span>
+      <div><button type="button" class="btn-sm btn-cancel" onclick="modReset()">Reset ke bawaan</button>
+      <button type="button" class="btn-sm btn-cancel" onclick="modSelect('${MODS.uid}',true)">Batal</button>
+      <button type="button" class="btn-sm btn-gold" onclick="modSave()" ${MODS.dirty ? '' : 'disabled'}>Simpan</button></div></div></div>`;
+}
+function modRenderUsersOnly() { const keep = document.querySelector('.mdl-users input'); const pos = keep && keep.selectionStart; modRender(); const n = document.querySelector('.mdl-users input'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} } }
+function modRenderGroupsOnly() { const keep = document.querySelector('.mdl-search'); const pos = keep && keep.selectionStart; modRender(); const n = document.querySelector('.mdl-search'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} } }
+function modToggle(k, on) { MODS.draft[k] = !!on; MODS.dirty = true; modRender(); }
+function modGroupSet(g, on) { MODULES.filter(m => m.g === g).forEach(m => { MODS.draft[m.k] = on; }); MODS.dirty = true; modRender(); }
+function modReset() { const u = LOCAL_USERS[MODS.uid]; MODULES.forEach(m => { MODS.draft[m.k] = !!m.def(u.role); }); MODS.dirty = true; modRender(); }
+async function modSave() {
+  const uid = MODS.uid, d = modDiff();
+  try {
+    if (!d.hidden.length && !d.extra.length) {
+      const r = await db.from('user_module_access').delete().eq('user_id', uid); if (r.error) throw r.error; delete MODS.rows[uid];
+    } else {
+      const row = { user_id: uid, hidden: d.hidden, extra: d.extra, updated_by: currentUser.id, updated_at: new Date().toISOString() };
+      const r = await db.from('user_module_access').upsert(row, { onConflict: 'user_id' }); if (r.error) throw r.error; MODS.rows[uid] = row;
+    }
+    MODS.dirty = false; toast('✓ Akses modul ' + (LOCAL_USERS[uid]?.name || uid) + ' tersimpan'); modRender();
+  } catch (e) { toast('Gagal menyimpan: ' + (e && e.message || e)); }
+}
+
 function navTo(page, btn) {
-  const r = currentUser.role;
+  const _ov = modPageOv(page);
+  if (_ov === 'off') { toast('Menu ini tidak tersedia untuk akunmu'); return; }
+  if (page === 'modules' && currentUser.id !== HEAD_MODERATOR_ID) { toast('Khusus Sovereign Moderator'); return; }
+  const r = _ov === 'on' ? 'head_moderator' : currentUser.role;
   const isOwnerNav = can.isOwnerView(r);
   // v41: Owner (view-only) diberi akses LIHAT ke halaman inti tim: Laporan
   // Performa Tim, Content Studio, Live Studio, Live Dashboard, Ads
@@ -25038,6 +25252,7 @@ function loadPageData(page) {
   if (page === 'exec_dash')       loadExecDash();
   if (page === 'kol_affiliate')   loadKolAffiliatePage();
   if (page === 'users')           renderUsers();
+  if (page === 'modules')         renderModulesPage();
   if (page === 'settings')        renderSettings();
   if (page === 'presence')        renderPresencePage();
   if (page === 'attendance')       renderAttendancePage();
@@ -32453,6 +32668,7 @@ function waiNavSync() {
   el.classList.add('active');
 }
 function waiGo(t, btn) {
+  if (typeof MODULES !== 'undefined' && ['hud','agents','ai','numbers','sim'].includes(t) && currentUser && currentUser.id !== HEAD_MODERATOR_ID && _modOwn.hidden.has('wa_' + t)) { toast('Menu ini tidak tersedia untuk akunmu'); return; }
   WAI.tab = t; WAI.cur = null; WAI.thread = null;
   const pg = document.getElementById('pg-wa_inbox');
   if (pg && pg.classList.contains('active')) { waiRenderShell(); if (typeof navClose === 'function') navClose(); pg.classList.remove('wai-chatting'); }
@@ -38414,6 +38630,46 @@ setInterval(() => { try { if (currentUser) bmNav(); } catch (e) { /* abaikan */ 
 @keyframes tpping{0%,100%{box-shadow:0 18px 50px rgba(0,0,0,.28)}50%{box-shadow:0 0 0 6px rgba(224,164,58,.35),0 18px 50px rgba(0,0,0,.28)}}
 @media(max-width:768px){#tp-pop{left:12px;right:12px;bottom:76px}.tp-card{width:100%}#tp-pop.min{left:auto}}
 
+
+/* Akses Modul */
+.mdl-wrap{display:grid;grid-template-columns:290px minmax(0,1fr);gap:18px;align-items:start;padding-bottom:84px}
+.mdl-users{position:sticky;top:12px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 120px)}
+.mdl-ulist{display:flex;flex-direction:column;gap:6px;overflow:auto}
+.mdl-u{display:flex;align-items:center;gap:10px;text-align:left;padding:9px 10px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--text);cursor:pointer;font:inherit}
+.mdl-u:hover{background:var(--surface2)}.mdl-u.on{background:rgba(201,169,110,.14);border-color:var(--gold)}
+.mdl-av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--surface3);font-size:11px;font-weight:700;color:var(--gold);flex:none}
+.mdl-un{display:flex;flex-direction:column;min-width:0;flex:1}.mdl-un b{font-size:13px;font-weight:600}.mdl-un small{font-size:11px;color:var(--muted)}
+.mdl-u em{font-style:normal;font-size:10.5px;background:var(--gold);color:#1a1714;border-radius:99px;padding:1px 7px;font-weight:700}
+.mdl-main{display:flex;flex-direction:column;gap:14px;min-width:0}
+.mdl-head{display:flex;gap:14px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 18px}
+.mdl-title{font-size:18px;font-weight:700}.mdl-role{font-size:11px;font-weight:600;color:var(--gold);border:1px solid var(--border-hi);border-radius:99px;padding:2px 9px;margin-left:6px;vertical-align:middle}
+.mdl-sub{font-size:12px;color:var(--muted);margin-top:4px;max-width:520px;line-height:1.5}
+.mdl-search{max-width:240px}
+.mdl-grp{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.mdl-grp>header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.mdl-grp>header b{font-size:13px;letter-spacing:.02em}.mdl-grp>header span{font-size:11.5px;color:var(--muted)}
+.mdl-grp-act{margin-left:auto;display:flex;gap:6px}.mdl-grp-act button{font:inherit;font-size:11px;border:1px solid var(--border);background:transparent;color:var(--text2);border-radius:8px;padding:4px 9px;cursor:pointer}
+.mdl-grp-act button:hover{border-color:var(--gold);color:var(--gold)}
+.mdl-row{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid var(--border);cursor:pointer}
+.mdl-row:last-child{border-bottom:0}.mdl-row:hover{background:var(--surface2)}.mdl-row.chg{background:rgba(201,169,110,.07)}
+.mdl-txt{display:flex;flex-direction:column;flex:1;min-width:0}.mdl-txt b{font-size:13px;font-weight:600}.mdl-txt small{font-size:11.5px;color:var(--muted);line-height:1.4}
+.mdl-tag{font-size:10.5px;color:var(--muted);border:1px solid var(--border);border-radius:99px;padding:2px 9px;white-space:nowrap}
+.mdl-tag.open{color:#2f9e63;border-color:rgba(47,158,99,.5);background:rgba(47,158,99,.1)}.mdl-tag.shut{color:#d0553f;border-color:rgba(208,85,63,.5);background:rgba(208,85,63,.1)}
+.mdl-sw{position:relative;width:42px;height:24px;flex:none}.mdl-sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:2}
+.mdl-sw i{position:absolute;inset:0;border-radius:99px;background:var(--surface3);border:1px solid var(--border);transition:.2s}
+.mdl-sw i::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--muted);transition:.2s}
+.mdl-sw input:checked+i{background:var(--gold);border-color:var(--gold)}.mdl-sw input:checked+i::after{left:20px;background:#fff}
+.mdl-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 22px;background:var(--surface);border-top:1px solid var(--border-hi);box-shadow:0 -8px 24px rgba(0,0,0,.18);font-size:12.5px}
+.mdl-bar.show{display:flex}.mdl-bar>div{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:860px){
+  .mdl-wrap{grid-template-columns:minmax(0,1fr);gap:12px;width:100%;max-width:100%}
+  .mdl-users,.mdl-main,.mdl-head,.mdl-grp{min-width:0;max-width:100%;box-sizing:border-box}
+  .mdl-users{position:static;max-height:none;padding:10px}
+  .mdl-ulist{flex-direction:row;overflow-x:auto;padding-bottom:4px}.mdl-u{flex:none;min-width:150px}
+  .mdl-search{max-width:none;width:100%}.mdl-head{padding:14px}
+  .mdl-row{padding:11px 12px;gap:10px;flex-wrap:wrap}.mdl-tag{order:3;margin-left:52px}
+  .mdl-bar{padding:10px 14px}.mdl-bar>div{width:100%}.mdl-bar .btn-sm{flex:1}
+}
 </style>
 <script id="tp-js">
 /* ═════════ TP — popup pengingat Tracking Report (Admin · CS Hunter · B2B) ═════════
