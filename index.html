@@ -10172,13 +10172,14 @@ async function initDashboard() {
     const homePage = isOwner        ? 'leaderboard'    :   // v63: "Laporan Performa Tim" dihapus — Owner mendarat di Leaderboard
                      isContent      ? 'content_studio' :
                      isLive         ? 'live_studio'    :
-                     isCsHunterOnly ? 'followup'        :
+                     isCsHunterOnly ? (modPageOv('tracking_report') === 'off' ? 'followup' : 'tracking_report') :
                                        'ad_scheduler';
     const homeNavBtn = document.getElementById(
       homePage === 'leaderboard'    ? 'n-leaderboard'    :
       homePage === 'content_studio' ? 'n-content-studio' :
       homePage === 'live_studio'    ? 'n-live-studio'    :
       homePage === 'followup'       ? 'n-followup'       :
+      homePage === 'tracking_report' ? 'n-tracking-report' :
                                       'n-ad-scheduler'
     );
     navTo(homePage, homeNavBtn);
@@ -10189,7 +10190,7 @@ async function initDashboard() {
     const fallback = isOwner ? 'leaderboard'   // v63: fallback ikut pindah ke Leaderboard
                    : isContent ? 'content_studio'
                    : isLive ? 'live_studio'
-                   : isCsHunterOnly ? 'followup'
+                   : isCsHunterOnly ? 'tracking_report'
                    : 'ad_scheduler';
     document.querySelectorAll('.sp').forEach(p => p.classList.remove('active'));
     const tgt = document.getElementById(`pg-${fallback}`);
@@ -10197,6 +10198,7 @@ async function initDashboard() {
     try {
       if (fallback === 'ad_scheduler') renderAdScheduler();
       if (fallback === 'followup') renderFollowupPage();
+      if (fallback === 'tracking_report') renderTrackingReportPage();
     } catch(_){}
   }
 }
