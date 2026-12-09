@@ -36539,11 +36539,11 @@ function fuRender() {
     ${FU_RANGES.map(r => `<button class="btn-sm ${String(FU.days) === r[0] ? 'btn-gold' : 'btn-cancel'}" onclick="waiFuRange(${r[0]})">${r[1]}</button>`).join('')}
     <span style="flex:1"></span>
     <button class="btn-sm btn-cancel" onclick="waiFuAll(true)">Pilih semua</button><button class="btn-sm btn-cancel" onclick="waiFuAll(false)">Kosongkan</button></div>`;
-  const cards = FU.rows.length ? FU.rows.map((r, i) => fuRowHtml(r, i)).join('') : '<div style="padding:26px;text-align:center;color:var(--text2)">Tidak ada chat yang perlu di-follow-up pada rentang ini. 🎉</div>';
+  const cards = FU.rows.length ? FU.rows.map((r, i) => waFuRowHtml(r, i)).join('') : '<div style="padding:26px;text-align:center;color:var(--text2)">Tidak ada chat yang perlu di-follow-up pada rentang ini. 🎉</div>';
   document.getElementById('m-body').innerHTML = banner + ctl + `<div id="fu-list" style="display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow:auto">${cards}</div>`;
   fuFoot();
 }
-function fuRowHtml(r, i) {
+function waFuRowHtml(r, i) {
   const a = r.a || {}, head = `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-size:13px">${escHtml(r.name || r.phone || '—')}</b>
     <span style="font-size:11px;color:var(--text2)">${escHtml(r.phone || '')}${r.agent ? ' · ' + escHtml(r.agent) : ''}${a.lastAt ? ' · chat terakhir ' + fuAgo(a.lastAt) : ''}</span>
     ${r.humanQ ? '<span class="role-pill" style="background:rgba(224,104,92,.14);color:#e0685c">Butuh manusia</span>' : ''}</div>`;
