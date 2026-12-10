@@ -10169,10 +10169,11 @@ async function initDashboard() {
     // CS Hunter (bukan Mod/Owner) → langsung ke halaman Follow Up saat login,
     // supaya target follow-up hari ini adalah hal pertama yang mereka lihat.
     const isCsHunterOnly = can.isCsHunter(r) && !isMod && !isOwner;
+    const isTrkHome = (can.canTrackingReport(r) && !isMod && !isOwner) || currentUser.id === 'firman';   // CS Hunter, Admin, B2B + Firman → langsung Tracking Report
     const homePage = isOwner        ? 'leaderboard'    :   // v63: "Laporan Performa Tim" dihapus — Owner mendarat di Leaderboard
                      isContent      ? 'content_studio' :
                      isLive         ? 'live_studio'    :
-                     isCsHunterOnly ? (modPageOv('tracking_report') === 'off' ? 'followup' : 'tracking_report') :
+                     isTrkHome ? (modPageOv('tracking_report') === 'off' ? (isCsHunterOnly ? 'followup' : 'ad_scheduler') : 'tracking_report') :
                                        'ad_scheduler';
     const homeNavBtn = document.getElementById(
       homePage === 'leaderboard'    ? 'n-leaderboard'    :
@@ -10183,6 +10184,7 @@ async function initDashboard() {
                                       'n-ad-scheduler'
     );
     navTo(homePage, homeNavBtn);
+    setTimeout(() => { if (!document.querySelector('.sp.active')) { console.warn('[DHP] halaman kosong, fallback'); try { navTo(homePage === 'tracking_report' ? 'tracking_report' : 'ad_scheduler', homeNavBtn); } catch (e2) {} if (!document.querySelector('.sp.active')) { const t = document.getElementById('pg-' + homePage); if (t) t.classList.add('active'); try { loadPageData(homePage); } catch (e3) {} } } }, 1500);
   } catch (e) {
     console.warn('[DHP] navigasi home gagal, fallback:', e);
     // Fallback manual: paksa tampilkan halaman kerja tanpa lewat navTo
@@ -10190,7 +10192,7 @@ async function initDashboard() {
     const fallback = isOwner ? 'leaderboard'   // v63: fallback ikut pindah ke Leaderboard
                    : isContent ? 'content_studio'
                    : isLive ? 'live_studio'
-                   : isCsHunterOnly ? 'tracking_report'
+                   : (can.canTrackingReport(r) || currentUser.id === 'firman') ? 'tracking_report'
                    : 'ad_scheduler';
     document.querySelectorAll('.sp').forEach(p => p.classList.remove('active'));
     const tgt = document.getElementById(`pg-${fallback}`);
@@ -26173,6 +26175,36 @@ async function renderTrackingReportPage() {
   initTrackingRealtime();
 }
 
+
+/* Sorotan laporan yang belum diisi: baris berkedip halus + pop-up ajakan melengkapi (sekali per sesi/hari) */
+function trkSpotlightMissing() {
+  const rows = Array.from(document.querySelectorAll('#tracking-report-root tr.trk-team-row.missing'));
+  rows.forEach(r => r.classList.add('trk-spot'));
+  const first = rows.find(r => r.querySelector('.trk-catchup-btn')) || rows[0];
+  if (first) { first.scrollIntoView({ behavior: 'smooth', block: 'center' }); first.classList.add('trk-spot-focus'); setTimeout(() => first.classList.remove('trk-spot-focus'), 4200); }
+}
+function trkLandingPrompt(missingPast) {
+  if (!currentUser || !can.canTrackingReport(currentUser.role) || can.isMod(currentUser.role)) return;
+  trkSpotlightMissing();
+  if (!missingPast || !missingPast.length) return;
+  const key = 'dhp_trk_prompt_' + currentUser.id + '_' + trkTodayStr();
+  try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch (e) {}
+  const days = new Set(missingPast.map(m => m.date)).size;
+  const chips = missingPast.slice(0, 6).map(m => `<span class="am-chip" onclick="closeModal();trkOpenCatchup('${m.date}','${m.slot}')">${trkFmtDMY(m.date)} · ${m.slot === 'siang' ? 'Siang' : 'Sore'}</span>`).join('');
+  document.getElementById('m-title').textContent = 'Laporan Anda belum lengkap';
+  document.getElementById('m-body').innerHTML = `
+    <div class="trk-prompt">
+      <div class="trk-prompt-ico">${TRK_ICO.warnTri}</div>
+      <div class="trk-prompt-t"><b>${missingPast.length} laporan</b> pada <b>${days} hari kerja</b> belum diisi.</div>
+      <div class="trk-prompt-s">Laporan yang lengkap dan tepat waktu menjadi dasar penilaian kinerja, target, dan evaluasi tim. Mohon lengkapi sekarang agar rekap Anda akurat — laporan susulan tetap diterima dan akan ditandai terlambat.</div>
+      <div class="am-chips" style="justify-content:center;margin-top:10px">${chips}${missingPast.length > 6 ? `<span class="am-chip" style="cursor:default;opacity:.7">+${missingPast.length - 6} lainnya</span>` : ''}</div>
+    </div>`;
+  document.getElementById('m-foot').innerHTML = `
+    <button class="btn-sm btn-gold" onclick="closeModal();trkOpenCatchup('${missingPast[0].date}','${missingPast[0].slot}')">Lengkapi Sekarang</button>
+    <button class="btn-sm btn-cancel" onclick="closeModal();trkSpotlightMissing()">Lihat Daftar</button>`;
+  document.getElementById('modal-ov').classList.add('open');
+}
+
 /* ═══ VIEW: STAFF SENDIRI (CS Hunter / Admin / B2B Marketing) ═══ */
 async function renderTrackingOwnView(root) {
   root.innerHTML = `<div class="myperf-empty" style="padding:20px 0">Memuat data tracking report…</div>`;
@@ -26378,6 +26410,7 @@ async function trkLoadOwnHistory() {
     </div>` : '';
   const bannerHost = document.getElementById('trk-hist-missing-banner');
   if (bannerHost) bannerHost.innerHTML = banner;
+  try { trkLandingPrompt(missingPast); } catch (e) { console.warn('[DHP] trkLandingPrompt', e); }
 
   // v83: dihitung dari hari KERJA saja (Minggu dikecualikan), sekarang
   // `rows` sudah berisi semua tanggal kalender (bukan cuma yg terisi),
@@ -38672,6 +38705,17 @@ setInterval(() => { try { if (currentUser) bmNav(); } catch (e) { /* abaikan */ 
   .mdl-row{padding:11px 12px;gap:10px;flex-wrap:wrap}.mdl-tag{order:3;margin-left:52px}
   .mdl-bar{padding:10px 14px}.mdl-bar>div{width:100%}.mdl-bar .btn-sm{flex:1}
 }
+
+/* Sorotan laporan belum diisi */
+@keyframes trkSpotPulse{0%,100%{box-shadow:inset 3px 0 0 var(--red),0 0 0 0 rgba(232,112,112,0)}50%{box-shadow:inset 3px 0 0 var(--red),0 0 0 3px rgba(232,112,112,.28)}}
+@keyframes trkBtnPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(201,169,110,.55)}50%{transform:scale(1.05);box-shadow:0 0 0 6px rgba(201,169,110,0)}}
+@keyframes trkFocusFlash{0%,100%{background:transparent}30%,70%{background:rgba(201,169,110,.28)}}
+tr.trk-team-row.missing.trk-spot{animation:trkSpotPulse 2.2s ease-in-out infinite}
+tr.trk-team-row.missing.trk-spot .trk-catchup-btn{animation:trkBtnPulse 1.8s ease-in-out infinite}
+tr.trk-team-row.trk-spot-focus td{animation:trkFocusFlash 1.4s ease-in-out 3}
+.trk-prompt{text-align:center;padding:6px 4px}.trk-prompt-ico{width:46px;height:46px;margin:0 auto 10px;display:grid;place-items:center;border-radius:50%;background:rgba(232,112,112,.12);color:var(--red)}
+.trk-prompt-ico svg{width:22px;height:22px}.trk-prompt-t{font-size:15px;margin-bottom:6px}.trk-prompt-s{font-size:12.5px;color:var(--text2);line-height:1.6}
+@media(prefers-reduced-motion:reduce){tr.trk-team-row.missing.trk-spot,tr.trk-team-row.missing.trk-spot .trk-catchup-btn,tr.trk-team-row.trk-spot-focus td{animation:none}}
 </style>
 <script id="tp-js">
 /* ═════════ TP — popup pengingat Tracking Report (Admin · CS Hunter · B2B) ═════════
