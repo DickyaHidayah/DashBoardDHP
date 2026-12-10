@@ -10137,7 +10137,7 @@ async function initDashboard() {
   catch (e) { console.warn('[DHP] render awal gagal:', e); }
   updateClock();
   window._clockIv = setInterval(updateClock, 1000);
-  document.getElementById('rt-item').classList.add('active');
+  document.getElementById('rt-item')?.classList.add('active');
   window._rtIv = setInterval(() => {
     const item = document.getElementById('rt-item');
     const msgs = currentLang === 'id' ? RT_MSGS_ID : RT_MSGS_EN;
@@ -10169,7 +10169,7 @@ async function initDashboard() {
     // CS Hunter (bukan Mod/Owner) → langsung ke halaman Follow Up saat login,
     // supaya target follow-up hari ini adalah hal pertama yang mereka lihat.
     const isCsHunterOnly = can.isCsHunter(r) && !isMod && !isOwner;
-    const isTrkHome = (can.canTrackingReport(r) && !isMod && !isOwner) || currentUser.id === 'firman';   // CS Hunter, Admin, B2B + Firman → langsung Tracking Report
+    const isTrkHome = (can.canTrackingReport(r) && !isMod && !isOwner);   // CS Hunter, Admin, B2B → langsung Tracking Report
     const homePage = isOwner        ? 'leaderboard'    :   // v63: "Laporan Performa Tim" dihapus — Owner mendarat di Leaderboard
                      isContent      ? 'content_studio' :
                      isLive         ? 'live_studio'    :
@@ -10192,7 +10192,7 @@ async function initDashboard() {
     const fallback = isOwner ? 'leaderboard'   // v63: fallback ikut pindah ke Leaderboard
                    : isContent ? 'content_studio'
                    : isLive ? 'live_studio'
-                   : (can.canTrackingReport(r) || currentUser.id === 'firman') ? 'tracking_report'
+                   : (can.canTrackingReport(r) && !isMod) ? 'tracking_report'
                    : 'ad_scheduler';
     document.querySelectorAll('.sp').forEach(p => p.classList.remove('active'));
     const tgt = document.getElementById(`pg-${fallback}`);
