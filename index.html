@@ -26181,7 +26181,12 @@ function trkSpotlightMissing() {
   const rows = Array.from(document.querySelectorAll('#tracking-report-root tr.trk-team-row.missing'));
   rows.forEach(r => r.classList.add('trk-spot'));
   const first = rows.find(r => r.querySelector('.trk-catchup-btn')) || rows[0];
-  if (first) { first.scrollIntoView({ behavior: 'smooth', block: 'center' }); first.classList.add('trk-spot-focus'); setTimeout(() => first.classList.remove('trk-spot-focus'), 4200); }
+  const tbl = (first || document.querySelector('#tracking-report-root table'))?.closest('table');
+  if (tbl) {
+    // gulung otomatis sampai tabel riwayat tampak penuh (kartu target tetap terlihat di atasnya)
+    setTimeout(() => { tbl.style.scrollMarginTop = '70px'; tbl.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 350);
+  }
+  if (first) { first.classList.add('trk-spot-focus'); setTimeout(() => first.classList.remove('trk-spot-focus'), 4200); }
 }
 function trkLandingPrompt(missingPast) {
   if (!currentUser || !can.canTrackingReport(currentUser.role) || can.isMod(currentUser.role)) return;
