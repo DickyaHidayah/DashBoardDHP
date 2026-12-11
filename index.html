@@ -5872,6 +5872,14 @@ html.wa-only .nav-sec-lbl:not(#ns-wa){display:none!important}
 #mpk-pop .mpk-q{display:flex;gap:6px;margin-top:10px}#mpk-pop .mpk-q button{flex:1;padding:8px 0;border-radius:8px;border:0;background:var(--surface2);color:var(--text);font-size:11.5px;cursor:pointer;font-family:inherit}
 #mpk-pop .mpk-q button:hover{color:var(--gold)}
 #exd-xtip .xt-cmp{margin-top:6px;font-weight:700;font-size:11.5px}#exd-xtip .xt-cmp.up{color:#3fae7a}#exd-xtip .xt-cmp.dn{color:#e0685c}#exd-xtip .xt-cmp span{font-weight:400;color:var(--text2);font-size:10.5px}
+
+.hchips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.hchip{display:flex;gap:9px;align-items:stretch;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px 12px 8px 8px;min-width:0}
+.hchip>i{width:4px;border-radius:4px;flex:none}
+.hchip>div{display:flex;flex-direction:column;gap:1px;min-width:0}
+.hchip span{font-size:10.5px;color:var(--text2)}.hchip b{font-size:13.5px;color:var(--text);white-space:nowrap}
+.hchip .hp{font-size:10.5px;font-weight:700;margin-top:1px}.hp.up{color:#2fa56a}.hp.dn{color:#e0685c}.hp.na{color:var(--muted);font-weight:500}
+.hnote{font-size:10px;color:var(--muted);margin-top:6px}
 </style>
 </head>
 <body class="light">
@@ -33516,10 +33524,10 @@ function exdLine(vals, labels, color, fmt) {
 }
 function exdCols(rows, W0) {          // rows: [{label, parts:[{v,c}]}]
   const W = W0 || 320, H = 160, pb = 20, pt = rows.some(r => r.dl != null) ? 32 : 18, n = rows.length, gap = n > 8 ? 6 : 12, bw = (W - gap * (n + 1)) / n;
-  const tots = rows.map(r => r.parts.reduce((a, p) => a + p.v, 0)), max = Math.max(1, ...tots); let s = '';
+  const tots = rows.map(r => r.parts.reduce((a, p) => a + p.v, 0)), max = Math.max(1, ...tots); let s = '', defs = ''; const gid = 'xg' + (exdCols._n = (exdCols._n || 0) + 1), gdone = {};
   rows.forEach((r, i) => {
     let yy = H - pb; const xx = gap + i * (bw + gap);
-    r.parts.forEach(pt2 => { const h = pt2.v / max * (H - pb - pt); yy -= h; if (h > 0) s += `<rect x="${xx.toFixed(1)}" y="${yy.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0, h).toFixed(1)}" rx="3" fill="${pt2.c}"/>`; });
+    r.parts.forEach(pt2 => { const h = pt2.v / max * (H - pb - pt); yy -= h; let fl = pt2.c; if (pt2.g) { const k = gid + '_' + pt2.g[0].slice(1) + pt2.g[1].slice(1); if (!gdone[k]) { gdone[k] = 1; defs += `<linearGradient id="${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${pt2.g[0]}"/><stop offset="1" stop-color="${pt2.g[1]}"/></linearGradient>`; } fl = `url(#${k})`; } if (h > 0) s += `<rect x="${xx.toFixed(1)}" y="${yy.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0, h).toFixed(1)}" rx="3" fill="${fl}"/>`; });
     s += `<text x="${(xx + bw / 2).toFixed(1)}" y="${(yy - 4).toFixed(1)}" text-anchor="middle" style="font-weight:700;fill:var(--text)">${r.top != null ? r.top : ''}</text><text x="${(xx + bw / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle">${r.label}</text>`;
     if (r.dl != null) s += `<text x="${(xx + bw / 2).toFixed(1)}" y="${(yy - 15).toFixed(1)}" text-anchor="middle" style="font-weight:700;font-size:7.6px;fill:${r.dl >= 0 ? '#3fae7a' : '#e0685c'}">${r.dl >= 0 ? '▲' : '▼'}${Math.abs(r.dl) >= 100 ? Math.round(Math.abs(r.dl)) : Math.abs(r.dl).toFixed(0)}%</text>`;
     if (r.parts.some(q => q.n)) {          // tooltip interaktif: hover / klik → rincian & persen tiap bagian
@@ -33528,7 +33536,7 @@ function exdCols(rows, W0) {          // rows: [{label, parts:[{v,c}]}]
       s += `<rect class="exd-hit" x="${(xx - gap / 2).toFixed(1)}" y="0" width="${(bw + gap).toFixed(1)}" height="${H}" fill="transparent" data-xtip="${escHtml(tip)}" style="cursor:pointer"/>`;
     }
   });
-  return `<svg viewBox="0 0 ${W} ${H}" class="exd-chart" role="img">${s}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" class="exd-chart" role="img"><defs>${defs}</defs>${s}</svg>`;
 }
 function exdKpi(ic, color, label, value, sub, delta) {
   return `<div class="exd-kpi" style="--ac:${color}"><div class="ic">${exdSv(ic)}</div><div class="lb">${label}${delta || ''}</div><div class="v">${value}</div><div class="s">${sub}</div></div>`;
@@ -33555,7 +33563,19 @@ function exdRender() {
   const livePct = mpNow > 0 ? Math.min(100, (om.month_live || 0) / mpNow * 100) : 0;
   const trkCur = (mNow.omset_team || 0) + (mpNow > 0 ? mpNow : (mNow.omset_live || 0)), trkPrev = (mPrev.omset_team || 0) + (mpPrev > 0 ? mpPrev : (mPrev.omset_live || 0));
   const B = d.budget, C = d.crm, A = d.ads, K = d.content, T = d.tracking, KL = d.kol, L = d.live, W = d.wa || {}, wk = W.by_kind || {};
-  const hero = `<div class="exd-hero"><div class="hl"><div class="lb">${exdSv('trend')} Omset total keseluruhan</div><div class="big" title="${exdRp(omTotal, true)}">${exdRp(omTotal)}</div><div class="sub">Bulan ini <b>${exdRp(omMonth)}</b>${dl(trkCur, trkPrev, true)} · tim chat ${exdRp(om.team_month)} + ${mpNow > 0 ? `marketplace ${exdRp(mpNow)} <span style="opacity:.8">(termasuk live ${exdRp(om.month_live)} · ${livePct.toFixed(0)}%)</span>` : `live ${exdRp(om.month_live)}`}</div></div><div class="hr">${exdCols(hm.map((m, i) => { const mp = mpM(m.ym), lv = m.omset_live || 0, tm = m.omset_team || 0, tt = tm + (mp > 0 ? mp : lv), pr = i > 0 ? hm[i - 1] : null, pt0 = pr ? (pr.omset_team || 0) + (mpM(pr.ym) > 0 ? mpM(pr.ym) : (pr.omset_live || 0)) : 0, dlv = pr && pt0 > 0 && tt > 0 ? (tt - pt0) / pt0 * 100 : null, sh = typeof mpiOmsetP === 'function' ? mpiOmsetP(m.ym, 'shopee') : 0, tk = typeof mpiOmsetP === 'function' ? mpiOmsetP(m.ym, 'tiktok') : 0; return { label: exdMonShort(m.ym), full: mpiMonthLbl(m.ym), dl: dlv, cmp: pr ? mpiMonthLbl(pr.ym) : '', top: tt ? exdRp(tt).replace('Rp', '').replace(/\s/g, hm.length > 7 ? '' : ' ') : '', note: mp > 0 ? `Dari marketplace, live = ${(Math.min(lv, mp) / mp * 100).toFixed(1)}% (${exdRp(Math.min(lv, mp), true)}). Live sudah termasuk di Shopee &amp; TikTok, tidak dihitung dua kali.` : (lv > 0 ? 'Marketplace bulan ini belum di-import — memakai omset live dari laporan host.' : ''), parts: mp > 0 ? [{ v: tm, c: '#c9ab6b', n: 'Tim chat' }, { v: sh, c: '#d8745c', n: 'Shopee' }, { v: tk, c: '#3a9d9b', n: 'TikTok Shop' }, { v: Math.max(0, mp - sh - tk), c: '#9aa3ad', n: 'Marketplace lainnya' }] : [{ v: tm, c: '#c9ab6b', n: 'Tim chat' }, { v: lv, c: '#e6b86a', n: 'Live (belum import marketplace)' }] }; }), hm.length > 7 ? 480 : 320)}<div class="exd-lg" style="flex-direction:row;gap:14px;justify-content:center;margin-top:2px;flex-wrap:wrap"><div><i style="background:#c9ab6b"></i><span>Tim chat</span></div>${mpAll ? `<div><i style="background:#d8745c"></i><span>Shopee</span></div><div><i style="background:#3a9d9b"></i><span>TikTok Shop</span></div>` : `<div><i style="background:#e6b86a"></i><span>Live</span></div>`}</div></div></div>`;
+  const chipRow = (() => {
+    const L = hm[hm.length - 1], P = hm.length > 1 ? hm[hm.length - 2] : null; if (!L) return '';
+    const pl = (m, k) => k === 'chat' ? (m ? (m.omset_team || 0) : 0) : (m && typeof mpiOmsetP === 'function' ? mpiOmsetP(m.ym, k) : 0);
+    const def = [['chat', 'Tim chat', 'linear-gradient(#5fc08a,#2b8a5a)'], ['shopee', 'Shopee', 'linear-gradient(#ff8a4c,#e8501f)'], ['tiktok', 'TikTok Shop', 'linear-gradient(#4a4e55,#0d0f12)']];
+    return '<div class="hchips">' + def.map(([k, nm, bg]) => {
+      const c = pl(L, k), p = pl(P, k); let pill = '';
+      if (c <= 0 && k !== 'chat' && !(mpM(L.ym) > 0)) pill = '<span class="hp na">belum import</span>';
+      else if (p > 0) { const d = (c - p) / p * 100; pill = `<span class="hp ${d >= 0 ? 'up' : 'dn'}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(Math.abs(d) >= 100 ? 0 : 1)}%</span>`; }
+      else pill = c > 0 ? '<span class="hp na">baru</span>' : '<span class="hp na">–</span>';
+      return `<div class="hchip"><i style="background:${bg}"></i><div><span>${nm}</span><b>${exdRp(c)}</b>${pill}</div></div>`;
+    }).join('') + '</div><div class="hnote">Perubahan dibanding bulan lalu</div>';
+  })();
+  const hero = `<div class="exd-hero"><div class="hl"><div class="lb">${exdSv('trend')} Omset total keseluruhan</div><div class="big" title="${exdRp(omTotal, true)}">${exdRp(omTotal)}</div><div class="sub">Bulan ini <b>${exdRp(omMonth)}</b>${dl(trkCur, trkPrev, true)} · tim chat ${exdRp(om.team_month)} + ${mpNow > 0 ? `marketplace ${exdRp(mpNow)} <span style="opacity:.8">(termasuk live ${exdRp(om.month_live)} · ${livePct.toFixed(0)}%)</span>` : `live ${exdRp(om.month_live)}`}</div>${chipRow}</div><div class="hr">${exdCols(hm.map((m, i) => { const mp = mpM(m.ym), lv = m.omset_live || 0, tm = m.omset_team || 0, tt = tm + (mp > 0 ? mp : lv), pr = i > 0 ? hm[i - 1] : null, pt0 = pr ? (pr.omset_team || 0) + (mpM(pr.ym) > 0 ? mpM(pr.ym) : (pr.omset_live || 0)) : 0, dlv = pr && pt0 > 0 && tt > 0 ? (tt - pt0) / pt0 * 100 : null, sh = typeof mpiOmsetP === 'function' ? mpiOmsetP(m.ym, 'shopee') : 0, tk = typeof mpiOmsetP === 'function' ? mpiOmsetP(m.ym, 'tiktok') : 0; return { label: exdMonShort(m.ym), full: mpiMonthLbl(m.ym), dl: dlv, cmp: pr ? mpiMonthLbl(pr.ym) : '', top: tt ? exdRp(tt).replace('Rp', '').replace(/\s/g, hm.length > 7 ? '' : ' ') : '', note: mp > 0 ? `Dari marketplace, live = ${(Math.min(lv, mp) / mp * 100).toFixed(1)}% (${exdRp(Math.min(lv, mp), true)}). Live sudah termasuk di Shopee &amp; TikTok, tidak dihitung dua kali.` : (lv > 0 ? 'Marketplace bulan ini belum di-import — memakai omset live dari laporan host.' : ''), parts: mp > 0 ? [{ v: tm, c: '#3fa56f', g: ['#5fc08a', '#2b8a5a'], n: 'Tim chat' }, { v: sh, c: '#f26a35', g: ['#ff8a4c', '#e8501f'], n: 'Shopee' }, { v: tk, c: '#1e2126', g: ['#4a4e55', '#0d0f12'], n: 'TikTok Shop' }, { v: Math.max(0, mp - sh - tk), c: '#9aa3ad', n: 'Marketplace lainnya' }] : [{ v: tm, c: '#3fa56f', g: ['#5fc08a', '#2b8a5a'], n: 'Tim chat' }, { v: lv, c: '#e6b86a', n: 'Live (belum import marketplace)' }] }; }), hm.length > 7 ? 480 : 320)}<div class="exd-lg" style="flex-direction:row;gap:14px;justify-content:center;margin-top:2px;flex-wrap:wrap"><div><i style="background:linear-gradient(#5fc08a,#2b8a5a)"></i><span>Tim chat</span></div>${mpAll ? `<div><i style="background:linear-gradient(#ff8a4c,#e8501f)"></i><span>Shopee</span></div><div><i style="background:linear-gradient(#4a4e55,#0d0f12)"></i><span>TikTok Shop</span></div>` : `<div><i style="background:#e6b86a"></i><span>Live</span></div>`}</div></div></div>`;
   const kpis = '<div class="exd-kpis">' + [
     exdKpi('wallet', EXD_C.red, 'Budget bulan ini', exdRp(B.total), `${B.entries} pengeluaran · bulan lalu ${exdRp(B.prev_total)}`, dl(B.total, B.prev_total, null)),
     exdKpi('userplus', EXD_C.green, 'Database baru', exdN(C.new_month), `Leads masuk ${exdN(C.leads_month)}`, dl(C.new_month, C.new_prev, true)),
