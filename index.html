@@ -5858,6 +5858,19 @@ html.wa-only .nav-sec-lbl:not(#ns-wa){display:none!important}
 .tdt-lg{display:flex;gap:12px;flex-wrap:wrap;font-size:10.5px;color:var(--text2);margin:6px 0}.tdt-lg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
 .tdt-ms{font-size:11.5px;line-height:1.7;margin-top:8px}.tdt-ms b{color:#d0493c}
 @media(max-width:560px){.tdt-sum{grid-template-columns:repeat(2,minmax(0,1fr))}.tdt-h{grid-template-columns:24px minmax(0,1fr)}.tdt-n{grid-column:2;text-align:left}}
+
+.mpk-lbl{cursor:pointer;user-select:none;border-radius:999px;transition:background .15s}.mpk-lbl:hover{background:var(--surface2)}
+.mpk-car{font-style:normal;font-size:10px;opacity:.6;margin-left:2px}
+#mpk-pop{position:fixed;z-index:10000;background:var(--surface);border:1px solid var(--border-hi,var(--border));border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.28);padding:12px;width:272px;max-width:calc(100vw - 20px)}
+#mpk-pop .mpk-y{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-weight:700;font-size:14px}
+#mpk-pop .mpk-y button{width:30px;height:30px;border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;font-size:16px}
+#mpk-pop .mpk-y button:disabled{opacity:.3;cursor:default}
+#mpk-pop .mpk-g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#mpk-pop .mpk-m{padding:10px 0;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--text);font-size:12.5px;cursor:pointer;font-family:inherit}
+#mpk-pop .mpk-m:hover:not(:disabled){border-color:var(--gold)}#mpk-pop .mpk-m:disabled{opacity:.3;cursor:default}
+#mpk-pop .mpk-m.cur{background:linear-gradient(135deg,var(--gold-dk),var(--gold));border-color:transparent;color:#fff;font-weight:700}
+#mpk-pop .mpk-q{display:flex;gap:6px;margin-top:10px}#mpk-pop .mpk-q button{flex:1;padding:8px 0;border-radius:8px;border:0;background:var(--surface2);color:var(--text);font-size:11.5px;cursor:pointer;font-family:inherit}
+#mpk-pop .mpk-q button:hover{color:var(--gold)}
 </style>
 </head>
 <body class="light">
@@ -33524,7 +33537,7 @@ function exdCard(ic, title, hint, body, wide) { return `<div class="exd-card${wi
 function exdRender() {
   const root = document.getElementById('exd-root'); if (!root) return;
   const cur = EXD.ym || exdYmNow(), isNow = cur === exdYmNow(), d = EXD.data;
-  const head = `<div class="exd-head"><div class="exd-month"><button onclick="exdShift(-1)" aria-label="Bulan sebelumnya">${exdSv('left')}</button><span>${exdMonthLabel(cur)}</span><button onclick="exdShift(1)" aria-label="Bulan berikutnya" ${isNow ? 'disabled' : ''}>${exdSv('right')}</button></div><div style="display:flex;align-items:center;gap:8px"><span class="exd-upd">${EXD.at ? 'Diperbarui ' + EXD.at.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : ''}</span><button class="exd-rf ${EXD.loading ? 'spin' : ''}" onclick="exdFetch(true)" aria-label="Muat ulang">${exdSv('refresh')}</button></div></div>`;
+  const head = `<div class="exd-head"><div class="exd-month"><button onclick="exdShift(-1)" aria-label="Bulan sebelumnya">${exdSv('left')}</button><span class="mpk-lbl" role="button" tabindex="0" title="Pilih bulan" onclick="mpkOpen(this,'${cur}','exdPick','${exdYmNow()}')">${exdMonthLabel(cur)} <i class="mpk-car">▾</i></span><button onclick="exdShift(1)" aria-label="Bulan berikutnya" ${isNow ? 'disabled' : ''}>${exdSv('right')}</button></div><div style="display:flex;align-items:center;gap:8px"><span class="exd-upd">${EXD.at ? 'Diperbarui ' + EXD.at.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : ''}</span><button class="exd-rf ${EXD.loading ? 'spin' : ''}" onclick="exdFetch(true)" aria-label="Muat ulang">${exdSv('refresh')}</button></div></div>`;
   if (!d) {
     root.innerHTML = head + (EXD.err ? `<div class="exd-err">⚠ ${escHtml(EXD.err)}</div>` : '<div class="exd-sk" style="height:130px;margin-bottom:12px"></div><div class="exd-kpis">' + '<div class="exd-sk"></div>'.repeat(10) + '</div>');
     return;
@@ -33685,7 +33698,7 @@ function crpListHtml() {
 function crpRender() {
   const root = document.getElementById('crp-root'); if (!root) return;
   const cur = CRP.ym || exdYmNow(), d = CRP.data;
-  const head = `<div class="exd-head"><div class="exd-month"><button onclick="crpShift(-1)" aria-label="Bulan sebelumnya">${exdSv('left')}</button><span>${exdMonthLabel(cur)}</span><button onclick="crpShift(1)" aria-label="Bulan berikutnya">${exdSv('right')}</button></div><div class="crp-btns"><button class="btn-sm btn-gold" onclick="crpExportPdf()" ${d ? '' : 'disabled'}>${exdSv('doc')} Export PDF</button><button class="btn-sm btn-cancel" onclick="crpExportXlsx()" ${d ? '' : 'disabled'}>${exdSv('sheet')} Export Excel</button></div></div>`;
+  const head = `<div class="exd-head"><div class="exd-month"><button onclick="crpShift(-1)" aria-label="Bulan sebelumnya">${exdSv('left')}</button><span class="mpk-lbl" role="button" tabindex="0" title="Pilih bulan" onclick="mpkOpen(this,'${cur}','crpPick','${exdYmNow()}')">${exdMonthLabel(cur)} <i class="mpk-car">▾</i></span><button onclick="crpShift(1)" aria-label="Bulan berikutnya">${exdSv('right')}</button></div><div class="crp-btns"><button class="btn-sm btn-gold" onclick="crpExportPdf()" ${d ? '' : 'disabled'}>${exdSv('doc')} Export PDF</button><button class="btn-sm btn-cancel" onclick="crpExportXlsx()" ${d ? '' : 'disabled'}>${exdSv('sheet')} Export Excel</button></div></div>`;
   if (!d) { root.innerHTML = head + (CRP.err ? `<div class="exd-err">⚠ ${escHtml(CRP.err)}</div>` : '<div class="exd-sk" style="height:110px;margin-bottom:12px"></div><div class="exd-kpis">' + '<div class="exd-sk"></div>'.repeat(5) + '</div>'); return; }
   const S = crpStats(d), dom = S.dom;
   const kpis = '<div class="exd-kpis">' + [
@@ -39075,7 +39088,7 @@ function mpiRender() {
   const root = document.getElementById('mpi-root'); if (!root) return;
   const ym = MPI.ym || mpiNow(), isNow = ym === mpiNow(), s = mpiSum('shopee'), t = mpiSum('tiktok');
   const tot = (k) => (Number((s || {})[k]) || 0) + (Number((t || {})[k]) || 0);
-  const head = `<div class="mpi-head"><div class="exd-month"><button onclick="mpiShift(-1)" aria-label="Bulan sebelumnya">‹</button><span>${mpiMonthLbl(ym)}</span><button onclick="mpiShift(1)" aria-label="Bulan berikutnya" ${isNow ? 'disabled' : ''}>›</button></div>
+  const head = `<div class="mpi-head"><div class="exd-month"><button onclick="mpiShift(-1)" aria-label="Bulan sebelumnya">‹</button><span class="mpk-lbl" role="button" tabindex="0" title="Pilih bulan" onclick="mpkOpen(this,'${ym}','mpiPickYm','${mpiNow()}')">${mpiMonthLbl(ym)} <i class="mpk-car">▾</i></span><button onclick="mpiShift(1)" aria-label="Bulan berikutnya" ${isNow ? 'disabled' : ''}>›</button></div>
     <div class="mpi-act">${mpiCanEdit() ? `<button class="mpi-btn gold" onclick="mpiPick()">⬆ Import laporan (.xlsx)</button>` : ''}<button class="mpi-btn" onclick="mpiExport()" ${s || t ? '' : 'disabled'}>⬇ Export Excel</button></div></div>`;
   if (MPI.loading && !MPI.sums.length) { root.innerHTML = head + '<div class="mpi-emp">Memuat data…</div>'; return; }
   if (MPI.err) { root.innerHTML = head + `<div class="mpi-err">⚠ ${escHtml(MPI.err)} <button class="mpi-btn" onclick="mpiLoad()">Coba lagi</button></div>`; return; }
@@ -39217,6 +39230,30 @@ function tdtRender() {
   document.getElementById('m-body').innerHTML = sum + (rows || '<div class="mpi-emp">Belum ada petugas laporan aktif.</div>') + '<p class="tdt-sub" style="margin-top:10px">Dua titik per tanggal = Siang (kiri) &amp; Sore (kanan). Klik nama untuk melihat rincian.</p>';
 }
 const tdtWord = c => ({ o: 'tepat waktu', l: 'telat', m: 'belum diisi', x: 'ditolak', '.': '-' }[c] || '-');
+
+/* ── Pemilih bulan cepat (klik nama bulan → pilih langsung, tanpa geser satu-satu) ── */
+const MPK = { y: 0, cur: '', max: '', cb: '' };
+const MPK_N = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+function mpkClose() { const e = document.getElementById('mpk-pop'); if (e) e.remove(); document.removeEventListener('mousedown', mpkOut, true); }
+function mpkOut(e) { const p = document.getElementById('mpk-pop'); if (p && !p.contains(e.target) && !(e.target.closest && e.target.closest('.mpk-lbl'))) mpkClose(); }
+function mpkOpen(el, cur, cb, max) {
+  if (document.getElementById('mpk-pop')) { mpkClose(); return; }
+  MPK.cur = cur; MPK.cb = cb; MPK.max = max; MPK.y = +cur.slice(0, 4);
+  const pop = document.createElement('div'); pop.id = 'mpk-pop'; document.body.appendChild(pop); mpkDraw();
+  const r = el.getBoundingClientRect(), w = pop.offsetWidth; let l = r.left + r.width / 2 - w / 2; l = Math.max(10, Math.min(l, innerWidth - w - 10));
+  pop.style.left = l + 'px'; pop.style.top = (r.bottom + 8) + 'px';
+  setTimeout(() => document.addEventListener('mousedown', mpkOut, true), 0);
+}
+function mpkDraw() {
+  const pop = document.getElementById('mpk-pop'); if (!pop) return; const maxY = +MPK.max.slice(0, 4);
+  pop.innerHTML = `<div class="mpk-y"><button onclick="MPK.y--;mpkDraw()" aria-label="Tahun sebelumnya">‹</button><span>${MPK.y}</span><button onclick="MPK.y++;mpkDraw()" ${MPK.y >= maxY ? 'disabled' : ''} aria-label="Tahun berikutnya">›</button></div>
+  <div class="mpk-g">${MPK_N.map((n, i) => { const ym = MPK.y + '-' + String(i + 1).padStart(2, '0'); return `<button class="mpk-m ${ym === MPK.cur ? 'cur' : ''}" ${ym > MPK.max ? 'disabled' : ''} onclick="mpkPick('${ym}')">${n}</button>`; }).join('')}</div>
+  <div class="mpk-q"><button onclick="mpkPick('${(() => { const d = new Date(+MPK.max.slice(0, 4), +MPK.max.slice(5) - 1, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); })()}')">Bulan ini</button><button onclick="mpkPick('${(() => { const d = new Date(+MPK.max.slice(0, 4), +MPK.max.slice(5) - 2, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); })()}')">Bulan lalu</button></div>`;
+}
+function mpkPick(ym) { const cb = MPK.cb; mpkClose(); if (ym === MPK.cur || ym > MPK.max) return; window[cb](ym); }
+function exdPick(ym) { EXD.ym = ym; EXD.data = null; EXD.err = ''; exdFetch(true); }
+function crpPick(ym) { CRP.ym = ym; CRP.data = null; CRP.err = ''; CRP.fmt = 'all'; CRP.q = ''; crpLoad(true); }
+function mpiPickYm(ym) { MPI.ym = ym; MPI.lim = 100; MPI.orders = []; mpiLoad(); }
 </script>
 </body>
 </html>
