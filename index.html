@@ -33493,10 +33493,14 @@ function exdRender() {
   const dim = new Date(Number(cur.slice(0, 4)), Number(cur.slice(5, 7)), 0).getDate(), dom = Number(String(d.today).slice(8)), fr = isNow ? Math.min(1, Math.max(1 / dim, dom / dim)) : 1;
   const dl = (c, p, g) => exdDelta(c, (Number(p) || 0) * fr, g);   // bulan berjalan dibanding bulan lalu pada rentang tanggal yang sebanding
   const om = d.omset, m6 = d.months6 || [], mNow = m6[m6.length - 1] || {}, mPrev = m6[m6.length - 2] || {};
-  const omTotal = (om.team_total || 0) + (om.live_total || 0), omMonth = (om.team_month || 0) + (om.month_live || 0);
-  const trkCur = (mNow.omset_team || 0) + (mNow.omset_live || 0), trkPrev = (mPrev.omset_team || 0) + (mPrev.omset_live || 0);
+  const mpM = (m) => (typeof mpiOmset === 'function' ? mpiOmset(m) : 0), mpNow = mpM(cur), mpPrev = mpM(mPrev.ym || ''), mpAll = typeof mpiOmsetAll === 'function' ? mpiOmsetAll() : 0;
+  // Laporan marketplace sudah mencakup seluruh penjualan (termasuk live) → tidak dijumlah dengan live; live ditampilkan sebagai bagian dari marketplace.
+  const liveCovered = m6.reduce((a, m) => a + (mpM(m.ym) > 0 ? (m.omset_live || 0) : 0), 0);
+  const omTotal = (om.team_total || 0) + Math.max(0, (om.live_total || 0) - liveCovered) + mpAll, omMonth = (om.team_month || 0) + (mpNow > 0 ? mpNow : (om.month_live || 0));
+  const livePct = mpNow > 0 ? Math.min(100, (om.month_live || 0) / mpNow * 100) : 0;
+  const trkCur = (mNow.omset_team || 0) + (mpNow > 0 ? mpNow : (mNow.omset_live || 0)), trkPrev = (mPrev.omset_team || 0) + (mpPrev > 0 ? mpPrev : (mPrev.omset_live || 0));
   const B = d.budget, C = d.crm, A = d.ads, K = d.content, T = d.tracking, KL = d.kol, L = d.live, W = d.wa || {}, wk = W.by_kind || {};
-  const hero = `<div class="exd-hero"><div class="hl"><div class="lb">${exdSv('trend')} Omset total keseluruhan</div><div class="big" title="${exdRp(omTotal, true)}">${exdRp(omTotal)}</div><div class="sub">Bulan ini <b>${exdRp(omMonth)}</b>${dl(trkCur, trkPrev, true)} · tim chat ${exdRp(om.team_month)} + live ${exdRp(om.month_live)}</div></div><div class="hr">${exdCols(m6.map(m => ({ label: exdMonShort(m.ym), top: ((m.omset_team || 0) + (m.omset_live || 0)) ? exdRp((m.omset_team || 0) + (m.omset_live || 0)).replace('Rp', '') : '', parts: [{ v: m.omset_team || 0, c: EXD_C.gold }, { v: m.omset_live || 0, c: EXD_C.amber }] })))}<div class="exd-lg" style="flex-direction:row;gap:14px;justify-content:center;margin-top:2px"><div><i style="background:${EXD_C.gold}"></i><span>Tim chat</span></div><div><i style="background:${EXD_C.amber}"></i><span>Live</span></div></div></div></div>`;
+  const hero = `<div class="exd-hero"><div class="hl"><div class="lb">${exdSv('trend')} Omset total keseluruhan</div><div class="big" title="${exdRp(omTotal, true)}">${exdRp(omTotal)}</div><div class="sub">Bulan ini <b>${exdRp(omMonth)}</b>${dl(trkCur, trkPrev, true)} · tim chat ${exdRp(om.team_month)} + ${mpNow > 0 ? `marketplace ${exdRp(mpNow)} <span style="opacity:.8">(termasuk live ${exdRp(om.month_live)} · ${livePct.toFixed(0)}%)</span>` : `live ${exdRp(om.month_live)}`}</div></div><div class="hr">${exdCols(m6.map(m => { const mp = mpM(m.ym), lv = m.omset_live || 0, tt = (m.omset_team || 0) + (mp > 0 ? mp : lv); return { label: exdMonShort(m.ym), top: tt ? exdRp(tt).replace('Rp', '') : '', parts: mp > 0 ? [{ v: m.omset_team || 0, c: EXD_C.gold }, { v: Math.max(0, mp - Math.min(lv, mp)), c: EXD_C.blue }, { v: Math.min(lv, mp), c: EXD_C.amber }] : [{ v: m.omset_team || 0, c: EXD_C.gold }, { v: lv, c: EXD_C.amber }] }; }))}<div class="exd-lg" style="flex-direction:row;gap:14px;justify-content:center;margin-top:2px"><div><i style="background:${EXD_C.gold}"></i><span>Tim chat</span></div>${mpAll ? `<div><i style="background:${EXD_C.blue}"></i><span>Marketplace</span></div>` : ''}<div><i style="background:${EXD_C.amber}"></i><span>${mpAll ? 'Live (bagian marketplace)' : 'Live'}</span></div></div></div></div>`;
   const kpis = '<div class="exd-kpis">' + [
     exdKpi('wallet', EXD_C.red, 'Budget bulan ini', exdRp(B.total), `${B.entries} pengeluaran · bulan lalu ${exdRp(B.prev_total)}`, dl(B.total, B.prev_total, null)),
     exdKpi('userplus', EXD_C.green, 'Database baru', exdN(C.new_month), `Leads masuk ${exdN(C.leads_month)}`, dl(C.new_month, C.new_prev, true)),
@@ -39108,7 +39112,7 @@ function mpiExport() {
 
 /* ── Dashboard (Executive Dashboard) ── */
 async function mpiDashFetch(ym) {
-  const r = await dbQ(d => d.from('mp_income_summary').select('platform,period,gross,discount,fees,released,orders').in('period', [ym, mpiShiftYm(ym, -1)]));
+  const r = await dbQ(d => d.from('mp_income_summary').select('platform,period,gross,discount,revenue,fees,released,orders'));
   return (r && r.data) || [];
 }
 function mpiDashStats(ym) {
@@ -39118,6 +39122,8 @@ function mpiDashStats(ym) {
   const sum = (a, k) => a.reduce((m, x) => m + (Number(x[k]) || 0), 0);
   return { cur, prev, released: sum(cur, 'released'), prevReleased: sum(prev, 'released'), gross: sum(cur, 'gross'), orders: sum(cur, 'orders'), pick, ym };
 }
+function mpiOmset(m) { const rows = (EXD.mp && EXD.mp.rows) || []; return rows.filter(x => x.period === m).reduce((a, x) => a + (Number(x.revenue) || 0), 0); }
+function mpiOmsetAll() { const rows = (EXD.mp && EXD.mp.rows) || []; return rows.reduce((a, x) => a + (Number(x.revenue) || 0), 0); }
 function mpiDashKpi(ym) {
   const s = mpiDashStats(ym); if (!s) return '';
   return exdKpi('wallet', '#ee4d2d', 'Pendapatan marketplace', s.cur.length ? exdRp(s.released) : '–', s.cur.length ? `${s.cur.map(x => MPI_PL[x.platform][0]).join(' + ')} · ${exdN(s.orders)} pesanan` : 'belum di-import', s.cur.length && s.prev.length ? exdDelta(s.released, s.prevReleased, true) : '');
