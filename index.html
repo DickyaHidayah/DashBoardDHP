@@ -5831,6 +5831,33 @@ html.wa-only .nav-sec-lbl:not(#ns-wa){display:none!important}
 #exd-xtip .xt-r i{width:8px;height:8px;border-radius:50%}#exd-xtip .xt-r b{font-weight:600}#exd-xtip .xt-r em{font-style:normal;color:var(--gold);font-weight:700;min-width:42px;text-align:right}
 #exd-xtip .xt-t{display:flex;justify-content:space-between;border-top:1px solid var(--border);margin-top:6px;padding-top:6px;font-weight:700}
 #exd-xtip .xt-n{margin-top:6px;color:var(--text2);font-size:10.5px;line-height:1.5}
+
+.exd-card.tdt-clk{cursor:pointer;transition:border-color .15s,transform .15s}.exd-card.tdt-clk:hover{border-color:var(--gold)}
+.tdt-more{margin-top:12px;font-size:11.5px;color:var(--gold);font-weight:600}
+.tdt-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.tdt-sum div{background:var(--surface2);border-radius:10px;padding:10px 12px;min-width:0}.tdt-sum b{display:block;font-size:18px}.tdt-sum span{font-size:10.5px;color:var(--text2)}
+.tdt-sub{font-size:11px;color:var(--text2);margin:0 0 12px}
+.tdt-u{border:1px solid var(--border);border-radius:12px;margin-bottom:8px;overflow:hidden}
+.tdt-h{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 12px;cursor:pointer}
+.tdt-h:hover{background:var(--surface2)}
+.tdt-rk{width:24px;height:24px;border-radius:50%;background:var(--surface3);display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--text2)}
+.tdt-u:first-of-type .tdt-rk{background:var(--gold);color:#fff}
+.tdt-nm{font-weight:600;font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tdt-nm small{font-weight:400;color:var(--text2);font-size:10.5px}
+.tdt-bar{display:flex;height:6px;border-radius:4px;overflow:hidden;background:var(--surface3);margin-top:7px}.tdt-bar u{display:block;height:100%}
+.tdt-bd{font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px}
+.tdt-bd.g{background:rgba(79,179,122,.16);color:#3a9a63}.tdt-bd.a{background:rgba(227,169,74,.18);color:#c98a1f}.tdt-bd.r{background:rgba(224,104,92,.16);color:#d0493c}
+.tdt-n{text-align:right;font-size:11px;color:var(--text2);line-height:1.5;white-space:nowrap}.tdt-n b{color:var(--text);font-size:14px}
+.tdt-d{display:none;padding:2px 12px 14px;border-top:1px solid var(--border)}.tdt-u.open .tdt-d{display:block}
+.tdt-st{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}.tdt-st div{font-size:10.5px;color:var(--text2)}.tdt-st b{display:block;font-size:13px;color:var(--text)}
+.tdt-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:8px 0}
+.tdt-cal span{font-size:9.5px;text-align:center;color:var(--muted)}
+.tdt-c{border:1px solid var(--border);border-radius:6px;padding:3px 0;text-align:center;font-size:10px;color:var(--text2);min-height:34px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.tdt-c .dd{display:flex;gap:3px}.tdt-c i{width:7px;height:7px;border-radius:50%;display:block;background:var(--surface3)}
+.tdt-c i.o{background:#4fb37a}.tdt-c i.l{background:#e3a94a}.tdt-c i.m{background:#e0685c}.tdt-c i.x{background:#8f8f8f}
+.tdt-c.off{opacity:.35}.tdt-c.today{border-color:var(--gold)}
+.tdt-lg{display:flex;gap:12px;flex-wrap:wrap;font-size:10.5px;color:var(--text2);margin:6px 0}.tdt-lg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.tdt-ms{font-size:11.5px;line-height:1.7;margin-top:8px}.tdt-ms b{color:#d0493c}
+@media(max-width:560px){.tdt-sum{grid-template-columns:repeat(2,minmax(0,1fr))}.tdt-h{grid-template-columns:24px minmax(0,1fr)}.tdt-n{grid-column:2;text-align:left}}
 </style>
 </head>
 <body class="light">
@@ -33573,7 +33600,7 @@ function exdRender() {
   /* tracking */
   const trkParts = [{ k: 'Approved', v: T.approved, c: EXD_C.green }, { k: 'Pending', v: T.pending, c: EXD_C.amber }, { k: 'Ditolak/lainnya', v: Math.max(0, T.total - T.approved - T.pending), c: EXD_C.grey }];
   const cTrack = exdCard('check', 'Tracking report', `${T.total} laporan bulan ini · total sejak awal ${exdN(T.all_time)}`,
-    `<div class="exd-row">${exdDonut(trkParts, exdN(T.total), 'laporan')}${exdLegend(trkParts)}</div><div class="exd-stat"><div><b>${exdRp(T.closing_nominal)}</b><span>Nominal closing</span></div><div><b>${exdN(T.closing_count)}</b><span>Closing</span></div><div><b>${exdN(T.leads_masuk)}</b><span>Leads masuk</span></div><div><b>${exdN(T.late)}</b><span>Laporan telat</span></div></div>`);
+    `<div class="exd-row">${exdDonut(trkParts, exdN(T.total), 'laporan')}${exdLegend(trkParts)}</div><div class="exd-stat"><div><b>${exdRp(T.closing_nominal)}</b><span>Nominal closing</span></div><div><b>${exdN(T.closing_count)}</b><span>Closing</span></div><div><b>${exdN(T.leads_masuk)}</b><span>Leads masuk</span></div><div><b>${exdN(T.late)}</b><span>Laporan telat</span></div></div><div class="tdt-more">Lihat siapa yang rajin, telat &amp; belum mengisi →</div>`).replace('<div class="exd-card', '<div role="button" tabindex="0" onclick="exdTrkOpen()" onkeydown="if(event.key===\'Enter\')exdTrkOpen()" class="exd-card tdt-clk');
 
   /* KOL */
   const cKol = exdCard('star', 'KOL & affiliate', `${KL.total} KOL · baru bulan ini ${KL.new_month} · ${KL.reports_month} laporan bulan ini`,
@@ -39160,6 +39187,34 @@ function mpiDashCard(ym) {
   document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-xtip]'); if (t) { if (pinned === t) { hide(); } else { pinned = t; show(t, e.clientX, e.clientY); } } else hide(); });
   document.addEventListener('scroll', hide, true);
 })();
+
+/* ── Detail Tracking Report (klik kartu di Dashboard) ── */
+const TDT = { data: null };
+async function exdTrkOpen() {
+  const ym = EXD.ym || exdYmNow();
+  mpiModal('Tracking report · ' + mpiMonthLbl(ym), '<div class="mpi-emp">Memuat data…</div>', '<button class="mpi-btn" onclick="closeModal()">Tutup</button>');
+  const res = await dbQ(d => d.rpc('dash_tracking_detail', { p_user_id: currentUser.id, p_ym: ym }));
+  if (!res || res.error || !res.data) { document.getElementById('m-body').innerHTML = `<div class="mpi-err">⚠ ${escHtml((res && res.error && res.error.message) || 'Gagal memuat')}</div>`; return; }
+  TDT.data = res.data; tdtRender();
+}
+function tdtToggle(i) { const e = document.getElementById('tdt-u' + i); if (e) e.classList.toggle('open'); }
+function tdtRender() {
+  const D = TDT.data, us = D.users || [], pc = (a, b) => b > 0 ? Math.round(a / b * 100) : 0;
+  const T = us.reduce((a, u) => { a.f += u.filled; a.e += u.expected; a.o += u.on_time; a.l += u.late; a.m += u.missing; return a; }, { f: 0, e: 0, o: 0, l: 0, m: 0 });
+  const dim = Number(D.end.slice(8)), dow0 = (new Date(D.start + 'T00:00:00').getDay() + 6) % 7, DAYN = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+  const sum = `<div class="tdt-sum"><div><b>${T.f}/${T.e}</b><span>Laporan terisi</span></div><div><b style="color:#3a9a63">${pc(T.o, T.e)}%</b><span>Tepat waktu</span></div><div><b style="color:#c98a1f">${T.l}</b><span>Terlambat</span></div><div><b style="color:#d0493c">${T.m}</b><span>Belum diisi</span></div></div><p class="tdt-sub">Wajib 2 laporan per hari kerja (Siang 12:00 &amp; Sore 17:00), Senin–Sabtu. Diurutkan dari yang paling tepat waktu.</p>`;
+  const rows = us.map((u, i) => {
+    const e = Math.max(1, u.expected), bd = u.missing > 0 ? `<span class="tdt-bd r">Belum ngisi ${u.missing}</span>` : (u.late / e > 0.5 ? '<span class="tdt-bd a">Sering telat</span>' : '<span class="tdt-bd g">Rajin</span>');
+    const cal = (() => { let h = DAYN.map(x => `<span>${x}</span>`).join('') + '<span style="display:none"></span>'.repeat(0); h += '<div></div>'.repeat(dow0); for (let d = 1; d <= dim; d++) { const a = (u.cells || '')[(d - 1) * 2] || '.', b = (u.cells || '')[(d - 1) * 2 + 1] || '.', dt = D.start.slice(0, 8) + String(d).padStart(2, '0'), sun = (dow0 + d - 1) % 7 === 6; h += `<div class="tdt-c ${sun || (a === '.' && b === '.') ? 'off' : ''} ${dt === D.today ? 'today' : ''}" title="${dt}: Siang ${tdtWord(a)} · Sore ${tdtWord(b)}">${d}<span class="dd"><i class="${a === '.' ? '' : a}"></i><i class="${b === '.' ? '' : b}"></i></span></div>`; } return h; })();
+    const ms = (u.miss_days || []).length ? `<div class="tdt-ms"><b>Belum diisi:</b> ${(u.miss_days || []).slice().reverse().map(x => new Date(x + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })).join(', ')}</div>` : '<div class="tdt-ms" style="color:#3a9a63">✓ Tidak ada laporan yang terlewat.</div>';
+    return `<div class="tdt-u" id="tdt-u${i}"><div class="tdt-h" onclick="tdtToggle(${i})"><div class="tdt-rk">${i + 1}</div><div><div class="tdt-nm">${escHtml(u.name)} <small>${escHtml(rn(u.role) || u.role)}</small>${bd}</div><div class="tdt-bar"><u style="width:${pc(u.on_time, e)}%;background:#4fb37a"></u><u style="width:${pc(u.late, e)}%;background:#e3a94a"></u><u style="width:${pc(u.missing, e)}%;background:#e0685c"></u></div></div><div class="tdt-n"><b>${u.filled}/${u.expected}</b> terisi<br>${u.late} telat · ${u.missing} belum</div></div>
+      <div class="tdt-d"><div class="tdt-st"><div><b>${pc(u.on_time, e)}%</b>Tepat waktu</div><div><b>${u.on_time}</b>Tepat</div><div><b>${u.late}</b>Telat</div><div><b>${u.missing}</b>Belum diisi</div></div>
+      <div class="tdt-st"><div><b>${u.approved}</b>Approved</div><div><b>${u.pending}</b>Pending</div><div><b>${u.closing}</b>Closing</div><div><b>${exdRp(u.nominal)}</b>Nominal</div></div>
+      <div class="tdt-cal">${cal}</div><div class="tdt-lg"><span><i style="background:#4fb37a"></i>Tepat waktu</span><span><i style="background:#e3a94a"></i>Telat</span><span><i style="background:#e0685c"></i>Belum diisi</span><span><i style="background:#8f8f8f"></i>Ditolak</span></div>${ms}</div></div>`;
+  }).join('');
+  document.getElementById('m-body').innerHTML = sum + (rows || '<div class="mpi-emp">Belum ada petugas laporan aktif.</div>') + '<p class="tdt-sub" style="margin-top:10px">Dua titik per tanggal = Siang (kiri) &amp; Sore (kanan). Klik nama untuk melihat rincian.</p>';
+}
+const tdtWord = c => ({ o: 'tepat waktu', l: 'telat', m: 'belum diisi', x: 'ditolak', '.': '-' }[c] || '-');
 </script>
 </body>
 </html>
