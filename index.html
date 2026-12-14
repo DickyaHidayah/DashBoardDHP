@@ -5902,6 +5902,7 @@ html.wa-only .nav-sec-lbl:not(#ns-wa){display:none!important}
 #pg-exec_dash .oh-sh{margin-left:auto;font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
 #pg-exec_dash .oh-tv{font-size:15px;font-weight:600;margin:6px 0 4px;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--text)}
 #pg-exec_dash .oh-tf{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:16px;font-size:10px;color:var(--muted)}
+#pg-exec_dash .oh-inc{flex-basis:100%;font-size:9.5px;color:var(--muted)}
 #pg-exec_dash .oh-note{font-size:10px;color:var(--muted);margin-top:8px}
 #pg-exec_dash .oh-p{display:inline-flex;align-items:center;gap:2px;font-size:10px;font-weight:600;line-height:1;padding:3px 6px 3px 4px;border-radius:999px;font-variant-numeric:tabular-nums;white-space:nowrap}
 #pg-exec_dash .oh-p svg{width:9px;height:9px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -33639,12 +33640,14 @@ function exdRender() {
   /* ── Omset hero ringkas: rincian per kanal (chat / Shopee / TikTok / live) + grafik bulanan ── */
   const ohSel = hm[hm.length - 1] || {}, ohPrev = hm.length > 1 ? hm[hm.length - 2] : null, ohImp = mpM(ohSel.ym) > 0;
   const ohVal = (m, k) => !m ? 0 : k === 'chat' ? (m.omset_team || 0) : k === 'live' ? (m.omset_live || 0) : (typeof mpiOmsetP === 'function' ? mpiOmsetP(m.ym, k) : 0);
+  const ohAllRows = (EXD.mp && EXD.mp.rows) || [], ohSumP = pf => ohAllRows.filter(x => x.platform === pf).reduce((a, x) => a + (Number(x.revenue) || 0), 0);
+  const ohTot = { chat: om.team_total || 0, shopee: ohSumP('shopee'), tiktok: ohSumP('tiktok'), live: om.live_total || 0 }, ohOther = Math.max(0, mpAll - ohTot.shopee - ohTot.tiktok);
   const ohTile = (k, nm, ic, col) => {
-    const c = ohVal(ohSel, k), p = ohVal(ohPrev, k), inc = k === 'live' && ohImp;
-    let foot = (c <= 0 && (k === 'shopee' || k === 'tiktok') && !ohImp) ? '<span class="oh-p na">belum import</span>' : (ohArrow(c, p * fr) || (c > 0 ? '<span class="oh-p na">baru</span>' : '<span class="oh-p na">–</span>'));
-    if (inc) foot += '<span>sudah termasuk marketplace</span>';
-    const sh = omMonth > 0 && c > 0 ? Math.min(100, c / omMonth * 100) : 0;
-    return `<div class="oh-t${inc ? ' inc' : ''}" style="--k:${col}"><div class="oh-th"><span class="oh-ic">${exdSv(ic)}</span><span class="oh-tn">${nm}</span>${sh ? `<span class="oh-sh">${sh >= 10 ? Math.round(sh) : sh.toFixed(1).replace('.', ',')}%</span>` : ''}</div><div class="oh-tv" title="${exdRp(c, true)}">${exdRp(c)}</div><div class="oh-tf">${foot}</div></div>`;
+    const tot = ohTot[k], c = ohVal(ohSel, k), p = ohVal(ohPrev, k), inc = k === 'live' && liveCovered > 0;
+    let foot = (tot <= 0 && (k === 'shopee' || k === 'tiktok')) ? '<span class="oh-p na">belum import</span>' : `<span>Bulan ini ${exdRp(c)}</span>${ohArrow(c, p * fr)}`;
+    if (inc) foot += `<span class="oh-inc">${exdRp(liveCovered)} sudah termasuk di Shopee &amp; TikTok</span>`;
+    const sh = omTotal > 0 && tot > 0 ? Math.min(100, tot / omTotal * 100) : 0;
+    return `<div class="oh-t${inc ? ' inc' : ''}" style="--k:${col}"><div class="oh-th"><span class="oh-ic">${exdSv(ic)}</span><span class="oh-tn">${nm}</span>${sh ? `<span class="oh-sh">${sh >= 10 ? Math.round(sh) : sh.toFixed(1).replace('.', ',')}%</span>` : ''}</div><div class="oh-tv" title="${exdRp(tot, true)}">${exdRp(tot)}</div><div class="oh-tf">${foot}</div></div>`;
   };
   const ohRows = hm.map((m, i) => {
     const mp = mpM(m.ym), lv = m.omset_live || 0, tm = m.omset_team || 0, tt = tm + (mp > 0 ? mp : lv), pr = i > 0 ? hm[i - 1] : null;
@@ -33659,7 +33662,7 @@ function exdRender() {
   const ohAnyMp = hm.some(m => mpM(m.ym) > 0), ohAnyLive = hm.some(m => !(mpM(m.ym) > 0) && (m.omset_live || 0) > 0);
   const ohLg = [['Tim chat', OHC.chat]].concat(ohAnyMp ? [['Shopee', OHC.shopee], ['TikTok Shop', OHC.tiktok]] : []).concat(ohAnyLive || !ohAnyMp ? [['Live', OHC.live]] : []).map(([t, c]) => `<span><i style="background:${c}"></i>${t}</span>`).join('');
   const ohRange = hm.length ? `${exdMonShort(hm[0].ym)}${hm.length > 1 ? ' – ' + exdMonShort(ohSel.ym) : ''} ${String(ohSel.ym || cur).slice(0, 4)}` : '';
-  const hero = `<div class="exd-hero oh"><div class="oh-l"><div class="oh-lb">${exdSv('trend')}<span>Omset total keseluruhan</span></div><div class="oh-top"><div class="oh-big" title="${exdRp(omTotal, true)}">${exdRp(omTotal).replace(/^(-?)Rp/, '$1<small>Rp</small>')}</div><div class="oh-mo"><span>Bulan ini</span><b title="${exdRp(omMonth, true)}">${exdRp(omMonth)}</b>${ohArrow(trkCur, trkPrev * fr)}</div></div><div class="oh-grid">${ohTile('chat', 'Tim chat', 'chat', OHC.chat)}${ohTile('shopee', 'Shopee', 'bag', OHC.shopee)}${ohTile('tiktok', 'TikTok Shop', 'music', OHC.tiktok)}${ohTile('live', 'Live', 'radio', OHC.live)}</div><div class="oh-note">Perubahan dibanding ${isNow ? 'periode yang sama bulan lalu' : 'bulan sebelumnya'}</div></div><div class="oh-r"><div class="oh-rh"><span class="oh-rt">Omset per bulan, ${ohRange}</span><div class="oh-lg">${ohLg}</div></div>${exdHeroChart(ohRows)}</div></div>`;
+  const hero = `<div class="exd-hero oh"><div class="oh-l"><div class="oh-lb">${exdSv('trend')}<span>Omset total keseluruhan</span></div><div class="oh-top"><div class="oh-big" title="${exdRp(omTotal, true)}">${exdRp(omTotal).replace(/^(-?)Rp/, '$1<small>Rp</small>')}</div><div class="oh-mo"><span>Bulan ini</span><b title="${exdRp(omMonth, true)}">${exdRp(omMonth)}</b>${ohArrow(trkCur, trkPrev * fr)}</div></div><div class="oh-grid">${ohTile('chat', 'Tim chat', 'chat', OHC.chat)}${ohTile('shopee', 'Shopee', 'bag', OHC.shopee)}${ohTile('tiktok', 'TikTok Shop', 'music', OHC.tiktok)}${ohTile('live', 'Live', 'radio', OHC.live)}</div><div class="oh-note">Total sejak awal · persen = porsi dari total · perubahan dibanding ${isNow ? 'periode yang sama bulan lalu' : 'bulan sebelumnya'}${ohOther > 0 ? ' · marketplace lainnya ' + exdRp(ohOther) : ''}</div></div><div class="oh-r"><div class="oh-rh"><span class="oh-rt">Omset per bulan, ${ohRange}</span><div class="oh-lg">${ohLg}</div></div>${exdHeroChart(ohRows)}</div></div>`;
   const kpis = '<div class="exd-kpis">' + [
     exdKpi('wallet', EXD_C.red, 'Budget bulan ini', exdRp(B.total), `${B.entries} pengeluaran · bulan lalu ${exdRp(B.prev_total)}`, dl(B.total, B.prev_total, null)),
     exdKpi('userplus', EXD_C.green, 'Database baru', exdN(C.new_month), `Leads masuk ${exdN(C.leads_month)}`, dl(C.new_month, C.new_prev, true)),
