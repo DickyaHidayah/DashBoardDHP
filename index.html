@@ -6325,40 +6325,12 @@ body:not(.light) #pg-exec_dash .oh-p.dn{color:#e88a80;background:rgba(232,138,12
         </span>
         <span>CS Hunter</span>
       </button>
-            <!-- ══ B2B — tim B2B dikelola Firman. Laporan canvassing harian (total, cold / warm / hot),
-           diisi tiap sales B2B dan disetujui Firman & Dickya. Terpisah dari Tracking Report CS. ══ -->
-      <div class="nav-sec-lbl" id="ns-b2b" style="display:none" data-grp="1">
-        <span class="sec-name">B2B</span>
-        <span class="sec-scope">Tim Firman</span>
-      </div>
-      <div class="nav-grp" id="ng-b2b">
-        <button class="nav-item nav-grp-head" id="n-ng-b2b" style="display:none" onclick="navGrpToggle('ng-b2b')" aria-expanded="false">
-          <span class="nav-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2.2" y="4.6" width="11.6" height="8.4" rx="1.6" stroke="currentColor" stroke-width="1.4"/><path d="M6 4.6V3.4a1.1 1.1 0 0 1 1.1-1.1h1.8A1.1 1.1 0 0 1 10 3.4v1.2M2.2 8.4h11.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>
-          <span class="nav-grp-name"><span>B2B</span><small id="ng-b2b-sub"></small></span>
-          <i class="nav-grp-dot" id="ng-b2b-dot" style="display:none"></i>
-          <span class="nav-grp-count" id="ng-b2b-count">0</span>
-          <svg class="nav-grp-chev" width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-        <div class="nav-grp-body"><div class="nav-grp-inner">
-      <button class="nav-item" onclick="navTo('b2b_report',this)" id="n-b2b-report" style="display:none">
-        <span class="nav-icon">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-            <rect x="3.2" y="2.8" width="9.6" height="11" rx="1.6" stroke="currentColor" stroke-width="1.4"/>
-            <path d="M6 2.8h4v1.5H6z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
-            <path d="M5.8 8.7l1.6 1.6 2.8-3.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </span>
-        <span>Laporan B2B</span>
-        <span class="nav-badge" id="b2b-pending-badge" style="display:none">0</span>
-      </button>
-        </div></div>
-      </div>
       <!-- ══ TOOLS — Follow Up, khusus role cs_hunter (+ Mod/Owner lihat semua) ══
            v45: menggantikan widget "Follow Up Ads Customer" yang dulu nempel di
            Tugas Harian — sekarang halaman tersendiri, tabel + target 50/hari. -->
       <div class="nav-sec-lbl" id="ns-cs-tools" style="display:none" data-grp="1">
         <span class="sec-name" data-i18n="navTools">Tools</span>
-        <span class="sec-scope">CS Hunter</span>
+        <span class="sec-scope">CS Hunter · B2B</span>
       </div>
       <div class="nav-grp" id="ng-tools">
         <button class="nav-item nav-grp-head" id="n-ng-tools" style="display:none" onclick="navGrpToggle('ng-tools')" aria-expanded="false">
@@ -6388,8 +6360,21 @@ body:not(.light) #pg-exec_dash .oh-p.dn{color:#e88a80;background:rgba(232,138,12
             <path d="M8 4.6V8l2.6 1.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </span>
-        <span>Tracking Report</span>
+        <span>Tracking Report CS</span>
         <span class="nav-badge" id="trk-pending-badge" style="display:none">0</span>
+      </button>
+      <!-- ══ TRACKING REPORT B2B — laporan canvassing harian tim B2B (total, cold / warm / hot),
+           diisi tiap sales B2B & disetujui Firman / Dickya. Terpisah dari Tracking Report CS. ══ -->
+      <button class="nav-item" onclick="navTo('b2b_report',this)" id="n-b2b-report" style="display:none">
+        <span class="nav-icon">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <rect x="3.2" y="2.8" width="9.6" height="11" rx="1.6" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M6 2.8h4v1.5H6z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+            <path d="M5.8 8.7l1.6 1.6 2.8-3.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span>Tracking Report B2B</span>
+        <span class="nav-badge" id="b2b-pending-badge" style="display:none">0</span>
       </button>
       <!-- ══ LEADERBOARD — papan peringkat bulanan CS Hunter/Admin/B2B Marketing,
            reset otomatis tiap awal bulan. Sinkron real-time dari Tracking Report,
@@ -8032,7 +8017,7 @@ body:not(.light) #pg-exec_dash .oh-p.dn{color:#e88a80;background:rgba(232,138,12
       <div class="sp" id="pg-tracking_report">
         <div class="ph">
           <div class="ph-left">
-            <div class="pt">Tracking Report</div>
+            <div class="pt">Tracking Report CS</div>
             <div class="ps" id="trk-page-sub">Laporan kinerja jam 12:00 &amp; 17:00 — otomatis direkap jadi laporan harian</div>
           </div>
           <div class="ph-acts">
@@ -8046,7 +8031,7 @@ body:not(.light) #pg-exec_dash .oh-p.dn{color:#e88a80;background:rgba(232,138,12
       <div class="sp" id="pg-b2b_report">
         <div class="ph">
           <div class="ph-left">
-            <div class="pt">Laporan B2B</div>
+            <div class="pt">Tracking Report B2B</div>
             <div class="ps" id="b2b-page-sub">Laporan canvassing harian tim B2B</div>
           </div>
         </div>
@@ -8393,7 +8378,7 @@ const can = {
   // akses nav/badge/route-nya yang belum dibuka untuk admin, jadi cukup
   // ditambah di sini.
   canFollowup: r => r === 'cs_hunter' || r === 'b2b_marketing' || r === 'admin',
-  canTrackingReport: r => r === 'cs_hunter' || r === 'b2b_marketing' || r === 'admin',
+  canTrackingReport: r => r === 'cs_hunter' || r === 'admin',   // CS saja — B2B punya Tracking Report B2B sendiri
   // v54: role admin (Puji, Erni) — dipakai untuk menyembunyikan "Tugas
   // Saya" & "Performa Saya" persis seperti CS Hunter non-mod, karena
   // kerja hariannya sekarang full lewat Tools → Follow Up.
@@ -10271,8 +10256,8 @@ async function initDashboard() {
   //  (dulu: can.isCsHunter(r) || isMod || isOwner)   // CS Hunter — level & progress (sendiri utk CS Hunter, semua tim utk Mod/Owner)
   navShow('ns-cs-tools',      can.canFollowup(r) || isMod || isOwner);   // v53: Section label "Tools" — kini juga muncul utk B2B Marketing (tetap ada utk Mod/Owner krn masih ada Tracking Report & Leaderboard)
   navShow('n-followup',       can.canFollowup(r));   // v63: Follow Up dihapus dari Owner & Moderator — khusus cs_hunter + b2b_marketing + admin (dulu ada || isMod || isOwner)
-  navShow('n-tracking-report', (can.canTrackingReport(r) && !isB2B) || isMod || isOwner); // B2B kini pakai Laporan B2B sendiri
-  navShow('ns-b2b', isB2B || isMod); navShow('n-b2b-report', isB2B || isMod);   // B2B: grup & Laporan B2B (anggota tim B2B + moderator)
+  navShow('n-tracking-report', (can.canTrackingReport(r) && !isB2B) || isMod || isOwner); // B2B kini pakai Tracking Report B2B sendiri
+  navShow('n-b2b-report', isB2B || isMod);   // Tracking Report B2B (anggota tim B2B + moderator)
   try { b2bBadge(); if (!window._b2bTick) window._b2bTick = setInterval(b2bBadge, 90000); } catch (e) {}
   // v47: Tracking Report — laporan jam 12:00 & 17:00 (cs_hunter + b2b_marketing + admin, + rekap tim utk Mod/Owner)
   navShow('n-leaderboard',    !can.isWarehouse(r)); // v87: Leaderboard sekarang bisa dilihat SEMUA role (termasuk Host Live, Content Creator, dll) — bukan cuma cs_hunter/admin/b2b/Mod/Owner
@@ -10494,6 +10479,7 @@ async function initDashboard() {
     const homePage = isOwner        ? 'leaderboard'    :   // v63: "Laporan Performa Tim" dihapus — Owner mendarat di Leaderboard
                      isContent      ? 'content_studio' :
                      isLive         ? 'live_studio'    :
+                     (isB2B && !isMod && !isOwner) ? 'b2b_report' :
                      isTrkHome ? (modPageOv('tracking_report') === 'off' ? (isCsHunterOnly ? 'followup' : 'ad_scheduler') : 'tracking_report') :
                                        'ad_scheduler';
     const homeNavBtn = document.getElementById(
@@ -10502,6 +10488,7 @@ async function initDashboard() {
       homePage === 'live_studio'    ? 'n-live-studio'    :
       homePage === 'followup'       ? 'n-followup'       :
       homePage === 'tracking_report' ? 'n-tracking-report' :
+      homePage === 'b2b_report'      ? 'n-b2b-report'     :
                                       'n-ad-scheduler'
     );
     navTo(homePage, homeNavBtn);
@@ -10513,6 +10500,7 @@ async function initDashboard() {
     const fallback = isOwner ? 'leaderboard'   // v63: fallback ikut pindah ke Leaderboard
                    : isContent ? 'content_studio'
                    : isLive ? 'live_studio'
+                   : (isB2B && !isMod) ? 'b2b_report'
                    : (can.canTrackingReport(r) && !isMod) ? 'tracking_report'
                    : 'ad_scheduler';
     document.querySelectorAll('.sp').forEach(p => p.classList.remove('active'));
@@ -35472,7 +35460,7 @@ async function b2bDelete(id) {
 
 
 /* ── Modul sidebar yang bisa dilipat ── */
-const NAV_GROUPS = { 'ng-wh': [], 'ng-wa': [], 'ng-ads': ['n-ad-task'], 'ng-crm': ['n-crm-unreach'], 'ng-live': [], 'ng-tools': [], 'ng-b2b': ['n-b2b-report'], 'ng-admin': [] };
+const NAV_GROUPS = { 'ng-wh': [], 'ng-wa': [], 'ng-ads': ['n-ad-task'], 'ng-crm': ['n-crm-unreach'], 'ng-live': [], 'ng-tools': ['n-b2b-report'], 'ng-admin': [] };
 function navGrpText(el, t) { if (el && el.textContent !== t) el.textContent = t; }
 function navGrpUpdate(id) {
   const g = document.getElementById(id); if (!g) return;
