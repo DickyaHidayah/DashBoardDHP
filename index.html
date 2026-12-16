@@ -6047,11 +6047,12 @@ body:not(.light) #pg-exec_dash .oh-p.dn{color:#e88a80;background:rgba(232,138,12
 .b2b-taskbar .b2b-btn.gold{background:var(--gold);border-color:var(--gold);color:#16120a}
 #pg-b2b_report .b2b-banner.info{color:var(--text2);background:var(--surface2);border-color:var(--border)}
 #pg-b2b_report .b2b-ttag{display:inline-flex;font-size:10.5px;font-weight:500;padding:3px 9px;border-radius:99px;border:1px solid var(--border-hi);margin-right:6px;white-space:nowrap}
+#pg-b2b_report .b2b-cell.libur{--tc:#9b8bd4;background:rgba(155,139,212,.14)}#pg-b2b_report .b2b-ttag.libur{color:#9b8bd4}
 #pg-b2b_report .b2b-ttag.canvassing{color:var(--gold-hi)}#pg-b2b_report .b2b-ttag.followup{color:var(--blue)}
 /* Matriks tugas mingguan */
 #pg-b2b_report .b2b-tnote{margin:0 0 14px}
 #pg-b2b_report .b2b-tm{overflow-x:auto;padding-bottom:4px}
-#pg-b2b_report .b2b-tm-r{display:grid;grid-template-columns:150px repeat(7,minmax(78px,1fr)) 150px;gap:6px;align-items:center;padding:9px 0;border-top:1px solid var(--border);min-width:900px}
+#pg-b2b_report .b2b-tm-r{display:grid;grid-template-columns:150px repeat(7,minmax(92px,1fr)) 210px;gap:6px;align-items:center;padding:9px 0;border-top:1px solid var(--border);min-width:900px}
 #pg-b2b_report .b2b-tm-r.hd{border-top:0;padding:0 0 6px}
 #pg-b2b_report .b2b-tm-r.foot{background:rgba(201,169,110,.04)}
 #pg-b2b_report .b2b-tm-n{display:flex;flex-direction:column;line-height:1.35;min-width:0}
@@ -6066,7 +6067,7 @@ body:not(.light) #pg-exec_dash .oh-p.dn{color:#e88a80;background:rgba(232,138,12
 #pg-b2b_report .b2b-cell:hover{filter:brightness(1.12);opacity:1}
 #pg-b2b_report .b2b-cell i{position:absolute;top:4px;right:5px;width:5px;height:5px;border-radius:50%;background:var(--tc)}
 #pg-b2b_report .b2b-tm-a{display:flex;gap:6px;justify-content:flex-end}
-#pg-b2b_report .b2b-tm-f{display:flex;gap:4px;justify-content:center}
+#pg-b2b_report .b2b-tm-f{display:flex;gap:3px;justify-content:center}
 </style>
 </head>
 <body class="light">
@@ -27510,7 +27511,7 @@ function trkTickReminder() {
     if (!can.canTrackingReport(r) || can.isMod(r)) return;
     if (can.isB2B(r)) {   // B2B: wajib isi laporan CS hanya di hari tugas Follow-up
       if (!B2B_MYTASK.loaded) { b2bLoadMyTasks(); return; }
-      if (!b2bCsRequired(trkTodayStr())) { const bn = document.getElementById('trk-reminder-banner'); if (bn) { bn.className = 'trk-banner ok'; bn.innerHTML = TRK_ICO.okCircle + ' Hari ini tugasmu <b>Canvassing</b> — isi <b>Tracking Report B2B</b>. Laporan CS tidak wajib hari ini.'; } const bd = document.getElementById('trk-pending-badge'); if (bd) bd.style.display = 'none'; return; }
+      if (!b2bCsRequired(trkTodayStr())) { const bn = document.getElementById('trk-reminder-banner'); if (bn) { bn.className = 'trk-banner ok'; bn.innerHTML = TRK_ICO.okCircle + ((B2B_MYTASK.map[trkTodayStr()] || {}).type === 'libur' ? ' Hari ini kamu <b>Libur</b> — tidak ada laporan yang wajib diisi.' : ' Hari ini tugasmu <b>Canvassing</b> — isi <b>Tracking Report B2B</b>. Laporan CS tidak wajib hari ini.'); } const bd = document.getElementById('trk-pending-badge'); if (bd) bd.style.display = 'none'; return; }
     }
     const now = trkNowJakarta();
     const isSun = now.getDay() === 0; // v107: Minggu opsional — tidak ada warning/notif/badge
@@ -35259,7 +35260,7 @@ const B2B_ST = { pending: ['Menunggu approval', 'var(--amber)', 'clock'], approv
 const B2B = { tab: '', ym: '', date: '', who: '', filter: '', team: [], rows: [], queue: [], tasks: {}, tstart: '', tnote: '', err: '', draft: null };
 /* ── Tugas harian — ditentukan moderator: canvassing → Tracking Report B2B, follow-up leads → Tracking Report CS.
       Belum diatur = default canvassing. ── */
-const B2B_TASK = { canvassing: { label: 'Canvassing', to: 'Tracking Report B2B', page: 'b2b_report', nav: 'n-b2b-report' }, followup: { label: 'Follow-up leads', to: 'Tracking Report CS', page: 'tracking_report', nav: 'n-tracking-report' } };
+const B2B_TASK = { canvassing: { label: 'Canvassing', to: 'Tracking Report B2B', page: 'b2b_report', nav: 'n-b2b-report' }, followup: { label: 'Follow-up leads', to: 'Tracking Report CS', page: 'tracking_report', nav: 'n-tracking-report' }, libur: { label: 'Libur', to: '', page: '', nav: '' } };
 const B2B_MYTASK = { map: {}, loaded: 0 };
 const b2bAddDays = (ymd, n) => { const [y, m, d] = ymd.split('-').map(Number); return cshFmtDate(new Date(y, m - 1, d + n, 12)); };
 const b2bTaskOf = (uid, date) => { const x = B2B.tasks[uid + '|' + date]; return { type: x ? x.type : 'canvassing', note: x ? x.note : '', by: x ? x.by : '', set: !!x }; };
@@ -35275,8 +35276,8 @@ async function b2bLoadMyTasks() {
   try { const pg = document.getElementById('pg-tracking_report'); if (pg && pg.classList.contains('active')) b2bCsBanner(); } catch (e) {}
 }
 function b2bTaskBarHtml(type, date, note, by, here) {
-  const T = B2B_TASK[type], isTd = date === b2bToday();
-  return `<div class="b2b-taskbar" style="--tc:${type === 'followup' ? 'var(--blue)' : 'var(--gold)'}"><div class="tb-ic">${b2bSvg(type === 'followup' ? B2B_P.whatsapp : B2B_P.kunjungan, 16)}</div><div class="tb-t"><span>${isTd ? 'Tugas hari ini' : 'Tugas ' + b2bFmtD(date)}</span><b>${T.label}</b><em>${note ? escHtml(note) + ' · ' : ''}${by ? 'Ditentukan ' + escHtml(by) : 'Default, belum diatur moderator'} · isi ${T.to}</em></div>${here ? '' : `<button class="b2b-btn gold" onclick="navTo('${T.page}',document.getElementById('${T.nav}'))">Buka ${T.to}</button>`}</div>`;
+  const T = B2B_TASK[type] || B2B_TASK.canvassing, isTd = date === b2bToday(), lib = type === 'libur';
+  return `<div class="b2b-taskbar" style="--tc:${lib ? '#9b8bd4' : type === 'followup' ? 'var(--blue)' : 'var(--gold)'}"><div class="tb-ic">${b2bSvg(type === 'followup' ? B2B_P.whatsapp : B2B_P.kunjungan, 16)}</div><div class="tb-t"><span>${isTd ? 'Tugas hari ini' : 'Tugas ' + b2bFmtD(date)}</span><b>${T.label}</b><em>${note ? escHtml(note) + ' · ' : ''}${by ? 'Ditentukan ' + escHtml(by) : 'Default, belum diatur moderator'} · ${lib ? 'tidak ada laporan yang wajib diisi' : 'isi ' + T.to}</em></div>${here || lib ? '' : `<button class="b2b-btn gold" onclick="navTo('${T.page}',document.getElementById('${T.nav}'))">Buka ${T.to}</button>`}</div>`;
 }
 async function b2bCsBanner() {
   const host = document.getElementById('trk-b2b-task-banner'); if (!host) return;
@@ -35357,7 +35358,7 @@ async function b2bOpen() {
   root.innerHTML = '<div class="b2b-empty">Memuat laporan B2B…</div>';
   await b2bLoad();
   const rev = b2bIsRev();
-  if (!B2B.tab || (rev && ['today'].includes(B2B.tab)) || (!rev && ['queue', 'tasks', 'recap', 'input'].includes(B2B.tab))) B2B.tab = rev ? (B2B.queue.length ? 'queue' : 'recap') : 'today';
+  if (!B2B.tab || (rev && ['today', 'input'].includes(B2B.tab)) || (!rev && ['queue', 'tasks', 'recap', 'input'].includes(B2B.tab))) B2B.tab = rev ? (B2B.queue.length ? 'queue' : 'recap') : 'today';
   if (!B2B.who) B2B.who = rev ? ((B2B.team.find(t => t.position === 'sales' && t.is_active) || B2B.team.find(t => t.is_active) || {}).user_id || '') : currentUser.id;
   b2bRender(); b2bBadge();
 }
@@ -35374,7 +35375,7 @@ async function b2bBadge() {
 function b2bRender() {
   const root = document.getElementById('b2b-root'); if (!root) return;
   const rev = b2bIsRev();
-  const tabs = rev ? [['queue', 'Perlu approval', B2B.queue.length], ['tasks', 'Tugas harian'], ['recap', 'Rekap tim'], ['history', 'Riwayat'], ['input', 'Isi laporan']] : [['today', 'Isi laporan'], ['history', 'Riwayat']];
+  const tabs = rev ? [['queue', 'Perlu approval', B2B.queue.length], ['tasks', 'Tugas harian'], ['recap', 'Rekap tim'], ['history', 'Riwayat']] : [['today', 'Isi laporan'], ['history', 'Riwayat']];
   const me = rev ? null : b2bMember(currentUser.id);
   const sub = document.getElementById('b2b-page-sub');
   if (sub) sub.textContent = rev ? 'Tim B2B dikelola Firman · tugas harian & approval oleh Firman / Dickya' : `Laporan canvassing harian${me && me.area ? ' · ' + me.area : ''}`;
@@ -35385,7 +35386,7 @@ function b2bRender() {
     else if (B2B.tab === 'tasks') body += b2bTasksView();
     else if (B2B.tab === 'recap') body += b2bRecapView();
     else if (B2B.tab === 'history') body += b2bHistoryView();
-    else body += b2bFormCard(B2B.who);
+    else body += b2bRecapView();
   } else if (!B2B.team.some(t => t.user_id === currentUser.id)) {
     body += '<div class="b2b-card"><div class="b2b-empty">Akunmu belum terdaftar di tim B2B. Hubungi Firman untuk didaftarkan.</div></div>';
   } else {
@@ -35422,8 +35423,8 @@ function b2bRecapView() {
   const members = B2B.team.filter(t => t.is_active);
   const rows = members.map(t => {
     const mine = B2B.rows.filter(r => r.user_id === t.user_id), s = b2bSum(mine), td = isCur ? mine.find(r => r.report_date === today) : null;
-    const tds = td ? b2bPill(td.status) : (isCur ? '<span class="b2b-pill none">Belum isi hari ini</span>' : '<span class="b2b-pill none">—</span>');
-    const tk = b2bTaskOf(t.user_id, today), tkChip = isCur ? `<span class="b2b-ttag ${tk.type}">Tugas: ${B2B_TASK[tk.type].label}</span>` : '';
+    const tds = td ? b2bPill(td.status) : (isCur ? (b2bTaskOf(t.user_id, today).type === 'libur' ? '<span class="b2b-pill none">Libur</span>' : '<span class="b2b-pill none">Belum isi hari ini</span>') : '<span class="b2b-pill none">—</span>');
+    const tk = b2bTaskOf(t.user_id, today), tkChip = isCur ? `<span class="b2b-ttag ${tk.type}">Tugas: ${(B2B_TASK[tk.type] || B2B_TASK.canvassing).label}</span>` : '';
     return `<div class="b2b-prow" onclick="b2bFilterTo('${t.user_id}')"><div class="b2b-p-n"><b>${escHtml(t.full_name)}</b><span>${t.position === 'lead' ? 'Lead' : 'Sales'}${t.area ? ' · ' + escHtml(t.area) : ''}</span></div><div class="b2b-p-c"><b>${s.n}</b><span>hari lapor</span></div><div class="b2b-p-c"><b>${b2bNum(s.total)}</b><span>canvassing</span></div><div class="b2b-p-t">${b2bTbar(s.cold, s.warm, s.hot)}<div class="b2b-r-tl"><span class="t-cold">Cold ${s.cold}</span><span class="t-warm">Warm ${s.warm}</span><span class="t-hot">Hot ${s.hot}</span></div></div><div class="b2b-p-s">${tkChip}${tds}${s.pending ? `<span class="b2b-pend">${s.pending} menunggu</span>` : ''}</div></div>`;
   }).join('');
   return `${b2bKpis(b2bSum(B2B.rows))}<div class="b2b-card"><div class="b2b-h">Rekap per anggota</div><div class="b2b-hs">${b2bMonthLbl(B2B.ym)} · angka dihitung dari laporan yang sudah disetujui</div><div class="b2b-plist">${rows || '<div class="b2b-empty">Belum ada anggota tim B2B.</div>'}</div></div>`;
@@ -35453,6 +35454,9 @@ function b2bFormCard(uid) {
   const ctl = `<div class="b2b-fctl"><input type="date" class="b2b-sel" value="${date}" max="${today}" onchange="b2bSetDate(this.value)">${rev ? `<select class="b2b-sel" onchange="b2bSetWho(this.value)">${people.map(t => `<option value="${t.user_id}"${t.user_id === uid ? ' selected' : ''}>${escHtml(t.full_name)}${t.area ? ' · ' + escHtml(t.area) : ''}</option>`).join('')}</select>` : ''}</div>`;
   const head = `<div class="b2b-fh"><div><div class="b2b-h">Laporan canvassing</div><div class="b2b-hs">${b2bFmtD(date, true)}${date === today ? ' · batas isi hari ini pukul 17.00' : ''}</div></div>${ctl}</div>`;
   const tkd = b2bTaskOf(uid, date);
+  if (tkd.type === 'libur' && !rev && !ex) {
+    return `<div class="b2b-card">${head}<div class="b2b-empty" style="padding:26px 12px"><div style="color:var(--text);font-size:13.5px;margin-bottom:6px">Tugas ${b2bFmtD(date)}: <b>Libur</b></div>Tidak ada laporan yang wajib diisi hari ini. Selamat istirahat.${tkd.note ? '<div style="margin-top:8px">' + escHtml(tkd.note) + '</div>' : ''}</div></div>`;
+  }
   if (tkd.type === 'followup' && !rev && !ex) {
     return `<div class="b2b-card">${head}<div class="b2b-empty" style="padding:26px 12px"><div style="color:var(--text);font-size:13.5px;margin-bottom:6px">Tugas ${b2bFmtD(date)}: <b>Follow-up leads</b></div>Laporan hari ini diisi di <b>Tracking Report CS</b>, bukan di sini.<div style="margin-top:14px"><button class="b2b-btn gold lg" onclick="navTo('tracking_report',document.getElementById('n-tracking-report'))">Buka Tracking Report CS</button></div></div></div>`;
   }
@@ -35496,7 +35500,7 @@ async function b2bSetDate(v) {
   if (!v) return; B2B.date = v; B2B.draft = null;
   if (v.slice(0, 7) !== B2B.ym) { B2B.ym = v.slice(0, 7); await b2bReload(); } else b2bRender();
 }
-function b2bRevise(date) { B2B.date = date; B2B.draft = null; B2B.tab = b2bIsRev() ? 'input' : 'today'; b2bRender(); }
+function b2bRevise(date) { B2B.date = date; B2B.draft = null; B2B.tab = b2bIsRev() ? 'history' : 'today'; b2bRender(); }
 
 async function b2bSubmit() {
   b2bDraftSet(); const D = B2B.draft; if (!D) return;
@@ -35548,10 +35552,10 @@ function b2bTasksView() {
   const members = B2B.team.filter(t => t.is_active);
   const dl = d => { const [y, m, dd] = d.split('-').map(Number), dt = new Date(y, m - 1, dd); return { w: dt.toLocaleDateString('id-ID', { weekday: 'short' }), n: dd, sun: dt.getDay() === 0, td: d === today }; };
   const head = days.map(d => { const x = dl(d); return `<div class="b2b-tm-h${x.td ? ' td' : ''}${x.sun ? ' sun' : ''}"><span>${x.w}</span><b>${x.n}</b></div>`; }).join('');
-  const rows = members.map(m => `<div class="b2b-tm-r"><div class="b2b-tm-n"><b>${escHtml(m.full_name)}</b><span>${m.position === 'lead' ? 'Lead' : 'Sales'}${m.area ? ' · ' + escHtml(m.area) : ''}</span></div>${days.map(d => { const k = b2bTaskOf(m.user_id, d); return `<button class="b2b-cell ${k.type}${k.set ? '' : ' def'}" onclick="b2bToggleTask('${m.user_id}','${d}')" title="${B2B_TASK[k.type].label}${k.set ? '' : ' (default)'}${k.note ? ' — ' + escHtml(k.note) : ''}">${k.type === 'followup' ? 'Follow-up' : 'Canvassing'}${k.note ? '<i></i>' : ''}</button>`; }).join('')}<div class="b2b-tm-a"><button class="b2b-btn" onclick="b2bSetTask(['${m.user_id}'],${JSON.stringify(days).replace(/"/g, "'")},'canvassing')" title="Semua hari canvassing">Semua C</button><button class="b2b-btn" onclick="b2bSetTask(['${m.user_id}'],${JSON.stringify(days).replace(/"/g, "'")},'followup')" title="Semua hari follow-up">Semua F</button></div></div>`).join('');
+  const rows = members.map(m => `<div class="b2b-tm-r"><div class="b2b-tm-n"><b>${escHtml(m.full_name)}</b><span>${m.position === 'lead' ? 'Lead' : 'Sales'}${m.area ? ' · ' + escHtml(m.area) : ''}</span></div>${days.map(d => { const k = b2bTaskOf(m.user_id, d); return `<button class="b2b-cell ${k.type}${k.set ? '' : ' def'}" onclick="b2bToggleTask('${m.user_id}','${d}')" title="${(B2B_TASK[k.type] || B2B_TASK.canvassing).label}${k.set ? '' : ' (default)'}${k.note ? ' — ' + escHtml(k.note) : ''}">${k.type === 'followup' ? 'Follow-up' : k.type === 'libur' ? 'Libur' : 'Canvassing'}${k.note ? '<i></i>' : ''}</button>`; }).join('')}<div class="b2b-tm-a"><button class="b2b-btn" onclick="b2bSetTask(['${m.user_id}'],${JSON.stringify(days).replace(/"/g, "'")},'canvassing')" title="Semua hari canvassing">Semua C</button><button class="b2b-btn" onclick="b2bSetTask(['${m.user_id}'],${JSON.stringify(days).replace(/"/g, "'")},'followup')" title="Semua hari follow-up">Semua F</button><button class="b2b-btn" onclick="b2bSetTask(['${m.user_id}'],${JSON.stringify(days).replace(/"/g, "'")},'libur')" title="Semua hari libur">Semua L</button></div></div>`).join('');
   const all = members.map(m => `'${m.user_id}'`).join(',');
-  const foot = `<div class="b2b-tm-r foot"><div class="b2b-tm-n"><b>Semua anggota</b><span>atur serentak per hari</span></div>${days.map(d => `<div class="b2b-tm-f"><button class="b2b-btn ico" onclick="b2bSetTask([${all}],['${d}'],'canvassing')" title="Semua canvassing">C</button><button class="b2b-btn ico" onclick="b2bSetTask([${all}],['${d}'],'followup')" title="Semua follow-up">F</button></div>`).join('')}<div class="b2b-tm-a"></div></div>`;
-  return `<div class="b2b-card"><div class="b2b-fh"><div><div class="b2b-h">Tugas harian tim B2B</div><div class="b2b-hs"><b>Canvassing</b> berarti mengisi Tracking Report B2B, <b>Follow-up</b> (leads) berarti mengisi Tracking Report CS. Belum diatur = canvassing. Ketuk sel untuk bergantian.</div></div><div class="b2b-fctl"><button class="b2b-btn" onclick="b2bTWeek(-7)">‹ Minggu lalu</button><button class="b2b-btn" onclick="b2bTWeek(0)">Hari ini</button><button class="b2b-btn" onclick="b2bTWeek(7)">Minggu depan ›</button></div></div><div class="b2b-tnote"><input id="b2b-tnote" class="b2b-inp" value="${escHtml(B2B.tnote)}" placeholder="Catatan untuk tugas yang kamu atur (opsional), mis. fokus leads lama" oninput="B2B.tnote=this.value"></div><div class="b2b-tm"><div class="b2b-tm-r hd"><div class="b2b-tm-n"></div>${head}<div class="b2b-tm-a"></div></div>${rows || '<div class="b2b-empty">Belum ada anggota tim B2B.</div>'}${members.length ? foot : ''}</div></div>`;
+  const foot = `<div class="b2b-tm-r foot"><div class="b2b-tm-n"><b>Semua anggota</b><span>atur serentak per hari</span></div>${days.map(d => `<div class="b2b-tm-f"><button class="b2b-btn ico" onclick="b2bSetTask([${all}],['${d}'],'canvassing')" title="Semua canvassing">C</button><button class="b2b-btn ico" onclick="b2bSetTask([${all}],['${d}'],'followup')" title="Semua follow-up">F</button><button class="b2b-btn ico" onclick="b2bSetTask([${all}],['${d}'],'libur')" title="Semua libur">L</button></div>`).join('')}<div class="b2b-tm-a"></div></div>`;
+  return `<div class="b2b-card"><div class="b2b-fh"><div><div class="b2b-h">Tugas harian tim B2B</div><div class="b2b-hs"><b>Canvassing</b> berarti mengisi Tracking Report B2B, <b>Follow-up</b> (leads) berarti mengisi Tracking Report CS. Belum diatur = canvassing. <b>Libur</b> = tidak ada laporan wajib. Ketuk sel untuk bergantian: Canvassing → Follow-up → Libur.</div></div><div class="b2b-fctl"><button class="b2b-btn" onclick="b2bTWeek(-7)">‹ Minggu lalu</button><button class="b2b-btn" onclick="b2bTWeek(0)">Hari ini</button><button class="b2b-btn" onclick="b2bTWeek(7)">Minggu depan ›</button></div></div><div class="b2b-tnote"><input id="b2b-tnote" class="b2b-inp" value="${escHtml(B2B.tnote)}" placeholder="Catatan untuk tugas yang kamu atur (opsional), mis. fokus leads lama" oninput="B2B.tnote=this.value"></div><div class="b2b-tm"><div class="b2b-tm-r hd"><div class="b2b-tm-n"></div>${head}<div class="b2b-tm-a"></div></div>${rows || '<div class="b2b-empty">Belum ada anggota tim B2B.</div>'}${members.length ? foot : ''}</div></div>`;
 }
 async function b2bSetTask(users, dates, type) {
   if (!users.length || !dates.length) return;
@@ -35559,7 +35563,7 @@ async function b2bSetTask(users, dates, type) {
   if (!res || res.error) { toast('Gagal mengatur tugas: ' + (res && res.error ? res.error.message : 'tidak ada koneksi')); return; }
   toast('✓ Tugas diperbarui, anggota mendapat notifikasi'); await b2bReload();
 }
-function b2bToggleTask(uid, date) { const k = b2bTaskOf(uid, date); return b2bSetTask([uid], [date], k.type === 'canvassing' ? 'followup' : 'canvassing'); }
+function b2bToggleTask(uid, date) { const k = b2bTaskOf(uid, date); return b2bSetTask([uid], [date], k.type === 'canvassing' ? 'followup' : k.type === 'followup' ? 'libur' : 'canvassing'); }
 async function b2bTWeek(delta) { B2B.tstart = delta === 0 ? b2bToday() : b2bAddDays(B2B.tstart || b2bToday(), delta); await b2bReload(); }
 
 
