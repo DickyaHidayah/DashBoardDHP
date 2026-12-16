@@ -6047,27 +6047,45 @@ body:not(.light) #pg-exec_dash .oh-p.dn{color:#e88a80;background:rgba(232,138,12
 .b2b-taskbar .b2b-btn.gold{background:var(--gold);border-color:var(--gold);color:#16120a}
 #pg-b2b_report .b2b-banner.info{color:var(--text2);background:var(--surface2);border-color:var(--border)}
 #pg-b2b_report .b2b-ttag{display:inline-flex;font-size:10.5px;font-weight:500;padding:3px 9px;border-radius:99px;border:1px solid var(--border-hi);margin-right:6px;white-space:nowrap}
-#pg-b2b_report .b2b-cell.libur{--tc:#9b8bd4;background:rgba(155,139,212,.14)}#pg-b2b_report .b2b-ttag.libur{color:#9b8bd4}
+#pg-b2b_report .b2b-ttag.libur{color:#9b8bd4}
 #pg-b2b_report .b2b-ttag.canvassing{color:var(--gold-hi)}#pg-b2b_report .b2b-ttag.followup{color:var(--blue)}
+/* ── Tugas harian v2: grid rapi, klik sel / tanggal / nama → menu pilihan ── */
+#pg-b2b_report .tk-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:2px 0 14px;font-size:11.5px;color:var(--text2)}
+#pg-b2b_report .tk-legend span{display:inline-flex;align-items:center;gap:6px}
+#pg-b2b_report .tk-dot{width:9px;height:9px;border-radius:50%;background:var(--tc);flex:none;display:inline-block}
+#pg-b2b_report .tk-dot.def{background:transparent;border:1.5px dashed var(--tc)}
+#pg-b2b_report .tk-wrap{overflow-x:auto;padding-bottom:6px;margin:0 -4px}
+#pg-b2b_report .tk-grid{display:grid;grid-template-columns:minmax(128px,170px) repeat(7,minmax(86px,1fr));gap:6px;align-items:center;min-width:760px;padding:0 4px}
+#pg-b2b_report .tk-hd{border:1px solid transparent;background:transparent;border-radius:10px;padding:6px 4px;text-align:center;cursor:pointer;color:var(--muted);font:500 10.5px 'Inter',sans-serif;line-height:1.25;display:flex;flex-direction:column;align-items:center;transition:var(--transition,.15s)}
+#pg-b2b_report .tk-hd b{font-size:16px;font-weight:600;color:var(--text2)}
+#pg-b2b_report .tk-hd:hover{background:rgba(201,169,110,.08);border-color:var(--border-hi)}
+#pg-b2b_report .tk-hd.td{background:rgba(201,169,110,.1)}#pg-b2b_report .tk-hd.td b{color:var(--gold-hi)}
+#pg-b2b_report .tk-hd.sun,#pg-b2b_report .tk-hd.sun b{color:var(--red)}
+#pg-b2b_report .tk-nm{border:1px solid transparent;border-radius:10px;padding:8px 10px;text-align:left;cursor:pointer;display:flex;flex-direction:column;line-height:1.35;min-width:0;position:sticky;left:0;z-index:1;background:var(--surface)}
+#pg-b2b_report .tk-nm:hover{border-color:var(--border-hi);background:rgba(201,169,110,.06)}
+#pg-b2b_report .tk-nm b{font-size:12.5px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pg-b2b_report .tk-nm span{font-size:10.5px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pg-b2b_report .tk-cell{position:relative;height:42px;border-radius:10px;border:1px solid var(--tc);background:color-mix(in srgb,var(--tc) 14%,transparent);color:var(--text);font:600 11.5px 'Inter',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 6px;min-width:0;white-space:nowrap;transition:var(--transition,.15s)}
+#pg-b2b_report .tk-cell:hover{filter:brightness(1.15);transform:translateY(-1px)}
+#pg-b2b_report .tk-cell.canvassing{--tc:var(--gold)}
+#pg-b2b_report .tk-cell.followup{--tc:var(--blue)}
+#pg-b2b_report .tk-cell.libur{--tc:#9b8bd4}
+#pg-b2b_report .tk-cell.def{border-style:dashed;background:transparent;color:var(--muted);font-weight:500}
+#pg-b2b_report .tk-cell.td{box-shadow:0 0 0 2px rgba(201,169,110,.25)}
+#pg-b2b_report .tk-cell .tk-n{position:absolute;top:5px;right:6px;width:5px;height:5px;border-radius:50%;background:var(--tc)}
+.b2bp{position:fixed;z-index:9999;width:262px;max-width:calc(100vw - 16px);background:var(--surface,#16130f);border:1px solid var(--border-hi,#3a3326);border-radius:14px;padding:12px;box-shadow:0 16px 48px rgba(0,0,0,.45);font-family:'Inter',sans-serif;color:var(--text,#eee)}
+.b2bp-t{font-size:12.5px;font-weight:600;margin-bottom:2px}
+.b2bp-s{font-size:10.5px;color:var(--muted,#999);margin-bottom:10px}
+.b2bp-o{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--border,#2c271f);background:transparent;color:inherit;border-radius:10px;padding:8px 10px;margin-bottom:6px;cursor:pointer;font:inherit}
+.b2bp-o:hover{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 12%,transparent)}
+.b2bp-o i{box-sizing:border-box;width:10px;height:10px;border-radius:50%;background:var(--tc);flex:none}
+.b2bp-o.clr i{background:transparent;border:1.5px dashed var(--tc)}
+.b2bp-o div{display:flex;flex-direction:column;line-height:1.3}
+.b2bp-o b{font-size:12px;font-weight:600}.b2bp-o span{font-size:10.5px;color:var(--muted,#999)}
+.b2bp-n{width:100%;box-sizing:border-box;margin-top:4px;background:var(--surface2,#1d1912);border:1px solid var(--border,#2c271f);border-radius:9px;color:inherit;padding:8px 10px;font:12px 'Inter',sans-serif}
+.b2bp-n:focus{outline:none;border-color:var(--gold,#c9a96e)}
+
 /* Matriks tugas mingguan */
-#pg-b2b_report .b2b-tnote{margin:0 0 14px}
-#pg-b2b_report .b2b-tm{overflow-x:auto;padding-bottom:4px}
-#pg-b2b_report .b2b-tm-r{display:grid;grid-template-columns:150px repeat(7,minmax(92px,1fr)) 210px;gap:6px;align-items:center;padding:9px 0;border-top:1px solid var(--border);min-width:900px}
-#pg-b2b_report .b2b-tm-r.hd{border-top:0;padding:0 0 6px}
-#pg-b2b_report .b2b-tm-r.foot{background:rgba(201,169,110,.04)}
-#pg-b2b_report .b2b-tm-n{display:flex;flex-direction:column;line-height:1.35;min-width:0}
-#pg-b2b_report .b2b-tm-n b{font-size:12.5px;color:var(--text)}#pg-b2b_report .b2b-tm-n span{font-size:10.5px;color:var(--text2)}
-#pg-b2b_report .b2b-tm-h{text-align:center;font-size:10.5px;color:var(--muted);line-height:1.25;display:flex;flex-direction:column}
-#pg-b2b_report .b2b-tm-h b{font-size:15px;font-weight:600;color:var(--text2)}
-#pg-b2b_report .b2b-tm-h.td b{color:var(--gold-hi)}#pg-b2b_report .b2b-tm-h.sun span,#pg-b2b_report .b2b-tm-h.sun b{color:var(--red);opacity:.75}
-#pg-b2b_report .b2b-cell{position:relative;width:100%;box-sizing:border-box;height:36px;border-radius:9px;border:1px solid var(--tc);background:rgba(201,169,110,.12);color:var(--text);font:500 11px 'Inter',sans-serif;cursor:pointer;transition:var(--trans)}
-#pg-b2b_report .b2b-cell.canvassing{--tc:var(--gold)}
-#pg-b2b_report .b2b-cell.followup{--tc:var(--blue);background:rgba(126,168,201,.14)}
-#pg-b2b_report .b2b-cell.def{opacity:.5;border-style:dashed;background:transparent}
-#pg-b2b_report .b2b-cell:hover{filter:brightness(1.12);opacity:1}
-#pg-b2b_report .b2b-cell i{position:absolute;top:4px;right:5px;width:5px;height:5px;border-radius:50%;background:var(--tc)}
-#pg-b2b_report .b2b-tm-a{display:flex;gap:6px;justify-content:flex-end}
-#pg-b2b_report .b2b-tm-f{display:flex;gap:3px;justify-content:center}
 </style>
 </head>
 <body class="light">
@@ -35374,6 +35392,7 @@ async function b2bBadge() {
 /* ── Render ── */
 function b2bRender() {
   const root = document.getElementById('b2b-root'); if (!root) return;
+  try { b2bClosePop(); } catch (e) {}
   const rev = b2bIsRev();
   const tabs = rev ? [['queue', 'Perlu approval', B2B.queue.length], ['tasks', 'Tugas harian'], ['recap', 'Rekap tim'], ['history', 'Riwayat']] : [['today', 'Isi laporan'], ['history', 'Riwayat']];
   const me = rev ? null : b2bMember(currentUser.id);
@@ -35546,24 +35565,61 @@ async function b2bDelete(id) {
   toast('Laporan dihapus'); await b2bReload();
 }
 
-/* ── Tab "Tugas harian" (moderator): atur canvassing / follow-up tiap anggota per hari ── */
+/* ── Tab "Tugas harian" (moderator): atur Canvassing / Follow-up / Libur / Kosong tiap anggota per hari ──
+   Klik sel = satu orang satu hari · klik tanggal = semua anggota di hari itu · klik nama = sepekan penuh orang itu */
+const B2B_OPT = [
+  ['canvassing', 'Canvassing', 'Isi Tracking Report B2B', 'var(--gold)'],
+  ['followup', 'Follow-up leads', 'Isi Tracking Report CS', 'var(--blue)'],
+  ['libur', 'Libur', 'Tidak ada laporan wajib', '#9b8bd4'],
+  ['clear', 'Kosongkan', 'Hapus pengaturan, kembali ke default (Canvassing)', 'var(--muted)']
+];
 function b2bTasksView() {
   const today = b2bToday(), start = B2B.tstart || today, days = Array.from({ length: 7 }, (_, i) => b2bAddDays(start, i));
   const members = B2B.team.filter(t => t.is_active);
   const dl = d => { const [y, m, dd] = d.split('-').map(Number), dt = new Date(y, m - 1, dd); return { w: dt.toLocaleDateString('id-ID', { weekday: 'short' }), n: dd, sun: dt.getDay() === 0, td: d === today }; };
-  const head = days.map(d => { const x = dl(d); return `<div class="b2b-tm-h${x.td ? ' td' : ''}${x.sun ? ' sun' : ''}"><span>${x.w}</span><b>${x.n}</b></div>`; }).join('');
-  const rows = members.map(m => `<div class="b2b-tm-r"><div class="b2b-tm-n"><b>${escHtml(m.full_name)}</b><span>${m.position === 'lead' ? 'Lead' : 'Sales'}${m.area ? ' · ' + escHtml(m.area) : ''}</span></div>${days.map(d => { const k = b2bTaskOf(m.user_id, d); return `<button class="b2b-cell ${k.type}${k.set ? '' : ' def'}" onclick="b2bToggleTask('${m.user_id}','${d}')" title="${(B2B_TASK[k.type] || B2B_TASK.canvassing).label}${k.set ? '' : ' (default)'}${k.note ? ' — ' + escHtml(k.note) : ''}">${k.type === 'followup' ? 'Follow-up' : k.type === 'libur' ? 'Libur' : 'Canvassing'}${k.note ? '<i></i>' : ''}</button>`; }).join('')}<div class="b2b-tm-a"><button class="b2b-btn" onclick="b2bSetTask(['${m.user_id}'],${JSON.stringify(days).replace(/"/g, "'")},'canvassing')" title="Semua hari canvassing">Semua C</button><button class="b2b-btn" onclick="b2bSetTask(['${m.user_id}'],${JSON.stringify(days).replace(/"/g, "'")},'followup')" title="Semua hari follow-up">Semua F</button><button class="b2b-btn" onclick="b2bSetTask(['${m.user_id}'],${JSON.stringify(days).replace(/"/g, "'")},'libur')" title="Semua hari libur">Semua L</button></div></div>`).join('');
-  const all = members.map(m => `'${m.user_id}'`).join(',');
-  const foot = `<div class="b2b-tm-r foot"><div class="b2b-tm-n"><b>Semua anggota</b><span>atur serentak per hari</span></div>${days.map(d => `<div class="b2b-tm-f"><button class="b2b-btn ico" onclick="b2bSetTask([${all}],['${d}'],'canvassing')" title="Semua canvassing">C</button><button class="b2b-btn ico" onclick="b2bSetTask([${all}],['${d}'],'followup')" title="Semua follow-up">F</button><button class="b2b-btn ico" onclick="b2bSetTask([${all}],['${d}'],'libur')" title="Semua libur">L</button></div>`).join('')}<div class="b2b-tm-a"></div></div>`;
-  return `<div class="b2b-card"><div class="b2b-fh"><div><div class="b2b-h">Tugas harian tim B2B</div><div class="b2b-hs"><b>Canvassing</b> berarti mengisi Tracking Report B2B, <b>Follow-up</b> (leads) berarti mengisi Tracking Report CS. Belum diatur = canvassing. <b>Libur</b> = tidak ada laporan wajib. Ketuk sel untuk bergantian: Canvassing → Follow-up → Libur.</div></div><div class="b2b-fctl"><button class="b2b-btn" onclick="b2bTWeek(-7)">‹ Minggu lalu</button><button class="b2b-btn" onclick="b2bTWeek(0)">Hari ini</button><button class="b2b-btn" onclick="b2bTWeek(7)">Minggu depan ›</button></div></div><div class="b2b-tnote"><input id="b2b-tnote" class="b2b-inp" value="${escHtml(B2B.tnote)}" placeholder="Catatan untuk tugas yang kamu atur (opsional), mis. fokus leads lama" oninput="B2B.tnote=this.value"></div><div class="b2b-tm"><div class="b2b-tm-r hd"><div class="b2b-tm-n"></div>${head}<div class="b2b-tm-a"></div></div>${rows || '<div class="b2b-empty">Belum ada anggota tim B2B.</div>'}${members.length ? foot : ''}</div></div>`;
+  const rng = b2bFmtD(days[0]) + ' – ' + b2bFmtD(days[6]);
+  const allIds = members.map(m => `'${m.user_id}'`).join(',');
+  const nm = m => escHtml(m.full_name).replace(/'/g, '');
+  const head = days.map(d => { const x = dl(d); return `<button class="tk-hd${x.td ? ' td' : ''}${x.sun ? ' sun' : ''}" onclick="b2bOpenPop(event,[${allIds}],['${d}'],'Semua anggota · ${escHtml(b2bFmtD(d))}')" title="Atur semua anggota di tanggal ini"><span>${x.w}</span><b>${x.n}</b></button>`; }).join('');
+  const wk = JSON.stringify(days).replace(/"/g, "'");
+  const rows = members.map(m => {
+    const cells = days.map(d => {
+      const k = b2bTaskOf(m.user_id, d), T = B2B_TASK[k.type] || B2B_TASK.canvassing;
+      return `<button class="tk-cell ${k.type}${k.set ? '' : ' def'}${d === today ? ' td' : ''}" onclick="b2bOpenPop(event,['${m.user_id}'],['${d}'],'${nm(m)} · ${escHtml(b2bFmtD(d))}')" title="${T.label}${k.set ? '' : ' (default, belum diatur)'}${k.note ? ' — ' + escHtml(k.note) : ''}">${k.type === 'followup' ? 'Follow-up' : T.label}${k.note ? '<span class="tk-n"></span>' : ''}</button>`;
+    }).join('');
+    return `<button class="tk-nm" onclick="b2bOpenPop(event,['${m.user_id}'],${wk},'${nm(m)} · sepekan')" title="Atur sepekan penuh"><b>${escHtml(m.full_name)}</b><span>${m.position === 'lead' ? 'Lead' : 'Sales'}${m.area ? ' · ' + escHtml(m.area) : ''}</span></button>${cells}`;
+  }).join('');
+  const legend = `<div class="tk-legend"><span style="--tc:var(--gold)"><i class="tk-dot"></i>Canvassing → Tracking Report B2B</span><span style="--tc:var(--blue)"><i class="tk-dot"></i>Follow-up → Tracking Report CS</span><span style="--tc:#9b8bd4"><i class="tk-dot"></i>Libur</span><span style="--tc:var(--muted)"><i class="tk-dot def"></i>Putus-putus = belum diatur (otomatis Canvassing)</span></div>`;
+  return `<div class="b2b-card"><div class="b2b-fh"><div><div class="b2b-h">Tugas harian tim B2B</div><div class="b2b-hs">Klik <b>sel</b> untuk satu hari · klik <b>tanggal</b> untuk semua anggota · klik <b>nama</b> untuk sepekan</div></div><div class="b2b-fctl"><button class="b2b-btn" onclick="b2bTWeek(-7)" title="Minggu lalu">‹</button><button class="b2b-btn" onclick="b2bTWeek(0)">Hari ini</button><button class="b2b-btn" onclick="b2bTWeek(7)" title="Minggu depan">›</button></div></div>${legend}<div class="b2b-hs" style="margin:0 0 8px;font-weight:600;color:var(--text2)">${rng}</div><div class="tk-wrap"><div class="tk-grid"><div></div>${head}${rows || '<div class="b2b-empty" style="grid-column:1/-1">Belum ada anggota tim B2B.</div>'}</div></div></div>`;
 }
-async function b2bSetTask(users, dates, type) {
+function b2bClosePop() { const e = document.getElementById('b2bp'); if (e) e.remove(); document.removeEventListener('keydown', b2bPopKey, true); document.removeEventListener('mousedown', b2bPopOut, true); }
+function b2bPopKey(e) { if (e.key === 'Escape') b2bClosePop(); }
+function b2bPopOut(e) { const p = document.getElementById('b2bp'); if (p && !p.contains(e.target)) b2bClosePop(); }
+function b2bOpenPop(ev, users, dates, title) {
+  const btn = ev.currentTarget; b2bClosePop(); B2B.pop = { users, dates };
+  const sub = dates.length > 1 ? dates.length + ' hari' : users.length > 1 ? users.length + ' anggota' : '1 hari';
+  const el = document.createElement('div'); el.id = 'b2bp'; el.className = 'b2bp';
+  el.innerHTML = `<div class="b2bp-t">${title}</div><div class="b2bp-s">${sub} · pilih tugas</div>${B2B_OPT.map(o => `<button class="b2bp-o${o[0] === 'clear' ? ' clr' : ''}" style="--tc:${o[3]}" onclick="b2bApplyPop('${o[0]}')"><i></i><div><b>${o[1]}</b><span>${o[2]}</span></div></button>`).join('')}<input id="b2bp-note" class="b2bp-n" maxlength="120" placeholder="Catatan (opsional), mis. fokus leads lama">`;
+  document.body.appendChild(el);
+  const r = btn.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
+  const left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), window.innerWidth - w - 8);
+  let top = r.bottom + 6; if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 6);
+  el.style.left = left + 'px'; el.style.top = top + 'px';
+  setTimeout(() => { document.addEventListener('mousedown', b2bPopOut, true); document.addEventListener('keydown', b2bPopKey, true); }, 0);
+}
+async function b2bApplyPop(type) {
+  const P = B2B.pop; if (!P) return;
+  const note = type === 'clear' ? '' : ((document.getElementById('b2bp-note') || {}).value || '').trim();
+  b2bClosePop(); B2B.tnote = note;
+  await b2bSetTask(P.users, P.dates, type, type === 'clear' ? '✓ Tugas dikosongkan' : null);
+  B2B.tnote = '';
+}
+async function b2bSetTask(users, dates, type, okMsg) {
   if (!users.length || !dates.length) return;
   const res = await dbQ(d => d.rpc('b2b_set_task', { p_actor: currentUser.id, p_users: users, p_dates: dates, p_type: type, p_note: (B2B.tnote || '').trim() || null }));
   if (!res || res.error) { toast('Gagal mengatur tugas: ' + (res && res.error ? res.error.message : 'tidak ada koneksi')); return; }
-  toast('✓ Tugas diperbarui, anggota mendapat notifikasi'); await b2bReload();
+  toast(okMsg || '✓ Tugas diperbarui, anggota mendapat notifikasi'); await b2bReload();
 }
-function b2bToggleTask(uid, date) { const k = b2bTaskOf(uid, date); return b2bSetTask([uid], [date], k.type === 'canvassing' ? 'followup' : k.type === 'followup' ? 'libur' : 'canvassing'); }
 async function b2bTWeek(delta) { B2B.tstart = delta === 0 ? b2bToday() : b2bAddDays(B2B.tstart || b2bToday(), delta); await b2bReload(); }
 
 
