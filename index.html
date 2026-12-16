@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-10-16T18-00-00-v107"/>
+<meta name="dhp-build" content="2026-12-16T14-30-00-v108"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -33510,6 +33510,7 @@ async function waiSendPending() {
   const ta = document.getElementById('wai-txt'); const cap = ta ? ta.value.trim() : '';
   WAI.sending = true; waiPreRender();
   const convAtStart = WAI.cur;
+  if (ta) ta.value = '';   // FIX: kosongkan caption sebelum kirim agar tidak dikembalikan oleh render ulang
   try {
     let first = true;
     for (const it of items) {
@@ -33521,7 +33522,7 @@ async function waiSendPending() {
     }
     (WAI.pend || []).forEach(it => it.prev && URL.revokeObjectURL(it.prev)); WAI.pend = [];
     const t2 = document.getElementById('wai-txt'); if (t2) t2.value = '';
-  } catch (e) { toast('Gagal kirim lampiran: ' + ((e && (e.message || e.error)) || e)); }
+  } catch (e) { toast('Gagal kirim lampiran: ' + ((e && (e.message || e.error)) || e)); const t3 = document.getElementById('wai-txt'); if (t3 && !t3.value && cap) t3.value = cap; }
   finally { WAI.sending = false; waiPreRender(); }
 }
 function waiLastText(t) {
@@ -34171,8 +34172,12 @@ async function waiSend() {
   const ta = document.getElementById('wai-txt'); if (!ta || !WAI.cur) return;
   if (WAI.pend && WAI.pend.length) return waiSendPending();
   const body = ta.value.trim(); if (!body) return;
-  ta.disabled = true;
-  try { await waiQueue(body); ta.value = ''; } catch (e) { toast(waiErr(e)); } finally { ta.disabled = false; }
+  // FIX: kosongkan kolom ketik SEKARANG (sebelum kirim). Dulu dikosongkan setelah await,
+  // padahal waiQueue() me-render ulang chat & mengembalikan teks lama (keepTxt) ke textarea baru.
+  ta.value = '';
+  try { const q = document.getElementById('wai-qrp'); if (q) q.classList.remove('on'); } catch (_) {}
+  try { await waiQueue(body); }
+  catch (e) { toast(waiErr(e)); const t2 = document.getElementById('wai-txt'); if (t2 && !t2.value) t2.value = body; }  // gagal kirim → teks dikembalikan
 }
 function waiReplyTo(id) {
   const m = ((WAI.thread && WAI.thread.messages) || []).find(x => x.id === id); if (!m) return;
