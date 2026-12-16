@@ -6049,6 +6049,46 @@ body:not(.light) #pg-exec_dash .oh-p.dn{color:#e88a80;background:rgba(232,138,12
 #pg-b2b_report .b2b-ttag{display:inline-flex;font-size:10.5px;font-weight:500;padding:3px 9px;border-radius:99px;border:1px solid var(--border-hi);margin-right:6px;white-space:nowrap}
 #pg-b2b_report .b2b-ttag.libur{color:#9b8bd4}
 #pg-b2b_report .b2b-ttag.canvassing{color:var(--gold-hi)}#pg-b2b_report .b2b-ttag.followup{color:var(--blue)}
+/* ── Form calon klien (v2) ── */
+#pg-b2b_report .ld-intro{font-size:12px;color:var(--text2);line-height:1.55;margin:0 0 14px}
+#pg-b2b_report .ld-intro b{color:var(--text)}#pg-b2b_report .ld-intro span{color:var(--muted)}#pg-b2b_report .ld-intro i,#pg-b2b_report .ld-f i{color:var(--red);font-style:normal}
+#pg-b2b_report #b2b-calc{margin-bottom:14px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface2)}
+#pg-b2b_report .ld-list{display:flex;flex-direction:column;gap:12px}
+#pg-b2b_report .ld-card{border:1px solid var(--border);border-radius:14px;padding:14px 16px;background:var(--surface)}
+#pg-b2b_report .ld-card.bad{border-color:color-mix(in srgb,var(--red) 55%,transparent)}
+#pg-b2b_report .ld-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+#pg-b2b_report .ld-hd div{display:flex;flex-direction:column;line-height:1.35;min-width:0}
+#pg-b2b_report .ld-hd b{font-size:13px;color:var(--gold-hi)}#pg-b2b_report .ld-hd span{font-size:11px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pg-b2b_report .ld-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+#pg-b2b_report .ld-f{display:flex;flex-direction:column;gap:5px;min-width:0}
+#pg-b2b_report .ld-f.wide{grid-column:1/-1}
+#pg-b2b_report .ld-f .b2b-inp,#pg-b2b_report .ld-note .b2b-inp{box-sizing:border-box;width:100%;min-width:0}
+#pg-b2b_report .ld-f>span{font-size:11.5px;font-weight:600;color:var(--text2)}
+#pg-b2b_report .ld-f.err>span{color:var(--red)}
+#pg-b2b_report .ld-f.err .b2b-inp{border-color:var(--red)}
+#pg-b2b_report .ld-f.err .b2b-chips,#pg-b2b_report .ld-f.err .ld-temps{outline:1px solid color-mix(in srgb,var(--red) 60%,transparent);outline-offset:4px;border-radius:10px}
+#pg-b2b_report .ld-temps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#pg-b2b_report .ld-temp{display:flex;flex-direction:column;gap:2px;text-align:left;padding:9px 11px;border-radius:11px;border:1px solid var(--border-hi);background:transparent;color:var(--text);cursor:pointer;font-family:inherit;transition:var(--transition,.15s)}
+#pg-b2b_report .ld-temp b{font-size:12.5px;display:flex;align-items:center;gap:6px}
+#pg-b2b_report .ld-temp b::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+#pg-b2b_report .ld-temp span{font-size:10px;color:var(--muted);line-height:1.3}
+#pg-b2b_report .ld-temp:hover{border-color:var(--c)}
+#pg-b2b_report .ld-temp.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
+#pg-b2b_report .ld-add{margin:12px 0 18px;width:100%;justify-content:center;border-style:dashed;padding:11px}
+#pg-b2b_report .ld-note{margin-top:4px}
+#pg-b2b_report .ld-det{flex:0 0 100%;padding-top:8px;border-top:1px dashed var(--border)}
+#pg-b2b_report .ld-det>summary{cursor:pointer;font-size:11.5px;font-weight:600;color:var(--gold-hi);list-style:none}
+#pg-b2b_report .ld-det>summary::-webkit-details-marker{display:none}
+#pg-b2b_report .ld-det>summary::before{content:"▸ "}#pg-b2b_report .ld-det[open]>summary::before{content:"▾ "}
+#pg-b2b_report .ld-its{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px;margin-top:10px}
+#pg-b2b_report .ld-it{border:1px solid var(--border);border-left:3px solid var(--c);border-radius:10px;padding:9px 12px;background:var(--surface2);display:flex;flex-direction:column;gap:5px;min-width:0}
+#pg-b2b_report .ld-it-h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+#pg-b2b_report .ld-it-h b{font-size:12.5px;color:var(--text)}#pg-b2b_report .ld-it-h em{font-style:normal;font-size:10.5px;color:var(--text2)}
+#pg-b2b_report .ld-it-b{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:11px;color:var(--text2)}
+#pg-b2b_report .ld-it-b a{color:var(--gold-hi);text-decoration:none;font-weight:600}#pg-b2b_report .ld-it-b a:hover{text-decoration:underline}
+#pg-b2b_report .ld-it-n{font-size:11px;color:var(--muted);line-height:1.45}
+@media(max-width:640px){#pg-b2b_report .ld-grid{grid-template-columns:minmax(0,1fr)}#pg-b2b_report .ld-temps{grid-template-columns:minmax(0,1fr)}#pg-b2b_report .ld-card{padding:12px}}
+
 /* ── Tugas harian v2: grid rapi, klik sel / tanggal / nama → menu pilihan ── */
 #pg-b2b_report .tk-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:2px 0 14px;font-size:11.5px;color:var(--text2)}
 #pg-b2b_report .tk-legend span{display:inline-flex;align-items:center;gap:6px}
@@ -35419,6 +35459,13 @@ function b2bRender() {
 function b2bTab(t) { B2B.tab = t; b2bRender(); }
 async function b2bSetMonth(ym) { B2B.ym = ym; if (!B2B.date.startsWith(ym)) B2B.date = ym === b2bToday().slice(0, 7) ? b2bToday() : b2bMonthRange(ym)[1]; B2B.draft = null; await b2bReload(); }
 
+function b2bLeadsDetail(r, open) {
+  const ls = r.leads || []; if (!ls.length) return '';
+  const ty = v => (B2B_SEGMENTS.find(x => x[0] === v) || [0, v])[1], me = v => (B2B_METHODS.find(x => x[0] === v) || [0, v])[1], tp = v => (B2B_TEMPS.find(x => x[0] === v) || [0, v])[1];
+  const item = l => { const wa = l.phone_norm ? `https://wa.me/${String(l.phone_norm).replace(/\D/g, '')}` : '', tel = 'tel:' + String(l.phone || '').replace(/[^\d+]/g, '');
+    return `<div class="ld-it t-${l.temperature}"><div class="ld-it-h"><span class="b2b-pill" style="--sc:var(--c)">${tp(l.temperature)}</span><b>${escHtml(l.business_name)}</b><em>${escHtml(ty(l.business_type))} · ${escHtml(l.city)}</em></div><div class="ld-it-b"><span>${escHtml(l.contact_name)}${l.contact_position ? ' (' + escHtml(l.contact_position) + ')' : ''}</span><a href="${wa || tel}" ${wa ? 'target="_blank" rel="noopener"' : ''}>${escHtml(l.phone)}${wa ? ' · WA' : ''}</a><span>${escHtml(me(l.method))}</span>${l.follow_up_date ? `<span>Follow-up ${b2bFmtD(l.follow_up_date)}</span>` : ''}</div>${l.address ? `<div class="ld-it-n">${escHtml(l.address)}</div>` : ''}${l.need_note ? `<div class="ld-it-n">${escHtml(l.need_note)}</div>` : ''}</div>`; };
+  return `<details class="ld-det"${open ? ' open' : ''}><summary>Detail calon klien (${ls.length})</summary><div class="ld-its">${ls.map(item).join('')}</div></details>`;
+}
 function b2bRowHtml(r, o) {
   o = o || {}; const st = B2B_ST[r.status] || B2B_ST.pending, mine = !o.rev && r.user_id === currentUser.id;
   const tags = (r.methods || []).map(m => `<span class="b2b-tag" title="${m}">${b2bSvg(B2B_P[m] || B2B_P.pin, 12)}${(B2B_METHODS.find(x => x[0] === m) || [0, m])[1]}</span>`).join('') +
@@ -35430,12 +35477,12 @@ function b2bRowHtml(r, o) {
     if (r.status === 'approved') act += `<button class="b2b-btn" onclick="b2bCancelApproval('${r.id}')">${b2bSvg(B2B_P.undo, 12)} Batalkan</button>`;
     act += `<button class="b2b-btn ico" onclick="b2bDelete('${r.id}')" title="Hapus">${b2bSvg(B2B_P.trash, 12)}</button>`;
   } else if (mine && r.status === 'rejected') act += `<button class="b2b-btn gold" onclick="b2bRevise('${r.report_date}')">${b2bSvg(B2B_P.pen, 12)} Revisi</button>`;
-  return `<div class="b2b-row" style="--sc:${st[1]}"><div class="b2b-r-d"><b>${b2bFmtD(r.report_date)}</b>${r.is_late ? '<em>terlambat</em>' : ''}${o.name ? `<span>${escHtml(r.full_name || r.user_id)}${r.team_area ? ' · ' + escHtml(r.team_area) : ''}</span>` : ''}</div><div class="b2b-r-n"><b>${b2bNum(r.total_canvass)}</b><span>canvassing</span></div><div class="b2b-r-t">${b2bTbar(r.total_cold, r.total_warm, r.total_hot)}<div class="b2b-r-tl"><span class="t-cold">Cold ${r.total_cold}</span><span class="t-warm">Warm ${r.total_warm}</span><span class="t-hot">Hot ${r.total_hot}</span></div></div><div class="b2b-r-g">${tags}</div><div class="b2b-r-s">${b2bPill(r.status)}</div><div class="b2b-r-a">${act}</div>${meta ? `<div class="b2b-r-m">${meta}</div>` : ''}${r.status === 'rejected' && r.reject_reason ? `<div class="b2b-r-m rej">Alasan penolakan: ${escHtml(r.reject_reason)}</div>` : ''}</div>`;
+  return `<div class="b2b-row" style="--sc:${st[1]}"><div class="b2b-r-d"><b>${b2bFmtD(r.report_date)}</b>${r.is_late ? '<em>terlambat</em>' : ''}${o.name ? `<span>${escHtml(r.full_name || r.user_id)}${r.team_area ? ' · ' + escHtml(r.team_area) : ''}</span>` : ''}</div><div class="b2b-r-n"><b>${b2bNum(r.total_canvass)}</b><span>canvassing</span></div><div class="b2b-r-t">${b2bTbar(r.total_cold, r.total_warm, r.total_hot)}<div class="b2b-r-tl"><span class="t-cold">Cold ${r.total_cold}</span><span class="t-warm">Warm ${r.total_warm}</span><span class="t-hot">Hot ${r.total_hot}</span></div></div><div class="b2b-r-g">${tags}</div><div class="b2b-r-s">${b2bPill(r.status)}</div><div class="b2b-r-a">${act}</div>${meta ? `<div class="b2b-r-m">${meta}</div>` : ''}${b2bLeadsDetail(r, o.open)}${r.status === 'rejected' && r.reject_reason ? `<div class="b2b-r-m rej">Alasan penolakan: ${escHtml(r.reject_reason)}</div>` : ''}</div>`;
 }
 function b2bQueueView() {
   const q = B2B.queue.slice().sort((a, b) => a.report_date.localeCompare(b.report_date));
   if (!q.length) return '<div class="b2b-card"><div class="b2b-empty">Tidak ada laporan yang menunggu approval.</div></div>';
-  return `<div class="b2b-list">${q.map(r => b2bRowHtml(r, { rev: true, name: true })).join('')}</div>`;
+  return `<div class="b2b-list">${q.map(r => b2bRowHtml(r, { rev: true, name: true, open: true })).join('')}</div>`;
 }
 function b2bRecapView() {
   const today = b2bToday(), isCur = B2B.ym === today.slice(0, 7);
@@ -35458,14 +35505,6 @@ function b2bHistoryView() {
 }
 
 /* ── Form ── */
-function b2bDraftFor(uid, date, ex) {
-  const key = uid + '|' + date;
-  if (B2B.draft && B2B.draft.key === key) return B2B.draft;
-  const m = b2bMember(uid);
-  B2B.draft = ex ? { key, uid, date, total: ex.total_canvass, cold: ex.total_cold, warm: ex.total_warm, hot: ex.total_hot, methods: (ex.methods || []).slice(), segments: (ex.segments || []).slice(), area: ex.area || m.area || '', note: ex.note || '' }
-    : { key, uid, date, total: 0, cold: 0, warm: 0, hot: 0, methods: [], segments: [], area: m.area || '', note: '' };
-  return B2B.draft;
-}
 function b2bFormCard(uid) {
   const rev = b2bIsRev(), date = B2B.date, today = b2bToday();
   const people = rev ? B2B.team.filter(t => t.is_active) : [];
@@ -35483,36 +35522,65 @@ function b2bFormCard(uid) {
     return `<div class="b2b-card">${head}<div class="b2b-locked">${b2bPill(ex.status)}<span class="b2b-hs">Laporan tanggal ini sudah dikirim dan terkunci.</span></div>${b2bRowHtml(ex, { rev })}</div>`;
   }
   const D = b2bDraftFor(uid, date, ex);
-  const stepper = (f, v) => `<div class="b2b-step"><button type="button" onclick="b2bStep('${f}',-1)" aria-label="Kurangi">−</button><input id="b2b-f-${f}" type="number" min="0" inputmode="numeric" value="${v}" oninput="b2bDraftSet()"><button type="button" onclick="b2bStep('${f}',1)" aria-label="Tambah">+</button></div>`;
-  const chips = (k, list) => `<div class="b2b-chips">${list.map(([v, l]) => `<button type="button" class="b2b-chip${D[k].includes(v) ? ' on' : ''}" onclick="b2bToggle('${k}','${v}',this)">${k === 'methods' ? b2bSvg(B2B_P[v], 13) : ''}${l}</button>`).join('')}</div>`;
   return `<div class="b2b-card">${head}${tkd.type === 'followup' && rev ? `<div class="b2b-banner info">Tugas ${b2bFmtD(date)} untuk ${escHtml(b2bMember(uid).full_name)} adalah Follow-up leads (Tracking Report CS). Kamu tetap bisa mengisi canvassing atas namanya.</div>` : ''}${ex && ex.status === 'rejected' ? `<div class="b2b-banner">Laporan ini ditolak${ex.reject_reason ? ': ' + escHtml(ex.reject_reason) : ''}. Perbaiki lalu kirim ulang.</div>` : ''}
-  <div class="b2b-form"><div class="b2b-col">
-    <div class="b2b-big"><div><div class="b2b-lbl">Total canvassing</div><div class="b2b-hs">Semua calon klien yang didatangi atau dihubungi hari itu</div></div>${stepper('total', D.total)}</div>
-    <div class="b2b-lbl">Potensi dari hasil canvassing</div>
-    ${B2B_TEMPS.map(([k, l, h]) => `<div class="b2b-temp t-${k}"><div class="b2b-temp-l"><span class="b2b-dot"></span><div><b>${l}</b><span>${h}</span></div></div>${stepper(k, D[k])}</div>`).join('')}
-    <div class="b2b-calc" id="b2b-calc"></div>
-  </div><div class="b2b-col">
-    <div><div class="b2b-lbl">Metode canvassing</div>${chips('methods', B2B_METHODS)}</div>
-    <div><div class="b2b-lbl">Segmen yang didatangi</div>${chips('segments', B2B_SEGMENTS)}</div>
-    <div><div class="b2b-lbl">Area / lokasi</div><input id="b2b-f-area" class="b2b-inp" value="${escHtml(D.area)}" placeholder="mis. Padang Barat" oninput="b2bDraftSet()"></div>
-    <div><div class="b2b-lbl">Catatan</div><textarea id="b2b-f-note" class="b2b-inp" rows="3" placeholder="Hasil singkat, kendala, atau rencana tindak lanjut" oninput="b2bDraftSet()">${escHtml(D.note)}</textarea></div>
-  </div></div>
-  <div class="b2b-foot"><span class="b2b-hs">Setelah dikirim, laporan terkunci sampai Firman / Dickya menyetujui atau menolaknya.</span><button class="b2b-btn gold lg" onclick="b2bSubmit()">Kirim laporan</button></div></div>`;
+  <div class="ld-intro"><b>Catat setiap calon klien</b> yang kamu datangi atau hubungi hari ini. Total canvassing dan potensi Cold / Warm / Hot dihitung otomatis. <span>Tanda <i>*</i> wajib diisi.</span></div>
+  <div class="b2b-calc" id="b2b-calc"></div>
+  <div id="ld-list" class="ld-list">${b2bLeadsHtml()}</div>
+  <button type="button" class="b2b-btn ld-add" onclick="b2bLeadAdd()">+ Tambah calon klien</button>
+  <div class="ld-note"><div class="b2b-lbl">Catatan hari ini (opsional)</div><textarea id="b2b-f-note" class="b2b-inp" rows="3" placeholder="Hasil singkat, kendala, atau rencana tindak lanjut" oninput="b2bDraftSet()">${escHtml(D.note)}</textarea></div>
+  <div class="b2b-foot"><span class="b2b-hs">Setelah dikirim, laporan terkunci sampai Firman / Dickya menyetujui atau menolaknya. Isian tersimpan otomatis di perangkat ini sebelum dikirim.</span><button class="b2b-btn gold lg" onclick="b2bSubmit()">Kirim laporan</button></div></div>`;
 }
-function b2bDraftSet() {
-  const D = B2B.draft; if (!D) return;
-  const n = id => Math.max(0, parseInt((document.getElementById(id) || {}).value, 10) || 0);
-  D.total = n('b2b-f-total'); D.cold = n('b2b-f-cold'); D.warm = n('b2b-f-warm'); D.hot = n('b2b-f-hot');
-  D.area = ((document.getElementById('b2b-f-area') || {}).value || '').trim(); D.note = (document.getElementById('b2b-f-note') || {}).value || '';
-  b2bCalc();
+/* ── Form: daftar calon klien (v2) ── */
+const B2B_LEAD_KEY = 'dhp_b2b_draft_';
+const b2bBlankLead = prev => ({ contact_name: '', contact_position: '', business_name: '', business_type: prev ? prev.business_type : '', city: prev ? prev.city : '', address: '', phone: '', method: prev ? prev.method : '', temperature: '', need_note: '', follow_up_date: '' });
+function b2bDraftFor(uid, date, ex) {
+  const key = uid + '|' + date;
+  if (B2B.draft && B2B.draft.key === key) return B2B.draft;
+  const m = b2bMember(uid);
+  let saved = null; try { saved = JSON.parse(localStorage.getItem(B2B_LEAD_KEY + key) || 'null'); } catch (e) {}
+  const fromEx = ex && Array.isArray(ex.leads) && ex.leads.length ? ex.leads.map(l => Object.assign(b2bBlankLead(), { contact_name: l.contact_name || '', contact_position: l.contact_position || '', business_name: l.business_name || '', business_type: l.business_type || '', city: l.city || '', address: l.address || '', phone: l.phone || '', method: l.method || '', temperature: l.temperature || '', need_note: l.need_note || '', follow_up_date: l.follow_up_date ? String(l.follow_up_date).slice(0, 10) : '' })) : null;
+  const leads = saved && Array.isArray(saved.leads) && saved.leads.length ? saved.leads : (fromEx || [Object.assign(b2bBlankLead(), { city: m.area || '' })]);
+  B2B.draft = { key, uid, date, leads, note: saved ? (saved.note || '') : (ex && ex.note) || '', showErr: false };
+  return B2B.draft;
 }
-function b2bStep(f, dlt) { const el = document.getElementById('b2b-f-' + f); if (!el) return; el.value = Math.max(0, (parseInt(el.value, 10) || 0) + dlt); b2bDraftSet(); }
-function b2bToggle(k, v, el) { const a = B2B.draft[k], i = a.indexOf(v); if (i > -1) a.splice(i, 1); else a.push(v); el.classList.toggle('on', i === -1); }
+function b2bDraftSave() { const D = B2B.draft; if (!D) return; try { localStorage.setItem(B2B_LEAD_KEY + D.key, JSON.stringify({ leads: D.leads, note: D.note })); } catch (e) {} }
+function b2bDraftSet() { const D = B2B.draft; if (!D) return; D.note = (document.getElementById('b2b-f-note') || {}).value || ''; b2bDraftSave(); }
+const B2B_LEAD_REQ = [['contact_name', 'nama kontak'], ['business_name', 'nama usaha / instansi'], ['business_type', 'jenis usaha'], ['city', 'kota'], ['phone', 'nomor HP / telepon'], ['method', 'metode'], ['temperature', 'potensi (Cold / Warm / Hot)']];
+const b2bPhoneOk = v => { const n = String(v || '').replace(/\D/g, ''); return n.length >= 8 && n.length <= 15; };
+const b2bTitle = v => String(v || '').trim().replace(/\s+/g, ' ').toLowerCase().replace(/(^|[\s\-/.(])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+function b2bLeadMissing(L) { const miss = B2B_LEAD_REQ.filter(([k]) => !String(L[k] || '').trim()).map(x => x[0]); if (String(L.phone || '').trim() && !b2bPhoneOk(L.phone)) miss.push('phone'); return miss; }
+function b2bLeadsHtml() {
+  const D = B2B.draft; if (!D) return '';
+  const fld = (i, k, label, req, ph, o) => { o = o || {}; const v = D.leads[i][k], bad = D.showErr && ((req && !String(v || '').trim()) || (k === 'phone' && String(v || '').trim() && !b2bPhoneOk(v)));
+    const inner = o.area ? `<textarea class="b2b-inp" rows="2" placeholder="${ph}" oninput="b2bLeadSet(${i},'${k}',this.value)">${escHtml(v)}</textarea>` : `<input class="b2b-inp" type="${o.type || 'text'}" ${o.mode ? `inputmode="${o.mode}"` : ''} placeholder="${ph}" value="${escHtml(v)}" oninput="b2bLeadSet(${i},'${k}',this.value)" ${o.blur ? `onblur="b2bLeadTitle(${i},'${k}',this)"` : ''}>`;
+    return `<label class="ld-f${o.wide ? ' wide' : ''}${bad ? ' err' : ''}"><span>${label}${req ? ' <i>*</i>' : ''}</span>${inner}</label>`; };
+  const pick = (i, k, label, list, req) => { const bad = D.showErr && req && !D.leads[i][k]; return `<div class="ld-f wide${bad ? ' err' : ''}"><span>${label} ${req ? '<i>*</i>' : ''}</span><div class="b2b-chips">${list.map(([v, l]) => `<button type="button" class="b2b-chip${D.leads[i][k] === v ? ' on' : ''}" onclick="b2bLeadPick(${i},'${k}','${v}')">${k === 'method' ? b2bSvg(B2B_P[v], 13) : ''}${l}</button>`).join('')}</div></div>`; };
+  const temps = i => { const bad = D.showErr && !D.leads[i].temperature; return `<div class="ld-f wide${bad ? ' err' : ''}"><span>Potensi <i>*</i></span><div class="ld-temps">${B2B_TEMPS.map(([k, l, h]) => `<button type="button" class="ld-temp t-${k}${D.leads[i].temperature === k ? ' on' : ''}" onclick="b2bLeadPick(${i},'temperature','${k}')"><b>${l}</b><span>${h}</span></button>`).join('')}</div></div>`; };
+  return D.leads.map((L, i) => {
+    const miss = D.showErr ? b2bLeadMissing(L).length : 0, ttl = L.business_name || L.contact_name;
+    return `<div class="ld-card${miss ? ' bad' : ''}"><div class="ld-hd"><div><b>Calon klien #${i + 1}</b>${ttl ? `<span>${escHtml(ttl)}</span>` : ''}</div>${D.leads.length > 1 ? `<button type="button" class="b2b-btn ico" onclick="b2bLeadDel(${i})" title="Hapus calon klien ini">${b2bSvg(B2B_P.trash, 13)}</button>` : ''}</div>
+    <div class="ld-grid">${fld(i, 'contact_name', 'Nama kontak (PIC)', 1, 'mis. Bu Rina', { blur: 1 })}${fld(i, 'contact_position', 'Jabatan', 0, 'mis. Purchasing / GM / Pemilik', { blur: 1 })}
+    ${fld(i, 'business_name', 'Nama hotel / RS / usaha', 1, 'mis. Hotel Mercure Padang', { wide: 1, blur: 1 })}
+    ${pick(i, 'business_type', 'Jenis usaha', B2B_SEGMENTS, 1)}
+    ${fld(i, 'city', 'Kota', 1, 'mis. Padang', { blur: 1 })}${fld(i, 'phone', 'No. HP / WhatsApp / telepon', 1, 'mis. 0812 3456 7890', { type: 'tel', mode: 'tel' })}
+    ${fld(i, 'address', 'Alamat / area', 0, 'Jalan, kecamatan, atau patokan lokasi', { wide: 1 })}
+    ${pick(i, 'method', 'Metode', B2B_METHODS, 1)}${temps(i)}
+    ${fld(i, 'need_note', 'Kebutuhan / catatan', 0, 'mis. butuh 200 set sprei hotel, minta penawaran', { wide: 1, area: 1 })}
+    ${fld(i, 'follow_up_date', 'Jadwal follow-up', 0, '', { type: 'date' })}</div></div>`;
+  }).join('');
+}
+function b2bLeadRefresh() { const l = document.getElementById('ld-list'); if (l) l.innerHTML = b2bLeadsHtml(); b2bCalc(); b2bDraftSave(); }
+function b2bLeadSet(i, k, v) { const D = B2B.draft; if (!D || !D.leads[i]) return; D.leads[i][k] = v; b2bDraftSave(); b2bCalc(); }
+function b2bLeadTitle(i, k, el) { const D = B2B.draft; if (!D || !D.leads[i]) return; const v = k === 'business_name' || k === 'contact_name' || k === 'city' || k === 'contact_position' ? b2bTitle(el.value) : el.value; if (v !== el.value) { el.value = v; D.leads[i][k] = v; b2bDraftSave(); } }
+function b2bLeadPick(i, k, v) { const D = B2B.draft; if (!D || !D.leads[i]) return; D.leads[i][k] = v; b2bLeadRefresh(); }
+function b2bLeadAdd() { const D = B2B.draft; if (!D) return; D.leads.push(b2bBlankLead(D.leads[D.leads.length - 1])); b2bLeadRefresh(); const cards = document.querySelectorAll('#ld-list .ld-card'); const c = cards[cards.length - 1]; if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'center' }); const f = c.querySelector('input'); if (f) f.focus({ preventScroll: true }); } }
+function b2bLeadDel(i) { const D = B2B.draft; if (!D || D.leads.length < 2) return; D.leads.splice(i, 1); b2bLeadRefresh(); }
 function b2bCalc() {
   const D = B2B.draft, el = document.getElementById('b2b-calc'); if (!D || !el) return;
-  const pot = D.cold + D.warm + D.hot, left = D.total - pot, bad = left < 0;
-  el.className = 'b2b-calc' + (bad ? ' bad' : '');
-  el.innerHTML = `${b2bTbar(D.cold, D.warm, D.hot, true)}<div class="b2b-calc-t"><span>${bad ? 'Potensi melebihi total canvassing sebanyak ' + (-left) : 'Belum diklasifikasi: <b>' + left + '</b>'}</span><span>Potensi ${D.total ? Math.round(pot / D.total * 100) : 0}% dari canvassing</span></div>`;
+  const c = { cold: 0, warm: 0, hot: 0 }; D.leads.forEach(L => { if (c[L.temperature] !== undefined) c[L.temperature]++; });
+  const n = D.leads.length, pend = D.leads.filter(L => !L.temperature).length;
+  el.className = 'b2b-calc';
+  el.innerHTML = `${b2bTbar(c.cold, c.warm, c.hot, true)}<div class="b2b-calc-t"><span><b>${n}</b> calon klien · <span class="t-cold">Cold ${c.cold}</span> · <span class="t-warm">Warm ${c.warm}</span> · <span class="t-hot">Hot ${c.hot}</span></span><span>${pend ? pend + ' belum dipilih potensinya' : 'Semua sudah diklasifikasi'}</span></div>`;
 }
 function b2bSetWho(uid) { B2B.who = uid; B2B.draft = null; b2bRender(); }
 async function b2bSetDate(v) {
@@ -35523,14 +35591,22 @@ function b2bRevise(date) { B2B.date = date; B2B.draft = null; B2B.tab = b2bIsRev
 
 async function b2bSubmit() {
   b2bDraftSet(); const D = B2B.draft; if (!D) return;
-  if (D.total < 1) { toast('Isi total canvassing terlebih dahulu.'); return; }
-  if (D.cold + D.warm + D.hot > D.total) { toast('Cold + Warm + Hot tidak boleh lebih besar dari total canvassing.'); return; }
-  if (!D.methods.length) { toast('Pilih minimal satu metode canvassing.'); return; }
-  const ok = await uiConfirm({ title: 'Kirim laporan?', message: `Laporan ${b2bFmtD(D.date, true)} akan dikirim ke Firman & Dickya. Setelah dikirim tidak bisa diubah, kecuali ditolak.`, icon: 'ask', tone: 'gold', okText: 'Ya, Kirim', cancelText: 'Periksa lagi' });
+  D.leads.forEach(L => { ['contact_name', 'business_name', 'city', 'contact_position'].forEach(k => { L[k] = b2bTitle(L[k]); }); ['phone', 'address', 'need_note'].forEach(k => { L[k] = String(L[k] || '').trim(); }); });
+  const bad = D.leads.findIndex(L => b2bLeadMissing(L).length);
+  if (bad > -1) {
+    D.showErr = true; b2bLeadRefresh();
+    const miss = b2bLeadMissing(D.leads[bad]), first = miss[0], lbl = (B2B_LEAD_REQ.find(x => x[0] === first) || [0, 'nomor HP'])[1];
+    toast(`Calon klien #${bad + 1}: ${first === 'phone' && String(D.leads[bad].phone || '').trim() ? 'nomor HP / telepon tidak valid' : lbl + ' belum diisi'}`);
+    const c = document.querySelectorAll('#ld-list .ld-card')[bad]; if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  const c = { cold: 0, warm: 0, hot: 0 }; D.leads.forEach(L => c[L.temperature]++);
+  const ok = await uiConfirm({ title: 'Kirim laporan?', message: `${D.leads.length} calon klien (Cold ${c.cold} · Warm ${c.warm} · Hot ${c.hot}) untuk ${b2bFmtD(D.date, true)} akan dikirim ke Firman & Dickya. Setelah dikirim tidak bisa diubah, kecuali ditolak.`, icon: 'ask', tone: 'gold', okText: 'Ya, Kirim', cancelText: 'Periksa lagi' });
   if (!ok) return;
-  const res = await dbQ(d => d.rpc('b2b_submit_report', { p_actor: currentUser.id, p_user: D.uid, p_date: D.date, p_total: D.total, p_cold: D.cold, p_warm: D.warm, p_hot: D.hot, p_methods: D.methods, p_segments: D.segments, p_area: D.area, p_note: D.note }));
+  const res = await dbQ(d => d.rpc('b2b_submit_report_v2', { p_actor: currentUser.id, p_user: D.uid, p_date: D.date, p_leads: D.leads.map(L => Object.assign({}, L, { follow_up_date: L.follow_up_date || null })), p_area: null, p_note: D.note }));
   if (!res || res.error) { toast('Gagal mengirim: ' + (res && res.error ? res.error.message : 'tidak ada koneksi')); return; }
   toast('✓ Laporan terkirim, menunggu persetujuan');
+  try { localStorage.removeItem(B2B_LEAD_KEY + D.key); } catch (e) {}
   B2B.draft = null; await b2bReload();
 }
 
