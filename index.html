@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-16T18-30-00-v111"/>
+<meta name="dhp-build" content="2026-12-17T10-45-00-v112"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -8475,7 +8475,18 @@ const SUPABASE_KEY = 'sb_publishable_Ixztm2KMSMG9IRVWwfxFWg_J7LfplI3';
 const configured   = () => !SUPABASE_URL.includes('YOUR_PROJECT');
 let db = null;
 if (configured() && window.supabase) {
-  db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  // Sesi login Supabase Auth disimpan per tab, supaya ganti akun di satu tab tidak mengganggu tab lain.
+  db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { storage: window.sessionStorage } });
+}
+// Kolom users yang boleh dibaca aplikasi. Password hanya lewat sovereign_passwords().
+const USER_COLS = 'id,user_id,full_name,email,role,is_active,avatar_url,bio,created_at,updated_at,last_login_at,tutorial_seen_at,cust_prefix,deactivated_at,deactivated_by,deactivation_reason,cred_changed_at';
+// Isi password di roster — database hanya mengembalikan data kalau yang login Sovereign.
+async function loadSovereignPw() {
+  if (!db || !currentUser || currentUser.role !== 'head_moderator') return;
+  const r = await dbQ(d => d.rpc('sovereign_passwords'));
+  if (!r || r.error || !Array.isArray(r.data)) return;
+  r.data.forEach(x => { if (LOCAL_USERS[x.user_id]) LOCAL_USERS[x.user_id].pass = x.password; });
+  if (document.getElementById('pg-users')?.classList.contains('active')) renderUsers();
 }
 async function dbQ(fn) {
   if (!db) return null;
@@ -8587,24 +8598,24 @@ const can = {
    ═══════════════════════════════════════════════════════════ */
 const LOCAL_USERS = {
   // ─── SOVEREIGN MODERATOR (highest authority) ───
-  dickya: { pass:'0212',     role:'head_moderator',  name:'Dickya',  email:'dickya@dhp.id', isHead:true },
+  dickya: { role:'head_moderator',  name:'Dickya',  email:'dickya@dhp.id', isHead:true },
   // ─── MODERATOR (regular) ───
-  firman: { pass:'11223344', role:'moderator',       name:'Firman',  email:'firman@dhp.id' },
+  firman: { role:'moderator',       name:'Firman',  email:'firman@dhp.id' },
   // ─── ADMIN ───
-  puji:   { pass:'321',      role:'admin',           name:'Puji',    email:'puji@dhp.id' },
-  erni:   { pass:'111',      role:'admin',           name:'Erni',    email:'erni@dhp.id' },
+  puji:   { role:'admin',           name:'Puji',    email:'puji@dhp.id' },
+  erni:   { role:'admin',           name:'Erni',    email:'erni@dhp.id' },
   // ─── CS HUNTER (leads/closing, sistem level Bronze→Diamond) ───
-  yuna:   { pass:'123',      role:'cs_hunter',       name:'Yuna',    email:'yuna@dhp.id' },
-  fiqi:   { pass:'fiqi123',  role:'cs_hunter',       name:'Fiqi',    email:'fiqi@dhp.id' },
-  murni:  { pass:'murni123', role:'cs_hunter',       name:'Murni',   email:'murni@dhp.id' },
+  yuna:   { role:'cs_hunter',       name:'Yuna',    email:'yuna@dhp.id' },
+  fiqi:   { role:'cs_hunter',       name:'Fiqi',    email:'fiqi@dhp.id' },
+  murni:  { role:'cs_hunter',       name:'Murni',   email:'murni@dhp.id' },
   // ─── CONTENT CREATOR ───
-  erika:  { pass:'333',      role:'content_creator', name:'Erika',   email:'erika@dhp.id' },
+  erika:  { role:'content_creator', name:'Erika',   email:'erika@dhp.id' },
   // ─── HOST LIVE ───
-  putri:  { pass:'780',      role:'host_live',       name:'Putri',   email:'putri@dhp.id' },
-  kayla:  { pass:'098',      role:'host_live',       name:'Kayla',   email:'kayla@dhp.id' },
+  putri:  { role:'host_live',       name:'Putri',   email:'putri@dhp.id' },
+  kayla:  { role:'host_live',       name:'Kayla',   email:'kayla@dhp.id' },
   // ─── B2B MARKETING: akun diambil dari database (Firman B2B, Muharman, dst) ───
   // ─── OWNER (view-only, tidak ada di database — cukup lokal) ───
-  owner:  { pass:'000',      role:'owner',           name:'Owner',   email:'owner@dhp.id' },
+  owner:  { role:'owner',           name:'Owner',   email:'owner@dhp.id' },
 };
 
 // v38: proteksi permanen — buang paksa entry lama 'hana' (sudah diganti
@@ -8891,14 +8902,14 @@ function initRealtimePresence(userId, role, name) {
         const jsRole = roleFromDb(u.role);
         // Update LOCAL_USERS (nama + password)
         if (!LOCAL_USERS[u.user_id]) {
-          LOCAL_USERS[u.user_id] = { pass: u.password_hash, role: jsRole, name: u.full_name, email: u.email, custPrefix: u.cust_prefix || '' };
+          LOCAL_USERS[u.user_id] = { role: jsRole, name: u.full_name, email: u.email, custPrefix: u.cust_prefix || '' };
         } else {
           LOCAL_USERS[u.user_id].name  = u.full_name;
           LOCAL_USERS[u.user_id].email = u.email;
-          LOCAL_USERS[u.user_id].pass  = u.password_hash;
           LOCAL_USERS[u.user_id].role  = jsRole;
           LOCAL_USERS[u.user_id].custPrefix = u.cust_prefix || '';
         }
+        loadSovereignPw();
         // Update presenceMap nama
         if (presenceMap[u.user_id]) presenceMap[u.user_id].name = u.full_name;
         // Kalau user ini adalah diri sendiri (tab lain yg sudah login), perbarui currentUser juga
@@ -10201,6 +10212,15 @@ let currentUser = null;
 // membuang hasilnya kalau epoch sudah berubah pas response tiba.
 let _authEpoch = 0;
 
+// Login ke Supabase Auth (akunnya tersinkron otomatis dari tabel users).
+async function authSignIn(id, pw) {
+  if (!db) return 'offline';
+  try {
+    const { error } = await db.auth.signInWithPassword({ email: id.toLowerCase() + '@login.dhp.invalid', password: pw });
+    return error ? error.message : null;
+  } catch (e) { return e.message; }
+}
+
 async function handleLogin() {
   hideAlert('login-al');
   const id = document.getElementById('li-id').value.trim();
@@ -10209,21 +10229,17 @@ async function handleLogin() {
   const btn = document.getElementById('btn-login');
   btn.classList.add('loading'); await delay(900); btn.classList.remove('loading');
   let success = false, role = '', name = '', tutSeenAt = null;
-  const res = await dbQ(d => d.from('users').select('*').eq('user_id', id).single());
-  if (res?.data) {
-    if (res.data.password_hash === pw && res.data.is_active === false) {
-      // v113: akun dinonaktifkan moderator → layar gelap, bukan login
-      try { localStorage.removeItem('dhp_remember'); } catch (e) {}
-      showAccountDisabled({ id, name: res.data.full_name, reason: res.data.deactivation_reason || '', at: res.data.deactivated_at || '' });
-      return;
+  const authErr = await authSignIn(id, pw);
+  if (authErr && /banned/i.test(authErr)) {
+    try { localStorage.removeItem('dhp_remember'); } catch (e) {}
+    showAccountDisabled({ id, name: id, reason: '', at: '' });
+    return;
+  }
+  if (!authErr) {
+    const res = await dbQ(d => d.from('users').select(USER_COLS).eq('user_id', id).single());
+    if (res?.data && res.data.is_active !== false) {
+      success = true; role = roleFromDb(res.data.role); name = res.data.full_name; tutSeenAt = res.data.tutorial_seen_at || null;
     }
-    if (res.data.password_hash === pw) { success = true; role = roleFromDb(res.data.role); name = res.data.full_name; tutSeenAt = res.data.tutorial_seen_at || null; }
-  } else {
-    const u = LOCAL_USERS[id];
-    // v114: kalau database terjangkau tapi ID tidak ada (mis. ID sudah diganti moderator),
-    // daftar akun bawaan TIDAK boleh dipakai lagi — kecuali akun Owner (memang lokal).
-    const _notFound = !!(res && res.error && (res.error.code === 'PGRST116' || /0 rows|no rows|multiple \(or no\) rows/i.test(res.error.message || '')));
-    if (u && u.pass === pw && (!_notFound || u.role === 'owner')) { success = true; role = u.role; name = u.name; }
   }
   if (success) {
     // "Ingat saya" — simpan/kosongkan kredensial lokal sesuai centang.
@@ -10325,6 +10341,8 @@ function loginSuccess(id, role, name, tutSeenAt) {
 
 function handleLogout() {
   acctWatchStop(); // v113
+  // keluar dari sesi Auth setelah pembersihan presence/channel selesai
+  setTimeout(() => { try { if (db && !currentUser) db.auth.signOut({ scope: 'local' }); } catch (e) {} }, 1500);
   try { tabLockRelease(); } catch (e) {}
   // Tandai tab ini "baru saja logout manual" — supaya auto-login (remember-me)
   // tidak langsung menyeret balik ke akun yg sama di tab yg sama. Kredensial
@@ -10709,7 +10727,7 @@ async function initDashboard() {
 /* Load semua data dari Supabase — tidak ada dummy, kosong jika DB belum dikonfigurasi */
 async function loadDataFromDB(isMod) {
   // Users — sync dari DB ke LOCAL_USERS supaya renderUsers & login selalu up-to-date
-  const uRes = await dbQ(d => d.from('users').select('*'));
+  const uRes = await dbQ(d => d.from('users').select(USER_COLS));
   if (uRes?.data) {
     const _rowsAll = uRes.data.filter(u => !HIDDEN_USER_IDS.includes(u.user_id));
     // v113: akun nonaktif disimpan terpisah — dikeluarkan dari roster aktif
@@ -10723,18 +10741,18 @@ async function loadDataFromDB(isMod) {
       { const me = _offRows.find(u => u.user_id === currentUser.id) || {}; acctKick(me.deactivation_reason, me.deactivated_at); }
       return;
     }
+    loadSovereignPw();
     window._allUsers = uData.map(u => ({ user_id: u.user_id, full_name: u.full_name, role: roleFromDb(u.role), custPrefix: u.cust_prefix || '' }));
     HIDDEN_USER_IDS.forEach(id => { delete LOCAL_USERS[id]; });
     idPruneRoster(_rowsAll);   // v114: buang ID lama yang sudah diganti moderator
     uData.forEach(u => {
       const jsRole = roleFromDb(u.role);
       if (!LOCAL_USERS[u.user_id]) {
-        LOCAL_USERS[u.user_id] = { pass: u.password_hash, role: jsRole, name: u.full_name, email: u.email, custPrefix: u.cust_prefix || '' };
+        LOCAL_USERS[u.user_id] = { role: jsRole, name: u.full_name, email: u.email, custPrefix: u.cust_prefix || '' };
       } else {
         LOCAL_USERS[u.user_id].role  = jsRole;
         LOCAL_USERS[u.user_id].name  = u.full_name;
         LOCAL_USERS[u.user_id].email = u.email;
-        LOCAL_USERS[u.user_id].pass  = u.password_hash;
         LOCAL_USERS[u.user_id].custPrefix = u.cust_prefix || '';
       }
       if (!presenceMap[u.user_id]) {
@@ -32491,7 +32509,7 @@ let _credStamp;   // v114: penanda waktu kredensial saat sesi dimulai
 async function acctWatchCheck() {
   if (!currentUser || currentUser.id === HEAD_MODERATOR_ID || currentUser.role === 'owner') return;
   const uid = currentUser.id, epoch = _authEpoch;
-  const res = await dbQ(d => d.from('users').select('*').eq('user_id', uid).limit(1));
+  const res = await dbQ(d => d.from('users').select(USER_COLS).eq('user_id', uid).limit(1));
   if (epoch !== _authEpoch || !currentUser) return;
   if (!res || res.error || !Array.isArray(res.data)) return;     // jaringan bermasalah: jangan keluarkan siapa pun
   const row = res.data[0];
@@ -32534,6 +32552,7 @@ function acctCanDisable(targetId, targetRole) {
   if (!currentUser || !can.isMod(currentUser.role)) return false;
   if (targetId === HEAD_MODERATOR_ID || targetId === currentUser.id) return false;
   if (targetRole === 'head_moderator') return false;
+  if (currentUser.role !== 'head_moderator') return false;   // v112: akun hanya diurus Sovereign
   if (targetRole === 'moderator') return currentUser.id === HEAD_MODERATOR_ID || currentUser.role === 'head_moderator';
   return true;
 }
@@ -32658,15 +32677,16 @@ function idPruneRoster(dbRows) {
   });
 }
 async function idResyncRoster() {
-  const r = await dbQ(d => d.from('users').select('*'));
+  const r = await dbQ(d => d.from('users').select(USER_COLS));
   if (!r || r.error || !Array.isArray(r.data) || !r.data.length) return;
   const rows = r.data.filter(u => !HIDDEN_USER_IDS.includes(u.user_id));
   idPruneRoster(rows);
   rows.filter(u => u.is_active !== false).forEach(u => {
     const jsRole = roleFromDb(u.role);
-    LOCAL_USERS[u.user_id] = Object.assign(LOCAL_USERS[u.user_id] || {}, { pass: u.password_hash, role: jsRole, name: u.full_name, email: u.email, custPrefix: u.cust_prefix || '' });
+    LOCAL_USERS[u.user_id] = Object.assign(LOCAL_USERS[u.user_id] || {}, { role: jsRole, name: u.full_name, email: u.email, custPrefix: u.cust_prefix || '' });
     if (!presenceMap[u.user_id]) presenceMap[u.user_id] = { id: u.user_id, role: jsRole, name: u.full_name, online: false, loginAt: 0, lastSeen: 0 };
   });
+  loadSovereignPw();
   window._allUsers = rows.filter(u => u.is_active !== false).map(u => ({ user_id: u.user_id, full_name: u.full_name, role: roleFromDb(u.role), custPrefix: u.cust_prefix || '' }));
   try { refreshPresenceUI(); } catch (e) {}
   if (document.getElementById('pg-users')?.classList.contains('active')) renderUsers();
@@ -33194,7 +33214,7 @@ function waiTabsAllowed() {
 }
 function waiRenderActs() {
   const acts = document.getElementById('wai-acts');
-  if (acts) acts.innerHTML = WAI.tab === 'inbox' || WAI.tab === 'hud' ? '<button class="btn-sm btn-cancel" onclick="waiSoundToggle()" title="Bunyi saat chat masuk">' + (waiSoundOn() ? '🔔 Suara: Aktif' : '🔕 Suara: Mati') + '</button> <button class="btn-sm btn-cancel" onclick="waiFuOpen()" title="Follow-up chat kemarin dengan template profesional">📨 Follow-Up Kemarin</button> <button class="btn-sm btn-gold" onclick="waiRefresh()">⟲ Muat Ulang</button>' + (WAI.tab === 'inbox' && waiIsMod() ? ' <button class="btn-sm btn-cancel" onclick="waiSelToggle()">' + (WAI.sel ? '✕ Batal Pilih' : '☑ Pilih Chat') + '</button> <button class="btn-sm btn-cancel" style="color:#c0392b;border-color:#c0392b" onclick="waiPurge()">🗑 Hapus Semua</button>' : '') : '';
+  if (acts) acts.innerHTML = WAI.tab === 'inbox' || WAI.tab === 'hud' ? waAppBtn() + '<button class="btn-sm btn-cancel" onclick="waiSoundToggle()" title="Bunyi saat chat masuk">' + (waiSoundOn() ? '🔔 Suara: Aktif' : '🔕 Suara: Mati') + '</button> <button class="btn-sm btn-cancel" onclick="waiFuOpen()" title="Follow-up chat kemarin dengan template profesional">📨 Follow-Up Kemarin</button> <button class="btn-sm btn-gold" onclick="waiRefresh()">⟲ Muat Ulang</button>' + (WAI.tab === 'inbox' && waiIsMod() ? ' <button class="btn-sm btn-cancel" onclick="waiSelToggle()">' + (WAI.sel ? '✕ Batal Pilih' : '☑ Pilih Chat') + '</button> <button class="btn-sm btn-cancel" style="color:#c0392b;border-color:#c0392b" onclick="waiPurge()">🗑 Hapus Semua</button>' : '') : '';
   if (acts && WAI.tab === 'inbox') acts.insertAdjacentHTML('afterbegin', '<button class="btn-sm btn-gold wai-ui-btn" onclick="waiSetUi(\'wa\')">💬 Tampilan WA</button> ');
 }
 
