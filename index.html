@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-16T17-30-00-v110"/>
+<meta name="dhp-build" content="2026-12-17T10-30-00-v111"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -8475,7 +8475,8 @@ const SUPABASE_KEY = 'sb_publishable_Ixztm2KMSMG9IRVWwfxFWg_J7LfplI3';
 const configured   = () => !SUPABASE_URL.includes('YOUR_PROJECT');
 let db = null;
 if (configured() && window.supabase) {
-  db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  // Sesi login Supabase Auth disimpan per tab, supaya ganti akun di satu tab tidak mengganggu tab lain.
+  db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { storage: window.sessionStorage } });
 }
 async function dbQ(fn) {
   if (!db) return null;
@@ -10201,6 +10202,15 @@ let currentUser = null;
 // membuang hasilnya kalau epoch sudah berubah pas response tiba.
 let _authEpoch = 0;
 
+// Login ke Supabase Auth (akunnya tersinkron otomatis dari tabel users).
+async function authSignIn(id, pw) {
+  if (!db) return;
+  try {
+    const { error } = await db.auth.signInWithPassword({ email: id.toLowerCase() + '@login.dhp.invalid', password: pw });
+    if (error) console.warn('[DHP] auth:', error.message);
+  } catch (e) { console.warn('[DHP] auth:', e.message); }
+}
+
 async function handleLogin() {
   hideAlert('login-al');
   const id = document.getElementById('li-id').value.trim();
@@ -10209,6 +10219,7 @@ async function handleLogin() {
   const btn = document.getElementById('btn-login');
   btn.classList.add('loading'); await delay(900); btn.classList.remove('loading');
   let success = false, role = '', name = '', tutSeenAt = null;
+  await authSignIn(id, pw);
   const res = await dbQ(d => d.from('users').select('*').eq('user_id', id).single());
   if (res?.data) {
     if (res.data.password_hash === pw && res.data.is_active === false) {
@@ -10325,6 +10336,8 @@ function loginSuccess(id, role, name, tutSeenAt) {
 
 function handleLogout() {
   acctWatchStop(); // v113
+  // keluar dari sesi Auth setelah pembersihan presence/channel selesai
+  setTimeout(() => { try { if (db && !currentUser) db.auth.signOut({ scope: 'local' }); } catch (e) {} }, 1500);
   try { tabLockRelease(); } catch (e) {}
   // Tandai tab ini "baru saja logout manual" — supaya auto-login (remember-me)
   // tidak langsung menyeret balik ke akun yg sama di tab yg sama. Kredensial
