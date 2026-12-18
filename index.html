@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-18T16-00-00-v120"/>
+<meta name="dhp-build" content="2026-12-18T16-20-00-v121"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -9079,14 +9079,22 @@ function NP_TYPE_TITLE(type) {
   };
   return map[type] || t_('npSystem');
 }
+function mbTaskCount() { return mbTrk() + (window.MB_ADS || 0); }
+function mbTrk() { return (typeof TP !== 'undefined' && TP.miss ? TP.miss.reduce((x, m) => x + m.slots.length, 0) : 0); }
+function mbTasksHtml() {
+  const tr = mbTrk(), ad = window.MB_ADS || 0; if (!tr && !ad) return '';
+  const row = (ic, t, sub, go) => `<div class="notif-item unread ni-clickable mb-task" onclick="toggleNotifPanel();${go}"><div class="ni-type task">Tugas</div><div class="ni-head">${t}</div><div class="ni-msg">${sub}</div></div>`;
+  return (tr ? row('', `Tracking Report belum diisi (${tr})`, 'Segera isi laporan siang/sore yang terlewat.', can.isB2B(currentUser.role) ? "navTo('b2b_report')" : "navTo('tracking_report')") : '')
+       + (ad ? row('', `Ads Task dari moderator (${ad})`, 'Ada tugas iklan yang menunggu dikerjakan — segera dibuat.', "navTo('ad_task')") : '');
+}
 function updateNotifBadge() {
   const el = document.getElementById('bell-badge');
   if (!el) return;
-  const tasks = (typeof TP !== 'undefined' && TP.miss ? TP.miss.reduce((x, m) => x + m.slots.length, 0) : 0), total = notifUnread + tasks;
+  const tasks = mbTaskCount(), total = notifUnread + tasks;
   el.textContent = total > 99 ? '99+' : total;
   el.style.display = total > 0 ? '' : 'none';
   const bb = document.getElementById('notif-bell');
-  if (bb) { bb.classList.toggle('has-new', total > 0); bb.title = total ? (notifUnread + ' pesan baru' + (tasks ? ' · ' + tasks + ' tugas belum diisi' : '')) : 'Kotak masuk'; }
+  if (bb) { bb.classList.toggle('has-new', total > 0); bb.title = total ? (notifUnread + ' pesan baru' + (tasks ? ' · ' + tasks + ' tugas menunggu' : '')) : 'Kotak masuk'; }
   // Pulse animation on new notif
 }
 function markAllRead() {
@@ -9102,6 +9110,7 @@ function markAllRead() {
 }
 function renderNotifPanel() {
   const body = document.getElementById('notif-body'); if (!body) return;
+  const mbT = mbTasksHtml();
   if (!notifications.length) {
     body.innerHTML = `<div class="notif-empty">
       <svg width="32" height="32" viewBox="0 0 32 32" fill="none" style="margin:0 auto 10px;display:block;opacity:.3">
@@ -9110,9 +9119,10 @@ function renderNotifPanel() {
       </svg>
       ${t('noNotifications')}
     </div>`;
+    body.innerHTML = mbT + body.innerHTML;
     return;
   }
-  body.innerHTML = notifications.map(n => {
+  body.innerHTML = mbT + notifications.map(n => {
     const typeLabel = { reg:'Pendaftaran', system:'Sistem', action:'Task', login:'Login', task:'Task', done:'Selesai', alert:'Pemberitahuan', lead:'Lead', info:'Info', ad:'Iklan', content:'Konten', live:'Live', followup_assign:'Follow Up' }[n.type] || n.type.toUpperCase();
     const headline = n.title ? `<div class="ni-head">${n.title}</div>` : '';
     const text = n.title ? (n.body || '') : n.msg;
@@ -18912,6 +18922,7 @@ function updateTaskBadges() {
     n = adTasks.filter(tk => tk.assignee === currentUser.id && tk.status !== 'done').length;
   }
   const unlockReqN = isMod ? adTasks.filter(tk => tk.status === 'unlock_requested').length : 0;
+  window.MB_ADS = isMod ? 0 : n; try { updateNotifBadge(); renderNotifPanel(); } catch (e) {}
 
   // FAB
   const fab = document.getElementById('task-fab');
@@ -32151,6 +32162,7 @@ function lbHandleRealtimeChange() {
   function dupdShowForced(reason) {
     if (dupdShown) return;
     dupdShown = true;
+    try { pushNotif({ type: 'system', title: 'Pembaruan sistem', body: reason || 'Versi baru tersedia — muat ulang halaman untuk memakainya.' }); } catch (e) {}
     dupdStyleOnce();
     const el = document.createElement('div');
     el.id = 'dhp-force-refresh';
