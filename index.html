@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-18T08-45-00-v117"/>
+<meta name="dhp-build" content="2026-12-18T13-45-00-v118"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -35196,7 +35196,7 @@ function waiNotify(c, more) {
 function waiDesktop(c) {
   try {
     if (!document.hidden || !('Notification' in window) || Notification.permission !== 'granted') return;
-    const n = new Notification('Chat WhatsApp baru', { body: (c.name || 'Pelanggan') + ': ' + String(c.last_text || '').slice(0, 90), tag: 'wai-new', renotify: true });
+    const n = new Notification((typeof _brandCache !== 'undefined' && _brandCache && _brandCache.name || 'Confetti') + ' · Chat WhatsApp baru', { body: (c.name || 'Pelanggan') + ': ' + String(c.last_text || '').slice(0, 90), tag: 'wai-new', renotify: true });
     n.onclick = () => { window.focus(); n.close(); };
   } catch (e) { /* abaikan */ }
 }
@@ -40449,6 +40449,42 @@ body.is-mod-crm #pg-crm .crm-row-cb{width:18px;height:18px}
   const o = window.navTo;
   if (typeof o === 'function') window.navTo = function () { const r = o.apply(this, arguments); setTimeout(mount, 60); return r; };
   setInterval(() => { try { if (currentUser) mount(); } catch (e) { /* abaikan */ } }, 1200);
+})();
+</script>
+<script>
+/* Logo brand: favicon tab + ikon notifikasi ikut logo yang diatur Sovereign (foto brand, atau lambang emas elegan) */
+(function () {
+  window.brandIconUrl = '';
+  function mark(s) {
+    var c = document.createElement('canvas'); c.width = c.height = s; var x = c.getContext('2d'), k = s / 32;
+    var g = x.createLinearGradient(0, 0, s, s); g.addColorStop(0, '#1d1a14'); g.addColorStop(1, '#0a0a0a');
+    x.fillStyle = g; x.beginPath(); x.roundRect ? x.roundRect(0, 0, s, s, s * .22) : x.rect(0, 0, s, s); x.fill();
+    x.beginPath(); [[16,3],[27,9.5],[27,22.5],[16,29],[5,22.5],[5,9.5]].forEach(function (p, i) { i ? x.lineTo(p[0]*k, p[1]*k) : x.moveTo(p[0]*k, p[1]*k); }); x.closePath();
+    x.strokeStyle = '#d8b878'; x.lineWidth = 1.1 * k; x.stroke();
+    x.lineCap = 'round'; x.lineWidth = 1.5 * k; x.strokeStyle = '#e8cc99';
+    x.beginPath(); x.moveTo(11*k,11.5*k); x.lineTo(11*k,20.5*k); x.lineTo(14*k,20.5*k); x.quadraticCurveTo(18*k,20.5*k,18*k,16*k); x.quadraticCurveTo(18*k,11.5*k,14*k,11.5*k); x.closePath(); x.stroke();
+    x.beginPath(); x.moveTo(21*k,11.5*k); x.lineTo(21*k,20.5*k); x.moveTo(21*k,16*k); x.lineTo(23.5*k,16*k); x.stroke();
+    return c.toDataURL('image/png');
+  }
+  function set(url) {
+    window.brandIconUrl = url;
+    var l = document.getElementById('brand-fav');
+    if (!l) { l = document.createElement('link'); l.id = 'brand-fav'; l.rel = 'icon'; document.head.appendChild(l); }
+    l.type = 'image/png'; l.href = url;
+  }
+  window.brandIconRefresh = function () {
+    var p = (typeof _brandCache !== 'undefined' && _brandCache && _brandCache.photo) ? String(_brandCache.photo).trim() : '';
+    if (!p) return set(mark(128));
+    var im = new Image(); im.crossOrigin = 'anonymous';
+    im.onload = function () { try { var c = document.createElement('canvas'); c.width = c.height = 128; var x = c.getContext('2d'), r = Math.min(im.width, im.height); x.fillStyle = '#fff'; x.fillRect(0,0,128,128); x.drawImage(im, (im.width-r)/2, (im.height-r)/2, r, r, 6, 6, 116, 116); set(c.toDataURL('image/png')); } catch (e) { set(p); } };
+    im.onerror = function () { set(mark(128)); }; im.src = p;
+  };
+  var o = window.applyBrandIdentity;
+  if (typeof o === 'function') window.applyBrandIdentity = function (d) { var r = o.apply(this, arguments); try { brandIconRefresh(); } catch (e) {} return r; };
+  try { brandIconRefresh(); } catch (e) {}
+  var N = window.Notification;
+  if (N) { window.Notification = function (t, opt) { opt = opt || {}; if (!opt.icon && window.brandIconUrl) opt.icon = window.brandIconUrl; if (!opt.badge && window.brandIconUrl) opt.badge = window.brandIconUrl; return new N(t, opt); };
+    window.Notification.prototype = N.prototype; Object.defineProperty(window.Notification, 'permission', { get: function () { return N.permission; } }); window.Notification.requestPermission = N.requestPermission.bind(N); }
 })();
 </script>
 </body>
