@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-18T15-50-00-v119"/>
+<meta name="dhp-build" content="2026-12-18T16-00-00-v120"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -6239,6 +6239,24 @@ body:not(.light) #pg-exec_dash .oh-p.dn{color:#e88a80;background:rgba(232,138,12
 #pg-b2b_report .bl-act{display:flex;gap:8px;justify-content:flex-end}
 @media(max-width:520px){#pg-b2b_report .bl-wrap{grid-template-columns:1fr}#pg-b2b_report .bl-nums{grid-template-columns:repeat(2,1fr)}}
 </style>
+<style id="mb-css">
+#tut-replay-btn,#lang-btn-dash{display:none!important}
+.tb-btn{transition:transform .25s cubic-bezier(.22,1,.36,1),border-color .25s,box-shadow .25s,background .25s}
+.tb-btn:hover{transform:translateY(-2px);border-color:var(--gold);box-shadow:0 6px 16px rgba(201,169,110,.22)}
+.tb-btn:active{transform:translateY(0) scale(.95)}
+.notif-bell-btn .mb-lid{transform-origin:12px 11px;transition:transform .35s cubic-bezier(.22,1,.36,1)}
+.notif-bell-btn .mb-letter{opacity:0;transform:translateY(3px);transition:all .35s cubic-bezier(.22,1,.36,1)}
+.notif-bell-btn .mb-flag{transform-origin:18.5px 4.6px;transform:rotate(0);transition:transform .4s cubic-bezier(.34,1.56,.64,1);opacity:0}
+.notif-bell-btn:hover .mb-lid{transform:translateY(-1.6px) scaleY(.82)}
+.notif-bell-btn:hover .mb-letter{opacity:1;transform:none}
+.notif-bell-btn.has-new .mb-flag{opacity:1;animation:mbFlag 2.6s ease-in-out infinite}
+.notif-bell-btn.has-new{color:var(--gold)}
+.notif-bell-btn .badge-dot{min-width:17px;height:17px;padding:0 4px;font-size:10px;font-weight:700;line-height:13px;border-radius:99px;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(224,80,80,.55);animation:mbPop .45s cubic-bezier(.34,1.56,.64,1),mbPulse 2.4s ease-out .5s infinite}
+@keyframes mbPop{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes mbPulse{0%{box-shadow:0 0 0 0 rgba(224,80,80,.5)}70%,100%{box-shadow:0 0 0 9px rgba(224,80,80,0)}}
+@keyframes mbFlag{0%,70%,100%{transform:rotate(0)}78%{transform:rotate(-14deg)}86%{transform:rotate(8deg)}93%{transform:rotate(-4deg)}}
+@media(prefers-reduced-motion:reduce){.notif-bell-btn .badge-dot,.notif-bell-btn .mb-flag{animation:none!important}}
+</style>
 </head>
 <body class="light">
 <div id="dhp-splash" role="status" aria-live="polite" aria-label="Memuat">
@@ -6941,10 +6959,12 @@ body:not(.light) #pg-exec_dash .oh-p.dn{color:#e88a80;background:rgba(232,138,12
           <span class="refresh-dot"></span>
         </button>
         <!-- Notification bell (all roles) -->
-        <button class="tb-btn notif-bell-btn" id="notif-bell" onclick="toggleNotifPanel()" style="display:none" title="Notifications">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-            <path d="M8 1.5c-.8 0-1.5.3-2.1.8C4.8 3 4.3 4.1 4.3 5.3v2.8l-1.8 2.3h11l-1.8-2.3V5.3c0-1.2-.5-2.3-1.6-3C9.5 1.8 8.8 1.5 8 1.5z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" fill="none"/>
-            <path d="M6.3 10.4a1.7 1.7 0 003.4 0" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+        <button class="tb-btn notif-bell-btn" id="notif-bell" onclick="toggleNotifPanel()" style="display:none" title="Kotak masuk" aria-label="Kotak masuk">
+          <svg class="mb-svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path class="mb-body" d="M3 11.2V18a1.6 1.6 0 0 0 1.6 1.6h14.8A1.6 1.6 0 0 0 21 18v-6.8"/>
+            <path class="mb-lid" d="M3 11.2l9-6.4 9 6.4"/>
+            <path class="mb-letter" d="M8 14.2h8M9.6 16.8h4.8"/>
+            <path class="mb-flag" d="M18.5 4.6V2M18.5 2.1h2.3v1.5h-2.3"/>
           </svg>
           <span class="badge-dot" id="bell-badge">0</span>
         </button>
@@ -9062,10 +9082,12 @@ function NP_TYPE_TITLE(type) {
 function updateNotifBadge() {
   const el = document.getElementById('bell-badge');
   if (!el) return;
-  el.textContent = notifUnread > 99 ? '99+' : notifUnread;
-  el.style.display = notifUnread > 0 ? '' : 'none';
+  const tasks = (typeof TP !== 'undefined' && TP.miss ? TP.miss.reduce((x, m) => x + m.slots.length, 0) : 0), total = notifUnread + tasks;
+  el.textContent = total > 99 ? '99+' : total;
+  el.style.display = total > 0 ? '' : 'none';
+  const bb = document.getElementById('notif-bell');
+  if (bb) { bb.classList.toggle('has-new', total > 0); bb.title = total ? (notifUnread + ' pesan baru' + (tasks ? ' · ' + tasks + ' tugas belum diisi' : '')) : 'Kotak masuk'; }
   // Pulse animation on new notif
-  if (notifUnread > 0) { el.style.animation = 'none'; el.offsetHeight; el.style.animation = ''; }
 }
 function markAllRead() {
   const dbIds = notifications.filter(n => !n.read && n.dbId).map(n => n.dbId);
@@ -39951,6 +39973,7 @@ function tpOnTrackPage() { const e = document.getElementById('pg-tracking_report
 function tpRender(pulse) {
   let el = document.getElementById('tp-pop');
   const n = TP.miss.reduce((s, m) => s + m.slots.length, 0);
+  try { updateNotifBadge(); } catch (e) {}
   if (!tpOk() || !n) { if (el) el.remove(); return; }
   if (!el) { document.body.insertAdjacentHTML('beforeend', '<div id="tp-pop" role="alert"></div>'); el = document.getElementById('tp-pop'); }
   el.className = (TP.min ? 'min ' : '') + (tpOnTrackPage() ? 'ontrk ' : '') + (pulse ? 'ping' : '');
