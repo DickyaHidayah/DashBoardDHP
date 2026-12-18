@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-18T13-45-00-v118"/>
+<meta name="dhp-build" content="2026-12-18T15-50-00-v119"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -17157,7 +17157,7 @@ async function saveMyProfile() {
   // Validasi sisi client sebelum kirim ke server
   if (pwChanging) {
     if (!oldPw) { showAl('Password lama wajib diisi untuk mengganti password.'); return; }
-    if (newPw.length < 4) { showAl('Password baru minimal 4 karakter.'); return; }
+    if (newPw.length < 1) { showAl('Password baru tidak boleh kosong.'); return; }
     if (newPw !== newPw2) { showAl('Konfirmasi password tidak cocok.'); return; }
   }
 
@@ -32722,7 +32722,7 @@ function openEditCred(uid) {
     <div class="fg">
       <label>Password</label>
       <input class="fi" id="cred-f-pw" value="${escHtml(u.pass || '')}" maxlength="60" autocomplete="off" spellcheck="false" style="font-family:monospace;font-weight:600"/>
-      <span style="font-size:9.5px;color:var(--muted);margin-top:4px;display:block">Minimal 4 karakter. Biarkan apa adanya kalau tidak ingin diganti.</span>
+      <span style="font-size:9.5px;color:var(--muted);margin-top:4px;display:block">Bebas (angka saja boleh). Biarkan apa adanya kalau tidak ingin diganti.</span>
     </div>
     <div style="font-size:11px;line-height:1.55;color:var(--muted);padding:10px 12px;border:1px solid var(--border-hi);border-radius:8px;background:rgba(201,169,110,.06)">
       Semua data <b style="color:var(--text)">${escHtml(u.name)}</b> (CRM, laporan, target, tracking) ikut pindah ke ID baru. Kalau sedang online, ia akan otomatis keluar dan harus login dengan ID &amp; password baru.
@@ -32744,7 +32744,7 @@ async function saveEditCred(uid) {
   const pwChanged = newPw !== '' && newPw !== (u.pass || '');
   if (!idChanged && !pwChanged && !nameChanged) { toast('Tidak ada perubahan'); return; }
   if (idChanged && !/^[a-z0-9._-]{3,30}$/.test(newId)) { toast('ID harus 3-30 karakter: huruf kecil, angka, titik, strip, underscore'); return; }
-  if (pwChanged && newPw.length < 4) { toast('Password minimal 4 karakter'); return; }
+  if (pwChanged && newPw.length < 1) { toast('Password tidak boleh kosong'); return; }
   const btn = document.getElementById('cred-save-btn'); if (btn) { btn.disabled = true; btn.textContent = 'Menyimpan…'; }
   const res = await dbQ(d => d.rpc('admin_update_credentials', {
     p_acting_user_id: currentUser.id, p_target_user_id: uid,
