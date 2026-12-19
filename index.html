@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-18T16-20-00-v121"/>
+<meta name="dhp-build" content="2026-12-18T17-10-00-v122"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -6257,6 +6257,18 @@ body:not(.light) #pg-exec_dash .oh-p.dn{color:#e88a80;background:rgba(232,138,12
 @keyframes mbFlag{0%,70%,100%{transform:rotate(0)}78%{transform:rotate(-14deg)}86%{transform:rotate(8deg)}93%{transform:rotate(-4deg)}}
 @media(prefers-reduced-motion:reduce){.notif-bell-btn .badge-dot,.notif-bell-btn .mb-flag{animation:none!important}}
 </style>
+<style id="mb-tabs-css">
+.mb-tabs{display:flex;gap:4px;padding:8px 10px 6px;position:sticky;top:0;z-index:2;background:var(--bg2,#14141a)}
+.mb-tabs button{flex:1;border:1px solid var(--border);background:transparent;color:var(--muted);font:600 10px 'Inter',sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:8px 6px;border-radius:8px;cursor:pointer;transition:all .25s ease}
+.mb-tabs button:hover{color:var(--gold-lo);border-color:rgba(201,169,110,.4)}
+.mb-tabs button.on{background:rgba(201,169,110,.12);color:var(--gold-lo);border-color:rgba(201,169,110,.5)}
+.mb-tabs b{display:inline-block;min-width:16px;padding:1px 5px;margin-left:4px;border-radius:9px;background:#e5484d;color:#fff;font-size:9px;line-height:14px}
+.mb-tabs b.g{background:rgba(201,169,110,.35);color:inherit}
+.mb-hint{padding:10px 14px;font-size:10px;color:var(--muted);text-align:center;opacity:.8}
+.np-footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mb-clear{background:none;border:1px solid var(--border);color:var(--muted);font:600 9px 'Inter',sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:5px 10px;border-radius:6px;cursor:pointer;transition:all .2s}
+.mb-clear:hover{color:#e5484d;border-color:#e5484d}
+</style>
 </head>
 <body class="light">
 <div id="dhp-splash" role="status" aria-live="polite" aria-label="Memuat">
@@ -9111,6 +9123,16 @@ function markAllRead() {
 function renderNotifPanel() {
   const body = document.getElementById('notif-body'); if (!body) return;
   const mbT = mbTasksHtml();
+  const nT = mbTaskCount(), nM = notifications.length;
+  if (!window.mbTab) window.mbTab = nT ? 'task' : 'msg';
+  const tab = window.mbTab;
+  const tabs = `<div class="mb-tabs"><button class="${tab==='task'?'on':''}" onclick="mbSetTab('task')">Tugas${nT?` <b>${nT}</b>`:''}</button><button class="${tab==='msg'?'on':''}" onclick="mbSetTab('msg')">Pesan${nM?` <b class="g">${nM}</b>`:''}</button></div>`;
+  const footer0 = document.getElementById('notif-footer');
+  if (tab === 'task') {
+    body.innerHTML = tabs + (mbT || `<div class="notif-empty">Semua tugas sudah selesai ✓</div>`) + `<div class="mb-hint">Tugas tidak bisa dihapus — hilang otomatis setelah selesai diisi.</div>`;
+    if (footer0) { footer0.style.display = ''; footer0.textContent = nT ? `${nT} tugas menunggu` : 'Tidak ada tugas'; }
+    return;
+  }
   if (!notifications.length) {
     body.innerHTML = `<div class="notif-empty">
       <svg width="32" height="32" viewBox="0 0 32 32" fill="none" style="margin:0 auto 10px;display:block;opacity:.3">
@@ -9119,10 +9141,11 @@ function renderNotifPanel() {
       </svg>
       ${t('noNotifications')}
     </div>`;
-    body.innerHTML = mbT + body.innerHTML;
+    body.innerHTML = tabs + body.innerHTML;
+    if (footer0) footer0.style.display = 'none';
     return;
   }
-  body.innerHTML = mbT + notifications.map(n => {
+  body.innerHTML = tabs + notifications.map(n => {
     const typeLabel = { reg:'Pendaftaran', system:'Sistem', action:'Task', login:'Login', task:'Task', done:'Selesai', alert:'Pemberitahuan', lead:'Lead', info:'Info', ad:'Iklan', content:'Konten', live:'Live', followup_assign:'Follow Up' }[n.type] || n.type.toUpperCase();
     const headline = n.title ? `<div class="ni-head">${n.title}</div>` : '';
     const text = n.title ? (n.body || '') : n.msg;
@@ -9139,7 +9162,18 @@ function renderNotifPanel() {
   if (footer) {
     const total = notifications.length, unread = notifications.filter(n => !n.read).length;
     footer.style.display = total > 0 ? '' : 'none';
-    footer.textContent = unread > 0 ? `${unread} belum dibaca · ${total} total` : `${total} notifikasi`;
+    footer.innerHTML = `<span>${unread > 0 ? `${unread} belum dibaca · ${total} total` : `${total} pesan`}</span><button class="mb-clear" onclick="mbClearAll()">Hapus semua pesan</button>`;
+  }
+}
+function mbSetTab(t) { window.mbTab = t; renderNotifPanel(); }
+function mbClearAll() {
+  if (!notifications.length) return;
+  const dbIds = notifications.filter(n => n.dbId).map(n => n.dbId);
+  notifications = []; notifUnread = 0;
+  updateNotifBadge(); renderNotifPanel();
+  if (db && currentUser && dbIds.length) {
+    dbQ(d => d.from('notifications').delete().in('id', dbIds))
+      .catch(e => console.warn('[DHP] hapus semua pesan gagal:', e));
   }
 }
 function markNotif(id) {
@@ -9164,7 +9198,7 @@ function notifGoTo(link) {
 function toggleNotifPanel() {
   const p = document.getElementById('notif-panel');
   const isOpen = p.classList.toggle('open');
-  if (isOpen) { markAllRead(); renderNotifPanel(); }
+  if (isOpen) { window.mbTab = mbTaskCount() ? 'task' : 'msg'; markAllRead(); renderNotifPanel(); }
   // Sembunyikan popup stack saat panel bell terbuka (hindari tumpang tindih)
   const stack = document.getElementById('np-stack');
   if (stack) stack.style.visibility = isOpen ? 'hidden' : '';
