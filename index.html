@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-18T17-10-00-v122"/>
+<meta name="dhp-build" content="2026-12-19T10-50-00-v123"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -9091,12 +9091,18 @@ function NP_TYPE_TITLE(type) {
   };
   return map[type] || t_('npSystem');
 }
-function mbTaskCount() { return mbTrk() + (window.MB_ADS || 0); }
+function mbFu() {
+  if (!window.MB_FU_ON || !currentUser) return 0;
+  const tg = (typeof FOLLOWUP_DAILY_TARGET === 'number' && FOLLOWUP_DAILY_TARGET) || 0;
+  return Math.max(0, tg - followupDoneTodayIds.size);
+}
+function mbTaskCount() { return mbTrk() + (window.MB_ADS || 0) + mbFu(); }
 function mbTrk() { return (typeof TP !== 'undefined' && TP.miss ? TP.miss.reduce((x, m) => x + m.slots.length, 0) : 0); }
 function mbTasksHtml() {
-  const tr = mbTrk(), ad = window.MB_ADS || 0; if (!tr && !ad) return '';
+  const tr = mbTrk(), ad = window.MB_ADS || 0, fu = mbFu(); if (!tr && !ad && !fu) return '';
   const row = (ic, t, sub, go) => `<div class="notif-item unread ni-clickable mb-task" onclick="toggleNotifPanel();${go}"><div class="ni-type task">Tugas</div><div class="ni-head">${t}</div><div class="ni-msg">${sub}</div></div>`;
   return (tr ? row('', `Tracking Report belum diisi (${tr})`, 'Segera isi laporan siang/sore yang terlewat.', can.isB2B(currentUser.role) ? "navTo('b2b_report')" : "navTo('tracking_report')") : '')
+       + (fu ? row('', `Follow Up hari ini belum tercapai (${fu} lagi)`, `Target ${FOLLOWUP_DAILY_TARGET}/hari — baru ${followupDoneTodayIds.size} customer di-follow up.`, "navTo('followup')") : '')
        + (ad ? row('', `Ads Task dari moderator (${ad})`, 'Ada tugas iklan yang menunggu dikerjakan — segera dibuat.', "navTo('ad_task')") : '');
 }
 function updateNotifBadge() {
@@ -29064,6 +29070,7 @@ function _fuApplyLiveStats() {
 
   const badge = document.getElementById('fu-pending-badge');
   if (badge) { badge.textContent = pendingCount; badge.style.display = pendingCount > 0 ? '' : 'none'; }
+  window.MB_FU_ON = true; try { updateNotifBadge(); renderNotifPanel(); } catch (e) {}
 
   maybeNotifySystemFollowup(groupCounts.sysHeat, groupCounts.sysOverdue);
 }
@@ -29082,6 +29089,7 @@ async function initFollowupBadge() {
   if (!currentUser || !can.canFollowup(currentUser.role) || can.isMod(currentUser.role)) {
     const badge = document.getElementById('fu-pending-badge');
     if (badge) badge.style.display = 'none';
+    window.MB_FU_ON = false;
     return;
   }
   try {
@@ -29090,6 +29098,7 @@ async function initFollowupBadge() {
     const pending = fuPendingCount(mine);
     const badge = document.getElementById('fu-pending-badge');
     if (badge) { badge.textContent = pending; badge.style.display = pending > 0 ? '' : 'none'; }
+    window.MB_FU_ON = true; updateNotifBadge(); renderNotifPanel();
   } catch(e) { console.warn('[DHP] initFollowupBadge gagal:', e); }
 }
 
@@ -29195,6 +29204,7 @@ async function renderFollowupPageInner() {
 
   const badge = document.getElementById('fu-pending-badge');
   if (badge) { badge.textContent = pendingCount; badge.style.display = pendingCount > 0 ? '' : 'none'; }
+  window.MB_FU_ON = true; try { updateNotifBadge(); renderNotifPanel(); } catch (e) {}
 
   maybeNotifySystemFollowup(groupCounts.sysHeat, groupCounts.sysOverdue); // v51: notif+bunyi sekali/hari
 }
@@ -40479,6 +40489,62 @@ body.is-mod-crm #pg-crm .crm-row-cb{width:18px;height:18px}
 #pg-crm{--mh-wa:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M3 21l1.6-4.8A9 9 0 1 1 8 19.5z'/%3E%3Cpath d='M9 9c0 3 3 6 6 6l1-1.6-2.2-1-1 .9c-1.1-.5-2-1.4-2.4-2.4l.9-1-1-2.2z'/%3E%3C/svg%3E")}
 @keyframes mhIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#pg-crm *,#pg-followup *{animation:none!important;transition:none!important}}
+</style>
+<style id="mh-compact">
+/* v123: tampilan HP lebih ringkas & minimalis */
+@media (max-width:768px){
+.mh-bar{padding:3px;margin:0 0 9px;border-radius:12px;box-shadow:none;background:var(--surface2)}
+.mh-bar i.mh-pill{top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:9px;box-shadow:0 1px 5px rgba(0,0,0,.08)}
+.mh-bar button{min-height:33px;gap:6px;font-size:12px;letter-spacing:.01em}
+.mh-bar button svg{width:14px;height:14px;stroke-width:1.6}
+.mh-bar b{min-width:17px;padding:0 5px;font-size:9.5px;line-height:16px}
+#pg-followup .mt-main-card{padding:10px 12px;border-radius:13px}
+#pg-followup .mt-main-body{gap:10px}
+#pg-followup .mt-main-ring{flex:0 0 46px;width:46px;height:46px}
+#pg-followup .mt-main-ring svg{width:46px;height:46px}
+#pg-followup .mt-main-ring svg circle{stroke-width:5}
+#pg-followup .mt-main-ring-num{font-size:9.5px;font-weight:600}
+#pg-followup .mt-main-stats b{font-size:15px;font-weight:600}
+#pg-followup .mt-main-stats span{font-size:9px;letter-spacing:.02em;opacity:.8}
+#pg-followup .fu-progress-bar-wrap{height:3px;margin-top:8px}
+#pg-followup .fu-coverage{font-size:9.5px;margin-top:6px;gap:6px;opacity:.75}
+#pg-followup .fu-progress-bar-wrap{margin-top:7px}
+#pg-followup .fu-table tr:has(.fu-act-cell) td:nth-child(2) .crm-heat-badge,#pg-followup .fu-table tr:has(.fu-act-cell) td:nth-child(2)>*{transform:scale(.88);transform-origin:left center}
+#pg-followup .fu-group-header{opacity:.92}
+#pg-followup .tbl-wrap{margin-top:10px!important}
+#pg-followup .tbl-head{padding:0 0 7px}
+#pg-followup .mt-fu-search-input{height:34px;border-radius:10px;font-size:12px}
+#pg-followup .mt-fu-refresh-btn{width:34px;height:34px;border-radius:10px}
+#pg-followup .fu-group-header{padding:5px 9px;border-radius:9px;font-size:11px}
+#pg-followup .fu-group-header .fu-group-ico{width:20px;height:20px;transform:scale(.8)}
+#pg-followup .fu-group-count{font-size:10px;padding:1px 7px}
+#pg-followup .fu-group-row td{padding:2px 0 6px}
+#pg-followup .fu-table tr:has(.fu-act-cell){padding:9px 11px;margin-bottom:6px;gap:5px 8px;border-radius:12px;box-shadow:none}
+#pg-followup .fu-name-txt{font-size:13px;font-weight:600}
+#pg-followup .fu-city-txt{font-size:10.5px}
+#pg-followup .fu-act-cell{gap:6px}
+#pg-followup .fu-act-cell>*{min-height:31px;border-radius:9px}
+#pg-followup .fu-wa-btn{font-size:11px;padding:0 10px}
+#pg-followup .fu-wa-btn svg:first-child{width:13px;height:13px}
+#pg-followup .fu-progress-btn,#pg-followup .fu-progress-done{font-size:9px;letter-spacing:.07em;padding:0 8px}
+#pg-followup .fu-act-cell>.fu-unreach-btn{flex:0 0 31px;padding:0}
+#pg-followup .fu-act-cell>.fu-unreach-btn svg{width:13px;height:13px}
+#pg-followup .mt-fu-reco-badge{font-size:9.5px;padding:2px 7px}
+#pg-crm .mh-chips{margin:0 0 7px;gap:5px}
+#pg-crm .mh-chips button{min-height:29px;font-size:11px;gap:4px}
+#pg-crm .mh-chips .mh-fbtn{flex:0 0 34px}
+#pg-crm .crm-toolbar{margin:0 0 7px;gap:5px}
+#pg-crm .crm-toolbar-search input{height:34px;border-radius:10px;font-size:12px}
+#pg-crm .crm-toolbar-actions .crm-btn{height:34px;min-width:34px;padding:0 9px;border-radius:10px}
+#pg-crm .crm-more-btn{height:34px;width:32px;border-radius:10px}
+#pg-crm .crm-table tr[data-custkey]{padding:9px 11px;margin-bottom:6px;border-radius:12px;row-gap:4px;box-shadow:none}
+#pg-crm .crm-table tr[data-custkey] td.crm-freeze-name .crm-name{font-size:13px;font-weight:600}
+#pg-crm .crm-table tr[data-custkey] td[data-label="Kota"],#pg-crm .crm-table tr[data-custkey] td[data-label="Follow Up"]{font-size:10.5px}
+#pg-crm .crm-table td[data-label="WhatsApp"] .wa-link{min-height:29px;padding:0 10px;border-radius:9px;font-size:11px;font-weight:600}
+#pg-crm .crm-table td[data-label="WhatsApp"] .wa-link::before{width:12px;height:12px}
+#pg-crm .crm-table .crm-ico-btn{width:29px;height:29px;border-radius:9px}
+#pg-crm .crm-table .crm-ico-btn svg{width:13px;height:13px}
+}
 </style>
 <script>
 /* ═══ MH: modul Customer di HP ═══ */
