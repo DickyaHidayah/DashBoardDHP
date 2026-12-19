@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-19T10-50-00-v123"/>
+<meta name="dhp-build" content="2026-12-19T11-55-00-v124"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -40544,6 +40544,91 @@ body.is-mod-crm #pg-crm .crm-row-cb{width:18px;height:18px}
 #pg-crm .crm-table td[data-label="WhatsApp"] .wa-link::before{width:12px;height:12px}
 #pg-crm .crm-table .crm-ico-btn{width:29px;height:29px;border-radius:9px}
 #pg-crm .crm-table .crm-ico-btn svg{width:13px;height:13px}
+}
+</style>
+<style id="mh-min">
+/* v124: minimalis — baris ringkas, aksi ikon, motion halus */
+@media (max-width:768px){
+.topbar{padding:7px 12px}
+.topbar-right .tb-btn,#nav-burger{width:31px!important;height:31px!important;min-width:0;border-radius:9px;border-width:1px}
+.topbar-right .tb-btn svg,#nav-burger svg{width:15px;height:15px}
+.clock-time{font-size:12px}
+.mh-bar{padding:2px;margin:0 0 8px;border-radius:10px;border:1px solid var(--border)}
+.mh-bar i.mh-pill{top:2px;bottom:2px;left:2px;width:calc(50% - 2px);border-radius:8px}
+.mh-bar button{min-height:29px;font-size:11.5px;font-weight:600;gap:5px}
+.mh-bar button svg{width:13px;height:13px}
+/* ringkasan */
+#pg-followup .mt-main-card{padding:8px 11px;border-radius:11px;background:var(--surface);border-color:var(--border)}
+#pg-followup .mt-main-ring{flex:0 0 38px;width:38px;height:38px}
+#pg-followup .mt-main-ring svg{width:38px;height:38px}
+#pg-followup .mt-main-ring svg circle{stroke-width:4}
+#pg-followup .mt-main-ring-num{font-size:8.5px}
+#pg-followup .mt-main-stats b{font-size:13.5px}
+#pg-followup .mt-main-stats span{font-size:8.5px;line-height:1.2}
+#pg-followup .fu-coverage-wrap{display:none!important}
+#pg-followup .fu-progress-bar-wrap{height:2px;margin-top:6px}
+/* baris follow up */
+#pg-followup .mt-fu-search-input{height:30px;font-size:11.5px;border-radius:9px}
+#pg-followup .mt-fu-refresh-btn{width:30px;height:30px;border-radius:9px}
+#pg-followup .fu-group-header{padding:4px 8px;font-size:10px;letter-spacing:.03em;border-radius:8px;opacity:.85}
+#pg-followup .fu-group-header svg{width:11px;height:11px}
+#pg-followup .fu-group-count{font-size:9px;padding:0 6px}
+#pg-followup .fu-table tr:has(.fu-act-cell){grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"n n a" "h d a";gap:3px 8px;align-items:center;padding:8px 10px;margin-bottom:5px;border-radius:11px;transition:transform .2s,border-color .25s}
+#pg-followup .fu-table tr:has(.fu-act-cell):active{transform:scale(.985)}
+#pg-followup .fu-table tr:has(.fu-act-cell) td{min-width:0}
+#pg-followup .fu-table tr:has(.fu-act-cell) td:nth-child(1){grid-area:n;grid-column:auto;min-width:0}
+#pg-followup .fu-table tr:has(.fu-act-cell) td:nth-child(2) .heat-badge{white-space:nowrap}
+#pg-followup .fu-table tr:has(.fu-act-cell) td:nth-child(2){grid-area:h;justify-self:start}
+#pg-followup .fu-table tr:has(.fu-act-cell) td:nth-child(3){grid-area:d;justify-self:start;font-size:10px;color:var(--muted)}
+#pg-followup .fu-table tr:has(.fu-act-cell) td:nth-child(4){grid-area:a;grid-column:auto;width:auto;justify-self:end}
+#pg-followup .fu-table tr:has(.fu-act-cell){overflow:hidden}
+#pg-followup .fu-name-cell{gap:5px;flex-wrap:nowrap}
+#pg-followup .fu-name-txt{font-size:12.5px;font-weight:600;order:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pg-followup .fu-name-cell .mt-fu-reco-badge{order:2;display:none;font-size:8px;padding:1px 6px;letter-spacing:.04em;flex:0 0 auto}
+#pg-followup .fu-name-cell .mt-fu-reco-badge svg{width:9px;height:9px}
+#pg-followup .fu-city-txt{display:none}
+#pg-followup .heat-badge{font-size:9px;padding:1px 7px 1px 3px;gap:3px;line-height:15px}
+#pg-followup .heat-badge .hb-icon{width:13px;height:13px}
+#pg-followup .fu-act-cell{width:auto;gap:4px;flex-wrap:nowrap}
+#pg-followup .fu-act-cell>*{flex:0 0 26px!important;width:26px;min-width:26px;min-height:26px;height:26px;padding:0!important;border-radius:50%;font-size:0!important;letter-spacing:0}
+#pg-followup .fu-wa-btn span,#pg-followup .fu-wa-chevron{display:none}
+#pg-followup .fu-wa-btn{box-shadow:none;background:rgba(37,211,102,.14);color:#1a9e52}
+#pg-followup .fu-wa-btn svg:first-child{width:14px;height:14px}
+#pg-followup .fu-progress-btn{border-color:var(--border-hi);position:relative}
+#pg-followup .fu-progress-btn::before{content:"";width:13px;height:13px;background:var(--text2);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/contain no-repeat}
+#pg-followup .fu-progress-btn:active{background:rgba(122,191,142,.18)}
+#pg-followup .fu-progress-done svg{width:13px;height:13px}
+#pg-followup .fu-act-cell>.fu-unreach-btn{opacity:.55;border-color:transparent;background:none}
+#pg-followup .fu-act-cell>.fu-unreach-btn svg{width:13px;height:13px}
+/* database */
+#pg-crm .mh-chips{margin:0 0 6px}
+#pg-crm .mh-chips button{min-height:26px;font-size:10.5px;font-weight:600}
+#pg-crm .mh-chips .mh-fbtn{flex:0 0 30px}
+#pg-crm .crm-toolbar-search input{height:30px;font-size:11.5px;border-radius:9px}
+#pg-crm .crm-toolbar-actions .crm-btn{height:30px;min-width:30px;padding:0 8px;border-radius:9px;font-size:10px}
+#pg-crm .crm-more-btn{height:30px;width:28px;border-radius:9px}
+#pg-crm .crm-table tr[data-custkey]{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n h" "w a";padding:8px 10px;margin-bottom:5px;row-gap:3px;border-radius:11px;transition:transform .2s,border-color .25s}
+#pg-crm .crm-table tr[data-custkey]:active{transform:scale(.985)}
+#pg-crm .crm-table tr[data-custkey] td.crm-freeze-name{grid-area:n}
+#pg-crm .crm-table tr[data-custkey] td.crm-freeze-name .crm-name{font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pg-crm .crm-table tr[data-custkey] td[data-label="Panas/Dingin"]{grid-area:h}
+#pg-crm .crm-table tr[data-custkey] td[data-label="WhatsApp"]{grid-area:w}
+#pg-crm .crm-table tr[data-custkey] td.crm-mcard-acts-cell{grid-area:a}
+#pg-crm .crm-table tr[data-custkey] td[data-label="Kota"],#pg-crm .crm-table tr[data-custkey] td[data-label="Follow Up"]{display:none}
+#pg-crm .crm-table tr.mh-exp td[data-label="Kota"],#pg-crm .crm-table tr.mh-exp td[data-label="Follow Up"]{display:block;grid-area:auto;grid-column:1/-1;justify-self:start;font-size:10.5px}
+#pg-crm .heat-badge{font-size:9px;padding:1px 7px 1px 3px;gap:3px;line-height:15px}
+#pg-crm .heat-badge .hb-icon{width:13px;height:13px}
+#pg-crm .crm-table td[data-label="WhatsApp"] .wa-link{min-height:24px;padding:0;background:none;border-radius:0;font-size:11px;font-weight:600;gap:5px;color:#1a9e52}
+#pg-crm .crm-table td[data-label="WhatsApp"] .wa-link::before{width:11px;height:11px}
+#pg-crm .crm-table .crm-ico-btn{width:26px;height:26px;border-radius:50%}
+#pg-crm .crm-table .crm-ico-btn svg{width:12px;height:12px}
+/* motion: kartu masuk berurutan */
+#pg-followup .fu-table tr:has(.fu-act-cell),#pg-crm .crm-table tr[data-custkey]{animation:mhIn .38s cubic-bezier(.22,1,.36,1) both}
+#pg-followup .fu-table tr:nth-child(2),#pg-crm .crm-table tr:nth-child(2){animation-delay:.04s}
+#pg-followup .fu-table tr:nth-child(3),#pg-crm .crm-table tr:nth-child(3){animation-delay:.08s}
+#pg-followup .fu-table tr:nth-child(4),#pg-crm .crm-table tr:nth-child(4){animation-delay:.12s}
+#pg-followup .fu-table tr:nth-child(5),#pg-crm .crm-table tr:nth-child(5){animation-delay:.16s}
+#pg-followup .fu-table tr:nth-child(n+6),#pg-crm .crm-table tr:nth-child(n+6){animation-delay:.2s}
 }
 </style>
 <script>
