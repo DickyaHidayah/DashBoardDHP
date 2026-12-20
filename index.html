@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-20T18-30-00-v126"/>
+<meta name="dhp-build" content="2026-12-20T22-10-00-v127"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -40864,6 +40864,23 @@ body.has-bnav{padding-bottom:54px}
   var N = window.Notification;
   if (N) { window.Notification = function (t, opt) { opt = opt || {}; if (!opt.icon && window.brandIconUrl) opt.icon = window.brandIconUrl; if (!opt.badge && window.brandIconUrl) opt.badge = window.brandIconUrl; return new N(t, opt); };
     window.Notification.prototype = N.prototype; Object.defineProperty(window.Notification, 'permission', { get: function () { return N.permission; } }); window.Notification.requestPermission = N.requestPermission.bind(N); }
+})();
+</script>
+<script id="presence-ping">
+/* v127: denyut ke server tiap 60 dtk — tak ada denyut >5 mnt = otomatis dicatat logout (Aktivitas terakhir) */
+(function () {
+  let last = 0;
+  function ping(force) {
+    try {
+      if (typeof currentUser === 'undefined' || !currentUser || !currentUser.id || typeof db === 'undefined' || !db) return;
+      const n = Date.now(); if (!force && n - last < 45000) return; last = n;
+      Promise.resolve(dbQ(d => d.rpc('presence_ping', { p_user_id: currentUser.id }))).catch(() => {});
+    } catch (e) {}
+  }
+  setInterval(() => { if (document.visibilityState === 'visible') ping(false); }, 60000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') ping(true); });
+  window.addEventListener('online', () => ping(true));
+  setTimeout(() => ping(true), 9000);
 })();
 </script>
 </body>
