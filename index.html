@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-20T22-50-00-v128"/>
+<meta name="dhp-build" content="2026-12-20T23-20-00-v129"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -5096,7 +5096,7 @@ a.wai-doc{text-decoration:none;color:inherit;cursor:pointer}
 .wai-tk{width:17px;height:12px;vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-left:1px}
 @media (max-width:760px){
 #pg-wa_inbox .wai-ui-btn{display:inline-flex}
-#pg-wa_inbox.wai-wa.active[data-tab="inbox"]{position:fixed;inset:0;height:100dvh;z-index:950;display:flex;flex-direction:column;background:#fff;color:#111b21;overflow:hidden;margin:0;padding:0}
+#pg-wa_inbox.wai-wa.active[data-tab="inbox"]{position:fixed;inset:0;z-index:950;display:flex;flex-direction:column;background:#fff;color:#111b21;overflow:hidden;margin:0;padding:0}
 #pg-wa_inbox.wai-wa.active[data-tab="inbox"] .ph,#pg-wa_inbox.wai-wa.active[data-tab="inbox"] .wai-tabs{display:none}
 #pg-wa_inbox.wai-wa.active[data-tab="inbox"] #wai-root,#pg-wa_inbox.wai-wa.active[data-tab="inbox"] #wai-body{flex:1;min-height:0;display:flex;flex-direction:column}
 #pg-wa_inbox.wai-wa.active[data-tab="inbox"] .wai-app{flex:1;height:auto;min-height:0;border:0;border-radius:0;grid-template-rows:minmax(0,1fr);background:#fff}
@@ -40918,6 +40918,42 @@ body.has-bnav{padding-bottom:54px}
     synced = currentUser.id;
     getReg().then(function (reg) { return reg.pushManager.getSubscription().then(function (s) { return s || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key(VAPID) }); }); }).then(save).catch(function () { synced = null; });
   }, 4000);
+
+  /* ── popup izin: minta izin (ask) atau panduan langkah demi langkah (diblokir) ── */
+  var SNZ = 'dhp_push_snooze';
+  function snoozed() { try { return +localStorage.getItem(SNZ) > Date.now(); } catch (e) { return false; } }
+  function snooze(days) { try { localStorage.setItem(SNZ, String(Date.now() + days * 864e5)); } catch (e) {} }
+  window.pushClose = function () { var m = document.getElementById('pw-modal'); if (m) { m.classList.remove('on'); setTimeout(function () { m.remove(); }, 260); } };
+  window.pushLater = function (d) { snooze(d || 1); pushClose(); };
+  window.pushRecheck = function () {
+    if (!supported()) return;
+    if (Notification.permission === 'granted') { pushClose(); pushEnable(); }
+    else toast(Notification.permission === 'denied' ? 'Masih diblokir — ikuti langkah di atas lalu coba lagi' : 'Belum diizinkan');
+  };
+  window.pushPrompt = function () {
+    var st = window.pushState(); if (st === 'on' || document.getElementById('pw-modal')) return;
+    var bell = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0112 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 004 0"/></svg>';
+    var h;
+    if (st === 'ask') h = '<div class="pw-ic">' + bell + '</div><h3>Izinkan notifikasi</h3><p>Tugas dari moderator dan pesan penting langsung muncul di HP-mu, walau aplikasi sedang ditutup.</p><p class="pw-hint">Setelah menekan tombol, browser akan menampilkan kotak izin — tinggal pilih <b>Izinkan</b>.</p><div class="pw-acts"><button class="pw-main" onclick="pushClose();pushEnable()">Izinkan sekarang</button><button class="pw-sub" onclick="pushLater(1)">Nanti</button></div>';
+    else if (st === 'denied') h = '<div class="pw-arrow"><svg width="30" height="38" viewBox="0 0 30 38" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 36V4M5 13L15 3l10 10"/></svg><span>ketuk ikon di sebelah kiri alamat situs</span></div><div class="pw-ic">' + bell + '</div><h3>Notifikasi sedang diblokir</h3><p>Tinggal 3 langkah — cukup izinkan sekali:</p><ol class="pw-steps"><li>Ketuk ikon <b>gembok / pengaturan</b> di sebelah kiri alamat <b>' + location.host + '</b> (bilah paling atas).</li><li>Pilih <b>Izin</b> atau <b>Pengaturan situs</b>, lalu <b>Notifikasi → Izinkan</b>.</li><li>Kembali ke sini dan tekan tombol di bawah.</li></ol><div class="pw-acts"><button class="pw-main" onclick="pushRecheck()">Sudah saya izinkan</button><button class="pw-sub" onclick="pushLater(1)">Nanti</button></div>';
+    else if (st === 'ios-install') h = '<div class="pw-ic">' + bell + '</div><h3>Pasang ke Layar Utama</h3><p>Di iPhone, notifikasi hanya bisa aktif setelah aplikasi dipasang:</p><ol class="pw-steps"><li>Ketuk ikon <b>Bagikan</b> di Safari.</li><li>Pilih <b>Tambah ke Layar Utama</b>.</li><li>Buka aplikasi dari layar utama, lalu aktifkan notifikasi.</li></ol><div class="pw-acts"><button class="pw-sub" onclick="pushLater(3)">Mengerti</button></div>';
+    else return;
+    var m = document.createElement('div'); m.id = 'pw-modal';
+    m.innerHTML = '<div class="pw-card">' + h + '</div>';
+    m.addEventListener('click', function (e) { if (e.target === m) pushLater(1); });
+    document.body.appendChild(m); requestAnimationFrame(function () { m.classList.add('on'); });
+  };
+  // otomatis berubah begitu user mengizinkan lewat pengaturan browser
+  try { if (navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: 'notifications' }).then(function (p) { p.onchange = function () { if (p.state === 'granted') { pushClose(); pushEnable(); } }; }).catch(function () {}); } catch (e) {}
+  // tampil sekali per sesi setelah login (kecuali ditunda)
+  var asked = false;
+  setInterval(function () {
+    if (asked || typeof currentUser === 'undefined' || !currentUser || !currentUser.id) return;
+    var st = window.pushState(); if (st === 'on' || st === 'unsupported') { asked = true; return; }
+    if (snoozed()) { asked = true; return; }
+    try { if (sessionStorage.getItem('dhp_push_asked')) { asked = true; return; } sessionStorage.setItem('dhp_push_asked', '1'); } catch (e) {}
+    asked = true; setTimeout(window.pushPrompt, 3500);
+  }, 3000);
   // banner di kotak surat
   var _r = window.renderNotifPanel;
   if (typeof _r === 'function') window.renderNotifPanel = function () {
@@ -40926,9 +40962,9 @@ body.has-bnav{padding-bottom:54px}
       var body = document.getElementById('notif-body'), tabs = body && body.querySelector('.mb-tabs'); if (!tabs) return r;
       var st = window.pushState(), html = '';
       var ico = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0112 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 004 0"/></svg>';
-      if (st === 'ask') html = '<div class="pw-b">' + ico + '<span>Aktifkan notifikasi agar tugas & pesan masuk ke HP walau aplikasi ditutup</span><button onclick="pushEnable()">Aktifkan</button></div>';
+      if (st === 'ask') html = '<div class="pw-b">' + ico + '<span>Aktifkan notifikasi agar tugas & pesan masuk ke HP walau aplikasi ditutup</span><button onclick="pushPrompt()">Aktifkan</button></div>';
       else if (st === 'ios-install') html = '<div class="pw-b">' + ico + '<span>iPhone: pasang ke Layar Utama dulu (Bagikan → Tambah ke Layar Utama), lalu aktifkan notifikasi</span></div>';
-      else if (st === 'denied') html = '<div class="pw-b">' + ico + '<span>Notifikasi diblokir browser — izinkan lewat pengaturan situs</span></div>';
+      else if (st === 'denied') html = '<div class="pw-b">' + ico + '<span>Notifikasi diblokir browser</span><button onclick="pushPrompt()">Cara izinkan</button></div>';
       else if (st === 'on' && !window._pushOff) html = '<div class="pw-b on">' + ico + '<span>Notifikasi HP aktif</span><button onclick="pushDisable()">Matikan</button></div>';
       else if (st === 'on') html = '<div class="pw-b">' + ico + '<span>Notifikasi HP dimatikan di perangkat ini</span><button onclick="window._pushOff=false;pushEnable()">Aktifkan</button></div>';
       if (html) tabs.insertAdjacentHTML('afterend', html);
@@ -40944,7 +40980,28 @@ body.has-bnav{padding-bottom:54px}
   } catch (e) {}
   var st = document.createElement('style');
   st.textContent = '.pw-b{display:flex;align-items:center;gap:8px;margin:0 10px 6px;padding:8px 10px;border:1px solid rgba(201,169,110,.35);border-radius:10px;background:rgba(201,169,110,.07);font-size:10.5px;line-height:1.35;color:var(--text2)}.pw-b svg{flex:0 0 auto;color:var(--gold-lo)}.pw-b span{flex:1}.pw-b button{flex:0 0 auto;border:1px solid rgba(201,169,110,.5);background:none;color:var(--gold-lo);font:700 9px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:5px 10px;border-radius:8px;cursor:pointer;transition:all .2s}.pw-b button:hover{background:rgba(201,169,110,.14)}.pw-b.on{border-color:var(--border);background:none;opacity:.8}';
+  st.textContent += '#pw-modal{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,8,6,.0);backdrop-filter:blur(0);transition:background .25s,backdrop-filter .25s}#pw-modal.on{background:rgba(10,8,6,.5);backdrop-filter:blur(3px)}.pw-card{position:relative;width:100%;max-width:340px;background:var(--surface,#fff);border:1px solid var(--border-hi);border-radius:20px;padding:22px 20px 16px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.28);transform:translateY(16px) scale(.97);opacity:0;transition:transform .32s cubic-bezier(.22,1,.36,1),opacity .25s}#pw-modal.on .pw-card{transform:none;opacity:1}.pw-ic{width:54px;height:54px;margin:0 auto 10px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--gold-lo);background:rgba(201,169,110,.12);border:1px solid rgba(201,169,110,.35);animation:pwRing 2.4s ease-in-out infinite}@keyframes pwRing{0%,100%{box-shadow:0 0 0 0 rgba(201,169,110,.35)}50%{box-shadow:0 0 0 9px rgba(201,169,110,0)}}.pw-card h3{margin:0 0 6px;font:600 17px "Cormorant Garamond",serif;color:var(--gold-hi)}.pw-card p{margin:0 0 8px;font-size:12px;line-height:1.5;color:var(--text2)}.pw-hint{font-size:10.5px!important;color:var(--muted)!important}.pw-steps{text-align:left;margin:4px 0 12px;padding-left:20px;font-size:11.5px;line-height:1.5;color:var(--text2)}.pw-steps li{margin-bottom:6px}.pw-acts{display:flex;flex-direction:column;gap:6px;margin-top:10px}.pw-main{border:0;border-radius:11px;padding:11px;font:700 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#0a0906;background:linear-gradient(135deg,var(--gold-dk,#9a7a3c),var(--gold,#c9a96e));cursor:pointer;transition:transform .2s,filter .2s}.pw-main:active{transform:scale(.97)}.pw-sub{border:0;background:none;color:var(--muted);font:600 10.5px Inter,sans-serif;padding:6px;cursor:pointer}.pw-arrow{position:fixed;top:64px;left:78px;display:flex;align-items:flex-start;gap:6px;color:#fff;font-size:11px;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.6);pointer-events:none;animation:pwBob 1.2s ease-in-out infinite}.pw-arrow span{max-width:150px;text-align:left;margin-top:14px;line-height:1.3}@keyframes pwBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}';
   document.head.appendChild(st);
+})();
+</script>
+<script id="repaint-fix">
+/* v129: Chrome Android kadang menyisakan 'noise' (ubin GPU basi) setelah keluar-masuk halaman layar-penuh seperti WA AI.
+   Paksa gambar ulang area terdampak (tanpa menggeser scroll) saat pindah halaman / ganti mode tampilan WA. */
+(function () {
+  function nudge() {
+    [60, 350].forEach(function (ms) {
+      setTimeout(function () {
+        try {
+          document.querySelectorAll('.sp.active, .topbar, #ux-bnav').forEach(function (e) {
+            var o = e.style.opacity; e.style.opacity = '0.999'; void e.offsetHeight;
+            requestAnimationFrame(function () { e.style.opacity = o; });
+          });
+        } catch (e) {}
+      }, ms);
+    });
+  }
+  function wrap(name) { var f = window[name]; if (typeof f !== 'function' || f.__rp) return; var w = function () { var r = f.apply(this, arguments); nudge(); return r; }; w.__rp = 1; window[name] = w; }
+  setTimeout(function () { wrap('navTo'); wrap('waiSetUi'); }, 0);
 })();
 </script>
 </body>
