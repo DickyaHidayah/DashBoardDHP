@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-19T11-55-00-v124"/>
+<meta name="dhp-build" content="2026-12-20T17-30-00-v125"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -8110,6 +8110,10 @@ body:not(.light) #pg-exec_dash .oh-p.dn{color:#e88a80;background:rgba(232,138,12
                     <button id="crm-admin-target-btn" onclick="openAdminTargetModal();crmToggleMoreMenu(true)" title="Atur target omzet bulanan Admin ini" style="display:none">
                       <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.2" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8" r="3.4" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8" r=".9" fill="currentColor"/></svg><span data-i18n="crmSetAdminTarget">Atur Target Omzet</span>
                     </button>
+                    <button id="crm-del-menu-btn" style="display:none" onclick="crmDelOpen();crmToggleMoreMenu(true)" title="Rekap permintaan hapus database">
+                      <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M2.5 4.5h11M6 4.5V3h4v1.5M4 4.5l.6 8.2a1 1 0 001 .9h4.8a1 1 0 001-.9l.6-8.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      <span>Rekap Hapus Database <b id="crm-del-menu-n" style="color:var(--red)"></b></span>
+                    </button>
                     <button onclick="openCrmLabelManageModal();crmToggleMoreMenu(true)" title="Buat / edit label warna milikmu">
                       <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8.6 1.8H2.6a.8.8 0 00-.8.8v6l7 7 6.2-6.2-7-7z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="5" cy="5" r="1" fill="currentColor"/></svg><span>Kelola Label</span>
                     </button>
@@ -9096,13 +9100,14 @@ function mbFu() {
   const tg = (typeof FOLLOWUP_DAILY_TARGET === 'number' && FOLLOWUP_DAILY_TARGET) || 0;
   return Math.max(0, tg - followupDoneTodayIds.size);
 }
-function mbTaskCount() { return mbTrk() + (window.MB_ADS || 0) + mbFu(); }
+function mbTaskCount() { return mbTrk() + (window.MB_ADS || 0) + mbFu() + (window.MB_DEL || 0); }
 function mbTrk() { return (typeof TP !== 'undefined' && TP.miss ? TP.miss.reduce((x, m) => x + m.slots.length, 0) : 0); }
 function mbTasksHtml() {
-  const tr = mbTrk(), ad = window.MB_ADS || 0, fu = mbFu(); if (!tr && !ad && !fu) return '';
+  const tr = mbTrk(), ad = window.MB_ADS || 0, fu = mbFu(), dl = window.MB_DEL || 0; if (!tr && !ad && !fu && !dl) return '';
   const row = (ic, t, sub, go) => `<div class="notif-item unread ni-clickable mb-task" onclick="toggleNotifPanel();${go}"><div class="ni-type task">Tugas</div><div class="ni-head">${t}</div><div class="ni-msg">${sub}</div></div>`;
   return (tr ? row('', `Tracking Report belum diisi (${tr})`, 'Segera isi laporan siang/sore yang terlewat.', can.isB2B(currentUser.role) ? "navTo('b2b_report')" : "navTo('tracking_report')") : '')
        + (fu ? row('', `Follow Up hari ini belum tercapai (${fu} lagi)`, `Target ${FOLLOWUP_DAILY_TARGET}/hari — baru ${followupDoneTodayIds.size} customer di-follow up.`, "navTo('followup')") : '')
+       + (dl ? row('', `Permintaan hapus database (${dl})`, 'User mengajukan hapus customer — konfirmasi atau tolak.', "navTo('crm');setTimeout(crmDelOpen,350)") : '')
        + (ad ? row('', `Ads Task dari moderator (${ad})`, 'Ada tugas iklan yang menunggu dikerjakan — segera dibuat.', "navTo('ad_task')") : '');
 }
 function updateNotifBadge() {
@@ -22927,6 +22932,8 @@ function crmToggleMoreMenu(forceClose) {
   const wrap = document.getElementById('crm-more');
   const btn = wrap ? wrap.querySelector('.crm-more-btn') : null;
   if (!menu || !wrap) return;
+  const _dm = document.getElementById('crm-del-menu-btn');
+  if (_dm) _dm.style.display = (currentUser && can.isSovereign(currentUser.role)) ? '' : 'none';
   const open = forceClose === true ? false : !menu.classList.contains('open');
   if (open && btn) {
     // v48 FIX: hitung posisi menu relatif ke VIEWPORT (bukan parent) supaya tidak
@@ -24227,7 +24234,7 @@ async function renderCrmUnreachPage(silent) {
       </div>
       <div class="crm-unreach-acts">
         <button type="button" class="btn-g btn-sm" onclick="crmUnmarkUnreachable('${keyJs}')">${FU_ICO.undo} Batalkan Tanda</button>
-        <button type="button" class="btn-sm" style="background:rgba(232,112,112,.14);color:var(--red);border:1px solid rgba(232,112,112,.35)" onclick="crmDeleteUnreachable('${keyJs}')">${FU_ICO.trash} Hapus Permanen</button>
+        <button type="button" class="btn-sm" style="background:rgba(232,112,112,.14);color:var(--red);border:1px solid rgba(232,112,112,.35)" onclick="crmDeleteUnreachable('${keyJs}')">${FU_ICO.trash} ${can.isSovereign(currentUser.role) ? 'Hapus' : 'Ajukan Hapus'}</button>
       </div>
     </div>`;
   }).join('');
@@ -24247,14 +24254,110 @@ window.crmUnmarkUnreachable = crmUnmarkUnreachable;
 async function crmDeleteUnreachable(key) {
   const c = _crmUnreachList.find(x => (x._uuid||x.id_customer) === key);
   if (!c || !currentUser) return;
-  const ok = await uiConfirm({ title: 'Hapus Permanen', message: `Customer ini akan dihapus PERMANEN dari database, tidak bisa dikembalikan.\n\n${c.nama||c.id_customer}`, okText: 'Hapus Permanen', tone: 'danger', icon: 'danger' });
+  const sov = can.isSovereign(currentUser.role);
+  const ok = await uiConfirm({ title: sov ? 'Hapus Customer' : 'Ajukan Hapus', message: sov
+      ? `${c.nama||c.id_customer}\n\nCustomer dihapus dari database dan masuk arsip — bisa ditampilkan lagi dari Rekap Hapus Database.`
+      : `${c.nama||c.id_customer}\n\nPermintaan dikirim ke Sovereign untuk dikonfirmasi. Data tetap ada sampai disetujui.`,
+    okText: sov ? 'Hapus' : 'Ajukan', tone: 'danger' });
   if (!ok) return;
-  try { await dbQ(d => d.rpc('delete_crm_customer', { p_id: c._uuid, p_user_id: currentUser.id })); }
-  catch(e) { console.warn('[DHP] delete_crm_customer gagal:', e); toast('Gagal menghapus — coba lagi'); return; }
-  toast(`🗑 ${c.nama || 'Customer'} dihapus permanen`);
+  try {
+    const r = await dbQ(d => d.rpc('request_delete_crm_customer', { p_id: c._uuid, p_user_id: currentUser.id, p_reason: 'Tidak bisa dihubungi' }));
+    toast(r === 'deleted' ? `🗑 ${c.nama || 'Customer'} dihapus (masuk arsip)` : `✓ Permintaan hapus ${c.nama || 'customer'} dikirim ke Sovereign`);
+  } catch(e) { console.warn('[DHP] request_delete gagal:', e); toast('Gagal mengajukan hapus — coba lagi'); return; }
   renderCrmUnreachPage();
 }
 window.crmDeleteUnreachable = crmDeleteUnreachable;
+
+
+/* ═══ Rekap Hapus Database (Sovereign) ═══ */
+window.MB_DEL = 0;
+async function crmDelPoll() {
+  if (!currentUser || !can.isSovereign(currentUser.role)) { window.MB_DEL = 0; return; }
+  try {
+    const n = await dbQ(d => d.rpc('crm_delete_pending_count', { p_user_id: currentUser.id }));
+    window.MB_DEL = Number(n) || 0;
+    const b = document.getElementById('crm-del-menu-n'); if (b) b.textContent = window.MB_DEL ? '(' + window.MB_DEL + ')' : '';
+    updateNotifBadge(); renderNotifPanel();
+  } catch (e) { /* diam */ }
+}
+setInterval(crmDelPoll, 60000);
+setTimeout(crmDelPoll, 6000);
+let _cd = { tab: 'pending', rows: [], sel: new Set(), busy: false };
+function crmDelOpen() {
+  if (!currentUser || !can.isSovereign(currentUser.role)) return;
+  _cd = { tab: 'pending', rows: [], sel: new Set(), busy: false };
+  document.getElementById('m-title').textContent = 'Rekap Hapus Database';
+  const mm = document.querySelector('#modal-ov .modal'); if (mm) mm.style.maxWidth = '640px';
+  document.getElementById('m-foot').innerHTML = '';
+  document.getElementById('modal-ov').classList.add('open');
+  crmDelLoad();
+}
+async function crmDelLoad() {
+  const body = document.getElementById('m-body');
+  if (_cd.tab !== 'mass') {
+    body.innerHTML = crmDelTabs() + '<div class="cd-empty">Memuat…</div>';
+    try { _cd.rows = await dbQ(d => d.rpc('list_crm_delete_requests', { p_user_id: currentUser.id, p_status: _cd.tab === 'pending' ? 'pending' : 'approved' })) || []; }
+    catch (e) { body.innerHTML = crmDelTabs() + '<div class="cd-empty">Gagal memuat — coba lagi</div>'; return; }
+  }
+  _cd.sel = new Set();
+  crmDelRender();
+}
+function crmDelTabs() {
+  const t = (k, l) => `<button class="${_cd.tab === k ? 'on' : ''}" onclick="crmDelTab('${k}')">${l}</button>`;
+  return `<style>.cd-tabs{display:flex;gap:4px;margin-bottom:10px}.cd-tabs button{flex:1;border:1px solid var(--border);background:none;color:var(--muted);font:600 10px 'Inter',sans-serif;letter-spacing:.09em;text-transform:uppercase;padding:8px 4px;border-radius:8px;cursor:pointer;transition:all .25s}.cd-tabs button.on{background:rgba(201,169,110,.12);color:var(--gold-lo);border-color:rgba(201,169,110,.5)}
+.cd-row{display:flex;align-items:center;gap:9px;padding:9px 10px;border:1px solid var(--border);border-radius:11px;margin-bottom:5px;animation:mhIn .3s both}.cd-row input{width:16px;height:16px;accent-color:#b08a4a;flex:0 0 auto}.cd-info{min-width:0;flex:1}.cd-name{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cd-meta{font-size:10px;color:var(--muted);margin-top:2px}.cd-bar{display:flex;gap:6px;align-items:center;margin:0 0 8px;flex-wrap:wrap}.cd-bar .sp{flex:1}.cd-empty{padding:26px 8px;text-align:center;color:var(--muted);font-size:12px}.cd-list{max-height:52vh;overflow-y:auto}.cd-ok{background:rgba(122,191,142,.16);color:#2f7a48;border:1px solid rgba(122,191,142,.45)}.cd-no{background:rgba(232,112,112,.12);color:var(--red);border:1px solid rgba(232,112,112,.35)}.cd-bar button:disabled{opacity:.4}
+</style><div class="cd-tabs">${t('pending', 'Menunggu' + (_cd.tab === 'pending' && _cd.rows.length ? ' (' + _cd.rows.length + ')' : ''))}${t('trash', 'Sudah dihapus')}${t('mass', 'Hapus massal')}</div>`;
+}
+function crmDelTab(k) { _cd.tab = k; crmDelLoad(); }
+function crmDelRender() {
+  const body = document.getElementById('m-body');
+  if (_cd.tab === 'mass') {
+    const us = (window._allUsers || []).filter(u => !can.isSovereign(u.role));
+    body.innerHTML = crmDelTabs() + `<div style="font-size:12px;color:var(--text2);line-height:1.5;margin-bottom:10px">Untuk user yang sudah keluar: seluruh database customer miliknya dipindah ke arsip. Tidak hilang permanen — bisa ditampilkan lagi dari tab <b>Sudah dihapus</b>.</div>
+      <div class="cd-bar"><select class="fi" id="cd-user" style="flex:1"><option value="">— pilih user —</option>${us.map(u => `<option value="${escHtml(u.user_id)}">${escHtml(u.full_name)} (${escHtml(u.user_id)})</option>`).join('')}</select></div>
+      <div class="cd-bar"><input class="fi" id="cd-confirm" placeholder="Ketik HAPUS untuk konfirmasi" style="flex:1"/><button class="btn-sm cd-no" onclick="crmDelPurge()">Hapus semua data user</button></div>`;
+    return;
+  }
+  const rows = _cd.rows, pend = _cd.tab === 'pending';
+  const list = rows.length ? rows.map(r => `<label class="cd-row"><input type="checkbox" ${_cd.sel.has(r.id) ? 'checked' : ''} onchange="crmDelToggle('${r.id}',this.checked)"/><div class="cd-info"><div class="cd-name">${escHtml(r.cust_name || '—')} <span style="font-weight:400;color:var(--muted);font-size:10px">${escHtml(r.cust_code || '')}</span></div><div class="cd-meta">${escHtml(r.wa_phone || 'tanpa WA')} · pemilik ${escHtml(r.owner_name || r.owner_id || '—')}${pend ? ' · diajukan ' + escHtml(r.requested_name || r.requested_by) : ''} · ${escHtml(timeAgo(new Date(pend ? r.requested_at : r.decided_at).getTime()))}${r.reason ? ' · “' + escHtml(r.reason) + '”' : ''}</div></div></label>`).join('')
+    : `<div class="cd-empty">${pend ? 'Tidak ada permintaan hapus yang menunggu ✓' : 'Belum ada data yang dihapus'}</div>`;
+  const n = _cd.sel.size;
+  body.innerHTML = crmDelTabs() + (rows.length ? `<div class="cd-bar"><button class="btn-g btn-sm" onclick="crmDelAll()">Pilih semua</button><span class="sp"></span><span style="font-size:11px;color:var(--muted)">${n} dipilih</span>${pend
+      ? `<button class="btn-g btn-sm" ${n ? '' : 'disabled'} onclick="crmDelAct('reject')">Tolak</button><button class="btn-sm cd-no" ${n ? '' : 'disabled'} onclick="crmDelAct('approve')">Setujui hapus</button>`
+      : `<button class="btn-sm cd-ok" ${n ? '' : 'disabled'} onclick="crmDelAct('restore')">Tampilkan lagi</button>`}</div>` : '') + `<div class="cd-list">${list}</div>`;
+}
+function crmDelToggle(id, on) { on ? _cd.sel.add(id) : _cd.sel.delete(id); crmDelRender(); }
+function crmDelAll() { if (_cd.sel.size === _cd.rows.length) _cd.sel.clear(); else _cd.rows.forEach(r => _cd.sel.add(r.id)); crmDelRender(); }
+async function crmDelAct(kind) {
+  if (_cd.busy || !_cd.sel.size) return;
+  const ids = [..._cd.sel];
+  if (kind === 'approve') {
+    const ok = await uiConfirm({ title: 'Setujui hapus', message: `${ids.length} customer akan dihapus dari database user. Data masuk arsip dan masih bisa ditampilkan lagi.`, okText: 'Hapus', tone: 'danger' });
+    if (!ok) return;
+  }
+  _cd.busy = true;
+  try {
+    const fn = { approve: 'approve_crm_delete', reject: 'reject_crm_delete', restore: 'restore_crm_delete' }[kind];
+    const r = await dbQ(d => d.rpc(fn, { p_user_id: currentUser.id, p_ids: ids }));
+    if (kind === 'restore') toast(r && r.fail ? `${r.ok} dikembalikan, ${r.fail} gagal (${r.msg || ''})` : `✓ ${r && r.ok || 0} customer ditampilkan lagi`);
+    else toast(kind === 'approve' ? `🗑 ${r} customer dihapus (masuk arsip)` : `✓ ${r} permintaan ditolak — data tetap ada`);
+  } catch (e) { console.warn('[DHP] crmDelAct gagal:', e); toast('Gagal — coba lagi'); }
+  _cd.busy = false;
+  crmDelPoll(); try { if (typeof loadCRM === 'function') loadCRM(); } catch (e) {}
+  crmDelLoad();
+}
+async function crmDelPurge() {
+  const u = document.getElementById('cd-user')?.value, c = (document.getElementById('cd-confirm')?.value || '').trim();
+  if (!u) { toast('Pilih user dulu'); return; }
+  if (c !== 'HAPUS') { toast('Ketik HAPUS untuk konfirmasi'); return; }
+  try {
+    const n = await dbQ(d => d.rpc('purge_user_crm', { p_user_id: currentUser.id, p_target: u, p_reason: 'Hapus massal: user keluar' }));
+    toast(`🗑 ${n} customer milik ${u} dipindah ke arsip`);
+    try { if (typeof loadCRM === 'function') loadCRM(); } catch (e) {}
+    _cd.tab = 'trash'; crmDelLoad();
+  } catch (e) { console.warn('[DHP] purge gagal:', e); toast('Gagal — coba lagi'); }
+}
+Object.assign(window, { crmDelOpen, crmDelTab, crmDelToggle, crmDelAll, crmDelAct, crmDelPurge, crmDelPoll });
 
 // ── ADD / EDIT MODAL ──
 function openCRMModal(idx) {
@@ -24606,7 +24709,7 @@ function parseCRMImport(aoa) {
     <div class="crm-imp-mode">
       <label><input type="radio" name="crm-imp-mode" value="merge" checked><span class="crm-imp-mode-txt"><strong>Perbarui &amp; tambah</strong>Customer yang nomor WA-nya sudah ada diperbarui dengan data file terbaru, yang belum ada ditambahkan</span></label>
       <label><input type="radio" name="crm-imp-mode" value="append"><span class="crm-imp-mode-txt"><strong>${t('crmModeAppend')}</strong>${t('crmModeAppendSub')} (selalu baris baru)</span></label>
-      <label><input type="radio" name="crm-imp-mode" value="replace"><span class="crm-imp-mode-txt"><strong>${t('crmModeReplace')}</strong>Hapus data milikmu saja, lalu import (data user lain aman)</span></label>
+      ${can.isSovereign(currentUser.role) ? `<label><input type="radio" name="crm-imp-mode" value="replace"><span class="crm-imp-mode-txt"><strong>${t('crmModeReplace')}</strong>Hapus data milikmu saja, lalu import (data user lain aman)</span></label>` : ''}
     </div>
     <div class="crm-imp-preview"><table><thead><tr>${head}</tr></thead><tbody>${trs}</tbody></table></div>`;
   document.getElementById('crm-imp-confirm').style.display = '';
