@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-20T17-30-00-v125"/>
+<meta name="dhp-build" content="2026-12-20T18-30-00-v126"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -40592,6 +40592,62 @@ body.is-mod-crm #pg-crm .crm-row-cb{width:18px;height:18px}
 #pg-crm{--mh-wa:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M3 21l1.6-4.8A9 9 0 1 1 8 19.5z'/%3E%3Cpath d='M9 9c0 3 3 6 6 6l1-1.6-2.2-1-1 .9c-1.1-.5-2-1.4-2.4-2.4l.9-1-1-2.2z'/%3E%3C/svg%3E")}
 @keyframes mhIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#pg-crm *,#pg-followup *{animation:none!important;transition:none!important}}
+</style>
+<style id="mh-all">
+/* v126: gaya minimalis yang sama untuk SEMUA halaman di HP */
+@media (max-width:768px){
+.panel{padding:12px 12px 22px}
+.content{padding:10px 12px calc(16px + env(safe-area-inset-bottom,0px))}
+.ph{gap:8px;margin-bottom:12px}
+.pt{font-size:18px;gap:7px;letter-spacing:.02em}
+.ps{font-size:10px;margin-top:2px;opacity:.85}
+.ph-acts{gap:5px;width:100%}
+.ph-acts>*{flex:0 1 auto}
+.stats-grid,.dash-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:12px}
+.stat-card,.dash-stat-card{padding:10px 11px;border-radius:11px;box-shadow:none}
+.stat-card::before{height:1px;opacity:.35}
+.stat-num{font-size:22px}
+.dash-stat-num{font-size:18px}
+.stat-lbl,.dash-stat-lbl{font-size:8.5px;letter-spacing:.1em;margin-top:3px}
+.stat-sub{font-size:9px;margin-top:3px}
+.stat-trend{display:none}
+.sc-title{font-size:14px;margin-bottom:10px;padding-bottom:7px}
+.tbl-wrap{border-radius:11px}
+.tbl-head{padding:8px 11px}
+th{padding:7px 10px;font-size:8.5px;letter-spacing:.1em}
+td{padding:8px 10px;font-size:11.5px}
+.btn-add{padding:7px 13px;font-size:9.5px;letter-spacing:.1em;border-radius:9px;min-height:30px}
+.btn-sm{padding:5px 10px;font-size:8.5px;min-height:28px;border-radius:8px;letter-spacing:.08em}
+.btn-g{padding:9px;border-radius:9px;font-size:11px}
+.fi,select.fi,textarea.fi{padding:8px 11px;font-size:12.5px;border-radius:9px}
+.fg{margin-bottom:10px}
+.fg label{font-size:9px;letter-spacing:.1em;margin-bottom:5px}
+.search-box{height:32px;font-size:12px;border-radius:9px}
+.modal{border-radius:16px}
+.modal-head{padding:12px 14px}
+.modal-title{font-size:15px}
+.modal-body{padding:12px 14px}
+.modal-foot{padding:10px 14px}
+.rt-ticker{padding:8px 11px;margin-bottom:10px;border-radius:10px}
+.ux-kpi{padding:10px 11px;border-radius:11px}
+.ux-kpi b{font-size:17px}
+.ux-sal{font-size:18px}
+/* bar bawah */
+#ux-bnav{padding:3px 6px calc(3px + env(safe-area-inset-bottom));box-shadow:0 -2px 14px rgba(0,0,0,.06)}
+#ux-bnav button{min-height:40px;gap:2px;font-size:9.5px;font-weight:600;letter-spacing:.02em;border-radius:10px;transition:background .25s,color .25s,transform .2s}
+#ux-bnav button:active{transform:scale(.94)}
+#ux-bnav button svg{width:18px;height:18px;stroke-width:1.6}
+body.has-bnav{padding-bottom:54px}
+#toast{bottom:66px}
+/* kartu & panel umum: lebih flat */
+.dash-stat-card,.stat-card,.tbl-wrap,.rt-ticker{transition:border-color .25s,transform .2s}
+.dash-stat-card:active,.stat-card:active{transform:scale(.985)}
+.panel.active{animation:mhIn .35s cubic-bezier(.22,1,.36,1) both}
+/* sidebar */
+.nav-item{padding-top:9px;padding-bottom:9px;font-size:12.5px}
+.nav-icon svg{width:16px;height:16px}
+.sb-user-card{padding:10px 12px}
+}
 </style>
 <style id="mh-compact">
 /* v123: tampilan HP lebih ringkas & minimalis */
