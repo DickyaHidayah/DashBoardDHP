@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-20T23-20-00-v129"/>
+<meta name="dhp-build" content="2026-12-21T07-30-00-v130"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -40647,6 +40647,66 @@ body.has-bnav{padding-bottom:54px}
 .nav-item{padding-top:9px;padding-bottom:9px;font-size:12.5px}
 .nav-icon svg{width:16px;height:16px}
 .sb-user-card{padding:10px 12px}
+}
+</style>
+<style id="mh-live">
+/* v130: Live & bar aksi massal Customer — ringkas, tidak melebar ke samping */
+@media (max-width:768px){
+#pg-crm,#pg-followup,#pg-live_hub,#pg-live_dashboard{max-width:100%;overflow-x:clip}
+.crm-bulk-bar{flex-wrap:wrap;gap:5px;padding:8px 10px;border-radius:11px}
+.crm-bulk-bar .crm-bulk-count{flex:1 1 100%;font-size:11.5px}
+.crm-bulk-bar .crm-bulk-spacer{display:none}
+.crm-bulk-bar .btn-sm,.crm-bulk-bar .btn-g{flex:1 1 calc(50% - 5px);min-width:0;justify-content:center;text-align:center;white-space:normal;line-height:1.2;padding:6px 8px;font-size:9px}
+.crm-bulk-bar .btn-sm:first-of-type{flex:0 0 auto}
+/* Live */
+#lh-root .lh-tabs{flex-wrap:nowrap;overflow-x:auto;gap:2px;margin-bottom:10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#lh-root .lh-tabs::-webkit-scrollbar{display:none}
+#lh-root .lh-tabs>button{font-size:11.5px;padding:7px 10px;white-space:nowrap;flex:0 0 auto;transition:color .25s,border-color .25s}
+#lh-root .lh-tabs .grow{display:none}
+#lh-root .lh-tg{font-size:10px;padding:0;flex:0 0 auto;margin-left:auto}
+#lh-root .lh-tg input{width:42px;padding:3px 5px;font-size:11px;border-radius:7px}
+#lh-root .lh-bar{gap:5px;margin-bottom:9px}
+#lh-root .lh-bar .fi{padding:5px 8px;font-size:11.5px;border-radius:9px;height:30px}
+#lh-root .lh-bar .btn-sm{min-height:30px;padding:0 10px}
+#lh-root .lh-dl{font-size:11.5px}
+#lh-root .lh-live{font-size:10px}
+#lh-root .lh-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:9px}
+#lh-root .lh-kpi{padding:8px 9px;border-radius:11px;gap:1px}
+#lh-root .lh-kpi span{font-size:8px;letter-spacing:.05em;line-height:1.25}
+#lh-root .lh-kpi b{font-size:15px;font-weight:600}
+#lh-root .lh-kpi b em{font-size:11px}
+#lh-root .lh-kpi small{font-size:8.5px;line-height:1.25}
+#lh-root .lh-cards{grid-template-columns:minmax(0,1fr);gap:8px}
+#lh-root .lh-card{padding:11px;gap:9px;border-radius:13px}
+#lh-root .lh-chd{gap:8px}
+#lh-root .lh-av{width:28px;height:28px;font-size:12px}
+#lh-root .lh-hn b{font-size:13px}
+#lh-root .lh-hn small{font-size:9.5px}
+#lh-root .lh-badge{font-size:9.5px;padding:3px 8px}
+#lh-root .lh-attr{gap:4px}
+#lh-root .lh-attr>span{font-size:8.5px}
+#lh-root .lh-chs{gap:4px}
+#lh-root .lh-ch{font-size:10.5px;padding:4px 9px}
+#lh-root .lh-rr{gap:11px}
+#lh-root .lh-ring{width:66px;height:66px}
+#lh-root .lh-ring circle{stroke-width:8}
+#lh-root .lh-ring .t1{font-size:17px}
+#lh-root .lh-big{font-size:15px}
+#lh-root .lh-big small{font-size:10px}
+#lh-root .lh-nm{gap:5px}
+#lh-root .lh-pb{grid-template-columns:42px 1fr 44px;gap:6px;font-size:10px}
+#lh-root .lh-pb>div{height:4px}
+#lh-root .lh-tlb{height:11px}
+#lh-root .lh-tlh{font-size:8.5px}
+#lh-root .lh-st th{font-size:8.5px;padding:5px 6px}
+#lh-root .lh-st td,#lh-root .lh-it td,#lh-root .lh-rt td{padding:6px;font-size:11px}
+#lh-root .lh-note{font-size:9.5px;margin-top:8px}
+#lh-root .lh-empty{padding:30px 10px;font-size:12px}
+#lh-root .lh-help,#lh-root .lh-ins{padding:8px 10px;font-size:11px;border-radius:10px}
+#lh-root .lh-drop{padding:18px 12px;border-radius:13px}
+#lh-root .lh-charts{grid-template-columns:minmax(0,1fr)}
+#lh-root .lh-cv{height:180px}
+#lh-root .lh-card,#lh-root .lh-kpi{animation:mhIn .35s cubic-bezier(.22,1,.36,1) both}
 }
 </style>
 <style id="mh-compact">
