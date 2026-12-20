@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-20T22-10-00-v127"/>
+<meta name="dhp-build" content="2026-12-20T22-50-00-v128"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -40881,6 +40881,70 @@ body.has-bnav{padding-bottom:54px}
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') ping(true); });
   window.addEventListener('online', () => ping(true));
   setTimeout(() => ping(true), 9000);
+})();
+</script>
+<script id="web-push">
+/* v128: Web Push — tugas & pesan dari moderator sampai ke HP walau aplikasi ditutup */
+(function () {
+  var VAPID = 'BHu2ZvmnVF72TU0TyQwYLIW0nwL_cRtFZ7A1gMZVXSCLIShMSIwDFA48Fy3nXO2N6Oagdc8WTf-B4cCj63Y-OtA';
+  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+  function supported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+  function key(b64) { var p = '='.repeat((4 - b64.length % 4) % 4), r = atob((b64 + p).replace(/-/g, '+').replace(/_/g, '/')), o = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) o[i] = r.charCodeAt(i); return o; }
+  function getReg() { return navigator.serviceWorker.getRegistration().then(function (r) { return r || navigator.serviceWorker.register('sw.js'); }).then(function (r) { return navigator.serviceWorker.ready.then(function () { return r; }); }); }
+  function save(sub) {
+    var j = sub.toJSON(); if (!currentUser || !j.keys) return Promise.resolve();
+    return dbQ(function (d) { return d.rpc('save_push_subscription', { p_user_id: currentUser.id, p_endpoint: sub.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_ua: navigator.userAgent }); });
+  }
+  window.pushState = function () { return !supported() ? (isIOS && !standalone ? 'ios-install' : 'unsupported') : Notification.permission === 'denied' ? 'denied' : Notification.permission === 'granted' ? 'on' : 'ask'; };
+  window.pushEnable = function () {
+    if (!supported()) { toast(isIOS ? 'Di iPhone: pasang dulu ke Layar Utama (Bagikan → Tambah ke Layar Utama)' : 'Browser ini belum mendukung notifikasi'); return; }
+    Notification.requestPermission().then(function (p) {
+      if (p !== 'granted') { toast('Izin notifikasi ditolak — aktifkan lewat pengaturan situs di browser'); return; }
+      return getReg().then(function (reg) { return reg.pushManager.getSubscription().then(function (s) { return s || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key(VAPID) }); }); })
+        .then(save).then(function () { toast('🔔 Notifikasi HP aktif'); try { renderNotifPanel(); } catch (e) {} });
+    }).catch(function (e) { console.warn('[DHP] push gagal:', e); toast('Gagal mengaktifkan notifikasi'); });
+  };
+  window.pushDisable = function () {
+    getReg().then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (s) {
+      if (!s) return; var ep = s.endpoint;
+      return s.unsubscribe().then(function () { return dbQ(function (d) { return d.rpc('delete_push_subscription', { p_user_id: currentUser.id, p_endpoint: ep }); }); });
+    }).then(function () { toast('Notifikasi HP dimatikan di perangkat ini'); window._pushOff = true; try { renderNotifPanel(); } catch (e) {} }).catch(function () {});
+  };
+  // sinkron otomatis setelah login bila izin sudah diberikan
+  var synced = null;
+  setInterval(function () {
+    if (typeof currentUser === 'undefined' || !currentUser || !currentUser.id || synced === currentUser.id || !supported() || Notification.permission !== 'granted' || window._pushOff) return;
+    synced = currentUser.id;
+    getReg().then(function (reg) { return reg.pushManager.getSubscription().then(function (s) { return s || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key(VAPID) }); }); }).then(save).catch(function () { synced = null; });
+  }, 4000);
+  // banner di kotak surat
+  var _r = window.renderNotifPanel;
+  if (typeof _r === 'function') window.renderNotifPanel = function () {
+    var r = _r.apply(this, arguments);
+    try {
+      var body = document.getElementById('notif-body'), tabs = body && body.querySelector('.mb-tabs'); if (!tabs) return r;
+      var st = window.pushState(), html = '';
+      var ico = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0112 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 004 0"/></svg>';
+      if (st === 'ask') html = '<div class="pw-b">' + ico + '<span>Aktifkan notifikasi agar tugas & pesan masuk ke HP walau aplikasi ditutup</span><button onclick="pushEnable()">Aktifkan</button></div>';
+      else if (st === 'ios-install') html = '<div class="pw-b">' + ico + '<span>iPhone: pasang ke Layar Utama dulu (Bagikan → Tambah ke Layar Utama), lalu aktifkan notifikasi</span></div>';
+      else if (st === 'denied') html = '<div class="pw-b">' + ico + '<span>Notifikasi diblokir browser — izinkan lewat pengaturan situs</span></div>';
+      else if (st === 'on' && !window._pushOff) html = '<div class="pw-b on">' + ico + '<span>Notifikasi HP aktif</span><button onclick="pushDisable()">Matikan</button></div>';
+      else if (st === 'on') html = '<div class="pw-b">' + ico + '<span>Notifikasi HP dimatikan di perangkat ini</span><button onclick="window._pushOff=false;pushEnable()">Aktifkan</button></div>';
+      if (html) tabs.insertAdjacentHTML('afterend', html);
+    } catch (e) {}
+    return r;
+  };
+  // buka halaman dari notifikasi (aplikasi tertutup: ?go=… / terbuka: pesan dari service worker)
+  function go(p) { try { if (p && typeof navTo === 'function') navTo(p); } catch (e) {} }
+  if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function (e) { var d = e.data || {}; if (d.type === 'go') go(d.page); });
+  try {
+    var q = new URLSearchParams(location.search).get('go');
+    if (q) { var n = 0, iv = setInterval(function () { n++; if ((typeof currentUser !== 'undefined' && currentUser) || n > 60) { clearInterval(iv); if (n <= 60) setTimeout(function () { go(q); }, 900); } }, 500); history.replaceState(null, '', location.pathname); }
+  } catch (e) {}
+  var st = document.createElement('style');
+  st.textContent = '.pw-b{display:flex;align-items:center;gap:8px;margin:0 10px 6px;padding:8px 10px;border:1px solid rgba(201,169,110,.35);border-radius:10px;background:rgba(201,169,110,.07);font-size:10.5px;line-height:1.35;color:var(--text2)}.pw-b svg{flex:0 0 auto;color:var(--gold-lo)}.pw-b span{flex:1}.pw-b button{flex:0 0 auto;border:1px solid rgba(201,169,110,.5);background:none;color:var(--gold-lo);font:700 9px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:5px 10px;border-radius:8px;cursor:pointer;transition:all .2s}.pw-b button:hover{background:rgba(201,169,110,.14)}.pw-b.on{border-color:var(--border);background:none;opacity:.8}';
+  document.head.appendChild(st);
 })();
 </script>
 </body>
