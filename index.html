@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-21T15-10-00-v136"/>
+<meta name="dhp-build" content="2026-12-21T15-30-00-v137"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -33408,9 +33408,29 @@ function waiTabsAllowed() {
   return WAI_TABS.filter(t => t[0] === 'inbox' || (t[0] === 'hud' ? (mod || waiIsOwner()) : mod));
 }
 function waiRenderActs() {
-  const acts = document.getElementById('wai-acts');
-  if (acts) acts.innerHTML = WAI.tab === 'inbox' || WAI.tab === 'hud' ? waAppBtn() + '<button class="btn-sm btn-cancel" onclick="waiSoundToggle()" title="Bunyi saat chat masuk">' + (waiSoundOn() ? '🔔 Suara: Aktif' : '🔕 Suara: Mati') + '</button> <button class="btn-sm btn-cancel" onclick="waiFuOpen()" title="Follow-up chat kemarin dengan template profesional">📨 Follow-Up Kemarin</button> <button class="btn-sm btn-gold" onclick="waiRefresh()">⟲ Muat Ulang</button>' + (WAI.tab === 'inbox' && waiCanDel() ? ' <button class="btn-sm btn-cancel" onclick="waiSelToggle()">' + (WAI.sel ? '✕ Batal Pilih' : '☑ Pilih Chat') + '</button>' + (waiIsMod() ? ' <button class="btn-sm btn-cancel" style="color:#c0392b;border-color:#c0392b" onclick="waiPurge()">🗑 Hapus Semua</button>' : '') : '') : '';
-  if (acts && WAI.tab === 'inbox') acts.insertAdjacentHTML('afterbegin', '<button class="btn-sm btn-gold wai-ui-btn" onclick="waiSetUi(\'wa\')">💬 Tampilan WA</button> ');
+  const acts = document.getElementById('wai-acts'); if (!acts) return;
+  if (!(WAI.tab === 'inbox' || WAI.tab === 'hud')) { acts.innerHTML = ''; return; }
+  const S = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const ico = { wa: '<path d="M21 11.5a8.4 8.4 0 0 1-12.6 7.3L3 20l1.3-5A8.4 8.4 0 1 1 21 11.5Z"/>', ref: '<path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"/><path d="M3 21v-5h5"/>', more: '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>', app: '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>', bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>', bellx: '<path d="M8.7 3A6 6 0 0 1 18 8c0 3 .5 5.2 1.2 6.7"/><path d="M17 17H3s3-2 3-9c0-.7.1-1.4.3-2"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/><path d="m2 2 20 20"/>', send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>', sel: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 12 3 3 5-6"/>', del: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>' };
+  const hasApp = !!String(typeof waAppBtn === 'function' ? waAppBtn() : '').trim();
+  const canSel = WAI.tab === 'inbox' && waiCanDel();
+  const items = [
+    hasApp ? ['app', 'Pasang app WA', 'waAppOpen()'] : null,
+    ['send', 'Follow-up kemarin', 'waiFuOpen()'],
+    [waiSoundOn() ? 'bell' : 'bellx', waiSoundOn() ? 'Suara aktif' : 'Suara mati', 'waiSoundToggle()'],
+    canSel ? ['sel', WAI.sel ? 'Batal pilih' : 'Pilih chat', 'waiSelToggle()'] : null,
+    canSel && waiIsMod() ? ['del', 'Hapus semua', 'waiPurge()', 1] : null
+  ].filter(Boolean);
+  acts.innerHTML = `${WAI.tab === 'inbox' ? `<button class="wai-ab pri" onclick="waiSetUi('wa')">${S(ico.wa)}<span>Tampilan WA</span></button>` : ''}
+    <button class="wai-ab ic" onclick="waiRefresh()" title="Muat ulang" aria-label="Muat ulang">${S(ico.ref)}</button>
+    <div class="wai-mw"><button class="wai-ab ic" onclick="waiActsMenu(event)" title="Menu" aria-label="Menu">${S(ico.more)}</button>
+      <div class="wai-mn" id="wai-mn">${items.map(x => `<button class="${x[3] ? 'dg' : ''}" onclick="waiActsMenu();${x[2]}">${S(ico[x[0]])}<span>${x[1]}</span></button>`).join('')}</div></div>`;
+}
+function waiActsMenu(e) {
+  const m = document.getElementById('wai-mn'); if (!m) return;
+  const on = e ? !m.classList.contains('on') : false;
+  m.classList.toggle('on', on);
+  if (on) setTimeout(() => document.addEventListener('click', function f(ev) { if (!ev.target.closest('.wai-mw')) { m.classList.remove('on'); document.removeEventListener('click', f); } }), 0);
 }
 
 /* ───────── Tampilan WA (HP) ─────────
@@ -41106,6 +41126,21 @@ body.has-bnav{padding-bottom:54px}
   setTimeout(function () { wrap('navTo'); wrap('waiSetUi'); }, 0);
 })();
 </script>
+<style id="wai-acts-css">
+#wai-acts{gap:8px}
+#wai-acts .wai-ab{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;border-radius:11px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:background .15s,transform .15s,box-shadow .15s}
+#wai-acts .wai-ab svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#wai-acts .wai-ab.ic{width:34px;padding:0}
+#wai-acts .wai-ab.pri{padding:0 14px;background:linear-gradient(135deg,#2bd16f,#1faa59);border-color:transparent;color:#fff}
+#wai-acts .wai-ab:hover{transform:translateY(-1px);box-shadow:0 6px 14px -8px rgba(0,0,0,.35)}
+.wai-mw{position:relative}
+.wai-mn{position:absolute;right:0;top:calc(100% + 8px);min-width:200px;z-index:60;background:var(--surface);border:1px solid var(--border-hi,var(--border));border-radius:14px;padding:5px;box-shadow:0 14px 36px rgba(0,0,0,.25);opacity:0;transform:translateY(-6px) scale(.96);transform-origin:top right;pointer-events:none;transition:opacity .15s,transform .18s cubic-bezier(.2,1,.3,1)}
+.wai-mn.on{opacity:1;transform:none;pointer-events:auto}
+.wai-mn button{display:flex;align-items:center;gap:11px;width:100%;padding:9px 12px;border:0;background:none;color:var(--text);font:inherit;font-size:12.5px;border-radius:9px;cursor:pointer;text-align:left}
+.wai-mn button:hover{background:rgba(201,169,110,.12)}
+.wai-mn button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.85;flex:none}
+.wai-mn button.dg{color:#e0685c}
+</style>
 <style id="wai-prof-css">
 .wai-prof{text-align:center;padding:4px 0 12px;margin-bottom:6px;border-bottom:1px solid var(--border)}
 .wai-prof .av{width:58px;height:58px;border-radius:50%;margin:2px auto 8px;display:grid;place-items:center;font-size:22px;font-weight:700;background:rgba(201,169,110,.2);color:var(--gold-hi,#c9a96e)}
