@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-21T10-30-00-v133"/>
+<meta name="dhp-build" content="2026-12-21T14-20-00-v134"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -34354,12 +34354,12 @@ function exdRender() {
   const fuRows = fuDays.map(x => { const t = x.cold + x.warm + x.hot + x.closing, dt = new Date(x.d + 'T00:00:00'); return { label: String(Number(x.d.slice(8))), top: t || '', full: dt.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), parts: fuH.map(h => ({ v: x[h[0]] || 0, c: h[2], n: h[1], u: 'follow up' })) }; });
   const fuHeat = (FU.by_heat || []).map(x => ({ k: x.k, v: x.v, c: EXD_HEAT[x.k] || EXD_C.grey }));
   const fuMax = Math.max(1, ...(FU.by_user || []).map(x => x.v)); let fuLast = '';
-  const fuUsers = (FU.by_user || []).map(x => { const hd = x.role !== fuLast ? `<div class="fu-rl">${escHtml(x.rl)}</div>` : ''; fuLast = x.role; return hd + `<div class="exd-br"><div class="t"><span>${escHtml(x.k)}${x.v ? ` <small class="fu-hs">C${x.cold} · W${x.warm} · H${x.hot} · Cl${x.closing}</small>` : ''}</span><b style="${x.v ? '' : 'opacity:.45'}">${exdN(x.v)}</b></div><div class="exd-tr"><u style="width:${x.v ? Math.max(2, x.v / fuMax * 100) : 0}%;background:${EXD_C.gold}"></u></div></div>`; }).join('');
-  const cFu = exdCard('chat', 'Follow Up', `${exdN(FU.total)} bulan ini · hari ini ${exdN(FU.today || 0)} · rata-rata ${fuAct ? Math.round(FU.total / fuAct) : 0}/hari aktif · ${exdN(FU.customers || 0)} kontak unik`,
+  const fuTip = x => { const hs = fuH.map(h => [h[1], h[2], x[h[0]] || 0]).filter(r => r[2] > 0); return `<div class="xt-h">${escHtml(x.k)} <span style="font-weight:400;color:var(--text2)">· ${escHtml(x.rl)}</span></div>` + (hs.map(r => `<div class="xt-r"><i style="background:${r[1]}"></i><span>${r[0]}</span><b>${exdN(r[2])}</b><em>${(r[2] / x.v * 100).toFixed(0)}%</em></div>`).join('') || '<div class="xt-n">Belum ada follow up bulan ini</div>') + (x.v ? `<div class="xt-r" style="margin-top:4px"><i style="background:var(--gold)"></i><span>Dari moderator</span><b>${exdN(x.mod || 0)}</b><em>${(((x.mod || 0) / x.v) * 100).toFixed(0)}%</em></div><div class="xt-t"><span>Total</span><b>${exdN(x.v)}</b></div>` : ''); };
+  const fuUsers = (FU.by_user || []).map(x => { const hd = x.role !== fuLast ? `<div class="fu-rl">${escHtml(x.rl)}</div>` : ''; fuLast = x.role; return hd + `<div class="exd-br fu-row" data-xtip="${escHtml(fuTip(x))}"><div class="t"><span>${escHtml(x.k)}</span><b style="${x.v ? '' : 'opacity:.4'}">${exdN(x.v)}</b></div><div class="exd-tr"><u style="width:${x.v ? Math.max(2, x.v / fuMax * 100) : 0}%;background:${EXD_C.gold}"></u></div></div>`; }).join('');
+  const cFu = exdCard('chat', 'Follow Up', `${exdN(FU.total)} bulan ini · hari ini ${exdN(FU.today || 0)} · ${exdN(FU.from_mod || 0)} dari moderator`,
     `<div class="exd-row">${exdDonut(fuHeat, exdN(FU.total), 'follow up')}${exdLegend(fuHeat)}</div>` +
-    `<div style="margin:12px 0 2px;font-size:10.5px;color:var(--text2)">Per hari · hover / klik kolom untuk rincian</div>${fuRows.length ? exdCols(fuRows, 320) : ''}` +
-    `<div style="margin:12px 0 6px;font-size:10.5px;color:var(--text2)">Per orang · <span class="fu-hs">C Cold · W Warm · H Hot · Cl Closing</span></div><div class="exd-bars">${fuUsers || '<div class="hs">Belum ada data.</div>'}</div>` +
-    `<div class="exd-stat"><div><b>${FU.total ? exdPct(FU.responded, FU.total) : 0}%</b><span>Merespon</span></div><div><b>${exdN(FU.responded || 0)}</b><span>Respon masuk</span></div></div>`);
+    `<div style="margin:12px 0 2px;font-size:10.5px;color:var(--text2)">Per hari</div>${fuRows.length ? exdCols(fuRows, 320) : ''}` +
+    `<div style="margin:12px 0 6px;font-size:10.5px;color:var(--text2)">Per orang · arahkan / ketuk nama untuk rincian</div><div class="exd-bars">${fuUsers || '<div class="hs">Belum ada data.</div>'}</div>`);
   const cCrm = exdCard('db', 'Database CRM', `${exdN(C.total)} kontak · baru bulan ini ${exdN(C.new_month)} · leads masuk ${exdN(C.leads_month)}`,
     `<div class="exd-row">${exdDonut(heat, exdN(C.total), 'kontak')}${exdLegend(heat)}</div>${(C.by_channel || []).length ? '<div style="margin:12px 0 6px;font-size:10.5px;color:var(--text2)">Sumber database baru bulan ini</div>' + exdBars(C.by_channel, EXD_C.green) : ''}`);
 
@@ -40735,7 +40735,7 @@ body.has-bnav{padding-bottom:54px}
 #lh-root .lh-card,#lh-root .lh-kpi{animation:mhIn .35s cubic-bezier(.22,1,.36,1) both}
 }
 </style>
-<style id="fu-css">#pg-exec_dash .fu-rl{margin:10px 0 2px;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-hi,#c9a96e);opacity:.85}#pg-exec_dash .fu-rl:first-child{margin-top:0}#pg-exec_dash .fu-hs{font-size:9.5px;color:var(--text2);font-weight:400;opacity:.8}</style>
+<style id="fu-css">#pg-exec_dash .fu-rl{margin:10px 0 2px;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-hi,#c9a96e);opacity:.85}#pg-exec_dash .fu-rl:first-child{margin-top:0}#pg-exec_dash .fu-row{cursor:pointer;border-radius:6px;padding:2px 4px;margin:0 -4px;transition:background .15s}#pg-exec_dash .fu-row:hover{background:rgba(201,169,110,.1)}#pg-exec_dash .fu-hs{font-size:9.5px;color:var(--text2);font-weight:400;opacity:.8}</style>
 <style id="mh-compact">
 /* v123: tampilan HP lebih ringkas & minimalis */
 @media (max-width:768px){
