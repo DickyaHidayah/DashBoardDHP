@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-21T07-30-00-v130"/>
+<meta name="dhp-build" content="2026-12-21T09-40-00-v131"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -34166,6 +34166,19 @@ const EXD_CONTENT = { belum_dikerjakan: ['Belum dikerjakan', EXD_C.grey], editin
 const EXD_HEAT = { Cold: EXD_C.blue, Warm: EXD_C.amber, Hot: EXD_C.red, Closing: EXD_C.green, Belum: EXD_C.grey };
 const EXD_ACT = { lead: EXD_C.green, info: EXD_C.blue, task: EXD_C.gold, ad: EXD_C.purple, alert: EXD_C.red };
 
+const EXD_BCOL = [EXD_C.red, EXD_C.gold, EXD_C.blue, EXD_C.purple, EXD_C.teal, EXD_C.amber, EXD_C.green, EXD_C.grey];
+function exdBudgetParts(m) {          // rincian budget bulan itu per kategori (warna konsisten antar bulan)
+  const cs = (m.budget_cat || []).slice().sort((a, b) => String(a.k).localeCompare(String(b.k)));
+  if (!cs.length) return [{ v: m.budget || 0, c: EXD_C.red, n: 'Total pengeluaran' }];
+  return cs.map(x => ({ v: Number(x.v) || 0, c: EXD_BCOL[[...String(x.k)].reduce((a, ch) => a + ch.charCodeAt(0), 0) % EXD_BCOL.length], n: x.k }));
+}
+function exdContentParts(m) {          // rincian konten bulan itu per status (selesai di bawah)
+  const st = {}; (m.content_st || []).forEach(x => st[x.k] = Number(x.v) || 0);
+  const ord = ['done_upload', 'menunggu_acc', 'sudah_preview', 'editing', 'belum_dikerjakan'], out = [];
+  ord.concat(Object.keys(st).filter(k => !ord.includes(k))).forEach(k => { if (st[k] > 0) { const e = EXD_CONTENT[k] || [k, EXD_C.grey]; out.push({ v: st[k], c: k === 'belum_dikerjakan' ? 'rgba(128,128,128,.4)' : e[1], n: e[0], u: 1 }); } });
+  if (!out.length) { const dn = m.content_done || 0, tt = m.content_total || 0; return [{ v: dn, c: EXD_C.green, n: 'Selesai upload', u: 1 }, { v: Math.max(0, tt - dn), c: 'rgba(128,128,128,.4)', n: 'Belum selesai', u: 1 }]; }
+  return out;
+}
 /* ── grafik SVG/HTML ── */
 function exdDonut(items, center, sub) {
   const tot = items.reduce((a, x) => a + x.v, 0) || 1, R = 38, C = 2 * Math.PI * R; let off = 0;
@@ -34203,8 +34216,8 @@ function exdCols(rows, W0) {          // rows: [{label, parts:[{v,c}]}]
     s += `<text x="${(xx + bw / 2).toFixed(1)}" y="${(yy - 4).toFixed(1)}" text-anchor="middle" style="font-weight:700;fill:var(--text)">${r.top != null ? r.top : ''}</text><text x="${(xx + bw / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle">${r.label}</text>`;
     if (r.dl != null) s += `<text x="${(xx + bw / 2).toFixed(1)}" y="${(yy - 15).toFixed(1)}" text-anchor="middle" style="font-weight:700;font-size:7.6px;fill:${r.dl >= 0 ? '#3fae7a' : '#e0685c'}">${r.dl >= 0 ? '▲' : '▼'}${Math.abs(r.dl) >= 100 ? Math.round(Math.abs(r.dl)) : Math.abs(r.dl).toFixed(0)}%</text>`;
     if (r.parts.some(q => q.n)) {          // tooltip interaktif: hover / klik → rincian & persen tiap bagian
-      const T = tots[i], ls = r.parts.filter(q => q.v > 0).reverse().map(q => `<div class="xt-r"><i style="background:${q.c}"></i><span>${escHtml(q.n || '')}</span><b>${exdRp(q.v, true)}</b><em>${T > 0 ? (q.v / T * 100).toFixed(1) : '0'}%</em></div>`).join('');
-      const tip = `<div class="xt-h">${escHtml(r.full || r.label)}</div>${ls || '<div class="xt-n">Belum ada data</div>'}<div class="xt-t"><span>Total</span><b>${exdRp(T, true)}</b></div>${r.dl != null ? `<div class="xt-cmp ${r.dl >= 0 ? 'up' : 'dn'}">${r.dl >= 0 ? '▲ Naik' : '▼ Turun'} ${Math.abs(r.dl).toFixed(1)}% <span>dibanding ${escHtml(r.cmp || 'bulan sebelumnya')}</span></div>` : ''}${r.note ? `<div class="xt-n">${r.note}</div>` : ''}`;
+      const T = tots[i], isN = r.parts.some(q => q.u), fv = v => isN ? v + ' konten' : exdRp(v, true), ls = r.parts.filter(q => q.v > 0).reverse().map(q => `<div class="xt-r"><i style="background:${q.c}"></i><span>${escHtml(q.n || '')}</span><b>${fv(q.v)}</b><em>${T > 0 ? (q.v / T * 100).toFixed(1) : '0'}%</em></div>`).join('');
+      const tip = `<div class="xt-h">${escHtml(r.full || r.label)}</div>${ls || '<div class="xt-n">Belum ada data</div>'}<div class="xt-t"><span>Total</span><b>${fv(T)}</b></div>${r.dl != null ? `<div class="xt-cmp ${r.dl >= 0 ? 'up' : 'dn'}">${r.dl >= 0 ? '▲ Naik' : '▼ Turun'} ${Math.abs(r.dl).toFixed(1)}% <span>dibanding ${escHtml(r.cmp || 'bulan sebelumnya')}</span></div>` : ''}${r.note ? `<div class="xt-n">${r.note}</div>` : ''}`;
       s += `<rect class="exd-hit" x="${(xx - gap / 2).toFixed(1)}" y="0" width="${(bw + gap).toFixed(1)}" height="${H}" fill="transparent" data-xtip="${escHtml(tip)}" style="cursor:pointer"/>`;
     }
   });
@@ -34323,7 +34336,7 @@ function exdRender() {
   const cContent = exdCard('film', 'Konten bulan ini', `${K.done} selesai upload dari ${K.total} slot konten`,
     `<div class="exd-row">${exdDonut(cs, exdPct(K.done, K.total) + '%', 'selesai')}${exdLegend(cs)}</div>
      ${(K.by_creator || []).length ? '<div style="margin-top:12px"></div>' + (K.by_creator || []).map(c => exdProg(escHtml(c.name), c.done, c.total, EXD_C.teal, `${c.done}/${c.total}`)).join('') : ''}
-     <div style="margin-top:12px;font-size:10.5px;color:var(--text2)">Tren 6 bulan (selesai upload / total)</div>${exdCols(m6.map(m => ({ label: exdMonShort(m.ym), top: m.content_total ? (m.content_done || 0) + '/' + m.content_total : '', parts: [{ v: m.content_done || 0, c: EXD_C.green }, { v: Math.max(0, (m.content_total || 0) - (m.content_done || 0)), c: 'rgba(128,128,128,.35)' }] })))}`);
+     <div style="margin-top:12px;font-size:10.5px;color:var(--text2)">Tren 6 bulan (selesai upload / total)</div>${exdCols(m6.map(m => ({ label: exdMonShort(m.ym), top: m.content_total ? (m.content_done || 0) + '/' + m.content_total : '', full: exdMonthLabel(m.ym), parts: exdContentParts(m) })))}`);
 
   /* live */
   const plat = [{ k: 'Shopee', v: L.shopee_month || 0, c: EXD_C.amber }, { k: 'TikTok', v: L.tiktok_month || 0, c: EXD_C.teal }];
@@ -34344,7 +34357,7 @@ function exdRender() {
 
   /* budget */
   const cBudget = exdCard('wallet', 'Budget marketing', `${exdRp(B.total)} bulan ini · total sejak awal ${exdRp(B.all_time)}`,
-    `${(B.by_cat || []).length ? exdBars((B.by_cat || []).map(x => ({ k: x.k, v: x.v })), EXD_C.red, exdRp) : '<div class="hs">Belum ada pengeluaran bulan ini.</div>'}<div style="margin:12px 0 2px;font-size:10.5px;color:var(--text2)">Tren 6 bulan</div>${exdCols(m6.map(m => ({ label: exdMonShort(m.ym), top: m.budget ? exdRp(m.budget).replace('Rp', '') : '', parts: [{ v: m.budget || 0, c: EXD_C.red }] })))}`);
+    `${(B.by_cat || []).length ? exdBars((B.by_cat || []).map(x => ({ k: x.k, v: x.v })), EXD_C.red, exdRp) : '<div class="hs">Belum ada pengeluaran bulan ini.</div>'}<div style="margin:12px 0 2px;font-size:10.5px;color:var(--text2)">Tren 6 bulan</div>${exdCols(m6.map(m => ({ label: exdMonShort(m.ym), top: m.budget ? exdRp(m.budget).replace('Rp', '') : '', full: exdMonthLabel(m.ym), parts: exdBudgetParts(m) })))}`);
 
   /* tracking */
   const trkParts = [{ k: 'Approved', v: T.approved, c: EXD_C.green }, { k: 'Pending', v: T.pending, c: EXD_C.amber }, { k: 'Ditolak/lainnya', v: Math.max(0, T.total - T.approved - T.pending), c: EXD_C.grey }];
