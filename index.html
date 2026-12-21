@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-21T10-05-00-v132"/>
+<meta name="dhp-build" content="2026-12-21T10-30-00-v133"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -34213,7 +34213,8 @@ function exdCols(rows, W0) {          // rows: [{label, parts:[{v,c}]}]
   rows.forEach((r, i) => {
     let yy = H - pb; const xx = gap + i * (bw + gap);
     r.parts.forEach(pt2 => { const h = pt2.v / max * (H - pb - pt); yy -= h; let fl = pt2.c; if (pt2.g) { const k = gid + '_' + pt2.g[0].slice(1) + pt2.g[1].slice(1); if (!gdone[k]) { gdone[k] = 1; defs += `<linearGradient id="${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${pt2.g[0]}"/><stop offset="1" stop-color="${pt2.g[1]}"/></linearGradient>`; } fl = `url(#${k})`; } if (h > 0) s += `<rect x="${xx.toFixed(1)}" y="${yy.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0, h).toFixed(1)}" rx="3" fill="${fl}"/>`; });
-    s += `<text x="${(xx + bw / 2).toFixed(1)}" y="${(yy - 4).toFixed(1)}" text-anchor="middle" style="font-weight:700;fill:var(--text)">${r.top != null ? r.top : ''}</text><text x="${(xx + bw / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle">${r.label}</text>`;
+    const dense = n > 14, showLb = !dense || i === 0 || i === n - 1 || (i + 1) % 5 === 0;
+    s += `${dense ? '' : `<text x="${(xx + bw / 2).toFixed(1)}" y="${(yy - 4).toFixed(1)}" text-anchor="middle" style="font-weight:700;fill:var(--text)">${r.top != null ? r.top : ''}</text>`}${showLb ? `<text x="${(xx + bw / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle">${r.label}</text>` : ''}`;
     if (r.dl != null) s += `<text x="${(xx + bw / 2).toFixed(1)}" y="${(yy - 15).toFixed(1)}" text-anchor="middle" style="font-weight:700;font-size:7.6px;fill:${r.dl >= 0 ? '#3fae7a' : '#e0685c'}">${r.dl >= 0 ? '▲' : '▼'}${Math.abs(r.dl) >= 100 ? Math.round(Math.abs(r.dl)) : Math.abs(r.dl).toFixed(0)}%</text>`;
     if (r.parts.some(q => q.n)) {          // tooltip interaktif: hover / klik → rincian & persen tiap bagian
       const T = tots[i], isN = (r.parts.find(q => q.u) || {}).u, fv = v => isN ? v + ' ' + (isN === 1 ? 'konten' : isN) : exdRp(v, true), ls = r.parts.filter(q => q.v > 0).reverse().map(q => `<div class="xt-r"><i style="background:${q.c}"></i><span>${escHtml(q.n || '')}</span><b>${fv(q.v)}</b><em>${T > 0 ? (q.v / T * 100).toFixed(1) : '0'}%</em></div>`).join('');
@@ -34352,12 +34353,13 @@ function exdRender() {
   const fuDays = (FU.daily || []), fuAct = fuDays.filter(x => (x.cold + x.warm + x.hot + x.closing) > 0).length;
   const fuRows = fuDays.map(x => { const t = x.cold + x.warm + x.hot + x.closing, dt = new Date(x.d + 'T00:00:00'); return { label: String(Number(x.d.slice(8))), top: t || '', full: dt.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), parts: fuH.map(h => ({ v: x[h[0]] || 0, c: h[2], n: h[1], u: 'follow up' })) }; });
   const fuHeat = (FU.by_heat || []).map(x => ({ k: x.k, v: x.v, c: EXD_HEAT[x.k] || EXD_C.grey }));
-  const fuUsers = (FU.by_user || []).map(x => ({ k: x.k + ' · ' + x.role, v: x.v }));
-  const cFu = exdCard('chat', 'Follow Up', `${exdN(FU.total)} follow up bulan ini · hari ini ${exdN(FU.today || 0)} · rata-rata ${fuAct ? Math.round(FU.total / fuAct) : 0}/hari aktif · ${exdN(FU.customers || 0)} kontak unik`,
+  const fuMax = Math.max(1, ...(FU.by_user || []).map(x => x.v)); let fuLast = '';
+  const fuUsers = (FU.by_user || []).map(x => { const hd = x.role !== fuLast ? `<div class="fu-rl">${escHtml(x.rl)}</div>` : ''; fuLast = x.role; return hd + `<div class="exd-br"><div class="t"><span>${escHtml(x.k)}${x.v ? ` <small class="fu-hs">C${x.cold} · W${x.warm} · H${x.hot} · Cl${x.closing}</small>` : ''}</span><b style="${x.v ? '' : 'opacity:.45'}">${exdN(x.v)}</b></div><div class="exd-tr"><u style="width:${x.v ? Math.max(2, x.v / fuMax * 100) : 0}%;background:${EXD_C.gold}"></u></div></div>`; }).join('');
+  const cFu = exdCard('chat', 'Follow Up', `${exdN(FU.total)} bulan ini · hari ini ${exdN(FU.today || 0)} · rata-rata ${fuAct ? Math.round(FU.total / fuAct) : 0}/hari aktif · ${exdN(FU.customers || 0)} kontak unik`,
     `<div class="exd-row">${exdDonut(fuHeat, exdN(FU.total), 'follow up')}${exdLegend(fuHeat)}</div>` +
-    `<div style="margin:12px 0 2px;font-size:10.5px;color:var(--text2)">Per hari (hover / klik kolom untuk rincian Cold · Warm · Hot · Closing)</div>${fuRows.length ? exdCols(fuRows, 520) : ''}` +
-    `<div style="margin:12px 0 6px;font-size:10.5px;color:var(--text2)">Siapa yang follow up</div>${fuUsers.length ? exdBars(fuUsers, EXD_C.gold) : '<div class="hs">Belum ada follow up bulan ini.</div>'}` +
-    `<div class="exd-stat"><div><b>${FU.total ? exdPct(FU.responded, FU.total) : 0}%</b><span>Merespon</span></div><div><b>${exdN(FU.responded || 0)}</b><span>Respon masuk</span></div></div>`, true);
+    `<div style="margin:12px 0 2px;font-size:10.5px;color:var(--text2)">Per hari · hover / klik kolom untuk rincian</div>${fuRows.length ? exdCols(fuRows, 320) : ''}` +
+    `<div style="margin:12px 0 6px;font-size:10.5px;color:var(--text2)">Per orang · <span class="fu-hs">C Cold · W Warm · H Hot · Cl Closing</span></div><div class="exd-bars">${fuUsers || '<div class="hs">Belum ada data.</div>'}</div>` +
+    `<div class="exd-stat"><div><b>${FU.total ? exdPct(FU.responded, FU.total) : 0}%</b><span>Merespon</span></div><div><b>${exdN(FU.responded || 0)}</b><span>Respon masuk</span></div></div>`);
   const cCrm = exdCard('db', 'Database CRM', `${exdN(C.total)} kontak · baru bulan ini ${exdN(C.new_month)} · leads masuk ${exdN(C.leads_month)}`,
     `<div class="exd-row">${exdDonut(heat, exdN(C.total), 'kontak')}${exdLegend(heat)}</div>${(C.by_channel || []).length ? '<div style="margin:12px 0 6px;font-size:10.5px;color:var(--text2)">Sumber database baru bulan ini</div>' + exdBars(C.by_channel, EXD_C.green) : ''}`);
 
@@ -40733,6 +40735,7 @@ body.has-bnav{padding-bottom:54px}
 #lh-root .lh-card,#lh-root .lh-kpi{animation:mhIn .35s cubic-bezier(.22,1,.36,1) both}
 }
 </style>
+<style id="fu-css">#pg-exec_dash .fu-rl{margin:10px 0 2px;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-hi,#c9a96e);opacity:.85}#pg-exec_dash .fu-rl:first-child{margin-top:0}#pg-exec_dash .fu-hs{font-size:9.5px;color:var(--text2);font-weight:400;opacity:.8}</style>
 <style id="mh-compact">
 /* v123: tampilan HP lebih ringkas & minimalis */
 @media (max-width:768px){
