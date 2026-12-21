@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-21T15-30-00-v137"/>
+<meta name="dhp-build" content="2026-12-21T16-00-00-v138"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -7134,6 +7134,7 @@ body:not(.light) #pg-exec_dash .oh-p.dn{color:#e88a80;background:rgba(232,138,12
             <div class="ps">Kelola talent KOL/Affiliate, tier followers, progress kerjasama, hingga performa &amp; ROI per konten</div>
           </div>
           <div class="ph-acts">
+            <div class="exd-month kol-month" id="kol-month"></div>
             <button class="btn-sm btn-gold" onclick="openKolModal()">+ Tambah KOL/Affiliate</button>
             <button class="btn-sm" onclick="loadKolAffiliatePage()" title="Muat ulang">⟲</button>
           </div>
@@ -22037,6 +22038,7 @@ function kolQuickLinksHtml(r) {
     <a class="kol-qlink ql-${l.key}" href="${escHtml(l.href)}" target="_blank" rel="noopener" title="${escHtml(l.title)}" onclick="event.stopPropagation()">${KOL_QLINK_ICO[l.key]}</a>`).join('')}</div>`;
 }
 
+let KOL_YM = (typeof exdYmNow === 'function' ? exdYmNow() : new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 7));
 let kolCache = [];
 let kolReportsCache = [];
 let kolReportCountMap = {}; // { kol_id: jumlah_report } — dasar hitung Progress Konten n/target
@@ -22046,7 +22048,7 @@ let kolExpandedTaskIds = new Set(); // kol_id yang panel Task-nya lagi dibuka (b
 async function loadKolAffiliatePage() {
   if (!db) { toast('Supabase tidak aktif'); return; }
   const [kolRes, repCountRes, taskRes] = await Promise.all([
-    dbQ(d => d.from('kol_affiliates').select('*').order('created_at', { ascending:false })),
+    dbQ(d => d.from('kol_affiliates').select('*').eq('period_ym', KOL_YM).order('created_at', { ascending:false })),
     dbQ(d => d.from('kol_affiliate_reports').select('id,kol_id')),
     dbQ(d => d.from('kol_tasks').select('*').order('created_at', { ascending:true }))
   ]);
@@ -22055,9 +22057,29 @@ async function loadKolAffiliatePage() {
   (repCountRes?.data || []).forEach(rp => { kolReportCountMap[rp.kol_id] = (kolReportCountMap[rp.kol_id] || 0) + 1; });
   kolTasksCache = {};
   (taskRes?.data || []).forEach(tk => { (kolTasksCache[tk.kol_id] ||= []).push(tk); });
+  kolMonthDraw();
   renderKolAffiliate();
 }
 window.loadKolAffiliatePage = loadKolAffiliatePage;
+function kolMonthDraw() {
+  const el = document.getElementById('kol-month'); if (!el) return;
+  const now = exdYmNow();
+  el.innerHTML = `<button onclick="kolShift(-1)" aria-label="Bulan sebelumnya">${exdSv('left')}</button><span class="mpk-lbl" role="button" tabindex="0" title="Pilih bulan" onclick="mpkOpen(this,'${KOL_YM}','kolPick','${now}')">${exdMonthLabel(KOL_YM)} <i class="mpk-car">▾</i></span><button onclick="kolShift(1)" aria-label="Bulan berikutnya" ${KOL_YM >= now ? 'disabled' : ''} style="transform:scaleX(-1)">${exdSv('left')}</button>`;
+}
+function kolShift(n) { const [y, m] = KOL_YM.split('-').map(Number), d = new Date(y, m - 1 + n, 1); const ym = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); if (ym > exdYmNow()) return; kolPick(ym); }
+function kolPick(ym) { KOL_YM = ym; loadKolAffiliatePage(); }
+async function kolCopyPrev() {
+  const [y, m] = KOL_YM.split('-').map(Number), d = new Date(y, m - 2, 1), prev = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  const r = await dbQ(x => x.from('kol_affiliates').select('*').eq('period_ym', prev));
+  const rows = (r && r.data) || [];
+  if (!rows.length) { toast('Bulan lalu (' + exdMonthLabel(prev) + ') tidak ada data KOL'); return; }
+  if (!confirm('Salin ' + rows.length + ' KOL dari ' + exdMonthLabel(prev) + ' ke ' + exdMonthLabel(KOL_YM) + '?\nProgress direset ke "Nego", modal dan penjualan dikosongkan.')) return;
+  const keep = ['name', 'category', 'wa_number', 'tiktok_username', 'tiktok_link', 'tiktok_followers', 'tiktok_tier', 'instagram_username', 'instagram_link', 'instagram_followers', 'instagram_tier', 'shopee_username', 'shopee_link', 'shopee_followers', 'shopee_tier', 'video_target'];
+  const ins = rows.map(k => { const o = {}; keep.forEach(c => { if (k[c] != null) o[c] = k[c]; }); o.period_ym = KOL_YM; o.progress_status = 'Nego'; o.hpp_modal = 0; o.total_sales = 0; o.created_by = currentUser.id; o.updated_by = currentUser.id; return o; });
+  const res = await dbQ(x => x.from('kol_affiliates').insert(ins));
+  if (res && res.error) { toast('Gagal menyalin: ' + res.error.message); return; }
+  toast('✓ ' + ins.length + ' KOL disalin'); loadKolAffiliatePage();
+}
 
 function renderKolAffiliate() {
   const grid = document.getElementById('kol-grid');
@@ -22100,7 +22122,7 @@ function renderKolAffiliate() {
   }
 
   if (!rows.length) {
-    grid.innerHTML = `<div class="tbl-empty" style="grid-column:1/-1">Belum ada data KOL/Affiliate. Klik "+ Tambah KOL/Affiliate" untuk mulai.</div>`;
+    grid.innerHTML = `<div class="tbl-empty" style="grid-column:1/-1">${kolCache.length ? 'Tidak ada hasil untuk filter ini.' : 'Belum ada data KOL/Affiliate di ' + exdMonthLabel(KOL_YM) + '.<br>Klik "+ Tambah KOL/Affiliate" untuk input, atau <a href="#" onclick="kolCopyPrev();return false" style="color:var(--gold-hi)">salin daftar dari bulan lalu</a>.'}</div>`;
     return;
   }
 
@@ -22341,7 +22363,7 @@ async function saveKolEntry(id) {
   if (id) {
     res = await dbQ(d => d.from('kol_affiliates').update(payload).eq('id', id));
   } else {
-    payload.created_by = currentUser.id;
+    payload.created_by = currentUser.id; payload.period_ym = KOL_YM;
     res = await dbQ(d => d.from('kol_affiliates').insert(payload));
   }
   if (res?.error) { toast('Gagal menyimpan: ' + res.error.message); return; }
@@ -41126,6 +41148,7 @@ body.has-bnav{padding-bottom:54px}
   setTimeout(function () { wrap('navTo'); wrap('waiSetUi'); }, 0);
 })();
 </script>
+<style id="kol-month-css">#pg-kol_affiliate .kol-month,.kol-month{display:inline-flex;align-items:center;gap:4px;margin-right:8px}</style>
 <style id="wai-acts-css">
 #wai-acts{gap:8px}
 #wai-acts .wai-ab{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;border-radius:11px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:background .15s,transform .15s,box-shadow .15s}
