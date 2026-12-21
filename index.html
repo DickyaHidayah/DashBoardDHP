@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-21T14-20-00-v134"/>
+<meta name="dhp-build" content="2026-12-21T14-40-00-v135"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -34358,8 +34358,7 @@ function exdRender() {
   const fuUsers = (FU.by_user || []).map(x => { const hd = x.role !== fuLast ? `<div class="fu-rl">${escHtml(x.rl)}</div>` : ''; fuLast = x.role; return hd + `<div class="exd-br fu-row" data-xtip="${escHtml(fuTip(x))}"><div class="t"><span>${escHtml(x.k)}</span><b style="${x.v ? '' : 'opacity:.4'}">${exdN(x.v)}</b></div><div class="exd-tr"><u style="width:${x.v ? Math.max(2, x.v / fuMax * 100) : 0}%;background:${EXD_C.gold}"></u></div></div>`; }).join('');
   const cFu = exdCard('chat', 'Follow Up', `${exdN(FU.total)} bulan ini · hari ini ${exdN(FU.today || 0)} · ${exdN(FU.from_mod || 0)} dari moderator`,
     `<div class="exd-row">${exdDonut(fuHeat, exdN(FU.total), 'follow up')}${exdLegend(fuHeat)}</div>` +
-    `<div style="margin:12px 0 2px;font-size:10.5px;color:var(--text2)">Per hari</div>${fuRows.length ? exdCols(fuRows, 320) : ''}` +
-    `<div style="margin:12px 0 6px;font-size:10.5px;color:var(--text2)">Per orang · arahkan / ketuk nama untuk rincian</div><div class="exd-bars">${fuUsers || '<div class="hs">Belum ada data.</div>'}</div>`);
+        `<div style="margin:12px 0 6px;font-size:10.5px;color:var(--text2)">Per orang · arahkan / ketuk nama untuk rincian</div><div class="exd-bars">${fuUsers || '<div class="hs">Belum ada data.</div>'}</div>`);
   const cCrm = exdCard('db', 'Database CRM', `${exdN(C.total)} kontak · baru bulan ini ${exdN(C.new_month)} · leads masuk ${exdN(C.leads_month)}`,
     `<div class="exd-row">${exdDonut(heat, exdN(C.total), 'kontak')}${exdLegend(heat)}</div>${(C.by_channel || []).length ? '<div style="margin:12px 0 6px;font-size:10.5px;color:var(--text2)">Sumber database baru bulan ini</div>' + exdBars(C.by_channel, EXD_C.green) : ''}`);
 
@@ -41089,6 +41088,143 @@ body.has-bnav{padding-bottom:54px}
   }
   function wrap(name) { var f = window[name]; if (typeof f !== 'function' || f.__rp) return; var w = function () { var r = f.apply(this, arguments); nudge(); return r; }; w.__rp = 1; window[name] = w; }
   setTimeout(function () { wrap('navTo'); wrap('waiSetUi'); }, 0);
+})();
+</script>
+<style id="wai-mm-css">
+.wai-b{-webkit-tap-highlight-color:transparent;transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s,opacity .22s,max-height .28s,margin .28s,padding .28s}
+@media(pointer:coarse){#wai-msgs .wai-b{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}}
+.wai-b.wai-lp{transform:scale(.965)}
+.wai-b.wai-pick{transform:scale(1.02);box-shadow:0 10px 30px rgba(0,0,0,.28)}
+.wai-b.wai-gone{opacity:0;transform:translateX(24px) scale(.9);max-height:0!important;margin:0!important;padding-top:0!important;padding-bottom:0!important;overflow:hidden;border-width:0}
+#wai-mm-ov{position:fixed;inset:0;z-index:100000;background:rgba(10,12,16,.38);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);opacity:0;transition:opacity .18s}
+#wai-mm-ov.on{opacity:1}
+#wai-mm{position:fixed;z-index:100002;min-width:190px;background:var(--surface);border:1px solid var(--border-hi,var(--border));border-radius:14px;padding:5px;box-shadow:0 14px 40px rgba(0,0,0,.32);transform:scale(.7);opacity:0;transform-origin:var(--o,top left);transition:transform .2s cubic-bezier(.2,1.1,.3,1),opacity .15s}
+#wai-mm.on{transform:scale(1);opacity:1}
+#wai-mm button{display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border:0;background:none;color:var(--text);font:inherit;font-size:12.5px;border-radius:9px;cursor:pointer;text-align:left}
+#wai-mm button:hover,#wai-mm button:active{background:rgba(201,169,110,.12)}
+#wai-mm button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;opacity:.85}
+#wai-mm button.dg{color:#e0685c}
+#wai-mm hr{border:0;border-top:1px solid var(--border);margin:3px 6px}
+#wai-fw-ov{position:fixed;inset:0;z-index:100003;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,12,16,.45);backdrop-filter:blur(5px);opacity:0;transition:opacity .2s}
+#wai-fw-ov.on{opacity:1}
+#wai-fw{width:min(440px,100%);max-height:78vh;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:18px 18px 0 0;padding:14px 14px 10px;transform:translateY(40px);transition:transform .26s cubic-bezier(.2,.9,.3,1)}
+#wai-fw-ov.on #wai-fw{transform:none}
+@media(min-width:700px){#wai-fw-ov{align-items:center}#wai-fw{border-radius:18px}}
+#wai-fw h4{margin:0 0 4px;font-size:14px}
+#wai-fw .pv{font-size:11px;color:var(--text2);border-left:2px solid var(--gold,#c9a96e);padding:2px 8px;margin:4px 0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wai-fw input{width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid var(--border);border-radius:10px;background:var(--bg,transparent);color:var(--text);font:inherit;font-size:12.5px;margin-bottom:8px}
+#wai-fw .ls{overflow:auto;flex:1;min-height:80px}
+#wai-fw .it{display:flex;align-items:center;gap:10px;padding:9px 6px;border-radius:10px;cursor:pointer}
+#wai-fw .it:hover,#wai-fw .it:active{background:rgba(201,169,110,.12)}
+#wai-fw .av{width:30px;height:30px;border-radius:50%;background:rgba(201,169,110,.18);display:grid;place-items:center;font-weight:700;font-size:12px;flex:none}
+#wai-fw .tx{min-width:0;flex:1}#wai-fw .tx b{display:block;font-size:12.5px;font-weight:600}#wai-fw .tx span{font-size:10.5px;color:var(--text2)}
+#wai-fw .it.sent{opacity:.5;pointer-events:none}
+#wai-fw .cl{margin-top:8px;padding:9px;border:0;border-radius:10px;background:none;color:var(--text2);font:inherit;font-size:12px;cursor:pointer}
+</style>
+<script id="wai-msgmenu">
+(function () {
+  const IC = {
+    reply: '<path d="M9 14 4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/>',
+    copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+    fwd: '<path d="m15 14 5-5-5-5"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/>',
+    del: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>'
+  };
+  const sv = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+  const plain = b => String(b || '').replace(/\[gambar:[^\]]*\]\s*/gi, '').replace(/\[dokumen:([^|\]]*)(?:\|([^\]]*))?\]/gi, (_, u, n) => n || 'dokumen').trim();
+  const msgOf = id => ((window.WAI_THREAD && window.WAI_THREAD()) || []).find(x => x.id === id);
+  let timer = null, sx = 0, sy = 0, cur = null, fired = false;
+  function close(keepPick) {
+    const ov = document.getElementById('wai-mm-ov'), mm = document.getElementById('wai-mm');
+    if (mm) mm.classList.remove('on'); if (ov) ov.classList.remove('on');
+    const cl = document.getElementById('wai-mm-cl'); document.querySelectorAll('.wai-b').forEach(b => { if (b._mmHid) { b.style.visibility = ''; b._mmHid = 0; } });
+    if (cl) cl.id = '';
+    setTimeout(() => { ov && ov.remove(); mm && mm.remove(); cl && cl.remove(); }, 200);
+  }
+  function openMenu(b, x, y) {
+    const id = b.getAttribute('data-mid'), m = msgOf(id); if (!m) return;
+    close();
+    const owner = typeof waiIsOwner === 'function' && waiIsOwner(), mod = typeof waiIsMod === 'function' && waiIsMod();
+    const acts = [];
+    if (!owner) acts.push(['reply', 'Balas']);
+    if (plain(m.body)) acts.push(['copy', 'Salin']);
+    if (!owner) acts.push(['fwd', 'Teruskan']);
+    if (mod) acts.push(['del', 'Hapus', 1]);
+    if (!acts.length) return;
+    const ov = document.createElement('div'); ov.id = 'wai-mm-ov';
+    const mm = document.createElement('div'); mm.id = 'wai-mm';
+    mm.innerHTML = acts.map(a => (a[0] === 'del' ? '<hr>' : '') + `<button data-a="${a[0]}" class="${a[2] ? 'dg' : ''}">${sv(a[0])}<span>${a[1]}</span></button>`).join('');
+    document.body.appendChild(ov); document.body.appendChild(mm);
+    b.classList.remove('wai-lp');
+    let r = b.getBoundingClientRect();
+    const cs = getComputedStyle(b), cl = b.cloneNode(true); cl.id = 'wai-mm-cl'; cl.removeAttribute('data-mid'); cl.classList.add('wai-pick'); cl.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;box-sizing:border-box;margin:0;z-index:100001;pointer-events:none;font-size:${cs.fontSize};line-height:${cs.lineHeight};font-family:${cs.fontFamily};color:${cs.color};white-space:pre-wrap;max-width:none`; cl.querySelectorAll('.wai-rb').forEach(x => x.remove()); document.body.appendChild(cl); b.style.visibility = 'hidden'; b._mmHid = 1; r = cl.getBoundingClientRect();
+    const w = mm.offsetWidth, h = mm.offsetHeight;
+    let l = m.dir === 'out' ? r.right - w : r.left; l = Math.max(8, Math.min(l, innerWidth - w - 8));
+    let t = r.bottom + 8; let up = false; if (t + h > innerHeight - 8) { t = Math.max(8, r.top - h - 8); up = true; }
+    mm.style.left = l + 'px'; mm.style.top = t + 'px'; mm.style.setProperty('--o', (up ? 'bottom ' : 'top ') + (m.dir === 'out' ? 'right' : 'left'));
+    requestAnimationFrame(() => { ov.classList.add('on'); mm.classList.add('on'); });
+    try { navigator.vibrate && navigator.vibrate(12); } catch (_) {}
+    const t0 = Date.now(); ov.onclick = () => { if (Date.now() - t0 > 450) close(); };
+    mm.onclick = e => { if (Date.now() - t0 < 450) return; const a = e.target.closest('button'); if (!a) return; close(); act(a.dataset.a, id, b); };
+  }
+  function act(a, id, b) {
+    const m = msgOf(id); if (!m) return;
+    if (a === 'reply') waiReplyTo(id);
+    else if (a === 'copy') { const t = plain(m.body); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('✓ Pesan disalin'), () => { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('✓ Pesan disalin'); } catch (_) {} ta.remove(); }); }
+    else if (a === 'fwd') fwd(m);
+    else if (a === 'del') del(m, b);
+  }
+  async function del(m, b) {
+    const ok = await waiConfirm({ title: 'Hapus pesan ini?', text: 'Dihapus permanen dari sistem dan tidak bisa dikembalikan. Pesan yang sudah terkirim ke WhatsApp pelanggan tetap ada di HP mereka — WhatsApp Business API memang tidak bisa menarik pesan yang sudah terkirim.', confirm: 'Hapus dari sistem', danger: true });
+    if (!ok) return;
+    try {
+      await waiDeleteCall([], [m.id]);
+      const el = document.querySelector('.wai-b[data-mid="' + m.id + '"]');
+      if (el) { el.style.maxHeight = el.offsetHeight + 'px'; void el.offsetHeight; el.classList.add('wai-gone'); await new Promise(r => setTimeout(r, 300)); }
+      toast('✓ Pesan dihapus'); WAI.sig = ''; if (WAI.cur) waiLoadThread(WAI.cur, true); waiRefresh(true);
+    } catch (e) { toast(/function|schema|wa_chat_delete/.test(e.message) ? 'Fungsi hapus belum ada di database.' : waiErr(e)); }
+  }
+  function fwd(m) {
+    const ov = document.createElement('div'); ov.id = 'wai-fw-ov';
+    const list = (WAI.convs || []).filter(c => c.id !== WAI.cur);
+    ov.innerHTML = `<div id="wai-fw"><h4>Teruskan ke…</h4><div class="pv">${escHtml(plain(m.body).slice(0, 120) || '📎 Lampiran')}</div><input placeholder="Cari nama / nomor" autocomplete="off"/><div class="ls"></div><button class="cl">Batal</button></div>`;
+    document.body.appendChild(ov); requestAnimationFrame(() => ov.classList.add('on'));
+    const ls = ov.querySelector('.ls'), inp = ov.querySelector('input');
+    const shut = () => { ov.classList.remove('on'); setTimeout(() => ov.remove(), 220); };
+    const draw = () => {
+      const q = inp.value.trim().toLowerCase();
+      const rows = list.filter(c => !q || String(c.name || '').toLowerCase().includes(q) || String(c.wa_phone || '').includes(q)).slice(0, 60);
+      ls.innerHTML = rows.map(c => `<div class="it" data-c="${c.id}"><div class="av">${escHtml(String(c.name || '?').trim().charAt(0).toUpperCase())}</div><div class="tx"><b>${escHtml(c.name || '-')}</b><span>${escHtml(waiPhone(c.wa_phone))}</span></div></div>`).join('') || '<div style="padding:16px;text-align:center;color:var(--text2);font-size:12px">Tidak ada chat</div>';
+    };
+    draw(); inp.oninput = draw; ov.querySelector('.cl').onclick = shut; ov.onclick = e => { if (e.target === ov) shut(); };
+    ls.onclick = async e => {
+      const it = e.target.closest('.it'); if (!it) return; it.classList.add('sent');
+      try {
+        const r = await waiRpc('wa_queue_message', { p_user_id: waiMe(), p_conv_id: it.dataset.c, p_body: String(m.body || ''), p_reply_to: null });
+        if (r && r.mode === 'live') {
+          const f = await dbQ(d => d.functions.invoke(WAI_FN.send, { body: { message_id: r.message_id } }));
+          if (f && f.data && f.data.ok === false) throw new Error(f.data.error);
+          if (!f || f.error) throw new Error('Gagal mengirim ke WhatsApp');
+        }
+        toast('✓ Diteruskan ke ' + (list.find(c => c.id === it.dataset.c) || {}).name); shut(); waiRefresh(true);
+      } catch (er) { it.classList.remove('sent'); toast(waiErr(er)); }
+    };
+    setTimeout(() => { try { inp.focus(); } catch (_) {} }, 260);
+  }
+  const bubbleOf = e => { const t = e.target; if (!t.closest || t.closest('button,a,.wai-q,.wai-fb,input,textarea')) return null; return t.closest('#wai-msgs .wai-b[data-mid]'); };
+  document.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (e.pointerType === 'mouse') return;               // mouse: pakai klik kanan
+    const b = bubbleOf(e); if (!b) return; cur = b; fired = false; sx = e.clientX; sy = e.clientY;
+    b.classList.add('wai-lp');
+    timer = setTimeout(() => { fired = true; openMenu(b, sx, sy); }, 420);
+  }, true);
+  const cancel = () => { clearTimeout(timer); if (cur && !fired) cur.classList.remove('wai-lp'); cur = null; };
+  document.addEventListener('pointermove', e => { if (cur && Math.hypot(e.clientX - sx, e.clientY - sy) > 9) cancel(); }, true);
+  document.addEventListener('pointerup', cancel, true); document.addEventListener('pointercancel', cancel, true);
+  document.addEventListener('scroll', cancel, true);
+  document.addEventListener('contextmenu', e => { const b = bubbleOf(e); if (b) { e.preventDefault(); openMenu(b, e.clientX, e.clientY); } }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  window.WAI_THREAD = () => (WAI.thread && WAI.thread.messages) || [];
 })();
 </script>
 </body>
