@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-21T09-40-00-v131"/>
+<meta name="dhp-build" content="2026-12-21T10-05-00-v132"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -34216,7 +34216,7 @@ function exdCols(rows, W0) {          // rows: [{label, parts:[{v,c}]}]
     s += `<text x="${(xx + bw / 2).toFixed(1)}" y="${(yy - 4).toFixed(1)}" text-anchor="middle" style="font-weight:700;fill:var(--text)">${r.top != null ? r.top : ''}</text><text x="${(xx + bw / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle">${r.label}</text>`;
     if (r.dl != null) s += `<text x="${(xx + bw / 2).toFixed(1)}" y="${(yy - 15).toFixed(1)}" text-anchor="middle" style="font-weight:700;font-size:7.6px;fill:${r.dl >= 0 ? '#3fae7a' : '#e0685c'}">${r.dl >= 0 ? '▲' : '▼'}${Math.abs(r.dl) >= 100 ? Math.round(Math.abs(r.dl)) : Math.abs(r.dl).toFixed(0)}%</text>`;
     if (r.parts.some(q => q.n)) {          // tooltip interaktif: hover / klik → rincian & persen tiap bagian
-      const T = tots[i], isN = r.parts.some(q => q.u), fv = v => isN ? v + ' konten' : exdRp(v, true), ls = r.parts.filter(q => q.v > 0).reverse().map(q => `<div class="xt-r"><i style="background:${q.c}"></i><span>${escHtml(q.n || '')}</span><b>${fv(q.v)}</b><em>${T > 0 ? (q.v / T * 100).toFixed(1) : '0'}%</em></div>`).join('');
+      const T = tots[i], isN = (r.parts.find(q => q.u) || {}).u, fv = v => isN ? v + ' ' + (isN === 1 ? 'konten' : isN) : exdRp(v, true), ls = r.parts.filter(q => q.v > 0).reverse().map(q => `<div class="xt-r"><i style="background:${q.c}"></i><span>${escHtml(q.n || '')}</span><b>${fv(q.v)}</b><em>${T > 0 ? (q.v / T * 100).toFixed(1) : '0'}%</em></div>`).join('');
       const tip = `<div class="xt-h">${escHtml(r.full || r.label)}</div>${ls || '<div class="xt-n">Belum ada data</div>'}<div class="xt-t"><span>Total</span><b>${fv(T)}</b></div>${r.dl != null ? `<div class="xt-cmp ${r.dl >= 0 ? 'up' : 'dn'}">${r.dl >= 0 ? '▲ Naik' : '▼ Turun'} ${Math.abs(r.dl).toFixed(1)}% <span>dibanding ${escHtml(r.cmp || 'bulan sebelumnya')}</span></div>` : ''}${r.note ? `<div class="xt-n">${r.note}</div>` : ''}`;
       s += `<rect class="exd-hit" x="${(xx - gap / 2).toFixed(1)}" y="0" width="${(bw + gap).toFixed(1)}" height="${H}" fill="transparent" data-xtip="${escHtml(tip)}" style="cursor:pointer"/>`;
     }
@@ -34347,6 +34347,17 @@ function exdRender() {
 
   /* CRM */
   const heat = (C.by_heat || []).map(x => ({ k: x.k, v: x.v, c: EXD_HEAT[x.k] || EXD_C.grey }));
+  const FU = d.followup || { total: 0, by_heat: [], by_user: [], daily: [] };
+  const fuH = [['cold', 'Cold', EXD_HEAT.Cold], ['warm', 'Warm', EXD_HEAT.Warm], ['hot', 'Hot', EXD_HEAT.Hot], ['closing', 'Closing', EXD_HEAT.Closing]];
+  const fuDays = (FU.daily || []), fuAct = fuDays.filter(x => (x.cold + x.warm + x.hot + x.closing) > 0).length;
+  const fuRows = fuDays.map(x => { const t = x.cold + x.warm + x.hot + x.closing, dt = new Date(x.d + 'T00:00:00'); return { label: String(Number(x.d.slice(8))), top: t || '', full: dt.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), parts: fuH.map(h => ({ v: x[h[0]] || 0, c: h[2], n: h[1], u: 'follow up' })) }; });
+  const fuHeat = (FU.by_heat || []).map(x => ({ k: x.k, v: x.v, c: EXD_HEAT[x.k] || EXD_C.grey }));
+  const fuUsers = (FU.by_user || []).map(x => ({ k: x.k + ' · ' + x.role, v: x.v }));
+  const cFu = exdCard('chat', 'Follow Up', `${exdN(FU.total)} follow up bulan ini · hari ini ${exdN(FU.today || 0)} · rata-rata ${fuAct ? Math.round(FU.total / fuAct) : 0}/hari aktif · ${exdN(FU.customers || 0)} kontak unik`,
+    `<div class="exd-row">${exdDonut(fuHeat, exdN(FU.total), 'follow up')}${exdLegend(fuHeat)}</div>` +
+    `<div style="margin:12px 0 2px;font-size:10.5px;color:var(--text2)">Per hari (hover / klik kolom untuk rincian Cold · Warm · Hot · Closing)</div>${fuRows.length ? exdCols(fuRows, 520) : ''}` +
+    `<div style="margin:12px 0 6px;font-size:10.5px;color:var(--text2)">Siapa yang follow up</div>${fuUsers.length ? exdBars(fuUsers, EXD_C.gold) : '<div class="hs">Belum ada follow up bulan ini.</div>'}` +
+    `<div class="exd-stat"><div><b>${FU.total ? exdPct(FU.responded, FU.total) : 0}%</b><span>Merespon</span></div><div><b>${exdN(FU.responded || 0)}</b><span>Respon masuk</span></div></div>`, true);
   const cCrm = exdCard('db', 'Database CRM', `${exdN(C.total)} kontak · baru bulan ini ${exdN(C.new_month)} · leads masuk ${exdN(C.leads_month)}`,
     `<div class="exd-row">${exdDonut(heat, exdN(C.total), 'kontak')}${exdLegend(heat)}</div>${(C.by_channel || []).length ? '<div style="margin:12px 0 6px;font-size:10.5px;color:var(--text2)">Sumber database baru bulan ini</div>' + exdBars(C.by_channel, EXD_C.green) : ''}`);
 
@@ -34376,7 +34387,7 @@ function exdRender() {
   /* aktivitas */
   const cAct = exdCard('clock', 'Aktivitas terakhir', 'Pembaruan terbaru dari seluruh tim', '<div class="exd-act">' + ((d.activity || []).map(a => `<div class="exd-ai"><span class="dot" style="background:${EXD_ACT[a.type] || EXD_C.grey}"></span><div class="tx"><b>${escHtml(a.user)}</b> ${escHtml(a.msg)}<small>${exdAgo(a.at)}</small></div></div>`).join('') || '<div class="hs">Belum ada aktivitas.</div>') + '</div>', true);
 
-  root.innerHTML = head + hero + kpis + '<div class="exd-secs">' + cTarget + cTrend + cContent + cLive + cCrm + cAds + cBudget + (typeof mpiDashCard === 'function' ? mpiDashCard(cur) : '') + cTrack + cKol + cWa + cAct + '</div>';
+  root.innerHTML = head + hero + kpis + '<div class="exd-secs">' + cTarget + cTrend + cContent + cLive + cCrm + cFu + cAds + cBudget + (typeof mpiDashCard === 'function' ? mpiDashCard(cur) : '') + cTrack + cKol + cWa + cAct + '</div>';
 }
 function exdTab(k) { EXD.tab = k; exdRender(); }
 function exdShift(n) {
