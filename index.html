@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-23T10-00-00-v143"/>
+<meta name="dhp-build" content="2026-12-23T10-30-00-v144"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -36597,12 +36597,12 @@ function whStokTable() {
   });
   if (!rows.length) { el.innerHTML = '<div class="wh-empty">Tidak ada barang yang cocok.</div>'; return; }
   const shown = rows.slice(0, 300);
-  let h = `<table class="wh-t"><thead><tr><th>SKU</th><th>Barang</th><th>Ukuran</th>${cols.map(w => `<th class="r">${whEsc(w.code)}</th>`).join('')}<th class="r">Total</th>${boss ? '<th class="r">HPP</th>' : ''}<th class="r">Harga</th><th></th></tr></thead><tbody>`;
+  let h = `<table class="wh-t"><thead><tr><th>SKU</th><th>Barang</th><th>Ukuran</th>${cols.map(w => `<th class="r" style="white-space:normal;min-width:86px;line-height:1.25">${whEsc(w.name)}</th>`).join('')}<th class="r">Total</th>${boss ? '<th class="r">HPP</th>' : ''}<th></th></tr></thead><tbody>`;
   shown.forEach(i => {
     const t = f.wh ? whQty(i.id, f.wh) : whTotal(i.id); const lowF = i.min_stock > 0 && t <= i.min_stock;
     h += `<tr><td class="mono">${whEsc(i.sku)}</td><td><b>${whEsc(i.name)}</b>${i.is_custom ? ' <span class="wh-chip">custom</span>' : ''}${i.is_bundle ? ' <span class="wh-chip">bundling</span>' : ''}<div class="s">${whEsc([i.category, i.material, i.color].filter(Boolean).join(' · '))}</div></td><td>${whSize(i)}</td>`;
     cols.forEach(w => { const v = whQty(i.id, w.id); h += `<td class="r ${v ? '' : 'dim'}">${v ? whNum(v) : '–'}</td>`; });
-    h += `<td class="r"><b class="${lowF ? 'low' : ''}">${whNum(t)}</b>${lowF ? ' ⚠' : ''}</td>${boss ? `<td class="r">${whRp(i.cost)}</td>` : ''}<td class="r">${whRp(i.price)}</td>`;
+    h += `<td class="r"><b class="${lowF ? 'low' : ''}">${whNum(t)}</b>${lowF ? ' ⚠' : ''}</td>${boss ? `<td class="r">${whRp(i.cost)}</td>` : ''}`;
     h += `<td class="r nw"><button class="btn-sm btn-cancel" title="Kartu stok" onclick="whCard('${i.id}')">Riwayat</button>${whWrite() ? ` <button class="btn-sm btn-cancel" onclick="whEntry('masuk','${i.id}')">＋</button> <button class="btn-sm btn-cancel" onclick="whEntry('keluar','${i.id}')">−</button>` : ''}${boss ? ` <button class="btn-sm btn-cancel" onclick="whItemForm('${i.id}')">✎</button>` : ''}</td></tr>`;
   });
   h += '</tbody></table>' + (rows.length > 300 ? `<div class="wh-empty sm">Menampilkan 300 dari ${rows.length} barang — persempit pencarian.</div>` : '');
@@ -36612,7 +36612,7 @@ async function whCard(id) {
   const i = WH.im[id]; whModal('Kartu stok — ' + i.name, '<div class="wh-empty">Memuat…</div>', null, '820px');
   try {
     const ms = await whCall('wh_moves_list', { p_item: id, p_limit: 200 });
-    const per = WH.whs.map(w => `<span class="wh-chip">${whEsc(w.code)}: <b>${whNum(whQty(id, w.id))}</b></span>`).join(' ');
+    const per = WH.whs.map(w => `<span class="wh-chip">${whEsc(w.name)}: <b>${whNum(whQty(id, w.id))}</b></span>`).join(' ');
     document.getElementById('m-body').innerHTML = `<div style="margin-bottom:10px">${whEsc(i.sku)} · ${whSize(i)} &nbsp; ${per} &nbsp; Total <b>${whNum(whTotal(id))}</b></div>` + (ms.length ? `<div class="wh-scroll" style="max-height:52vh"><table class="wh-t"><thead><tr><th>Waktu</th><th>Gudang</th><th>Jenis</th><th class="r">Jumlah</th><th class="r">Saldo</th><th>Oleh / catatan</th></tr></thead><tbody>${ms.map(m => `<tr class="${m.voided ? 'void' : ''}"><td>${whDate(m.at)}</td><td>${whEsc(m.wh)}</td><td>${WH_TYPE[m.type] || m.type}</td><td class="r"><b class="${m.qty >= 0 ? 'pos' : 'neg'}">${m.qty >= 0 ? '+' : ''}${whNum(m.qty)}</b></td><td class="r">${whNum(m.bal)}</td><td>${whEsc(m.user)}<div class="s">${whEsc(m.ref_no || '')} ${whEsc(m.note || '')}</div></td></tr>`).join('')}</tbody></table></div>` : '<div class="wh-empty">Belum ada mutasi untuk barang ini.</div>');
   } catch (e) { document.getElementById('m-body').innerHTML = `<div class="wh-empty">⚠ ${whEsc(whErr(e))}</div>`; }
 }
