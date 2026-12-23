@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-23T18-00-00-v152"/>
+<meta name="dhp-build" content="2026-12-23T19-00-00-v153"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -41671,8 +41671,8 @@ window.whAccMap=function(aoa){
     if(m1&&SZ.includes(+m1[1])){size=+m1[1];rest=m1[2];}else if(m2&&SZ.includes(+m2[2])){size=+m2[2];rest=m2[1];}
     const mat=/microsilk/i.test(name)?'Microsilk':/katun/i.test(name)?'Katun':/kaos/i.test(name)?'Kaos':'';
     let color=rest.replace(/^(sprei\s+kaos|sprei\s+microsilk|sprei\s+katun|sprei|katun\s+motif|kaos)\s+/i,'').replace(/\s+\d+'s$/i,'').trim();
-    if(nonJadi||!/sprei|katun|kaos/i.test(name)){color='';}
-    const o={sku,name,category:isRaw?'bahan baku':isSup?'perlengkapan':'sprei',item_type:nonJadi?'bahan':'jadi',unit:String(g(r,'unit')).trim().toLowerCase()||'pcs'};
+    if(nonJadi||/bed\s*cover/i.test(catRaw)||!/sprei|katun|kaos/i.test(name)){color='';}
+    const o={sku,name,category:isRaw?'bahan baku':isSup?'perlengkapan':/bed\s*cover/i.test(catRaw)?'bedcover':'sprei',item_type:nonJadi?'bahan':'jadi',unit:String(g(r,'unit')).trim().toLowerCase()||'pcs'};
     if(mat&&!isSup)o.material=mat; if(color)o.color=color;
     if(size&&!nonJadi){o.w=size;o.l=200;}
     const pj=num(g(r,'pj')),lb=num(g(r,'lb')),tg=num(g(r,'tg'));
@@ -41968,11 +41968,12 @@ const _d=window.whDash;window.whDash=function(){return flowCard()+_d.apply(this,
 <script id="wh-filter-js">
 /* v152: filter gudang menyaring barang, daftar dikelompokkan per jenis */
 (function(){
-  const ORDER = ['Kaos', 'Katun Motif', 'Katun Polos', 'Microsilk', 'Perlengkapan', 'Bahan Baku', 'Lainnya'];
-  const HOME = { 'Kaos': 'GBJ', 'Katun Motif': 'BARANG', 'Katun Polos': 'GKP', 'Microsilk': 'GBJ', 'Perlengkapan': 'GPL', 'Bahan Baku': 'GBB' };
+  const ORDER = ['Kaos', 'Katun Motif', 'Katun Polos', 'Microsilk', 'Bedcover', 'Perlengkapan', 'Bahan Baku', 'Lainnya'];
+  const HOME = { 'Kaos': 'GBJ', 'Katun Motif': 'BARANG', 'Katun Polos': 'GKP', 'Microsilk': 'GBJ', 'Bedcover': 'GBC', 'Perlengkapan': 'GPL', 'Bahan Baku': 'GBB' };
   const jenis = i => {
     const c = String(i.category || '').toLowerCase();
     if (i.item_type === 'bahan') return c === 'perlengkapan' ? 'Perlengkapan' : 'Bahan Baku';
+    if (c === 'bedcover') return 'Bedcover';
     if (/microsilk/i.test((i.material || '') + ' ' + i.name)) return 'Microsilk';
     return { kaos: 'Kaos', motif: 'Katun Motif', polos: 'Katun Polos' }[whGrp(i)] || 'Lainnya';
   };
