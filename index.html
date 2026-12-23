@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-23T16-00-00-v150"/>
+<meta name="dhp-build" content="2026-12-23T17-00-00-v151"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -41910,6 +41910,58 @@ const _d=window.whDash;window.whDash=function(){return flowCard()+_d.apply(this,
   const _imp = window.whImport;
   window.whImport = function(){
     return _imp.apply(this, arguments).replace('<option value="set">', '<option value="set" selected>');
+  };
+})();
+</script>
+<script id="wh-katun-js">
+/* v151: Gudang Katun Motif & Katun Polos, Stok Masuk/Keluar dipilah per jenis */
+(function(){
+  const GRP = { kaos: ['Kaos', 'GBJ'], motif: ['Katun Motif', 'BARANG'], polos: ['Katun Polos', 'GKP'] };
+  window.whGrp = function(i){
+    const n = String(i.name || '').toLowerCase(), m = String(i.material || '').toLowerCase();
+    if (/bantal guling motif/.test(n)) return 'motif';
+    if (/katun/.test(n) || m === 'katun') return /polos/.test(n) ? 'polos' : 'motif';
+    return /kaos/.test(n) || m === 'kaos' ? 'kaos' : '';
+  };
+  let cur = '';
+  const listId = () => {
+    let dl = document.getElementById('wh-dl-e');
+    if (!dl) { dl = document.createElement('datalist'); dl.id = 'wh-dl-e'; document.body.appendChild(dl); }
+    dl.innerHTML = WH.items.filter(i => !cur || whGrp(i) === cur).map(i => `<option value="${whEsc(i.sku + ' · ' + i.name)}"></option>`).join('');
+    return dl.id;
+  };
+  const _lines = window.whLinesRender;
+  window.whLinesRender = function(kind){
+    _lines.apply(this, arguments);
+    if (kind === 'e') document.querySelectorAll('#wh-lines-e input[list]').forEach(x => x.setAttribute('list', listId()));
+  };
+  function pick(g, setWh){
+    cur = g;
+    document.querySelectorAll('#wh-e-grp button').forEach(b => b.classList.toggle('on', b.dataset.g === g));
+    const sel = document.getElementById('wh-e-wh');
+    if (setWh && g && sel) { const w = WH.whs.find(x => x.code === GRP[g][1]); if (w) sel.value = w.id; }
+    // baris berisi barang dari jenis lain dikosongkan supaya tidak tercampur
+    if (g) WH.ent.lines.forEach(l => { const it = l.item && WH.im[l.item]; if (it && whGrp(it) !== g) { l.item = ''; l.label = ''; } });
+    whLinesRender('e');
+  }
+  const _entry = window.whEntry;
+  window.whEntry = function(dir, itemId){
+    cur = '';
+    _entry.apply(this, arguments);
+    const sel = document.getElementById('wh-e-wh'); if (!sel) return;
+    sel.closest('label').insertAdjacentHTML('beforebegin', `<label style="margin-bottom:-4px">Jenis barang</label><div class="wh-seg" id="wh-e-grp">${[['', ['Semua']], ...Object.entries(GRP)].map(([k, v]) => `<button type="button" data-g="${k}">${v[0]}</button>`).join('')}</div>`);
+    document.querySelectorAll('#wh-e-grp button').forEach(b => { b.onclick = () => pick(b.dataset.g, true); });
+    pick(itemId && WH.im[itemId] ? whGrp(WH.im[itemId]) : '', false);
+  };
+  /* impor: barang jadi katun otomatis masuk gudang katun yang sesuai */
+  const _go = window.whImpGo;
+  window.whImpGo = function(){
+    (WH.imp || []).forEach(r => {
+      if (!r.qty || r.item_type === 'bahan' || /bahan|bedcover|perlengkapan/i.test(r.category || '') || /bedcover/i.test(r.name || '')) return;
+      const g = whGrp(r); if (g !== 'motif' && g !== 'polos') return;
+      const w = WH.whs.find(x => x.code === GRP[g][1]); if (w) r.warehouse = w.name;
+    });
+    return _go.apply(this, arguments);
   };
 })();
 </script>
