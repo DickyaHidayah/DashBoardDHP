@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-23T08-00-00-v142"/>
+<meta name="dhp-build" content="2026-12-23T10-00-00-v143"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -37244,7 +37244,7 @@ function whKatalog() {
   const boss = whBoss(), items = WH.items.filter(i => !i.is_bundle && i.item_type !== 'bahan');
   const qty = i => WH.f.kw ? whQty(i.id, WH.f.kw) : whTotal(i.id);
   let h = `<div class="wh-bar"><select class="fi" onchange="WH.f.kw=this.value;whRender()"><option value="">Semua gudang</option>${WH.whs.map(w => `<option value="${w.id}" ${WH.f.kw === w.id ? 'selected' : ''}>${whEsc(w.name)}</option>`).join('')}</select><span class="wh-hint">Baris = jenis sprei, kolom = ukuran. Klik angka untuk kartu stok.</span><span class="grow"></span>`;
-  if (boss) h += `<button class="btn-sm btn-gold" onclick="whCatForm()">＋ Jenis Sprei</button><button class="btn-sm btn-cancel" onclick="whCustomForm()">${whIc('ruler')} Ukuran Custom</button><button class="btn-sm btn-cancel" onclick="whBundleCustom()">${whIc('scissors')} Bundling Custom</button>`;
+  if (boss) h += `<button class="btn-sm btn-gold" onclick="whTab('import')">⬆ Import Excel</button><button class="btn-sm btn-gold" onclick="whCatForm()">＋ Jenis Sprei</button><button class="btn-sm btn-cancel" onclick="whCustomForm()">${whIc('ruler')} Ukuran Custom</button><button class="btn-sm btn-cancel" onclick="whBundleCustom()">${whIc('scissors')} Bundling Custom</button>`;
   h += '</div>';
   if (!items.length) return h + `<div class="wh-empty big">${whIc('layers', 'xl')}<b>Katalog masih kosong</b><span>${boss ? 'Mulai dengan satu jenis sprei. Semua ukuran standarnya dibuat sekaligus.' : 'Minta PPIC membuat katalog jenis sprei.'}</span>${boss ? '<button class="btn-sm btn-gold" onclick="whCatForm()">＋ Buat Jenis Sprei Pertama</button>' : ''}</div>`;
   const std = items.filter(i => !i.is_custom && i.w && i.l);
@@ -41589,6 +41589,136 @@ const _open=window.soOpen;
 window.soOpen=async function(){ if(isApprover()&&true&&!WH.loaded){try{await whLoad();}catch(e){}} return _open(); };
 /* badge antrian utk penyetuju */
 setInterval(()=>{try{if(currentUser&&isApprover()&&!document.hidden)call('so_list',{p_scope:'pending',p_limit:100}).then(a=>{SO.pend=a;badge();}).catch(()=>{});}catch(e){}},90000);
+})();
+</script>
+<style id="wh-imp2-css">
+.wi-drop{display:flex;flex-direction:column;align-items:center;gap:6px;padding:28px 16px;border:1.5px dashed rgba(120,120,120,.4);border-radius:16px;cursor:pointer;text-align:center;transition:all .2s}
+.wi-drop:hover,.wi-drop.on{border-color:var(--gold,#c9a227);background:rgba(201,162,39,.06)}
+.wi-drop b{font-size:14px}.wi-drop span{font-size:12px;opacity:.6}
+.wi-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.wi-st{border:1px solid rgba(120,120,120,.25);border-radius:14px;padding:12px;text-align:center;animation:wiIn .35s both}
+.wi-st b{display:block;font-size:22px;line-height:1.1}.wi-st span{font-size:11px;opacity:.6}
+.wi-st.ok b{color:#16a34a}.wi-st.bad b{color:#dc2626}
+.wi-bar{height:6px;border-radius:99px;background:rgba(220,38,38,.25);overflow:hidden;margin:4px 0 12px}.wi-bar i{display:block;height:100%;background:#16a34a;border-radius:99px;transition:width .8s cubic-bezier(.2,.7,.2,1)}
+.wi-list{border:1px solid rgba(120,120,120,.25);border-radius:14px;overflow:hidden;max-height:280px;overflow-y:auto}
+.wi-it{display:flex;gap:10px;padding:9px 12px;font-size:12.5px;border-bottom:1px solid rgba(120,120,120,.15);align-items:flex-start}
+.wi-it:last-child{border:0}.wi-it em{font-style:normal;opacity:.5;min-width:54px}.wi-it div{flex:1;min-width:0}.wi-it small{display:block;color:#dc2626;margin-top:2px}
+.wi-h{font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.5;margin:14px 0 6px}
+.wi-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.wi-pill{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:100001;background:#111;color:#fff;padding:12px 20px;border-radius:999px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.3);animation:wiPill .3s both;display:flex;gap:8px;align-items:center;max-width:92vw}
+.wi-pill.warn{background:#92400e}.wi-pill.err{background:#b91c1c}
+@keyframes wiIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes wiPill{from{opacity:0;transform:translate(-50%,-14px)}to{opacity:1;transform:translate(-50%,0)}}
+@media (prefers-reduced-motion:reduce){.wi-st,.wi-pill{animation:none}}
+</style>
+<script id="wh-imp2">
+(function(){
+const nk=s=>String(s==null?'':s).toLowerCase().replace(/[^a-z0-9]/g,'');
+const num=v=>{if(v===''||v==null)return null;if(typeof v==='number')return v;const s=String(v).trim().replace(/\./g,'').replace(',','.');return /^-?\d+(\.\d+)?$/.test(s)?Number(s):NaN;};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const HDR={cat:'kategoribarang',sku:'kodebarang',name:'namabarang',jenis:'jenisbarang',unit:'satuan',price:'defhrgjualsatuan1',min:'batasminimumstok',buy:'hargabeli',wh:'gudangsaldoawal',qty:'kuantitassaldoawal',val:'nilaisatuan',off:'nonaktif',pj:'panjangcm',lb:'lebarcm',tg:'tinggicm'};
+const SZ=[90,100,120,140,160,180,200];
+window.whPill=function(msg,kind){document.querySelectorAll('.wi-pill').forEach(e=>e.remove());const d=document.createElement('div');d.className='wi-pill '+(kind||'');d.innerHTML=(kind==='err'?'✕ ':kind==='warn'?'⚠ ':'✓ ')+esc(msg);document.body.appendChild(d);setTimeout(()=>{d.style.transition='opacity .3s';d.style.opacity=0;setTimeout(()=>d.remove(),300)},4200);};
+/* ── baca template ACCURATE ("Template Impor Barang") ── */
+window.whAccMap=function(aoa){
+  const hi=aoa.findIndex(r=>r&&r.some(c=>nk(c)==='namabarang')&&r.some(c=>nk(c)==='kategoribarang'));
+  if(hi<0)return null;
+  const ix={};aoa[hi].forEach((c,i)=>{const k=nk(c);if(k&&!(k in ix))ix[k]=i;});
+  const g=(r,k)=>{const i=ix[HDR[k]];return i==null?'':(r[i]==null?'':r[i]);};
+  const rows=[],meta=[],bad=[],seen=new Set();let total=0;
+  for(let n=hi+1;n<aoa.length;n++){
+    const r=aoa[n];if(!r||!r.some(c=>c!==''&&c!=null))continue;
+    const name=String(g(r,'name')).replace(/\s+/g,' ').trim();
+    if(!name&&!String(g(r,'cat')).trim())continue;
+    total++;const xl=n+1;
+    const fail=why=>bad.push({xl,name:name||'(tanpa nama)',why});
+    if(!name){fail('Nama barang kosong');continue;}
+    const jenis=String(g(r,'jenis')).trim().toUpperCase();
+    if(jenis&&jenis!=='INV'){fail('Jenis barang "'+jenis+'" tidak didukung (hanya INV / persediaan)');continue;}
+    const qty=num(g(r,'qty'));if(Number.isNaN(qty)){fail('Kuantitas bukan angka ("'+String(g(r,'qty')).slice(0,24)+'")');continue;}
+    if(qty!=null&&qty<0){fail('Kuantitas minus');continue;}
+    let bk=null;for(const k of ['val','buy','price','min']){const v=num(g(r,k));if(Number.isNaN(v)){bk=k;break;}}
+    if(bk){fail('Kolom harga / nilai bukan angka');continue;}
+    const catRaw=String(g(r,'cat')).trim(),isSup=/perlengkapan|kemasan|bahan baku/i.test(catRaw);
+    let sku=String(g(r,'sku')).trim();
+    if(!sku){sku=name.toUpperCase().replace(/[^A-Z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);}
+    let s2=sku,c=2;while(seen.has(s2.toLowerCase())){s2=sku+'-'+c++;}sku=s2;seen.add(sku.toLowerCase());
+    let size=null,rest=name;
+    const m1=name.match(/^(\d{2,3})\s+(.*)$/),m2=name.match(/^(.*?)\s+(\d{2,3})\s*$/);
+    if(m1&&SZ.includes(+m1[1])){size=+m1[1];rest=m1[2];}else if(m2&&SZ.includes(+m2[2])){size=+m2[2];rest=m2[1];}
+    const mat=/microsilk/i.test(name)?'Microsilk':/katun/i.test(name)?'Katun':/kaos/i.test(name)?'Kaos':'';
+    let color=rest.replace(/^(sprei\s+kaos|sprei\s+microsilk|sprei\s+katun|sprei|katun\s+motif|kaos)\s+/i,'').replace(/\s+\d+'s$/i,'').trim();
+    if(isSup||!/sprei|katun|kaos/i.test(name)){color='';}
+    const o={sku,name,category:isSup?'perlengkapan':'sprei',item_type:isSup?'bahan':'jadi',unit:String(g(r,'unit')).trim().toLowerCase()||'pcs'};
+    if(mat&&!isSup)o.material=mat; if(color)o.color=color;
+    if(size&&!isSup){o.w=size;o.l=200;}
+    const pj=num(g(r,'pj')),lb=num(g(r,'lb')),tg=num(g(r,'tg'));
+    if(pj>0)o.l=Math.round(pj);if(lb>0)o.w=Math.round(lb);if(tg>0)o.h=Math.round(tg);
+    const val=num(g(r,'val')),buy=num(g(r,'buy')),pr=num(g(r,'price')),mn=num(g(r,'min'));
+    const cost=val||buy;if(cost)o.cost=cost;if(pr)o.price=pr;if(mn)o.min_stock=mn;
+    if(/^(y|ya|true|1|x)$/i.test(String(g(r,'off')).trim()))o.active=false;
+    if(qty!=null){o.qty=qty;let w=String(g(r,'wh')).trim();if(!w&&qty>0)w=isSup?'Gudang Perlengkapan':'Gudang Barang Jadi';if(w)o.warehouse=w;}
+    rows.push(o);meta.push({xl,name});
+  }
+  return{rows,meta,bad,total};
+};
+const rd=f=>new Promise((ok,no)=>{const x=new FileReader();x.onload=e=>ok(e.target.result);x.onerror=no;x.readAsArrayBuffer(f);});
+const _simple=window.whImpRead;
+window.whImpRead=async function(file){
+  if(!file)return;if(!window.XLSX)return toast('Library Excel belum termuat — cek koneksi internet');
+  const box=document.getElementById('wim-prev');
+  try{
+    const wb=XLSX.read(new Uint8Array(await rd(file)),{type:'array'});
+    const pref=wb.SheetNames.find(n=>/template impor barang/i.test(n))||wb.SheetNames[0];
+    const aoa=XLSX.utils.sheet_to_json(wb.Sheets[pref],{header:1,defval:'',raw:true});
+    const acc=window.whAccMap(aoa);
+    if(!acc){WH.impAcc=null;return _simple(file);}
+    WH.impAcc=acc;WH.imp=acc.rows;WH.impFile=file.name;
+    const md=document.getElementById('wim-mode');if(md)md.value='set';
+    const ok=acc.rows.length,bad=acc.bad.length;
+    box.innerHTML=`<div class="wi-h">Format terdeteksi: Template Impor Barang (ACCURATE) · ${esc(file.name)}</div>
+     <div class="wi-sum"><div class="wi-st"><b>${acc.total}</b><span>baris terbaca</span></div><div class="wi-st ok"><b>${ok}</b><span>siap diimpor</span></div><div class="wi-st bad"><b>${bad}</b><span>bermasalah</span></div></div>
+     ${bad?`<div class="wi-h">Baris bermasalah (akan dilewati)</div><div class="wi-list">${acc.bad.slice(0,50).map(b=>`<div class="wi-it"><em>Baris ${b.xl}</em><div>${esc(b.name)}<small>${esc(b.why)}</small></div></div>`).join('')}${bad>50?`<div class="wi-it"><em></em><div>…dan ${bad-50} lainnya</div></div>`:''}</div>`:''}
+     <div class="wi-row"><button class="btn-sm btn-gold" id="wim-go" onclick="whImpGo()">Import ${ok} barang</button></div>`;
+  }catch(e){whPill('File tidak bisa dibaca: '+e.message,'err');}
+};
+window.whImpGo=async function(){
+  if(blockIfOwner()||!WH.imp||!WH.imp.length)return;
+  const mode=document.getElementById('wim-mode').value,dw=document.getElementById('wim-wh').value;
+  const rows=WH.imp,meta=WH.impAcc?WH.impAcc.meta:rows.map((r,i)=>({xl:i+2,name:r.name||r.sku||''}));
+  const pre=WH.impAcc?WH.impAcc.bad.slice():[];
+  if(!(await waiAsk(`Import ${rows.length} barang (${mode==='set'?'stok DISET sesuai file':'stok ditambahkan'})?`)))return;
+  const btn=document.getElementById('wim-go');whBusy(btn,true);if(btn)btn.textContent='Mengimpor…';
+  let created=0,updated=0,moved=0,newwh=0;const errs=[];
+  try{
+    for(let i=0;i<rows.length;i+=150){
+      const r=await whCall('wh_import',{p_rows:rows.slice(i,i+150),p_mode:mode,p_default_wh:dw});
+      created+=r.created;updated+=r.updated;moved+=r.moved;newwh+=(r.new_wh||0);
+      (r.errors||[]).forEach(e=>{const m=meta[i+e.row-1]||{};errs.push({xl:m.xl||'?',name:m.name||e.sku||'',why:e.error});});
+    }
+    const failed=pre.concat(errs),okN=rows.length-errs.length,tot=okN+failed.length;
+    WH.impFail=failed;
+    document.getElementById('wim-prev').innerHTML=`<div class="wi-h">Hasil import</div>
+     <div class="wi-sum"><div class="wi-st ok"><b>${okN}</b><span>berhasil</span></div><div class="wi-st bad"><b>${failed.length}</b><span>tidak berhasil</span></div><div class="wi-st"><b>${moved}</b><span>mutasi stok</span></div></div>
+     <div class="wi-bar"><i style="width:${tot?Math.round(okN/tot*100):100}%"></i></div>
+     <div style="font-size:12px;opacity:.65">Barang baru ${created} · diperbarui ${updated}${newwh?` · ${newwh} gudang baru dibuat`:''}</div>
+     ${failed.length?`<div class="wi-h">Tidak berhasil diimpor</div><div class="wi-list">${failed.slice(0,80).map(b=>`<div class="wi-it"><em>Baris ${b.xl}</em><div>${esc(b.name)}<small>${esc(b.why)}</small></div></div>`).join('')}${failed.length>80?`<div class="wi-it"><em></em><div>…dan ${failed.length-80} lainnya (lihat file unduhan)</div></div>`:''}</div>
+     <div class="wi-row"><button class="btn-sm btn-cancel" onclick="whImpFailXlsx()">Unduh daftar gagal (.xlsx)</button></div>`:''}`;
+    WH.imp=null;WH.impAcc=null;await whLoad();
+    if(!failed.length)whPill(`${okN} barang berhasil diimpor`);
+    else if(okN)whPill(`${okN} berhasil · ${failed.length} tidak berhasil`,'warn');
+    else whPill(`Tidak ada barang yang berhasil diimpor (${failed.length} gagal)`,'err');
+  }catch(e){whPill('Gagal import: '+whErr(e),'err');whBusy(btn,false);if(btn)btn.textContent='Coba lagi';}
+};
+window.whImpFailXlsx=function(){if(!WH.impFail)return;whXlsx(WH.impFail.map(b=>({'Baris Excel':b.xl,'Nama Barang':b.name,'Alasan':b.why})),'import_gagal','Gagal');};
+/* kartu import: teks & tampilan baru */
+const _imp=window.whImport;
+window.whImport=function(){
+  let h=_imp();
+  h=h.replace(/<div class="hintbox">Upload \.xlsx[\s\S]*?<\/div>/,'<div class="wi-drop" onclick="document.getElementById(\'wim-file\').click()" ondragover="event.preventDefault();this.classList.add(\'on\')" ondragleave="this.classList.remove(\'on\')" ondrop="event.preventDefault();this.classList.remove(\'on\');whImpRead(event.dataTransfer.files[0])"><b>⬆ Pilih file Excel</b><span>Template Impor Barang (ACCURATE) terbaca otomatis · atau format sederhana: sku, nama, kategori, gudang, qty</span></div>');
+  h=h.replace('<input type="file" id="wim-file"','<input type="file" id="wim-file" style="display:none"');
+  return h;
+};
 })();
 </script>
 </body>
