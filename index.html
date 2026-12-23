@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-23T17-00-00-v151"/>
+<meta name="dhp-build" content="2026-12-23T18-00-00-v152"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -41962,6 +41962,39 @@ const _d=window.whDash;window.whDash=function(){return flowCard()+_d.apply(this,
       const w = WH.whs.find(x => x.code === GRP[g][1]); if (w) r.warehouse = w.name;
     });
     return _go.apply(this, arguments);
+  };
+})();
+</script>
+<script id="wh-filter-js">
+/* v152: filter gudang menyaring barang, daftar dikelompokkan per jenis */
+(function(){
+  const ORDER = ['Kaos', 'Katun Motif', 'Katun Polos', 'Microsilk', 'Perlengkapan', 'Bahan Baku', 'Lainnya'];
+  const HOME = { 'Kaos': 'GBJ', 'Katun Motif': 'BARANG', 'Katun Polos': 'GKP', 'Microsilk': 'GBJ', 'Perlengkapan': 'GPL', 'Bahan Baku': 'GBB' };
+  const jenis = i => {
+    const c = String(i.category || '').toLowerCase();
+    if (i.item_type === 'bahan') return c === 'perlengkapan' ? 'Perlengkapan' : 'Bahan Baku';
+    if (/microsilk/i.test((i.material || '') + ' ' + i.name)) return 'Microsilk';
+    return { kaos: 'Kaos', motif: 'Katun Motif', polos: 'Katun Polos' }[whGrp(i)] || 'Lainnya';
+  };
+  const _table = window.whStokTable;
+  window.whStokTable = function(){
+    const all = WH.items, w = WH.f.wh && WH.wm[WH.f.wh];
+    // tampil kalau ada stok di gudang itu; yang stoknya 0 di mana pun ikut gudang sesuai jenisnya
+    const list = all.filter(i => !w || whQty(i.id, w.id) || (!whTotal(i.id) && HOME[jenis(i)] === w.code));
+    list.sort((a, b) => ORDER.indexOf(jenis(a)) - ORDER.indexOf(jenis(b)) || String(a.name).localeCompare(String(b.name), 'id', { numeric: true }));
+    WH.items = list;
+    try { _table.apply(this, arguments); } finally { WH.items = all; }
+    const table = document.querySelector('#wh-stok-tbl table'); if (!table) return;
+    const span = table.querySelectorAll('thead th').length;
+    let last = '';
+    table.querySelectorAll('tbody tr').forEach(tr => {
+      const m = tr.innerHTML.match(/whCard\('([^']+)'\)/); if (!m || !WH.im[m[1]]) return;
+      const g = jenis(WH.im[m[1]]);
+      if (g !== last) {
+        last = g;
+        tr.insertAdjacentHTML('beforebegin', `<tr class="wh-grp"><td colspan="${span}" style="padding:10px 12px;font-weight:700;font-size:13px;background:var(--surface2);color:var(--gold)">${g} (${list.filter(i => jenis(i) === g).length} barang)</td></tr>`);
+      }
+    });
   };
 })();
 </script>
