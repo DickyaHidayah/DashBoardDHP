@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-23T14-00-00-v148"/>
+<meta name="dhp-build" content="2026-12-23T15-00-00-v149"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -41474,7 +41474,8 @@ async function soRefresh(){
   badge(); render();
 }
 function badge(){const b=document.getElementById('so-pending-badge');if(!b)return;const n=SO.pend.length;b.textContent=n;b.style.display=(isApprover()&&n)?'':'none';}
-function render(){
+function render(){ try{ renderX(); }catch(e){ const r=document.getElementById('so-root'); if(r) r.innerHTML='<div class="so-empty">Gagal memuat tampilan: '+E(e.message)+'<br><br><button class="so-btn" onclick="soOpen()">Coba lagi</button></div>'; } }
+function renderX(){
   const r=document.getElementById('so-root');if(!r)return;
   const tabs=[['form','Isi Form'],['mine','Riwayat Saya']];
   if(isApprover()){tabs.push(['pend','Antrian ACC'+(SO.pend.length?' ('+SO.pend.length+')':'')]);tabs.push(['all','Semua']);}
@@ -41606,9 +41607,9 @@ function soApplied(r){
 }
 /* muat katalog gudang untuk penyetuju saat tab antrian dibuka */
 const _tab=window.soTab;
-window.soTab=async function(t){ if(t==='pend'&&true&&!WH.loaded){try{await whLoad();}catch(e){}} _tab(t); };
+window.soTab=function(t){ _tab(t); if(t==='pend'&&!WH.loaded){whLoad().then(()=>{if(SO.tab==='pend')render();}).catch(()=>{});} };
 const _open=window.soOpen;
-window.soOpen=async function(){ if(isApprover()&&true&&!WH.loaded){try{await whLoad();}catch(e){}} return _open(); };
+window.soOpen=async function(){ const p=_open(); if(isApprover()&&!WH.loaded){whLoad().then(()=>{if(SO.tab==='pend')render();}).catch(()=>{});} return p; };
 /* badge antrian utk penyetuju */
 setInterval(()=>{try{if(currentUser&&isApprover()&&!document.hidden)call('so_list',{p_scope:'pending',p_limit:100}).then(a=>{SO.pend=a;badge();}).catch(()=>{});}catch(e){}},90000);
 })();
