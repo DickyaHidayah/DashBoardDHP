@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-23T13-00-00-v147"/>
+<meta name="dhp-build" content="2026-12-23T14-00-00-v148"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -41744,7 +41744,7 @@ window.whImport=function(){
 })();
 </script>
 <style id="wh-tidy-css">
-.wh-nl{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);opacity:.7;padding:12px 12px 4px;display:none;pointer-events:none}
+.wh-nl{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);opacity:.85;padding:9px 12px;display:none;align-items:center;justify-content:space-between;cursor:pointer;border-radius:8px;user-select:none}.wh-nl:hover{opacity:1;background:rgba(120,120,120,.08)}.wh-nl svg{width:11px;height:11px;transition:transform .2s}.wh-nl.closed svg{transform:rotate(-90deg)}.wh-cl{display:none!important}
 .wt-card{border:1px solid rgba(120,120,120,.22);border-radius:16px;padding:14px 16px;margin-bottom:16px;animation:wtIn .35s both}
 .wt-h{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer}
 .wt-h b{font-size:13px;letter-spacing:.02em}.wt-h span{font-size:12px;opacity:.55}
@@ -41759,20 +41759,27 @@ window.whImport=function(){
 </style>
 <script id="wh-tidy">
 (function(){
-const SEC=[[null,['dash']],['Harian',['stok','katalog','mutasi','invoice','pesanan']],['Produksi',['produksi','bundling']],['Tagihan & Mitra',['piutang','pelanggan','konsinyasi']],['Koreksi',['retur','opname']],['Pengaturan',['gudang','import','monitor']]];
+const SEC=[['Harian',['stok','katalog','mutasi','invoice','pesanan']],['Produksi',['produksi','bundling']],['Tagihan & Mitra',['piutang','pelanggan','konsinyasi']],['Koreksi',['retur','opname']],['Pengaturan',['gudang','import','monitor']]];
+const SECS=SEC;
+function gst(){if(window.__whNavSt)return window.__whNavSt;try{const v=JSON.parse(localStorage.getItem('wh_nav_open')||'null');if(v)return v;}catch(e){}return{Harian:1};}
+function sst(v){try{localStorage.setItem('wh_nav_open',JSON.stringify(v));}catch(e){}window.__whNavSt=v;}
 function tidy(){
-  const first=document.getElementById('n-wh-dash');if(!first)return;const box=first.parentNode;if(!box)return;
+  const box=document.querySelector('#ng-wh .nav-grp-inner');if(!box)return;
   const want=[];SEC.forEach(([lb,ks])=>{if(lb)want.push('wh-nl-'+lb);ks.forEach(k=>want.push('n-wh-'+k));});
-  SEC.forEach(([lb])=>{if(!lb)return;const id='wh-nl-'+lb;if(!document.getElementById(id)){const d=document.createElement('div');d.className='wh-nl';d.id=id;d.textContent=lb;box.appendChild(d);}});
+  SEC.forEach(([lb])=>{if(!lb)return;const id='wh-nl-'+lb;if(!document.getElementById(id)){const d=document.createElement('div');d.className='wh-nl';d.id=id;d.innerHTML='<span>'+lb+'</span><svg viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';d.onclick=()=>{const st=gst();st[lb]=st[lb]?0:1;sst(st);tidy();};box.appendChild(d);}});
   const cur=[...box.children].map(c=>c.id);
   const have=want.filter(id=>document.getElementById(id));
   const curF=cur.filter(id=>have.includes(id));
   if(curF.join()!==have.join()){have.forEach(id=>box.appendChild(document.getElementById(id)));}
   // label tampil hanya jika ada menu terlihat di bagian itu
-  SEC.forEach(([lb,ks])=>{if(!lb)return;const el=document.getElementById('wh-nl-'+lb);if(!el)return;const vis=ks.some(k=>{const b=document.getElementById('n-wh-'+k);return b&&b.style.display!=='none';});const d=vis?'block':'none';if(el.style.display!==d)el.style.display=d;});
+  SEC.forEach(([lb,ks])=>{if(!lb)return;const el=document.getElementById('wh-nl-'+lb);if(!el)return;const vis=ks.some(k=>{const b=document.getElementById('n-wh-'+k);return b&&b.style.display!=='none';});const d=vis?'flex':'none';if(el.style.display!==d)el.style.display=d;const closed=!gst()[lb];el.classList.toggle('closed',closed);ks.forEach(k=>{const b=document.getElementById('n-wh-'+k);if(b)b.classList.toggle('wh-cl',closed);});});
 }
 window.whNavTidy=tidy;
-setInterval(()=>{try{if(window.currentUser)tidy();}catch(e){}},1500);
+setInterval(()=>{try{if(typeof currentUser!=='undefined'&&currentUser)tidy();}catch(e){}},1500);
+const _wt=window.whTab;window.whTab=function(t){try{const sc=SEC.find(x=>x[0]&&x[1].includes(t));if(sc){const st=gst();if(!st[sc[0]]){st[sc[0]]=1;sst(st);}}}catch(e){}const r=_wt.apply(this,arguments);try{tidy();}catch(e){}return r;};
+/* urutan paling atas: Form Penjualan, Dashboard Gudang, Cek Stok, lalu modul Gudang */
+function top(){const nav=document.getElementById('sb-nav');if(!nav||nav.dataset.whTop)return;const ids=['n-sales-form','n-wh-dash','n-stokview','ns-wh','ng-wh'];if(!ids.every(i=>document.getElementById(i)))return;const ex=document.getElementById('n-exec-dash');let at=ex&&ex.parentNode===nav?ex:null;ids.forEach(i=>{const el=document.getElementById(i);if(at)at.after(el);else nav.prepend(el);at=el;});nav.dataset.whTop='1';}
+setInterval(()=>{try{top();}catch(e){}},700);
 /* judul halaman untuk tab yang belum punya */
 const T={piutang:['Piutang','Tagihan faktur yang belum lunas dan pembayarannya'],retur:['Retur','Barang kembali dari pembeli — stok bertambah lagi'],opname:['Opname','Cocokkan stok sistem dengan hitungan fisik'],pelanggan:['Pelanggan','Riwayat belanja dan tagihan per pelanggan'],pesanan:['Impor Pesanan','Pesanan marketplace masuk — stok berkurang otomatis'],produksi:['Produksi & Bahan','Stok bahan baku dan pencatatan hasil produksi']};
 try{Object.keys(T).forEach(k=>{if(!WH_TTL[k])WH_TTL[k]=T[k];});}catch(e){}
