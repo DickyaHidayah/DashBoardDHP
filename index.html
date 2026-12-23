@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-23T15-00-00-v149"/>
+<meta name="dhp-build" content="2026-12-23T16-00-00-v150"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -41797,6 +41797,120 @@ function flowCard(){
   return `<div class="wt-card"><div class="wt-h" onclick="whFlowToggle()"><b>Alur kerja gudang</b><span>${o?'Sembunyikan ▲':'Lihat alur ▼'}</span></div>${o?`<div class="wt-steps">${S.map(s=>`<button class="wt-s" onclick="${s[4]==='invoice'?`whTab('invoice')`:`whTab('${s[4]}')`}"><i>${s[1]}</i><b>${s[0]}</b><small>${s[2]}</small><u>${s[3]}</u></button>`).join('')}</div><div class="wt-note">Stok hanya berubah lewat: Stok Masuk/Keluar/Pindah, Produksi, Bundling, Invoice terbit, ACC Form Penjualan, Retur, dan Opname — semuanya tercatat di Mutasi Stok lengkap dengan nama pelakunya.</div>`:''}</div>`;
 }
 const _d=window.whDash;window.whDash=function(){return flowCard()+_d.apply(this,arguments);};
+})();
+</script>
+<script id="wh-bulk-js">
+/* v150: centang semua, hapus/pindah massal, impor tanpa dobel */
+(function(){
+  const sel = new Set(); let ids = [];
+  const filtered = () => {
+    const f = WH.f, q = f.q.trim().toLowerCase();
+    return WH.items.filter(i => {
+      if (f.cat && i.category !== f.cat) return false;
+      if (q && !(`${i.sku} ${i.name} ${i.color || ''} ${i.material || ''}`.toLowerCase().includes(q))) return false;
+      const t = f.wh ? whQty(i.id, f.wh) : whTotal(i.id);
+      return !(f.low && !(i.min_stock > 0 && t <= i.min_stock));
+    }).map(i => i.id);
+  };
+  const sync = () => {
+    const bar = document.getElementById('wh-bulk'); if (!bar) return;
+    const n = sel.size;
+    bar.querySelector('b').textContent = n ? n + ' barang dipilih' : 'Belum ada yang dipilih';
+    bar.querySelectorAll('button').forEach(b => { b.disabled = !n; b.style.opacity = n ? '' : .45; });
+    const all = document.getElementById('wh-all');
+    if (all) { all.checked = n > 0 && n === ids.length; all.indeterminate = n > 0 && n < ids.length; }
+    document.querySelectorAll('.wh-pick').forEach(c => { c.checked = sel.has(c.value); });
+  };
+  const _table = window.whStokTable;
+  window.whStokTable = function(){
+    _table.apply(this, arguments);
+    const el = document.getElementById('wh-stok-tbl'); if (!el || !whBoss()) return;
+    ids = filtered();
+    // yang tersembunyi oleh filter otomatis dilepas, supaya tidak ikut terhapus
+    [...sel].forEach(id => { if (!ids.includes(id)) sel.delete(id); });
+    const table = el.querySelector('table'); if (!table) return;
+    table.querySelector('thead tr').insertAdjacentHTML('afterbegin', '<th style="width:34px"><input type="checkbox" id="wh-all" title="Centang semua"></th>');
+    table.querySelectorAll('tbody tr').forEach((tr, n) => {
+      tr.insertAdjacentHTML('afterbegin', `<td><input type="checkbox" class="wh-pick" value="${ids[n]}"></td>`);
+    });
+    el.insertAdjacentHTML('afterbegin', `<div id="wh-bulk" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px">
+      <b style="font-size:12.5px"></b><span style="flex:1"></span>
+      <button class="btn-sm btn-cancel" data-a="move">⇄ Pindah gudang</button>
+      <button class="btn-sm btn-cancel" data-a="del" style="color:#c0392b">Hapus terpilih</button></div>`);
+    const bar = document.getElementById('wh-bulk');
+    bar.querySelector('[data-a=move]').onclick = moveForm;
+    bar.querySelector('[data-a=del]').onclick = del;
+    document.getElementById('wh-all').onchange = e => { sel.clear(); if (e.target.checked) ids.forEach(i => sel.add(i)); sync(); };
+    table.querySelectorAll('.wh-pick').forEach(c => { c.onchange = () => { c.checked ? sel.add(c.value) : sel.delete(c.value); sync(); }; });
+    sync();
+  };
+  const reload = async () => { sel.clear(); await whLoad(); whRender(); };
+
+  async function del(){
+    if (blockIfOwner() || !sel.size) return;
+    const list = [...sel];
+    if (!(await waiAsk(`Hapus ${list.length} barang? Barang dihapus dari SEMUA gudang, bukan hanya gudang yang sedang difilter. Barang yang sudah punya transaksi akan diarsipkan.`))) return;
+    let d = 0, a = 0;
+    try {
+      for (let i = 0; i < list.length; i += 100) {
+        const r = await whCall('wh_bulk_delete', { p_items: list.slice(i, i + 100) });
+        d += r.deleted; a += r.archived;
+      }
+      toast(`✓ ${d} dihapus, ${a} diarsipkan`);
+    } catch (e) { toast(`Gagal hapus: ${whErr(e)} (${d + a} sudah diproses)`); }
+    await reload();
+  }
+
+  function moveForm(){
+    if (blockIfOwner() || !sel.size) return;
+    const from = WH.f.wh;
+    whModal('Pindah gudang', `<div class="wh-form"><div class="hintbox">${sel.size} barang dipilih. Yang dipindahkan hanya stok di atas 0, dari ${from ? whEsc(WH.wm[from].name) : 'semua gudang'}.</div>
+      <label>Gudang tujuan<select class="fi" id="wh-bm-to">${WH.whs.filter(w => w.id !== from).map(w => `<option value="${w.id}">${whEsc(w.name)}</option>`).join('')}</select></label></div>`,
+      '<button class="btn-sm btn-cancel" onclick="closeModal()">Batal</button><button class="btn-sm btn-gold" id="wh-bm-go">Pindahkan</button>');
+    document.getElementById('wh-bm-go').onclick = async ev => {
+      const to = document.getElementById('wh-bm-to').value, list = [...sel], btn = ev.target;
+      whBusy(btn, true);
+      let n = 0, pcs = 0, skip = 0;
+      try {
+        for (let i = 0; i < list.length; i += 100) {
+          const r = await whCall('wh_bulk_move', { p_items: list.slice(i, i + 100), p_from: from || null, p_to: to });
+          n += r.items; pcs += Number(r.pcs); skip += r.skipped;
+        }
+        closeModal();
+        toast(n ? `✓ ${n} barang (${whNum(pcs)} pcs) dipindahkan${skip ? `, ${skip} dilewati` : ''}` : 'Tidak ada yang dipindahkan: stok barang terpilih 0');
+      } catch (e) { closeModal(); toast(`Gagal pindah: ${whErr(e)} (${n} sudah dipindahkan)`); }
+      await reload();
+    };
+  }
+
+  /* Baris dobel di file: data paling bawah yang dipakai, SKU pertama dipertahankan */
+  window.whDedupe = function(rows, meta, byName){
+    const at = new Map(), out = [], om = [];
+    rows.forEach((r, i) => {
+      const id = String((byName ? r.name : r.sku || r.name) || '').trim().toLowerCase();
+      const key = id + '|' + String(r.warehouse || '').trim().toLowerCase();
+      if (id && at.has(key)) { const k = at.get(key); out[k] = Object.assign({}, out[k], r, { sku: out[k].sku || r.sku }); om[k] = meta[i]; }
+      else { at.set(key, out.length); out.push(r); om.push(meta[i]); }
+    });
+    return { rows: out, meta: om, merged: rows.length - out.length };
+  };
+  const _go = window.whImpGo;
+  window.whImpGo = async function(){
+    if (WH.imp && WH.imp.length) {
+      const acc = WH.impAcc;
+      const d = whDedupe(WH.imp, acc ? acc.meta : WH.imp.map(r => ({ name: r.name || r.sku })), !!acc);
+      if (d.merged) {
+        WH.imp = d.rows; if (acc) { acc.rows = d.rows; acc.meta = d.meta; }
+        toast(`${d.merged} baris dobel digabung, dipakai yang paling bawah`);
+      }
+    }
+    return _go.apply(this, arguments);
+  };
+  /* default "set stok" supaya impor ulang tidak menggandakan stok */
+  const _imp = window.whImport;
+  window.whImport = function(){
+    return _imp.apply(this, arguments).replace('<option value="set">', '<option value="set" selected>');
+  };
 })();
 </script>
 </body>
