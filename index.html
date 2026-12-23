@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-23T15-00-00-v147"/>
+<meta name="dhp-build" content="2026-12-23T16-00-00-v148"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -41760,16 +41760,17 @@ window.whImport=function(){
 .g-act button.hot{border-color:var(--gold)}
 .g-wh .n{font-size:20px;font-weight:600;margin-top:8px}
 .g-old{margin-top:20px}.g-old>summary{cursor:pointer;padding:10px 0;color:var(--text2)}
-.g-lbl{font-size:11px;color:var(--muted);padding:10px 16px 3px}
+.g-lbl{display:flex;justify-content:space-between;width:100%;background:none;border:0;cursor:pointer;font:inherit;font-size:13px;font-weight:600;color:var(--text2);padding:10px 16px}
+.g-lbl::after{content:'+'}.g-lbl.open::after{content:'−'}.g-hide{display:none!important}
 @media(max-width:560px){.g-act,.g-wh{grid-template-columns:1fr 1fr}.g-mod button{font-size:12px}}
 </style>
 <script>
 /* v147 · Gudang dirapikan: 4 modul, Beranda tugas, pembagian gudang */
 (function(){
-const MOD=[['Harian',[['dash','Beranda'],['stok','Stok'],['mutasi','Riwayat Stok']]],
+const MOD=[['Harian',[['dash','Dashboard'],['stok','Cek Stok']]],
 ['Penjualan',[['invoice','Invoice'],['pesanan','Impor Pesanan'],['retur','Retur'],['piutang','Piutang'],['konsinyasi','Konsinyasi'],['pelanggan','Pelanggan']]],
 ['Produksi',[['produksi','Produksi'],['bundling','Bundling'],['katalog','Katalog Sprei']]],
-['Kontrol',[['opname','Opname'],['monitor','Monitoring'],['gudang','Gudang & Akses'],['import','Import / Export']]]];
+['Kontrol',[['mutasi','Riwayat Stok'],['opname','Opname'],['monitor','Monitoring'],['gudang','Gudang & Akses'],['import','Import / Export']]]];
 const ok=t=>WH_TABS.some(x=>x[0]===t)&&(!WH.loaded||whAllowedTab(t));
 /* urutan sesuai prioritas; [nama, fungsi gudang] */
 const INFO=[['barang jadi','Produk siap jual. Sumber utama Form Penjualan.'],['bahan baku','Kain dan bahan untuk produksi.'],['perlengkapan','Kemasan dan perlengkapan operasional.'],['bundling','Paket yang sudah dirakit.'],['konsinyasi','Barang titipan di mitra.']];
@@ -41809,17 +41810,29 @@ whDash=function(){
 const data0=whTabData;
 whTabData=async function(){await data0.apply(this,arguments);if(WH.tab==='dash'&&whBoss()){try{const r=await db.from('sales_orders').select('id',{count:'exact',head:true}).eq('status','menunggu');window.gSO=r.error?0:r.count;}catch(e){window.gSO=0;}}};
 
-/* menu samping: urutan dan label sama dengan modul */
+/* menu samping: Dashboard, Form Penjualan, Cek Stok di luar grup; sisanya per modul buka-tutup */
+let open=null,last='',spot=null;
+const $=id=>document.getElementById(id);
+function label(e,t){const n=[...e.childNodes].reverse().find(c=>c.textContent.trim()&&!(c.classList&&c.classList.contains('nav-icon')));if(n&&n.textContent.trim()!==t)n.textContent=t;}
 function nav(){
- const first=document.getElementById('n-wh-dash');if(!first)return;
- const box=first.parentNode,want=[];
- MOD.forEach((m,k)=>{const items=m[1].map(t=>document.getElementById('n-wh-'+t[0])).filter(e=>e&&e.parentNode===box);
-  let l=document.getElementById('g-lbl-'+k);if(!l){l=document.createElement('div');l.id='g-lbl-'+k;l.className='g-lbl';l.textContent=m[0];}
-  const d=items.some(e=>e.style.display!=='none')?'':'none';if(l.style.display!==d)l.style.display=d;want.push(l,...items);});
- const now=[...box.children].filter(e=>want.includes(e));
- if(now.length===want.length&&now.every((e,i)=>e===want[i]))return;
- const mark=document.createComment('g');box.insertBefore(mark,now.find(e=>e.id.startsWith('n-wh-')));
- want.forEach(e=>box.insertBefore(e,mark));mark.remove();
+ const d=$('n-wh-dash'),g=$('ng-wh'),sf=$('n-sales-form');if(!d||!g)return;
+ const wh=d.style.display!=='none';
+ if(sf&&!spot){spot=document.createComment('sf');sf.before(spot);}
+ const top=[d,wh?sf:null,$('n-wh-stok')].filter(Boolean);
+ top.forEach((e,i)=>{const next=top[i+1]||g;if(e.parentNode!==g.parentNode||e.nextElementSibling!==next)g.parentNode.insertBefore(e,next);});
+ if(!wh&&sf&&spot.nextSibling!==sf)spot.after(sf);
+ label(d,'Dashboard Gudang');if($('n-wh-stok'))label($('n-wh-stok'),'Cek Stok');
+ const box=g.querySelector('.nav-grp-inner');
+ const act=MOD.findIndex(m=>m[1].some(t=>t[0]===WH.tab));
+ if(WH.tab!==last){last=WH.tab;if(act>0)open=act;}
+ MOD.forEach((m,k)=>{if(!k)return;
+  const items=m[1].map(t=>$('n-wh-'+t[0])).filter(Boolean);
+  let l=$('g-lbl-'+k);
+  if(!l){l=document.createElement('button');l.type='button';l.id='g-lbl-'+k;l.className='g-lbl';l.textContent=m[0];l.onclick=ev=>{ev.stopPropagation();open=open===k?null:k;nav();};box.appendChild(l);items.forEach(e=>box.appendChild(e));}
+  l.style.display=items.some(e=>e.style.display!=='none')?'':'none';
+  l.classList.toggle('open',open===k);
+  items.forEach(e=>e.classList.toggle('g-hide',open!==k));
+ });
 }
 setInterval(nav,1500);
 })();
