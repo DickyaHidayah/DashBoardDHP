@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-23T11-00-00-v145"/>
+<meta name="dhp-build" content="2026-12-23T11-30-00-v146"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -41661,7 +41661,7 @@ window.whAccMap=function(aoa){
     if(qty!=null&&qty<0){fail('Kuantitas minus');continue;}
     let bk=null;for(const k of ['val','buy','price','min']){const v=num(g(r,k));if(Number.isNaN(v)){bk=k;break;}}
     if(bk){fail('Kolom harga / nilai bukan angka');continue;}
-    const catRaw=String(g(r,'cat')).trim(),isSup=/perlengkapan|kemasan|bahan baku/i.test(catRaw);
+    const catRaw=String(g(r,'cat')).trim(),isRaw=/bahan\s*(baku|mentah)|kain|benang|roll/i.test(catRaw),isSup=!isRaw&&/perlengkapan|kemasan/i.test(catRaw),nonJadi=isRaw||isSup;
     let sku=String(g(r,'sku')).trim();
     if(!sku){sku=name.toUpperCase().replace(/[^A-Z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);}
     let s2=sku,c=2;while(seen.has(s2.toLowerCase())){s2=sku+'-'+c++;}sku=s2;seen.add(sku.toLowerCase());
@@ -41670,16 +41670,16 @@ window.whAccMap=function(aoa){
     if(m1&&SZ.includes(+m1[1])){size=+m1[1];rest=m1[2];}else if(m2&&SZ.includes(+m2[2])){size=+m2[2];rest=m2[1];}
     const mat=/microsilk/i.test(name)?'Microsilk':/katun/i.test(name)?'Katun':/kaos/i.test(name)?'Kaos':'';
     let color=rest.replace(/^(sprei\s+kaos|sprei\s+microsilk|sprei\s+katun|sprei|katun\s+motif|kaos)\s+/i,'').replace(/\s+\d+'s$/i,'').trim();
-    if(isSup||!/sprei|katun|kaos/i.test(name)){color='';}
-    const o={sku,name,category:isSup?'perlengkapan':'sprei',item_type:isSup?'bahan':'jadi',unit:String(g(r,'unit')).trim().toLowerCase()||'pcs'};
+    if(nonJadi||!/sprei|katun|kaos/i.test(name)){color='';}
+    const o={sku,name,category:isRaw?'bahan baku':isSup?'perlengkapan':'sprei',item_type:nonJadi?'bahan':'jadi',unit:String(g(r,'unit')).trim().toLowerCase()||'pcs'};
     if(mat&&!isSup)o.material=mat; if(color)o.color=color;
-    if(size&&!isSup){o.w=size;o.l=200;}
+    if(size&&!nonJadi){o.w=size;o.l=200;}
     const pj=num(g(r,'pj')),lb=num(g(r,'lb')),tg=num(g(r,'tg'));
     if(pj>0)o.l=Math.round(pj);if(lb>0)o.w=Math.round(lb);if(tg>0)o.h=Math.round(tg);
     const val=num(g(r,'val')),buy=num(g(r,'buy')),pr=num(g(r,'price')),mn=num(g(r,'min'));
     const cost=val||buy;if(cost)o.cost=cost;if(pr)o.price=pr;if(mn)o.min_stock=mn;
     if(/^(y|ya|true|1|x)$/i.test(String(g(r,'off')).trim()))o.active=false;
-    if(qty!=null){o.qty=qty;let w=String(g(r,'wh')).trim();if(!w&&qty>0)w=isSup?'Gudang Perlengkapan':'Gudang Barang Jadi';if(w)o.warehouse=w;}
+    if(qty!=null){o.qty=qty;let w=String(g(r,'wh')).trim();if(!w&&qty>0)w=isRaw?'Gudang Bahan Baku':isSup?'Gudang Perlengkapan':'Gudang Barang Jadi';if(w)o.warehouse=w;}
     rows.push(o);meta.push({xl,name});
   }
   return{rows,meta,bad,total};
