@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-23T11-30-00-v146"/>
+<meta name="dhp-build" content="2026-12-23T15-00-00-v147"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -41741,6 +41741,87 @@ window.whImport=function(){
   h=h.replace('<input type="file" id="wim-file"','<input type="file" id="wim-file" style="display:none"');
   return h;
 };
+})();
+</script>
+<style id="gdg-rapi">
+.g-mod{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}
+.g-mod button,.g-sub button,.g-act button,.g-wh button{font:inherit;cursor:pointer;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:10px}
+.g-mod button{padding:10px 4px;font-weight:600;font-size:13px}
+.g-mod button.on{background:var(--gold);border-color:var(--gold);color:#17120a}
+.g-sub{display:flex;gap:6px;flex-wrap:wrap;width:100%;margin-top:8px}
+.g-sub button{padding:6px 12px;font-size:12px}
+.g-sub button.on{border-color:var(--gold);box-shadow:inset 0 -2px 0 var(--gold)}
+#wh-tabs{flex-wrap:wrap;overflow:visible}
+.g-h{font-size:15px;font-weight:600;margin:18px 0 8px}
+.g-act,.g-wh{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.g-act button,.g-wh button{text-align:left;padding:13px 14px}
+.g-act b,.g-wh b{display:block;font-size:13.5px}
+.g-act small,.g-wh small{display:block;font-size:11.5px;color:var(--text2);margin-top:3px;line-height:1.45}
+.g-act button.hot{border-color:var(--gold)}
+.g-wh .n{font-size:20px;font-weight:600;margin-top:8px}
+.g-old{margin-top:20px}.g-old>summary{cursor:pointer;padding:10px 0;color:var(--text2)}
+.g-lbl{font-size:11px;color:var(--muted);padding:10px 16px 3px}
+@media(max-width:560px){.g-act,.g-wh{grid-template-columns:1fr 1fr}.g-mod button{font-size:12px}}
+</style>
+<script>
+/* v147 · Gudang dirapikan: 4 modul, Beranda tugas, pembagian gudang */
+(function(){
+const MOD=[['Harian',[['dash','Beranda'],['stok','Stok'],['mutasi','Riwayat Stok']]],
+['Penjualan',[['invoice','Invoice'],['pesanan','Impor Pesanan'],['retur','Retur'],['piutang','Piutang'],['konsinyasi','Konsinyasi'],['pelanggan','Pelanggan']]],
+['Produksi',[['produksi','Produksi'],['bundling','Bundling'],['katalog','Katalog Sprei']]],
+['Kontrol',[['opname','Opname'],['monitor','Monitoring'],['gudang','Gudang & Akses'],['import','Import / Export']]]];
+const ok=t=>WH_TABS.some(x=>x[0]===t)&&(!WH.loaded||whAllowedTab(t));
+/* urutan sesuai prioritas; [nama, fungsi gudang] */
+const INFO=[['barang jadi','Produk siap jual. Sumber utama Form Penjualan.'],['bahan baku','Kain dan bahan untuk produksi.'],['perlengkapan','Kemasan dan perlengkapan operasional.'],['bundling','Paket yang sudah dirakit.'],['konsinyasi','Barang titipan di mitra.']];
+const rank=w=>{const i=INFO.findIndex(x=>w.name.toLowerCase().includes(x[0]));return i<0?9:i;};
+const qtyOf=id=>Object.values(WH.st).reduce((a,s)=>a+(s[id]||0),0);
+const skuOf=id=>Object.values(WH.st).filter(s=>s[id]).length;
+
+const shell0=whShell;
+whShell=function(){
+ shell0.apply(this,arguments);
+ const tb=document.getElementById('wh-tabs');if(!tb)return;
+ const mods=MOD.map(m=>[m[0],m[1].filter(t=>ok(t[0]))]).filter(m=>m[1].length);
+ const cur=mods.find(m=>m[1].some(t=>t[0]===WH.tab))||mods[0];
+ tb.innerHTML=`<div class="g-mod">${mods.map(m=>`<button class="${m===cur?'on':''}" onclick="whTab('${m[1][0][0]}')">${m[0]}</button>`).join('')}</div><div class="g-sub">${cur[1].map(t=>`<button class="${t[0]===WH.tab?'on':''}" onclick="whTab('${t[0]}')">${t[1]}</button>`).join('')}</div>`;
+ const pt=document.querySelector('#pg-gudang .pt');
+ if(WH.tab==='dash'){if(pt)pt.textContent='Gudang';const s=document.getElementById('wh-sub');if(s)s.textContent='Kerjakan dari atas ke bawah';}
+ nav();
+};
+
+const btn=(t,d,f,hot)=>`<button class="${hot?'hot':''}" onclick="${f}"><b>${t}</b><small>${d}</small></button>`;
+const dash0=whDash;
+whDash=function(){
+ const boss=whBoss(),w=whWrite();let a='';
+ if(boss){const n=window.gSO;a+=btn(n?`${n} pesanan menunggu ACC`:'ACC Form Penjualan',n?'Kerjakan paling dulu':'Cek pesanan dari CS/Admin',"navTo('sales_form',document.getElementById('n-sales-form'))",n>0);}
+ if(w){a+=btn('Barang masuk','Catat barang yang diterima',"whEntry('masuk')")+btn('Barang keluar','Di luar Form Penjualan dan invoice',"whEntry('keluar')")+btn('Pindah gudang','Antar gudang, stok total tetap','whTransfer()');}
+ const unv=WH.moves.filter(m=>!m.verified&&!m.voided&&['masuk','keluar','transfer_in','transfer_out'].includes(m.type)).length;
+ if(boss&&unv)a+=btn(`${unv} catatan belum diverifikasi`,'Periksa di Riwayat Stok',"whTab('mutasi')",true);
+ const list=[...WH.whs].sort((x,y)=>rank(x)-rank(y));
+ const card=x=>{const i=INFO[rank(x)];return `<button onclick="whTab('stok')"><b>${whEsc(x.name)}</b><small>${i?i[1]:'Belum punya fungsi khusus.'}</small><div class="n">${whNum(qtyOf(x.id))}</div><small>${skuOf(x.id)} barang berstok</small></button>`;};
+ const main=list.filter(x=>rank(x)<9||qtyOf(x.id)),idle=list.filter(x=>!main.includes(x));
+ return `${a?`<div class="g-h">Kerjakan hari ini</div><div class="g-act">${a}</div>`:''}<div class="g-h">Pembagian gudang</div><div class="g-wh">${main.map(card).join('')}</div>`
+ +(idle.length?`<div class="wh-hint" style="margin-top:8px">Kosong dan jangan diisi dulu: ${idle.map(x=>whEsc(x.name)).join(', ')}.</div>`:'')
+ +`<details class="g-old"><summary>Lihat grafik dan analisa</summary>${dash0.apply(this,arguments)}</details>`;
+};
+
+/* jumlah pesanan menunggu */
+const data0=whTabData;
+whTabData=async function(){await data0.apply(this,arguments);if(WH.tab==='dash'&&whBoss()){try{const r=await db.from('sales_orders').select('id',{count:'exact',head:true}).eq('status','menunggu');window.gSO=r.error?0:r.count;}catch(e){window.gSO=0;}}};
+
+/* menu samping: urutan dan label sama dengan modul */
+function nav(){
+ const first=document.getElementById('n-wh-dash');if(!first)return;
+ const box=first.parentNode,want=[];
+ MOD.forEach((m,k)=>{const items=m[1].map(t=>document.getElementById('n-wh-'+t[0])).filter(e=>e&&e.parentNode===box);
+  let l=document.getElementById('g-lbl-'+k);if(!l){l=document.createElement('div');l.id='g-lbl-'+k;l.className='g-lbl';l.textContent=m[0];}
+  const d=items.some(e=>e.style.display!=='none')?'':'none';if(l.style.display!==d)l.style.display=d;want.push(l,...items);});
+ const now=[...box.children].filter(e=>want.includes(e));
+ if(now.length===want.length&&now.every((e,i)=>e===want[i]))return;
+ const mark=document.createComment('g');box.insertBefore(mark,now.find(e=>e.id.startsWith('n-wh-')));
+ want.forEach(e=>box.insertBefore(e,mark));mark.remove();
+}
+setInterval(nav,1500);
 })();
 </script>
 </body>
