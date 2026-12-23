@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-23T10-30-00-v144"/>
+<meta name="dhp-build" content="2026-12-23T11-00-00-v145"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -41436,7 +41436,16 @@ body.has-bnav{padding-bottom:54px}
 .so-ok .big{font-size:22px;font-weight:700;margin:12px 0 18px;opacity:1}
 .so-tst{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:100001;background:#111;color:#fff;padding:11px 18px;border-radius:999px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.3);animation:soTst .3s both;max-width:90vw}
 .so-tst.err{background:#b91c1c}
-@media (prefers-reduced-motion:reduce){#so-root>*,.so-ln,.so-card,.so-ok,.so-ov,.so-tst{animation:none!important}.so-ok circle,.so-ok path{animation:none;stroke-dashoffset:0}}
+.so-sr{padding:10px 12px;border:1px solid var(--so-b);border-radius:12px;margin-bottom:8px;animation:soIn .35s both}
+.so-srh{display:flex;justify-content:space-between;gap:8px;font-size:13px}.so-sr small{display:block;font-size:11.5px;opacity:.6;margin-top:5px}
+.so-lack{color:#dc2626;font-weight:700;font-size:12px}
+.so-srb{height:5px;background:rgba(220,38,38,.2);border-radius:99px;margin-top:8px;overflow:hidden}.so-srb i{display:block;height:100%;background:#f59e0b;border-radius:99px;animation:soBar .8s .2s cubic-bezier(.2,.7,.2,1) both}
+@keyframes soBar{from{width:0!important}}
+@keyframes soShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+.so-warn{width:64px;height:64px;margin:0 auto;animation:soShake .5s .35s both}.so-warn svg{width:64px;height:64px}
+.so-warn path{fill:none;stroke:#f59e0b;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.so-ok.x{animation:soPop .45s both}
+@media (prefers-reduced-motion:reduce){.so-sr,.so-srb i,.so-warn{animation:none}#so-root>*,.so-ln,.so-card,.so-ok,.so-ov,.so-tst{animation:none!important}.so-ok circle,.so-ok path{animation:none;stroke-dashoffset:0}}
 </style>
 <script id="so-js">
 (function(){
@@ -41454,7 +41463,7 @@ function newLine(){return{kind:'',motif:'',size:'',qty:1,price:''}}
 function sub(){return SO.lines.reduce((t,l)=>t+(Number(l.qty)||0)*(Number(l.price)||0),0)}
 window.soOpen=async function(){
   if(!SO.lines.length)SO.lines=[newLine()];
-  SO.form=SO.form||{buyer:'',courier:'',shipping:'',pay:'',note:''};
+  SO.form=SO.form||{buyer:'',address:'',courier:'',shipping:'',pay:'',note:''};
   render();
   try{ if(!isApprover()||true){const m=await call('so_meta');SO.meta=m||{motifs:[]};} }catch(e){}
   await soRefresh();
@@ -41491,7 +41500,7 @@ function formHtml(){
    <div class="so-f"><label>Harga satuan</label><input id="so-p${i}" type="number" min="0" inputmode="numeric" value="${E(l.price)}" placeholder="Rp" oninput="soL(${i},'price',this.value)"></div></div>
    <div class="so-lsub"><span style="opacity:.55">Subtotal</span><b id="so-ls${i}">${rp((Number(l.qty)||0)*(Number(l.price)||0))}</b></div>`:''}
   </div>`).join('');
-  return `<div class="so-card"><h4>Pembeli</h4><div class="so-f"><input id="so-buyer" value="${E(f.buyer)}" oninput="soF('buyer',this.value)" placeholder="Nama pembeli"></div></div>
+  return `<div class="so-card"><h4>Pembeli</h4><div class="so-f"><input id="so-buyer" value="${E(f.buyer)}" oninput="soF('buyer',this.value)" placeholder="Nama pembeli"></div><div class="so-f"><textarea id="so-addr" rows="2" oninput="soF('address',this.value)" placeholder="Alamat lengkap pengiriman" style="resize:none">${E(f.address)}</textarea></div></div>
   <div class="so-card"><h4>Barang</h4>${lines}${dl}<button class="so-btn ghost" onclick="soAdd()">+ Tambah barang</button></div>
   <div class="so-card"><h4>Pengiriman &amp; pembayaran</h4>
    <div class="so-f"><label>Ekspedisi</label><div class="so-chips">${['Lion Parcel','JagoPack'].map(c=>`<button class="${f.courier===c?'on':''}" onclick="soChip('courier','${c}')">${c}</button>`).join('')}</div></div>
@@ -41513,14 +41522,14 @@ function soToast(m,err){document.querySelectorAll('.so-tst').forEach(e=>e.remove
 function soDone(r,buyer){const o=document.createElement('div');o.className='so-ov';o.innerHTML=`<div class="so-ok"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="25"/><path d="M14 27l8 8 16-17"/></svg><h3>Terkirim!</h3><p>${E(buyer)} · ${E(r.no)}<br>Menunggu ACC dari PPIC.<br>Stok dipotong otomatis setelah disetujui.</p><div class="big">${rp(r.total)}</div><button class="so-btn" style="width:100%">Selesai</button></div>`;const close=()=>{o.style.transition='opacity .2s';o.style.opacity=0;setTimeout(()=>o.remove(),200)};o.onclick=e=>{if(e.target===o||e.target.tagName==='BUTTON')close()};document.body.appendChild(o);try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}setTimeout(close,6000);}
 window.soSubmit=async function(){
   const f=SO.form;
-  if(!f.buyer.trim())return soToast('Nama pembeli wajib diisi',1);
+  if(!f.buyer.trim())return soToast('Nama pembeli wajib diisi',1);if(!f.address.trim())return soToast('Alamat wajib diisi',1);
   for(const l of SO.lines){ if(!l.kind||!l.size)return soToast('Lengkapi kategori & ukuran tiap barang',1); if(!String(l.motif).trim())return soToast(vLabel(l.kind)+' wajib diisi',1); if(!(Number(l.qty)>0))return soToast('Jumlah harus lebih dari 0',1); if(l.price===''||Number(l.price)<0)return soToast('Isi harga satuan',1); }
   if(!f.courier)return soToast('Pilih ekspedisi',1); if(f.shipping==='')return soToast('Isi ongkir (0 jika gratis)',1); if(!f.pay)return soToast('Pilih media pembayaran',1);
   const b=document.getElementById('so-submit');b.disabled=true;b.textContent='Mengirim…';
   try{
-    const r=await call('so_create',{p:{buyer:f.buyer,courier:f.courier,shipping:Number(f.shipping)||0,pay_method:f.pay,note:f.note,lines:SO.lines.map(l=>({kind:l.kind,motif:l.motif,size:Number(l.size),qty:Number(l.qty),price:Number(l.price)||0}))}});
+    const r=await call('so_create',{p:{buyer:f.buyer,address:f.address,courier:f.courier,shipping:Number(f.shipping)||0,pay_method:f.pay,note:f.note,lines:SO.lines.map(l=>({kind:l.kind,motif:l.motif,size:Number(l.size),qty:Number(l.qty),price:Number(l.price)||0}))}});
     soDone(r,f.buyer);
-    SO.form={buyer:'',courier:'',shipping:'',pay:'',note:''};SO.lines=[newLine()];SO.tab='mine';await soRefresh();
+    SO.form={buyer:'',address:'',courier:'',shipping:'',pay:'',note:''};SO.lines=[newLine()];SO.tab='mine';await soRefresh();
   }catch(e){soToast('Gagal: '+(e.message||e),1);b.disabled=false;b.textContent='Kirim untuk ACC';}
 };
 function lineTxt(l){return `${E(l.kind)}${l.motif?' · '+E(l.motif):''} · ${l.size} × ${Number(l.qty)}`}
@@ -41531,7 +41540,7 @@ function listHtml(arr,approve,showCreator){
     let d='';
     if(open){
       d='<div class="so-det">'+o.lines.map(l=>`<div class="l"><span>${lineTxt(l)}</span><b>${rp(l.qty*l.price)}</b></div>`).join('')+
-      `<div class="l"><span>Ongkir (${E(o.courier)})</span><b>${rp(o.shipping)}</b></div><div class="l"><span>Bayar via</span><b>${E(o.pay_method)}</b></div>`+
+      `<div class="l"><span>Alamat</span><span style="text-align:right;max-width:70%">${E(o.address||'-')}</span></div><div class="l"><span>Ongkir (${E(o.courier)})</span><b>${rp(o.shipping)}</b></div><div class="l"><span>Bayar via</span><b>${E(o.pay_method)}</b></div>`+
       (o.note?`<div class="l"><span>Catatan</span><span>${E(o.note)}</span></div>`:'')+
       (o.status!=='menunggu'?`<div class="l"><span>${o.status==='disetujui'?'Disetujui':'Ditolak'} oleh ${E(o.decider||o.decided_by||'-')}</span><span>${E(dt(o.decided_at))}</span></div>`:'')+
       (o.decide_note?`<div class="l"><span>Catatan ACC</span><span>${E(o.decide_note)}</span></div>`:'')+
@@ -41543,7 +41552,7 @@ function listHtml(arr,approve,showCreator){
   }).join('');
 }
 window.soTog=id=>{SO.open[id]=!SO.open[id];render();};
-window.soAgain=id=>{const o=[...SO.mine,...SO.all].find(x=>x.id===id);if(!o)return;SO.form={buyer:o.buyer,courier:o.courier,shipping:o.shipping,pay:o.pay_method,note:o.note||''};SO.lines=o.lines.map(l=>({kind:l.kind,motif:l.motif||'',size:l.size,qty:l.qty,price:l.price}));SO.tab='form';render();window.scrollTo(0,0);soToast('Form disalin — ubah seperlunya lalu kirim');};
+window.soAgain=id=>{const o=[...SO.mine,...SO.all].find(x=>x.id===id);if(!o)return;SO.form={buyer:o.buyer,address:o.address||'',courier:o.courier,shipping:o.shipping,pay:o.pay_method,note:o.note||''};SO.lines=o.lines.map(l=>({kind:l.kind,motif:l.motif||'',size:l.size,qty:l.qty,price:l.price}));SO.tab='form';render();window.scrollTo(0,0);soToast('Form disalin — ubah seperlunya lalu kirim');};
 /* ── ACC ── */
 function guess(l){
   const its=(WH.items)||[];let best=null,bs=0;
@@ -41575,13 +41584,26 @@ window.soDecide=async function(id,ok){
   const map=[];
   if(ok){
     for(const inp of box.querySelectorAll('.so-mi')){const it=WH.byLabel[inp.value.trim()];if(!it)return soToast('Pilih item gudang untuk semua baris',1);map.push({line_id:inp.dataset.line,item_id:it.id});}
-    const o=SO.pend.find(x=>x.id===id);
-    for(const m of map){const l=o.lines.find(x=>x.id===m.line_id);const have=stockOf(m.item_id,wh);if(have!=null&&have<l.qty)return soToast('Stok '+(WH.im[m.item_id]||{}).name+' kurang ('+have+')');}
-    if(!confirm('Setujui dan potong stok sekarang?'))return;
+    if(!(await waiAsk('Setujui dan potong stok semua barang sekarang?')))return;
   } else if(!note.trim())return soToast('Isi alasan penolakan',1);
-  try{await call('so_decide',{p_id:id,p_approve:ok,p_wh:ok?wh:null,p_map:map,p_note:note});soToast(ok?'Disetujui — stok sudah dipotong ✓':'Form ditolak');try{WH.loaded=false;await whLoad();}catch(e){}await soRefresh();}
-  catch(e){soToast('Gagal: '+(e.message||e),1);}
+  try{
+    const r=await call('so_decide',{p_id:id,p_approve:ok,p_wh:ok?wh:null,p_map:map,p_note:note});
+    if(ok&&r&&r.ok===false){soShort(r);return;}
+    if(ok)soApplied(r);else soToast('Form ditolak');
+    try{WH.loaded=false;await whLoad();}catch(e){}await soRefresh();
+  }catch(e){soToast('Gagal: '+(e.message||e),1);}
 };
+function pop(inner,cls){const o=document.createElement('div');o.className='so-ov';o.innerHTML=`<div class="so-ok ${cls||''}" style="text-align:left;width:min(92vw,400px)">${inner}</div>`;const close=()=>{o.style.transition='opacity .2s';o.style.opacity=0;setTimeout(()=>o.remove(),200)};o.onclick=e=>{if(e.target===o||e.target.closest('[data-x]'))close()};document.body.appendChild(o);return o;}
+function soShort(r){
+  const rows=r.short.map((x,i)=>{const pct=Math.max(4,Math.min(100,Math.round(x.have/x.need*100)));return `<div class="so-sr" style="animation-delay:${.15+i*.08}s"><div class="so-srh"><b>${E(x.name)}</b><span class="so-lack">kurang ${Number(x.lack)}</span></div><div class="so-srb"><i style="width:${pct}%"></i></div><small>Tersedia ${Number(x.have)} · dibutuhkan ${Number(x.need)}</small></div>`}).join('');
+  pop(`<div style="text-align:center"><div class="so-warn"><svg viewBox="0 0 52 52"><path d="M26 8L47 44H5z"/><path d="M26 22v11M26 38.5v.5"/></svg></div><h3>Stok tidak cukup</h3><p>${r.short.length} barang kurang di ${E(r.warehouse||'gudang ini')}.<br>Tidak ada stok yang dipotong.</p></div><div style="margin:16px 0 4px;max-height:42vh;overflow:auto">${rows}</div><p style="font-size:12px;opacity:.6;text-align:center;margin:10px 0 14px">Tambah stok atau ganti gudang, lalu coba setujui lagi.</p><button class="so-btn" style="width:100%" data-x>Mengerti</button>`);
+  try{navigator.vibrate&&navigator.vibrate([40,40,40])}catch(e){}
+}
+function soApplied(r){
+  const rows=r.done.map((x,i)=>`<div class="so-sr" style="animation-delay:${.7+i*.08}s"><div class="so-srh"><b>${E(x.name)}</b><span style="font-weight:600">−${Number(x.qty)}</span></div><small>${Number(x.before)} → <b>${Number(x.after)}</b> di ${E(r.warehouse)}</small></div>`).join('');
+  pop(`<div style="text-align:center"><svg viewBox="0 0 52 52" style="width:64px;height:64px"><circle cx="26" cy="26" r="25"/><path d="M14 27l8 8 16-17"/></svg><h3>Disetujui</h3><p>${E(r.no)} · stok sudah dipotong</p></div><div style="margin:16px 0 14px;max-height:40vh;overflow:auto">${rows}</div><button class="so-btn" style="width:100%" data-x>Selesai</button>`);
+  try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
+}
 /* muat katalog gudang untuk penyetuju saat tab antrian dibuka */
 const _tab=window.soTab;
 window.soTab=async function(t){ if(t==='pend'&&true&&!WH.loaded){try{await whLoad();}catch(e){}} _tab(t); };
