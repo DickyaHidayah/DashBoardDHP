@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-22T20-00-00-v141"/>
+<meta name="dhp-build" content="2026-12-23T08-00-00-v142"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -41379,33 +41379,64 @@ body.has-bnav{padding-bottom:54px}
 })();
 </script>
 <style id="so-css">
-#pg-sales_form{--so-b:var(--border,#e5e7eb)}
-.so-tabs{display:flex;gap:6px;margin:0 0 12px;overflow-x:auto;scrollbar-width:none}
-.so-tabs button{border:1px solid var(--so-b);background:transparent;color:inherit;border-radius:999px;padding:7px 14px;font-size:13px;white-space:nowrap;cursor:pointer}
-.so-tabs button.on{background:#111;color:#fff;border-color:#111}
-.so-card{border:1px solid var(--so-b);border-radius:14px;padding:14px;margin-bottom:12px;background:var(--card,transparent)}
-.so-card h4{margin:0 0 10px;font-size:13px;font-weight:600;opacity:.7;text-transform:uppercase;letter-spacing:.04em}
-.so-f{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}.so-f label{font-size:12px;opacity:.65}
-.so-f input,.so-f select,.so-f textarea{border:1px solid var(--so-b);border-radius:10px;padding:9px 10px;font-size:14px;background:transparent;color:inherit;width:100%;box-sizing:border-box;min-width:0}
+#pg-sales_form,.so-ov,.so-tst{--so-b:var(--border,rgba(120,120,120,.22));--so-ac:#111}
+#so-root{max-width:560px;margin:0 auto;padding-bottom:96px}
+@keyframes soIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes soPop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+@keyframes soDraw{to{stroke-dashoffset:0}}
+@keyframes soTst{from{opacity:0;transform:translate(-50%,-14px)}to{opacity:1;transform:translate(-50%,0)}}
+#so-root>*{animation:soIn .35s cubic-bezier(.2,.7,.2,1) both}
+.so-ln,.so-card{animation:soIn .3s cubic-bezier(.2,.7,.2,1) both}
+.so-tabs{display:flex;gap:4px;margin:0 0 16px;padding:4px;border:1px solid var(--so-b);border-radius:999px;overflow-x:auto;scrollbar-width:none}
+.so-tabs button{flex:1;border:0;background:transparent;color:inherit;border-radius:999px;padding:8px 12px;font-size:13px;white-space:nowrap;cursor:pointer;opacity:.6;transition:all .2s}
+.so-tabs button.on{background:var(--so-ac);color:#fff;opacity:1}
+.so-card{border:1px solid var(--so-b);border-radius:16px;padding:16px;margin-bottom:12px}
+.so-card h4{margin:0 0 12px;font-size:11px;font-weight:600;opacity:.5;text-transform:uppercase;letter-spacing:.08em}
+.so-f{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}.so-f:last-child{margin-bottom:0}
+.so-f label{font-size:12px;opacity:.55}
+.so-f input,.so-f select,.so-f textarea,.so-mi{border:1px solid var(--so-b);border-radius:12px;padding:11px 12px;font-size:15px;background:transparent;color:inherit;width:100%;box-sizing:border-box;min-width:0;transition:border-color .2s,box-shadow .2s;outline:none}
+.so-f input:focus,.so-f select:focus,.so-f textarea:focus,.so-mi:focus{border-color:var(--so-ac);box-shadow:0 0 0 3px rgba(120,120,120,.15)}
 .so-row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.so-ln{border:1px dashed var(--so-b);border-radius:12px;padding:10px;margin-bottom:10px}
-.so-ln .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.so-ln .g .w{grid-column:1/-1}
-.so-ln .sub{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px}
-.so-x{border:0;background:transparent;color:#dc2626;cursor:pointer;font-size:13px}
-.so-btn{border:0;border-radius:10px;padding:10px 16px;font-size:14px;cursor:pointer;background:#111;color:#fff}
-.so-btn.ghost{background:transparent;color:inherit;border:1px solid var(--so-b)}.so-btn.red{background:#dc2626}.so-btn.grn{background:#16a34a}
-.so-tot{display:flex;justify-content:space-between;font-size:13px;padding:3px 0}.so-tot.big{font-size:17px;font-weight:700;border-top:1px solid var(--so-b);margin-top:6px;padding-top:8px}
-.so-copy{text-align:center;font-size:11px;opacity:.55;margin:10px 0 14px}
-.so-chip{font-size:11px;padding:2px 9px;border-radius:999px;font-weight:600}
+.so-ln{border:1px solid var(--so-b);border-radius:14px;padding:14px;margin-bottom:10px;position:relative}
+.so-ln .no{font-size:11px;opacity:.45;margin-bottom:8px;display:flex;justify-content:space-between}
+.so-chips{display:flex;flex-wrap:wrap;gap:6px}
+.so-chips button{border:1px solid var(--so-b);background:transparent;color:inherit;border-radius:10px;padding:7px 11px;font-size:13px;cursor:pointer;transition:all .15s}
+.so-chips button.on{background:var(--so-ac);color:#fff;border-color:var(--so-ac);transform:scale(1.04)}
+.so-qty{display:flex;align-items:center;border:1px solid var(--so-b);border-radius:12px;overflow:hidden}
+.so-qty button{border:0;background:transparent;color:inherit;width:40px;height:42px;font-size:18px;cursor:pointer}
+.so-qty button:active{background:rgba(120,120,120,.15)}
+.so-qty input{border:0!important;box-shadow:none!important;text-align:center;border-radius:0!important;padding:0!important;flex:1}
+.so-lsub{margin-top:10px;display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.so-lsub b{font-size:14px}
+.so-x{border:0;background:transparent;color:#dc2626;cursor:pointer;font-size:12px;opacity:.8}
+.so-btn{border:0;border-radius:12px;padding:12px 18px;font-size:14px;font-weight:600;cursor:pointer;background:var(--so-ac);color:#fff;transition:transform .15s,opacity .2s}
+.so-btn:active{transform:scale(.97)}.so-btn:disabled{opacity:.5}
+.so-btn.ghost{background:transparent;color:inherit;border:1px dashed var(--so-b);font-weight:500;width:100%}
+.so-btn.red{background:#dc2626}.so-btn.grn{background:#16a34a}
+.so-bar{position:sticky;bottom:10px;z-index:5;margin-top:14px;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 18px;border-radius:18px;background:var(--so-ac);color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.so-bar .t{flex:1;line-height:1.2}.so-bar .t small{display:block;font-size:11px;opacity:.65}.so-bar .t b{font-size:17px}
+.so-bar .so-btn{background:#fff;color:#111}
+.so-sum{font-size:12px;opacity:.6;display:flex;justify-content:space-between;padding:2px 2px 0}
+.so-copy{text-align:center;font-size:11px;opacity:.45;margin:14px 0 6px}
+.so-chip{font-size:11px;padding:3px 10px;border-radius:999px;font-weight:600}
 .so-chip.menunggu{background:#fef3c7;color:#92400e}.so-chip.disetujui{background:#dcfce7;color:#166534}.so-chip.ditolak{background:#fee2e2;color:#991b1b}
 .so-hd{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
-.so-hd b{font-size:14px}.so-hd small{display:block;opacity:.6;font-size:12px;margin-top:2px}
-.so-det{margin-top:10px;font-size:13px;border-top:1px solid var(--so-b);padding-top:8px}
-.so-det .l{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
-.so-map{margin:6px 0;padding:8px;border:1px solid var(--so-b);border-radius:10px}
-.so-empty{text-align:center;opacity:.55;padding:30px 0;font-size:13px}
-.so-act{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.so-hd b{font-size:15px}.so-hd small{display:block;opacity:.55;font-size:12px;margin-top:3px}
+.so-det{margin-top:12px;font-size:13px;border-top:1px solid var(--so-b);padding-top:10px;animation:soIn .25s both}
+.so-det .l{display:flex;justify-content:space-between;gap:8px;padding:4px 0}
+.so-map{margin:8px 0}
+.so-empty{text-align:center;opacity:.5;padding:40px 0;font-size:13px}
+.so-act{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.so-ov{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;animation:soIn .25s both}
+.so-ok{background:var(--card-bg,#fff);color:#111;border-radius:24px;padding:30px 28px 24px;text-align:center;width:min(86vw,320px);animation:soPop .45s cubic-bezier(.2,.9,.3,1.2) both}
+.so-ok svg{width:64px;height:64px}
+.so-ok circle{fill:none;stroke:#16a34a;stroke-width:3;stroke-dasharray:166;stroke-dashoffset:166;animation:soDraw .6s .1s ease forwards}
+.so-ok path{fill:none;stroke:#16a34a;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:48;stroke-dashoffset:48;animation:soDraw .4s .55s ease forwards}
+.so-ok h3{margin:14px 0 4px;font-size:18px}.so-ok p{margin:0;font-size:13px;opacity:.65;line-height:1.5}
+.so-ok .big{font-size:22px;font-weight:700;margin:12px 0 18px;opacity:1}
+.so-tst{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:100001;background:#111;color:#fff;padding:11px 18px;border-radius:999px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.3);animation:soTst .3s both;max-width:90vw}
+.so-tst.err{background:#b91c1c}
+@media (prefers-reduced-motion:reduce){#so-root>*,.so-ln,.so-card,.so-ok,.so-ov,.so-tst{animation:none!important}.so-ok circle,.so-ok path{animation:none;stroke-dashoffset:0}}
 </style>
 <script id="so-js">
 (function(){
@@ -41418,7 +41449,7 @@ const dt=i=>{try{return new Date(i).toLocaleString('id-ID',{day:'2-digit',month:
 const isApprover=()=>{try{return can.whBoss(currentUser.role)||currentUser.role==='head_moderator'}catch(e){return false}};
 const myName=()=>{try{return currentUser.full_name||currentUser.name||currentUser.id}catch(e){return ''}};
 const call=(fn,a)=>whCall(fn,a);
-const needMotif=k=>/Katun$/.test(k);
+
 function newLine(){return{kind:'',motif:'',size:'',qty:1,price:''}}
 function sub(){return SO.lines.reduce((t,l)=>t+(Number(l.qty)||0)*(Number(l.price)||0),0)}
 window.soOpen=async function(){
@@ -41448,43 +41479,49 @@ function render(){
   if(keep){const el=document.getElementById(keep);if(el){el.focus();try{const v=el.value;el.setSelectionRange(v.length,v.length)}catch(e){}}}
 }
 window.soTab=t=>{SO.tab=t;render();if(t!=='form')soRefresh();};
+function vLabel(k){return /Katun$/.test(k)?'Motif katun':'Warna'}
 function formHtml(){
   const f=SO.form,t=sub(),ship=Number(f.shipping)||0;
   const dl='<datalist id="so-motifs">'+(SO.meta.motifs||[]).map(m=>`<option value="${E(m)}">`).join('')+'</datalist>';
-  const lines=SO.lines.map((l,i)=>`<div class="so-ln"><div class="g">
-   <div class="f w so-f"><label>Kategori</label><select onchange="soL(${i},'kind',this.value,1)"><option value="">Pilih kategori…</option>${KINDS.map(k=>`<option ${l.kind===k?'selected':''}>${k}</option>`).join('')}</select></div>
-   ${needMotif(l.kind)?`<div class="so-f w" style="grid-column:1/-1"><label>Motif / varian katun (ketik untuk cari)</label><input id="so-m${i}" list="so-motifs" value="${E(l.motif)}" placeholder="Cari motif…" oninput="soL(${i},'motif',this.value)"></div>`:''}
-   <div class="so-f"><label>Ukuran</label><select onchange="soL(${i},'size',this.value,1)"><option value="">Pilih…</option>${SIZES.map(z=>`<option ${String(l.size)===String(z)?'selected':''}>${z}</option>`).join('')}</select></div>
-   <div class="so-f"><label>Jumlah</label><input id="so-q${i}" type="number" min="1" inputmode="numeric" value="${E(l.qty)}" oninput="soL(${i},'qty',this.value)"></div>
-   <div class="so-f w" style="grid-column:1/-1"><label>Harga satuan (Rp)</label><input id="so-p${i}" type="number" min="0" inputmode="numeric" value="${E(l.price)}" oninput="soL(${i},'price',this.value)"></div>
-  </div><div class="sub"><span id="so-ls${i}">${rp((Number(l.qty)||0)*(Number(l.price)||0))}</span>${SO.lines.length>1?`<button class="so-x" onclick="soDel(${i})">Hapus baris</button>`:''}</div></div>`).join('');
-  return `<div class="so-card"><h4>Pembeli</h4><div class="so-f"><label>Nama pembeli</label><input id="so-buyer" value="${E(f.buyer)}" oninput="soF('buyer',this.value)" placeholder="Nama pembeli"></div></div>
+  const lines=SO.lines.map((l,i)=>`<div class="so-ln"><div class="no"><span>Barang ${i+1}</span>${SO.lines.length>1?`<button class="so-x" onclick="soDel(${i})">Hapus</button>`:''}</div>
+   <div class="so-f"><label>Kategori</label><select onchange="soL(${i},'kind',this.value,1)"><option value="">Pilih kategori…</option>${KINDS.map(k=>`<option ${l.kind===k?'selected':''}>${k}</option>`).join('')}</select></div>
+   ${l.kind?`<div class="so-f"><label>${vLabel(l.kind)} <span style="opacity:.6">— ketik untuk cari</span></label><input id="so-m${i}" list="so-motifs" value="${E(l.motif)}" placeholder="${l.kind.endsWith('Katun')?'Cari motif…':'Cari warna…'}" oninput="soL(${i},'motif',this.value)"></div>
+   <div class="so-f"><label>Ukuran</label><div class="so-chips">${SIZES.map(z=>`<button class="${String(l.size)===String(z)?'on':''}" onclick="soL(${i},'size','${z}',1)">${z}</button>`).join('')}</div></div>
+   <div class="so-row2"><div class="so-f"><label>Jumlah</label><div class="so-qty"><button onclick="soQ(${i},-1)">−</button><input id="so-q${i}" type="number" min="1" inputmode="numeric" value="${E(l.qty)}" oninput="soL(${i},'qty',this.value)"><button onclick="soQ(${i},1)">+</button></div></div>
+   <div class="so-f"><label>Harga satuan</label><input id="so-p${i}" type="number" min="0" inputmode="numeric" value="${E(l.price)}" placeholder="Rp" oninput="soL(${i},'price',this.value)"></div></div>
+   <div class="so-lsub"><span style="opacity:.55">Subtotal</span><b id="so-ls${i}">${rp((Number(l.qty)||0)*(Number(l.price)||0))}</b></div>`:''}
+  </div>`).join('');
+  return `<div class="so-card"><h4>Pembeli</h4><div class="so-f"><input id="so-buyer" value="${E(f.buyer)}" oninput="soF('buyer',this.value)" placeholder="Nama pembeli"></div></div>
   <div class="so-card"><h4>Barang</h4>${lines}${dl}<button class="so-btn ghost" onclick="soAdd()">+ Tambah barang</button></div>
   <div class="so-card"><h4>Pengiriman &amp; pembayaran</h4>
-   <div class="so-row2"><div class="so-f"><label>Ekspedisi</label><select onchange="soF('courier',this.value)"><option value="">Pilih…</option>${['Lion Parcel','JagoPack'].map(c=>`<option ${f.courier===c?'selected':''}>${c}</option>`).join('')}</select></div>
-   <div class="so-f"><label>Ongkir (Rp)</label><input id="so-ship" type="number" min="0" inputmode="numeric" value="${E(f.shipping)}" oninput="soF('shipping',this.value,1)"></div></div>
-   <div class="so-f"><label>Media pembayaran</label><select onchange="soF('pay',this.value)"><option value="">Pilih…</option>${['BCA','BNI','BRI'].map(c=>`<option ${f.pay===c?'selected':''}>${c}</option>`).join('')}</select></div>
-   <div class="so-f"><label>Catatan (opsional)</label><textarea id="so-note" rows="2" oninput="soF('note',this.value)">${E(f.note)}</textarea></div></div>
-  <div class="so-card"><div class="so-tot"><span>Subtotal barang</span><b id="so-t1">${rp(t)}</b></div><div class="so-tot"><span>Ongkir</span><b id="so-t2">${rp(ship)}</b></div><div class="so-tot big"><span>TOTAL</span><span id="so-t3">${rp(t+ship)}</span></div></div>
-  <button class="so-btn" style="width:100%" onclick="soSubmit()" id="so-submit">Kirim untuk ACC</button>
+   <div class="so-f"><label>Ekspedisi</label><div class="so-chips">${['Lion Parcel','JagoPack'].map(c=>`<button class="${f.courier===c?'on':''}" onclick="soChip('courier','${c}')">${c}</button>`).join('')}</div></div>
+   <div class="so-f"><label>Ongkir</label><input id="so-ship" type="number" min="0" inputmode="numeric" value="${E(f.shipping)}" placeholder="Rp (0 jika gratis)" oninput="soF('shipping',this.value,1)"></div>
+   <div class="so-f"><label>Pembayaran</label><div class="so-chips">${['BCA','BNI','BRI'].map(c=>`<button class="${f.pay===c?'on':''}" onclick="soChip('pay','${c}')">${c}</button>`).join('')}</div></div>
+   <div class="so-f"><input id="so-note" value="${E(f.note)}" placeholder="Catatan (opsional)" oninput="soF('note',this.value)"></div></div>
+  <div class="so-sum"><span>Barang <b id="so-t1">${rp(t)}</b></span><span>Ongkir <b id="so-t2">${rp(ship)}</b></span></div>
+  <div class="so-bar"><div class="t"><small>Total</small><b id="so-t3">${rp(t+ship)}</b></div><button class="so-btn" id="so-submit" onclick="soSubmit()">Kirim untuk ACC</button></div>
   <div class="so-copy">© Diinput oleh ${E(myName())} · ${E(dt(new Date()))}</div>`;
 }
 function tot(){const t=sub(),ship=Number(SO.form.shipping)||0;const a=document.getElementById('so-t1');if(!a)return;a.textContent=rp(t);document.getElementById('so-t2').textContent=rp(ship);document.getElementById('so-t3').textContent=rp(t+ship);}
 window.soF=(k,v,tt)=>{SO.form[k]=v;if(tt)tot();};
-window.soL=(i,k,v,rr)=>{SO.lines[i][k]=v;if(k==='kind'&&!needMotif(v))SO.lines[i].motif='';if(rr){render();return;}const l=SO.lines[i];const e=document.getElementById('so-ls'+i);if(e)e.textContent=rp((Number(l.qty)||0)*(Number(l.price)||0));tot();};
+window.soChip=(k,v)=>{SO.form[k]=v;render();};
+window.soQ=(i,d)=>{const l=SO.lines[i];l.qty=Math.max(1,(Number(l.qty)||0)+d);const e=document.getElementById('so-q'+i);if(e)e.value=l.qty;soL(i,'qty',l.qty);};
+window.soL=(i,k,v,rr)=>{SO.lines[i][k]=v;if(rr){render();return;}const l=SO.lines[i];const e=document.getElementById('so-ls'+i);if(e)e.textContent=rp((Number(l.qty)||0)*(Number(l.price)||0));tot();};
 window.soAdd=()=>{SO.lines.push(newLine());render();};
 window.soDel=i=>{SO.lines.splice(i,1);render();};
+function soToast(m,err){document.querySelectorAll('.so-tst').forEach(e=>e.remove());const d=document.createElement('div');d.className='so-tst'+(err?' err':'');d.textContent=m;document.body.appendChild(d);setTimeout(()=>{d.style.transition='opacity .3s';d.style.opacity=0;setTimeout(()=>d.remove(),300)},2600);}
+function soDone(r,buyer){const o=document.createElement('div');o.className='so-ov';o.innerHTML=`<div class="so-ok"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="25"/><path d="M14 27l8 8 16-17"/></svg><h3>Terkirim!</h3><p>${E(buyer)} · ${E(r.no)}<br>Menunggu ACC dari PPIC.<br>Stok dipotong otomatis setelah disetujui.</p><div class="big">${rp(r.total)}</div><button class="so-btn" style="width:100%">Selesai</button></div>`;const close=()=>{o.style.transition='opacity .2s';o.style.opacity=0;setTimeout(()=>o.remove(),200)};o.onclick=e=>{if(e.target===o||e.target.tagName==='BUTTON')close()};document.body.appendChild(o);try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}setTimeout(close,6000);}
 window.soSubmit=async function(){
   const f=SO.form;
-  if(!f.buyer.trim())return toast('Nama pembeli wajib diisi');
-  for(const l of SO.lines){ if(!l.kind||!l.size)return toast('Lengkapi kategori & ukuran tiap barang'); if(needMotif(l.kind)&&!String(l.motif).trim())return toast('Motif wajib untuk kategori katun'); if(!(Number(l.qty)>0))return toast('Jumlah harus lebih dari 0'); if(l.price===''||Number(l.price)<0)return toast('Isi harga satuan'); }
-  if(!f.courier)return toast('Pilih ekspedisi'); if(f.shipping==='')return toast('Isi ongkir (0 jika gratis)'); if(!f.pay)return toast('Pilih media pembayaran');
+  if(!f.buyer.trim())return soToast('Nama pembeli wajib diisi',1);
+  for(const l of SO.lines){ if(!l.kind||!l.size)return soToast('Lengkapi kategori & ukuran tiap barang',1); if(!String(l.motif).trim())return soToast(vLabel(l.kind)+' wajib diisi',1); if(!(Number(l.qty)>0))return soToast('Jumlah harus lebih dari 0',1); if(l.price===''||Number(l.price)<0)return soToast('Isi harga satuan',1); }
+  if(!f.courier)return soToast('Pilih ekspedisi',1); if(f.shipping==='')return soToast('Isi ongkir (0 jika gratis)',1); if(!f.pay)return soToast('Pilih media pembayaran',1);
   const b=document.getElementById('so-submit');b.disabled=true;b.textContent='Mengirim…';
   try{
     const r=await call('so_create',{p:{buyer:f.buyer,courier:f.courier,shipping:Number(f.shipping)||0,pay_method:f.pay,note:f.note,lines:SO.lines.map(l=>({kind:l.kind,motif:l.motif,size:Number(l.size),qty:Number(l.qty),price:Number(l.price)||0}))}});
-    toast('Terkirim ✓ '+r.no+' — menunggu ACC PPIC');
+    soDone(r,f.buyer);
     SO.form={buyer:'',courier:'',shipping:'',pay:'',note:''};SO.lines=[newLine()];SO.tab='mine';await soRefresh();
-  }catch(e){toast('Gagal: '+(e.message||e));b.disabled=false;b.textContent='Kirim untuk ACC';}
+  }catch(e){soToast('Gagal: '+(e.message||e),1);b.disabled=false;b.textContent='Kirim untuk ACC';}
 };
 function lineTxt(l){return `${E(l.kind)}${l.motif?' · '+E(l.motif):''} · ${l.size} × ${Number(l.qty)}`}
 function listHtml(arr,approve,showCreator){
@@ -41506,7 +41543,7 @@ function listHtml(arr,approve,showCreator){
   }).join('');
 }
 window.soTog=id=>{SO.open[id]=!SO.open[id];render();};
-window.soAgain=id=>{const o=[...SO.mine,...SO.all].find(x=>x.id===id);if(!o)return;SO.form={buyer:o.buyer,courier:o.courier,shipping:o.shipping,pay:o.pay_method,note:o.note||''};SO.lines=o.lines.map(l=>({kind:l.kind,motif:l.motif||'',size:l.size,qty:l.qty,price:l.price}));SO.tab='form';render();window.scrollTo(0,0);toast('Form disalin — ubah seperlunya lalu kirim');};
+window.soAgain=id=>{const o=[...SO.mine,...SO.all].find(x=>x.id===id);if(!o)return;SO.form={buyer:o.buyer,courier:o.courier,shipping:o.shipping,pay:o.pay_method,note:o.note||''};SO.lines=o.lines.map(l=>({kind:l.kind,motif:l.motif||'',size:l.size,qty:l.qty,price:l.price}));SO.tab='form';render();window.scrollTo(0,0);soToast('Form disalin — ubah seperlunya lalu kirim');};
 /* ── ACC ── */
 function guess(l){
   const its=(WH.items)||[];let best=null,bs=0;
@@ -41525,7 +41562,7 @@ function stockOf(itemId,wh){return (WH.st[itemId]||{})[wh];}
 function approveHtml(o){
   const whs=(WH.whs)||[];const def=(whs.find(w=>w.kind==='utama')||whs[0]||{}).id;
   const dl='<datalist id="so-items">'+((WH.items)||[]).map(i=>`<option value="${E(i.sku+' · '+i.name)}">`).join('')+'</datalist>';
-  const rows=o.lines.map(l=>{const g=SO.map&&SO.map[l.id]||guess(l);return `<div class="so-map"><div style="font-size:13px;margin-bottom:6px">${lineTxt(l)}</div><input class="so-mi" data-line="${l.id}" list="so-items" value="${g?E(g.sku+' · '+g.name):''}" placeholder="Pilih item gudang…" style="width:100%;box-sizing:border-box;border:1px solid var(--so-b);border-radius:8px;padding:8px;background:transparent;color:inherit;font-size:13px"></div>`}).join('');
+  const rows=o.lines.map(l=>{const g=SO.map&&SO.map[l.id]||guess(l);return `<div class="so-map"><div style="font-size:13px;margin-bottom:6px;font-weight:600">${lineTxt(l)}</div><input class="so-mi" data-line="${l.id}" list="so-items" value="${g?E(g.sku+' · '+g.name):''}" placeholder="Pilih item gudang…" ></div>`}).join('');
   return `<div class="so-det" data-o="${o.id}">${dl}<div class="so-f"><label>Potong stok dari gudang</label><select class="so-wh">${whs.map(w=>`<option value="${w.id}" ${w.id===def?'selected':''}>${E(w.name)}</option>`).join('')}</select></div>${rows}
    ${(WH.items&&WH.items.length)?'':'<div style="font-size:12px;color:#b45309;margin-bottom:6px">Katalog gudang masih kosong — isi dulu di modul Gudang agar bisa dipetakan.</div>'}
    <div class="so-f"><label>Catatan (wajib jika ditolak)</label><input class="so-dn"></div>
@@ -41537,13 +41574,13 @@ window.soDecide=async function(id,ok){
   const note=box.querySelector('.so-dn').value;const wh=box.querySelector('.so-wh').value;
   const map=[];
   if(ok){
-    for(const inp of box.querySelectorAll('.so-mi')){const it=WH.byLabel[inp.value.trim()];if(!it)return toast('Pilih item gudang untuk semua baris');map.push({line_id:inp.dataset.line,item_id:it.id});}
+    for(const inp of box.querySelectorAll('.so-mi')){const it=WH.byLabel[inp.value.trim()];if(!it)return soToast('Pilih item gudang untuk semua baris',1);map.push({line_id:inp.dataset.line,item_id:it.id});}
     const o=SO.pend.find(x=>x.id===id);
-    for(const m of map){const l=o.lines.find(x=>x.id===m.line_id);const have=stockOf(m.item_id,wh);if(have!=null&&have<l.qty)return toast('Stok '+(WH.im[m.item_id]||{}).name+' kurang ('+have+')');}
+    for(const m of map){const l=o.lines.find(x=>x.id===m.line_id);const have=stockOf(m.item_id,wh);if(have!=null&&have<l.qty)return soToast('Stok '+(WH.im[m.item_id]||{}).name+' kurang ('+have+')');}
     if(!confirm('Setujui dan potong stok sekarang?'))return;
-  } else if(!note.trim())return toast('Isi alasan penolakan');
-  try{await call('so_decide',{p_id:id,p_approve:ok,p_wh:ok?wh:null,p_map:map,p_note:note});toast(ok?'Disetujui — stok dipotong ✓':'Ditolak');try{WH.loaded=false;await whLoad();}catch(e){}await soRefresh();}
-  catch(e){toast('Gagal: '+(e.message||e));}
+  } else if(!note.trim())return soToast('Isi alasan penolakan',1);
+  try{await call('so_decide',{p_id:id,p_approve:ok,p_wh:ok?wh:null,p_map:map,p_note:note});soToast(ok?'Disetujui — stok sudah dipotong ✓':'Form ditolak');try{WH.loaded=false;await whLoad();}catch(e){}await soRefresh();}
+  catch(e){soToast('Gagal: '+(e.message||e),1);}
 };
 /* muat katalog gudang untuk penyetuju saat tab antrian dibuka */
 const _tab=window.soTab;
