@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-24T15-00-00-v160"/>
+<meta name="dhp-build" content="2026-12-24T22-01-00-v161"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -41677,7 +41677,7 @@ setInterval(()=>{try{if(currentUser&&isApprover()&&!document.hidden)call('so_lis
 <script id="wh-imp2">
 (function(){
 const nk=s=>String(s==null?'':s).toLowerCase().replace(/[^a-z0-9]/g,'');
-const num=v=>{if(v===''||v==null)return null;if(typeof v==='number')return v;const s=String(v).trim().replace(/\./g,'').replace(',','.');return /^-?\d+(\.\d+)?$/.test(s)?Number(s):NaN;};
+const num=v=>{if(v===''||v==null)return null;if(typeof v==='number')return v;let s=String(v).trim();/* v161: titik desimal (36000.000000) tidak lagi dibaca sebagai pemisah ribuan */const d=s.lastIndexOf('.'),c=s.lastIndexOf(',');if(d>-1&&c>-1)s=d>c?s.replace(/,/g,''):s.replace(/\./g,'').replace(',','.');else if(c>-1)s=s.indexOf(',')===c?s.replace(',','.'):s.replace(/,/g,'');else if(/^-?[1-9]\d{0,2}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return /^-?\d+(\.\d+)?$/.test(s)?Number(s):NaN;};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const HDR={cat:'kategoribarang',sku:'kodebarang',name:'namabarang',jenis:'jenisbarang',unit:'satuan',price:'defhrgjualsatuan1',min:'batasminimumstok',buy:'hargabeli',wh:'gudangsaldoawal',qty:'kuantitassaldoawal',val:'nilaisatuan',off:'nonaktif',pj:'panjangcm',lb:'lebarcm',tg:'tinggicm'};
 const SZ=[90,100,120,140,160,180,200];
