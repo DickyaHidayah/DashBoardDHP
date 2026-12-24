@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-23T20-00-00-v154"/>
+<meta name="dhp-build" content="2026-12-23T23-00-00-v157"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -41489,31 +41489,58 @@ function renderX(){
   if(keep){const el=document.getElementById(keep);if(el){el.focus();try{const v=el.value;el.setSelectionRange(v.length,v.length)}catch(e){}}}
 }
 window.soTab=t=>{SO.tab=t;render();if(t!=='form')soRefresh();};
-const isSB=k=>k==='Sprei Kaos Sarbagul Katun';
+/* Price list Confetti 2025. Kategori lain tinggal ditambah di PRICES. */
+const KAOS={Ecer:{p:{90:300000,100:300000,120:310000,160:390000,180:400000,200:415000},a:{t:10000,bg:95000,sb:95000,sc:70000}},
+ Reseller:{p:{90:270000,100:270000,120:280000,160:355000,180:365000,200:380000},a:{t:10000,bg:90000,sb:90000,sc:65000}},
+ Agen:{p:{90:250000,100:250000,120:260000,160:330000,180:340000,200:355000},a:{t:10000,bg:85000,sb:85000,sc:60000}}};
+const PRICES={'Full Kaos':KAOS};
+const ADD=[['t','Tambah tinggi (per 5 cm)'],['bg','Sarung bantal & guling (psg)'],['sb','Sarung bantal (2 pcs)'],['sc','Sarung bantal cinta (pcs)']];
+const tarif=l=>PRICES[l.kind]&&PRICES[l.kind][SO.form.buyer_type];
+const addTxt=a=>!a?'':ADD.filter(x=>Number(a[x[0]])>0).map(x=>x[0]==='t'?'tinggi +'+a.t*5+' cm':x[1].replace(/ \(.*\)/,'')+' ×'+a[x[0]]).join(', ');
+function reprice(l){
+  const r=tarif(l),base=r&&r.p[Number(l.size)];
+  if(!base){if(l.auto){l.price='';l.auto=false;}return;}
+  l.price=base+ADD.reduce((t,x)=>t+(Number((l.addons||{})[x[0]])||0)*r.a[x[0]],0);l.auto=true;
+}
+const repriceAll=()=>SO.lines.forEach(reprice);
+function addHtml(l,i){
+  if(!PRICES[l.kind])return '';
+  if(!SO.form.buyer_type)return '<div class="so-f" style="font-size:12px;color:#b45309">Pilih jenis pembeli dulu supaya harga muncul otomatis.</div>';
+  const r=tarif(l);
+  return `<div class="so-f"><label>Tambahan per sprei (opsional)</label>${ADD.map(x=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-size:13px"><span>${x[1]} <span style="opacity:.55">${rp(r.a[x[0]])}</span></span><span style="display:flex;align-items:center;gap:10px"><button class="so-x" onclick="soAddon(${i},'${x[0]}',-1)">−</button><b>${Number((l.addons||{})[x[0]])||0}</b><button class="so-x" onclick="soAddon(${i},'${x[0]}',1)">+</button></span></div>`).join('')}</div>`;
+}
+window.SO_manual=i=>{SO.lines[i].auto=false;};
+window.soAddon=(i,k,d)=>{const l=SO.lines[i];l.addons=l.addons||{};l.addons[k]=Math.max(0,(Number(l.addons[k])||0)+d);reprice(l);render();};
+const isSB=k=>k==='Sprei Kaos Sarbagul Katun'||k==='Full Kaos';
+const ck=s=>String(s||'').toLowerCase().replace(/\s+/g,'');
+const sbList=k=>k==='Full Kaos'?(SO.meta.sarbagul_kaos||[]).map(x=>({id:x.id,motif:x.color,stock:x.stock})):(SO.meta.sarbagul||[]);
+/* warna kaos yang namanya dobel di gudang: ambil yang stoknya paling banyak */
+function sbOpts(k){const by={};sbList(k).forEach(x=>{const c=ck(x.motif);if(!by[c]||Number(x.stock)>Number(by[c].stock))by[c]=x});return Object.values(by);}
+function sameColor(l){if(l.kind!=='Full Kaos'||l.sbPicked)return;const x=sbOpts(l.kind).find(a=>ck(a.motif)===ck(l.color)&&Number(a.stock)>0);l.sarbagul_item_id=x?x.id:'';l.motif=x?x.motif:'';}
 function sbHtml(l,i){
   if(!l.size)return '<div class="so-f" style="font-size:12px;opacity:.6">Pilih ukuran dulu untuk melihat warna sprei.</div>';
   const by={};(SO.meta.sprei||[]).filter(x=>Number(x.size)===Number(l.size)).forEach(x=>{const k=x.color.toLowerCase(),o=by[k],n=Number(x.stock);if(!o)by[k]={id:x.id,color:x.color,max:n};else if(n>o.max){o.id=x.id;o.max=n}});
   const opt=(id,label,n,sel)=>`<option value="${id}" ${sel?'selected':''} ${n>0?'':'disabled'}>${E(label)} — ${n>0?'stok '+n:'habis'}</option>`;
   return `<div class="so-f"><label>Warna sprei</label><select onchange="soPick(${i},'sprei',this.value)"><option value="">Pilih warna…</option>${Object.values(by).map(x=>opt(x.id,x.color,x.max,l.item_id===x.id)).join('')}</select></div>
-   <div class="so-f"><label>Motif sarbagul (katun)</label><select onchange="soPick(${i},'bg',this.value)"><option value="">Pilih motif…</option>${(SO.meta.sarbagul||[]).map(x=>opt(x.id,x.motif,Number(x.stock),l.sarbagul_item_id===x.id)).join('')}</select></div>`;
+   <div class="so-f"><label>${l.kind==='Full Kaos'?'Warna sarbagul <span style="opacity:.6">— otomatis sama, boleh diganti</span>':'Motif sarbagul (katun)'}</label><select onchange="soPick(${i},'bg',this.value)"><option value="">Pilih sarbagul…</option>${sbOpts(l.kind).map(x=>opt(x.id,x.motif,Number(x.stock),l.sarbagul_item_id===x.id)).join('')}</select></div>`;
 }
-window.soPick=(i,what,id)=>{const l=SO.lines[i];if(what==='sprei'){const x=(SO.meta.sprei||[]).find(a=>a.id===id);l.item_id=id;l.color=x?x.color:'';}else{const x=(SO.meta.sarbagul||[]).find(a=>a.id===id);l.sarbagul_item_id=id;l.motif=x?x.motif:'';}};
-window.soSize=(i,z)=>{const l=SO.lines[i];l.size=z;if(isSB(l.kind)){l.item_id='';l.color='';}render();};
-window.soKind=(i,k)=>{Object.assign(SO.lines[i],{kind:k,motif:'',color:'',item_id:'',sarbagul_item_id:''});render();};
-window.soBuyer=v=>{const c=(SO.meta.customers||[]).find(x=>x.name.toLowerCase()===v.trim().toLowerCase());if(!c)return;SO.form.buyer=c.name;SO.form.address=c.address||SO.form.address;SO.form.buyer_type=c.type||SO.form.buyer_type;render();soToast('Data pelanggan tersimpan dipakai');};
+window.soPick=(i,what,id)=>{const l=SO.lines[i];if(what==='sprei'){const x=(SO.meta.sprei||[]).find(a=>a.id===id);l.item_id=id;l.color=x?x.color:'';sameColor(l);render();}else{const x=sbList(l.kind).find(a=>a.id===id);l.sarbagul_item_id=id;l.motif=x?x.motif:'';l.sbPicked=!!id;}};
+window.soSize=(i,z)=>{const l=SO.lines[i];l.size=z;if(isSB(l.kind)){l.item_id='';l.color='';sameColor(l);}reprice(l);render();};
+window.soKind=(i,k)=>{Object.assign(SO.lines[i],{kind:k,motif:'',color:'',item_id:'',sarbagul_item_id:'',addons:{},sbPicked:false});reprice(SO.lines[i]);render();};
+window.soBuyer=v=>{const c=(SO.meta.customers||[]).find(x=>x.name.toLowerCase()===v.trim().toLowerCase());if(!c)return;SO.form.buyer=c.name;SO.form.address=c.address||SO.form.address;SO.form.buyer_type=c.type||SO.form.buyer_type;repriceAll();render();soToast('Data pelanggan tersimpan dipakai');};
 function vLabel(k){return /Katun$/.test(k)?'Motif katun':'Warna'}
 function formHtml(){
   const f=SO.form,t=sub(),ship=Number(f.shipping)||0;
   const dl='<datalist id="so-motifs">'+(SO.meta.motifs||[]).map(m=>`<option value="${E(m)}">`).join('')+'</datalist>';
   const lines=SO.lines.map((l,i)=>`<div class="so-ln"><div class="no"><span>Barang ${i+1}</span>${SO.lines.length>1?`<button class="so-x" onclick="soDel(${i})">Hapus</button>`:''}</div>
-   <div class="so-f"><label>Kategori</label><select onchange="soKind(${i},this.value)"><option value="">Pilih kategori…</option>${KINDS.map(k=>`<option ${l.kind===k?'selected':''}>${k}</option>`).join('')}</select></div>
+   <div class="so-f"><label>Kategori</label><select onchange="soKind(${i},this.value)"><option value="">Pilih kategori…</option>${KINDS.map(k=>`<option value="${k}" ${l.kind===k?'selected':''}>${k==='Full Kaos'?'Full Kaos (Sprei + Sarbagul Kaos)':k}</option>`).join('')}</select></div>
    ${l.kind?`${isSB(l.kind)?'':`<div class="so-f"><label>${vLabel(l.kind)} <span style="opacity:.6">— ketik untuk cari</span></label><input id="so-m${i}" list="so-motifs" value="${E(l.motif)}" placeholder="${l.kind.endsWith('Katun')?'Cari motif…':'Cari warna…'}" oninput="soL(${i},'motif',this.value)"></div>`}
    <div class="so-f"><label>Ukuran</label><div class="so-chips">${SIZES.map(z=>`<button class="${String(l.size)===String(z)?'on':''}" onclick="soSize(${i},'${z}')">${z}</button>`).join('')}</div></div>${isSB(l.kind)?sbHtml(l,i):''}
-   <div class="so-row2"><div class="so-f"><label>Jumlah</label><div class="so-qty"><button onclick="soQ(${i},-1)">−</button><input id="so-q${i}" type="number" min="1" inputmode="numeric" value="${E(l.qty)}" oninput="soL(${i},'qty',this.value)"><button onclick="soQ(${i},1)">+</button></div></div>
-   <div class="so-f"><label>Harga satuan</label><input id="so-p${i}" type="number" min="0" inputmode="numeric" value="${E(l.price)}" placeholder="Rp" oninput="soL(${i},'price',this.value)"></div></div>
+   ${addHtml(l,i)}<div class="so-row2"><div class="so-f"><label>Jumlah</label><div class="so-qty"><button onclick="soQ(${i},-1)">−</button><input id="so-q${i}" type="number" min="1" inputmode="numeric" value="${E(l.qty)}" oninput="soL(${i},'qty',this.value)"><button onclick="soQ(${i},1)">+</button></div></div>
+   <div class="so-f"><label>Harga satuan${l.auto?' <span style="opacity:.55">(otomatis)</span>':''}</label><input id="so-p${i}" type="number" min="0" inputmode="numeric" value="${E(l.price)}" placeholder="Rp" oninput="SO_manual(${i});soL(${i},'price',this.value)"></div></div>
    <div class="so-lsub"><span style="opacity:.55">Subtotal</span><b id="so-ls${i}">${rp((Number(l.qty)||0)*(Number(l.price)||0))}</b></div>`:''}
   </div>`).join('');
-  return `<div class="so-card"><h4>Pembeli</h4><div class="so-f"><label>Jenis pembeli</label><div class="so-chips">${['Ecer','Reseller','Agen'].map(c=>`<button class="${f.buyer_type===c?'on':''}" onclick="soChip('buyer_type','${c}')">${c}</button>`).join('')}</div></div><div class="so-f"><input id="so-buyer" list="so-cust" autocomplete="off" value="${E(f.buyer)}" oninput="soF('buyer',this.value)" onchange="soBuyer(this.value)" placeholder="Nama pembeli (ketik untuk panggil yang tersimpan)"><datalist id="so-cust">${(SO.meta.customers||[]).map(c=>`<option value="${E(c.name)}">${E(c.type||'')}</option>`).join('')}</datalist></div><div class="so-f"><textarea id="so-addr" rows="2" oninput="soF('address',this.value)" placeholder="Alamat lengkap pengiriman" style="resize:none">${E(f.address)}</textarea></div></div>
+  return `<div class="so-card"><h4>Pembeli</h4><div class="so-f"><label>Jenis pembeli</label><div class="so-chips">${['Ecer','Reseller','Agen'].map(c=>`<button class="${f.buyer_type===c?'on':''}" onclick="soChip('buyer_type','${c}')">${c}</button>`).join('')}</div></div><div class="so-f"><input id="so-buyer" list="so-cust" autocomplete="off" value="${E(f.buyer)}" oninput="soF('buyer',this.value)" onchange="soBuyer(this.value)" placeholder="Nama pembeli"><datalist id="so-cust">${(SO.meta.customers||[]).map(c=>`<option value="${E(c.name)}">${E(c.type||'')}</option>`).join('')}</datalist></div><div class="so-f"><textarea id="so-addr" rows="2" oninput="soF('address',this.value)" placeholder="Alamat lengkap pengiriman" style="resize:none">${E(f.address)}</textarea></div></div>
   <div class="so-card"><h4>Barang</h4>${lines}${dl}<button class="so-btn ghost" onclick="soAdd()">+ Tambah barang</button></div>
   <div class="so-card"><h4>Pengiriman &amp; pembayaran</h4>
    <div class="so-f"><label>Ekspedisi</label><div class="so-chips">${['Lion Parcel','JagoPack'].map(c=>`<button class="${f.courier===c?'on':''}" onclick="soChip('courier','${c}')">${c}</button>`).join('')}</div></div>
@@ -41526,7 +41553,7 @@ function formHtml(){
 }
 function tot(){const t=sub(),ship=Number(SO.form.shipping)||0;const a=document.getElementById('so-t1');if(!a)return;a.textContent=rp(t);document.getElementById('so-t2').textContent=rp(ship);document.getElementById('so-t3').textContent=rp(t+ship);}
 window.soF=(k,v,tt)=>{SO.form[k]=v;if(tt)tot();};
-window.soChip=(k,v)=>{SO.form[k]=v;render();};
+window.soChip=(k,v)=>{SO.form[k]=v;if(k==='buyer_type')repriceAll();render();};
 window.soQ=(i,d)=>{const l=SO.lines[i];l.qty=Math.max(1,(Number(l.qty)||0)+d);const e=document.getElementById('so-q'+i);if(e)e.value=l.qty;soL(i,'qty',l.qty);};
 window.soL=(i,k,v,rr)=>{SO.lines[i][k]=v;if(rr){render();return;}const l=SO.lines[i];const e=document.getElementById('so-ls'+i);if(e)e.textContent=rp((Number(l.qty)||0)*(Number(l.price)||0));tot();};
 window.soAdd=()=>{SO.lines.push(newLine());render();};
@@ -41537,16 +41564,16 @@ window.soSubmit=async function(){
   const f=SO.form;
   if(!f.buyer_type)return soToast('Pilih jenis pembeli: Ecer, Reseller, atau Agen',1);
   if(!f.buyer.trim())return soToast('Nama pembeli wajib diisi',1);if(!f.address.trim())return soToast('Alamat wajib diisi',1);
-  for(const l of SO.lines){ if(!l.kind||!l.size)return soToast('Lengkapi kategori & ukuran tiap barang',1); if(isSB(l.kind)&&!l.item_id)return soToast('Pilih warna sprei',1); if(isSB(l.kind)&&!l.sarbagul_item_id)return soToast('Pilih motif sarbagul',1); if(!String(l.motif).trim())return soToast(vLabel(l.kind)+' wajib diisi',1); if(!(Number(l.qty)>0))return soToast('Jumlah harus lebih dari 0',1); if(l.price===''||Number(l.price)<0)return soToast('Isi harga satuan',1); }
+  for(const l of SO.lines){ if(!l.kind||!l.size)return soToast('Lengkapi kategori & ukuran tiap barang',1); if(isSB(l.kind)&&!l.item_id)return soToast('Pilih warna sprei',1); if(isSB(l.kind)&&!l.sarbagul_item_id)return soToast('Pilih sarbagul',1); if(!String(l.motif).trim())return soToast(vLabel(l.kind)+' wajib diisi',1); if(!(Number(l.qty)>0))return soToast('Jumlah harus lebih dari 0',1); if(l.price===''||Number(l.price)<0)return soToast('Isi harga satuan',1); }
   if(!f.courier)return soToast('Pilih ekspedisi',1); if(f.shipping==='')return soToast('Isi ongkir (0 jika gratis)',1); if(!f.pay)return soToast('Pilih media pembayaran',1);
   const b=document.getElementById('so-submit');b.disabled=true;b.textContent='Mengirim…';
   try{
-    const r=await call('so_create',{p:{buyer_type:f.buyer_type,buyer:f.buyer,address:f.address,courier:f.courier,shipping:Number(f.shipping)||0,pay_method:f.pay,note:f.note,lines:SO.lines.map(l=>({kind:l.kind,color:l.color,item_id:l.item_id,sarbagul_item_id:l.sarbagul_item_id,motif:l.motif,size:Number(l.size),qty:Number(l.qty),price:Number(l.price)||0}))}});
+    const r=await call('so_create',{p:{buyer_type:f.buyer_type,buyer:f.buyer,address:f.address,courier:f.courier,shipping:Number(f.shipping)||0,pay_method:f.pay,note:f.note,lines:SO.lines.map(l=>({addons:PRICES[l.kind]?l.addons||{}:null,kind:l.kind,color:l.color,item_id:l.item_id,sarbagul_item_id:l.sarbagul_item_id,motif:l.motif,size:Number(l.size),qty:Number(l.qty),price:Number(l.price)||0}))}});
     soDone(r,f.buyer);
     SO.form={buyer_type:'',buyer:'',address:'',courier:'',shipping:'',pay:'',note:''};try{SO.meta=await call('so_meta')||SO.meta}catch(e){}SO.lines=[newLine()];SO.tab='mine';await soRefresh();
   }catch(e){soToast('Gagal: '+(e.message||e),1);b.disabled=false;b.textContent='Kirim untuk ACC';}
 };
-function lineTxt(l){return `${E(l.kind)}${l.color?' · sprei '+E(l.color):''}${l.motif?' · '+E(l.motif):''} · ${l.size} × ${Number(l.qty)}`}
+function lineTxt(l){return `${E(l.kind)}${addTxt(l.addons)?' · '+E(addTxt(l.addons)):''}${l.color?' · sprei '+E(l.color):''}${l.motif?(l.sarbagul_item_id?' · sarbagul ':' · ')+E(l.motif):''} · ${l.size} × ${Number(l.qty)}`}
 function listHtml(arr,approve,showCreator){
   if(!arr.length)return '<div class="so-empty">'+(approve?'Tidak ada form yang menunggu ACC 🎉':'Belum ada data.')+'</div>';
   return arr.map(o=>{
@@ -41566,7 +41593,7 @@ function listHtml(arr,approve,showCreator){
   }).join('');
 }
 window.soTog=id=>{SO.open[id]=!SO.open[id];render();};
-window.soAgain=id=>{const o=[...SO.mine,...SO.all].find(x=>x.id===id);if(!o)return;SO.form={buyer_type:o.buyer_type||'',buyer:o.buyer,address:o.address||'',courier:o.courier,shipping:o.shipping,pay:o.pay_method,note:o.note||''};SO.lines=o.lines.map(l=>({kind:l.kind,color:l.color||'',item_id:l.color?l.item_id||'':'',sarbagul_item_id:l.sarbagul_item_id||'',motif:l.motif||'',size:l.size,qty:l.qty,price:l.price}));SO.tab='form';render();window.scrollTo(0,0);soToast('Form disalin — ubah seperlunya lalu kirim');};
+window.soAgain=id=>{const o=[...SO.mine,...SO.all].find(x=>x.id===id);if(!o)return;SO.form={buyer_type:o.buyer_type||'',buyer:o.buyer,address:o.address||'',courier:o.courier,shipping:o.shipping,pay:o.pay_method,note:o.note||''};SO.lines=o.lines.map(l=>({addons:l.addons||{},kind:l.kind,color:l.color||'',item_id:l.color?l.item_id||'':'',sarbagul_item_id:l.sarbagul_item_id||'',motif:l.motif||'',size:l.size,qty:l.qty,price:l.price}));repriceAll();SO.tab='form';render();window.scrollTo(0,0);soToast('Form disalin — ubah seperlunya lalu kirim');};
 /* ── ACC ── */
 function guess(l){
   const its=(WH.items)||[];if(l.item_id&&WH.im&&WH.im[l.item_id])return WH.im[l.item_id];let best=null,bs=0;
@@ -41585,7 +41612,7 @@ function stockOf(itemId,wh){return (WH.st[itemId]||{})[wh];}
 function approveHtml(o){
   const whs=(WH.whs)||[];const def=(whs.find(w=>w.kind==='utama')||whs[0]||{}).id;
   const dl='<datalist id="so-items">'+((WH.items)||[]).map(i=>`<option value="${E(i.sku+' · '+i.name)}">`).join('')+'</datalist>';
-  const rows=o.lines.map(l=>{const g=SO.map&&SO.map[l.id]||guess(l);return `<div class="so-map"><div style="font-size:13px;margin-bottom:6px;font-weight:600">${lineTxt(l)}</div><input class="so-mi" data-line="${l.id}" list="so-items" value="${g?E(g.sku+' · '+g.name):''}" placeholder="Pilih item gudang…" >${l.sarbagul_item_id?`<div style="font-size:12px;opacity:.65;margin-top:5px">+ Sarbagul ${E(l.motif)} × ${Number(l.qty)} dipotong otomatis dari Gudang Katun Motif</div>`:''}</div>`}).join('');
+  const rows=o.lines.map(l=>{const g=SO.map&&SO.map[l.id]||guess(l);return `<div class="so-map"><div style="font-size:13px;margin-bottom:6px;font-weight:600">${lineTxt(l)}</div><input class="so-mi" data-line="${l.id}" list="so-items" value="${g?E(g.sku+' · '+g.name):''}" placeholder="Pilih item gudang…" >${l.sarbagul_item_id?`<div style="font-size:12px;opacity:.65;margin-top:5px">+ Sarbagul ${E(l.motif)} × ${Number(l.qty)} dipotong otomatis dari gudang sarbagul</div>`:''}</div>`}).join('');
   return `<div class="so-det" data-o="${o.id}">${dl}<div class="so-f"><label>Potong stok dari gudang</label><select class="so-wh">${whs.map(w=>`<option value="${w.id}" ${w.id===def?'selected':''}>${E(w.name)}</option>`).join('')}</select></div>${rows}
    ${(WH.items&&WH.items.length)?'':'<div style="font-size:12px;color:#b45309;margin-bottom:6px">Katalog gudang masih kosong — isi dulu di modul Gudang agar bisa dipetakan.</div>'}
    <div class="so-f"><label>Catatan (wajib jika ditolak)</label><input class="so-dn"></div>
@@ -42009,6 +42036,93 @@ const _d=window.whDash;window.whDash=function(){return flowCard()+_d.apply(this,
         tr.insertAdjacentHTML('beforebegin', `<tr class="wh-grp"><td colspan="${span}" style="padding:10px 12px;font-weight:700;font-size:13px;background:var(--surface2);color:var(--gold)">${g} (${list.filter(i => jenis(i) === g).length} barang)</td></tr>`);
       }
     });
+  };
+})();
+</script>
+<style id="m157-css">
+@media (max-width:768px){
+  /* umum: target sentuh enak, iOS tidak auto-zoom */
+  #dash input:not([type=checkbox]):not([type=radio]),#dash select,#dash textarea,.modal input:not([type=checkbox]),.modal select,.modal textarea{font-size:16px!important}
+  /* Stok Barang: filter rapi, tombol bisa digeser, tabel jadi kartu */
+  .wh-bar{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+  .wh-bar .wh-search{grid-column:1/-1;width:100%!important;max-width:none!important}
+  .wh-bar select{width:100%!important;max-width:none!important;min-width:0}
+  .wh-bar .grow{display:none}
+  .wh-bar .wh-chk{grid-column:1/-1}
+  .wh-acts{grid-column:1/-1;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  .wh-acts button{flex:0 0 auto;min-height:40px;border-radius:999px;padding:0 16px}
+  .wh-card.flush:has(#wh-stok-tbl){border:0;background:none;box-shadow:none}
+  #wh-stok-tbl{overflow:visible}
+  #wh-stok-tbl table,#wh-stok-tbl tbody{display:block;width:100%;min-width:0!important}
+  #wh-stok-tbl thead{display:block}
+  #wh-stok-tbl thead tr,#wh-stok-tbl thead th{display:none;border:0;background:none}
+  #wh-stok-tbl thead tr:has(#wh-all){display:flex}
+  #wh-stok-tbl thead th:has(#wh-all){display:flex;align-items:center;gap:10px;width:auto!important;padding:6px 13px 10px}
+  #wh-stok-tbl thead th:has(#wh-all)::after{content:"Centang semua";font-size:13px;text-transform:none;letter-spacing:0}
+  #wh-all{width:20px;height:20px}
+  #wh-stok-tbl tbody tr{display:grid;grid-template-columns:auto 1fr auto;column-gap:10px;row-gap:8px;align-items:start;background:var(--surface);border:1px solid var(--border-hi,#e5e5e5);border-radius:14px;padding:12px;margin-bottom:8px}
+  #wh-stok-tbl tbody td{display:block;border:0!important;padding:0!important;min-width:0;text-align:left}
+  #wh-stok-tbl .m-chk{grid-column:1;grid-row:1}
+  #wh-stok-tbl .m-chk input{width:20px;height:20px}
+  #wh-stok-tbl .m-name{grid-column:2;grid-row:1;line-height:1.4}
+  #wh-stok-tbl .m-total{grid-column:3;grid-row:1;text-align:right;font-size:22px;line-height:1.1}
+  #wh-stok-tbl .m-total::after{content:'stok';display:block;font-size:10px;font-weight:500;opacity:.5}
+  #wh-stok-tbl .m-sku,#wh-stok-tbl .m-wh,#wh-stok-tbl .m-size,#wh-stok-tbl .m-hpp{display:none}
+  #wh-stok-tbl .m-act{grid-column:1/-1;display:flex;gap:6px;justify-content:flex-end}
+  #wh-stok-tbl .m-act button{min-width:44px;min-height:38px;border-radius:10px}
+  #wh-stok-tbl .m-act button:first-child{margin-right:auto}
+  #wh-stok-tbl tr.wh-grp{display:block;background:none;border:0;padding:8px 2px 0;margin:0 0 6px}
+  #wh-stok-tbl tr.wh-grp td{background:none!important}
+  #wh-bulk{position:sticky;top:0;z-index:5;background:var(--surface);border:1px solid var(--border-hi,#e5e5e5);border-radius:14px;margin-bottom:8px}
+  #wh-bulk span{display:none}
+  #wh-bulk b{flex:1 0 100%}
+  #wh-bulk button{flex:1;min-height:40px}
+  /* Form Penjualan: satu lapis, tanpa kotak di dalam kotak */
+  #so-root{padding-bottom:110px}
+  #so-root .so-tabs{position:sticky;top:0;z-index:6;background:var(--surface)}
+  #so-root .so-card{border:0;border-bottom:8px solid rgba(120,120,120,.09);border-radius:0;padding:18px 0;margin:0}
+  #so-root .so-card h4{font-family:'Cormorant Garamond',serif;font-size:21px;text-transform:none;letter-spacing:0;opacity:1;margin-bottom:14px}
+  #so-root .so-card .so-ln{border:0;border-radius:0;padding:0;margin:0 0 18px}
+  #so-root .so-card .so-ln+.so-ln{border-top:1px solid var(--so-b);padding-top:16px}
+  #so-root .so-f{margin-bottom:16px}
+  #so-root .so-f label{font-size:13px;opacity:.7}
+  #so-root .so-f input,#so-root .so-f select,#so-root .so-f textarea,#so-root .so-mi{min-height:48px}
+  #so-root .so-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  #so-root .so-chips button{min-height:44px;padding:6px;border-radius:12px}
+  #so-root .so-chips button.on{transform:none}
+  #so-root .so-chips:has(button:nth-child(3):last-child){grid-template-columns:repeat(3,1fr)}
+  #so-root .so-chips:has(button:nth-child(2):last-child){grid-template-columns:repeat(2,1fr)}
+  #so-root .so-x{min-width:36px;min-height:36px;font-size:16px}
+  #so-root .so-bar{bottom:calc(8px + env(safe-area-inset-bottom))}
+  body.has-bnav #so-root .so-bar{bottom:62px}
+  #so-root .so-bar .so-btn{min-height:46px}
+  /* popup jadi lembar dari bawah */
+  #modal-ov.open{align-items:flex-end!important;padding:0!important}
+  #modal-ov .modal{width:100%!important;max-width:100%!important;max-height:92vh;border-radius:22px 22px 0 0!important;margin:0!important;overflow-y:auto}
+  #m-foot{position:sticky;bottom:0;background:var(--surface);padding-bottom:calc(12px + env(safe-area-inset-bottom))!important}
+  #m-foot button{flex:1;min-height:46px}
+}
+</style>
+<script id="m157-js">
+/* tandai sel tabel stok & bungkus tombol aksi, dipakai tata letak HP */
+(function(){
+  const _table = window.whStokTable;
+  window.whStokTable = function(){
+    _table.apply(this, arguments);
+    const t = document.querySelector('#wh-stok-tbl table');
+    if (t) {
+      const cls = [...t.querySelectorAll('thead th')].map(th => {
+        const s = th.textContent.trim().toLowerCase();
+        if (th.querySelector('input')) return 'm-chk';
+        return { sku: 'm-sku', barang: 'm-name', ukuran: 'm-size', total: 'm-total', hpp: 'm-hpp', '': 'm-act' }[s] || 'm-wh';
+      });
+      t.querySelectorAll('tbody tr:not(.wh-grp)').forEach(tr => [...tr.children].forEach((td, i) => { if (cls[i]) td.classList.add(cls[i]); }));
+    }
+    const bar = document.querySelector('.wh-bar');
+    if (bar && !bar.querySelector('.wh-acts')) {
+      const btns = [...bar.querySelectorAll(':scope > button')];
+      if (btns.length) { const w = document.createElement('div'); w.className = 'wh-acts'; w.style.cssText = innerWidth > 768 ? 'display:contents' : ''; bar.appendChild(w); btns.forEach(b => w.appendChild(b)); }
+    }
   };
 })();
 </script>
