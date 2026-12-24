@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-24T12-00-00-v159"/>
+<meta name="dhp-build" content="2026-12-24T15-00-00-v160"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -42160,71 +42160,129 @@ const _d=window.whDash;window.whDash=function(){return flowCard()+_d.apply(this,
   };
 })();
 </script>
+<style id="spk-css">
+#sk-switch{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:var(--surface2,#f3f4f6);margin-bottom:16px}
+#sk-switch button,.sk-tabs button,.sk-chip,.sk-main,.sk-ghost,.sk-link,.sk-add,.sk-more,.sk-qty button{font:inherit;cursor:pointer;border:0;background:none;color:inherit;transition:background .2s,color .2s,transform .15s,box-shadow .2s}
+#spk button:active,#sk-switch button:active{transform:scale(.97)}
+#sk-switch button{padding:10px 20px;border-radius:11px;font-weight:600;font-size:13px}
+#sk-switch button.on{background:var(--surface,#fff);box-shadow:0 2px 8px #0000001a}
+.sk-in,#spk .sk-body{animation:skin .3s ease both}
+.sk-flow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;opacity:.75;margin-bottom:14px}.sk-flow em{font-style:normal;opacity:.4}
+.sk-flow i,.sk-steps i{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#64748b26;font-style:normal;font-size:11px;font-weight:700;margin-right:6px}
+.sk-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.sk-kpi>div,.sk-card,.sk-job{background:var(--surface,#fff);border:1px solid #64748b30;border-radius:14px;padding:14px}
+.sk-kpi small{display:block;font-size:11px;opacity:.6}.sk-kpi b,.sk-kpi input{font:700 24px inherit;font-family:inherit;font-size:24px;font-weight:700}.sk-kpi input{width:100%;border:0;border-bottom:1px dashed #64748b80;background:none;color:inherit;padding:0}
+.sk-tabs{display:flex;gap:22px;border-bottom:1px solid #64748b30;margin-bottom:14px}.sk-tabs button{padding:10px 0;border-bottom:2px solid transparent;font-weight:600;opacity:.55}.sk-tabs button.on{opacity:1;border-color:var(--gold,#b07d2b)}
+.sk-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.sk-search{flex:1;min-width:220px;margin:0!important}
+.sk-chip{padding:8px 14px;border-radius:999px;border:1px solid #64748b40;font-size:13px}.sk-chip.on,.sk-main{background:#172033;color:#fff;border-color:#172033}
+.sk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.sk-card{display:flex;flex-direction:column;gap:10px;animation:skin .35s ease both}.sk-card:hover{box-shadow:0 8px 22px #0f172a14}.sk-card.on{border-color:var(--gold,#b07d2b);box-shadow:0 0 0 2px #b07d2b40}
+.sk-name{font-size:14px;line-height:1.35;flex:1}.sk-row{display:flex;justify-content:space-between;align-items:center;gap:8px}.sk-mute{font-size:12px;opacity:.6}
+.sk-pill{padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+.sk-add,.sk-ghost,.sk-more{border:1px solid #64748b55;border-radius:10px;padding:9px 14px;font-weight:600;font-size:13px}.sk-more{display:block;margin:12px auto}
+.sk-qty{display:flex;align-items:center;border:1px solid #64748b55;border-radius:10px}.sk-qty button{width:38px;height:38px;font-size:18px}.sk-qty input,.sk-line input{width:52px;text-align:center;border:0;background:none;color:inherit;font:inherit;font-weight:700}
+.sk-link{font-size:12px;opacity:.6;text-decoration:underline}
+.sk-bar{position:sticky;bottom:10px;z-index:5;display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px;padding:14px;border-radius:16px;background:var(--surface,#fff);border:1px solid #64748b40;box-shadow:0 12px 32px #0f172a26}
+.sk-meter{height:6px;border-radius:9px;background:#64748b26;margin:6px 0 2px;overflow:hidden}.sk-meter i{display:block;height:100%;background:var(--gold,#b07d2b);transition:width .4s ease}
+.sk-main{border-radius:10px;padding:11px 18px;font-weight:700}.sk-main:disabled{opacity:.35;cursor:default}
+.sk-job{margin-bottom:12px;animation:skin .35s ease both}
+.sk-steps{display:grid;grid-template-columns:repeat(4,1fr);margin:16px 0;text-align:center;font-size:12px}.sk-steps div{position:relative;opacity:.45}.sk-steps i{display:flex;margin:0 auto 4px;width:28px;height:28px;position:relative;z-index:1}
+.sk-steps div+div::before{content:'';position:absolute;top:13px;right:calc(50% + 18px);width:calc(100% - 36px);height:2px;background:#64748b40}
+.sk-steps .now,.sk-steps .done{opacity:1}.sk-steps .done i,.sk-steps .done::before{background:#15803d!important;color:#fff}.sk-steps .now i{background:#172033;color:#fff;animation:skpulse 1.8s infinite}
+.sk-line{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #64748b20;font-size:13px}.sk-line span{flex:1}.sk-line label{font-size:10px;text-align:center}.sk-line input{display:block;border:1px solid #64748b55;border-radius:8px;height:34px}
+.sk-job summary{cursor:pointer;font-size:13px;font-weight:600}.sk-acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.sk-empty{padding:36px 12px;text-align:center;opacity:.6;grid-column:1/-1}
+@keyframes skin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@keyframes skpulse{50%{box-shadow:0 0 0 6px #17203322}}
+[data-theme=dark] .sk-main,[data-theme=dark] .sk-chip.on,[data-theme=dark] .sk-steps .now i{background:#e2e8f0;color:#0f172a}
+@media(max-width:768px){.sk-kpi{grid-template-columns:1fr 1fr}.sk-grid{grid-template-columns:1fr}#sk-switch{display:grid;grid-template-columns:1fr 1fr;width:100%}.sk-flow{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap}body.has-bnav .sk-bar{bottom:62px}.sk-bar>div{flex:1 0 100%}.sk-bar button{flex:1}.sk-acts .sk-main{flex:1 0 100%}}
+@media(prefers-reduced-motion:reduce){#spk *,.sk-in{animation:none!important;transition:none!important}}
+</style>
 <script id="spk-js">
-/* v159: SPK produksi (rekomendasi, berjalan, selesai) */
+window.whProduksiAsli=window.whProduksi;
+/* v160: Produksi & Bahan, tampilan SPK baru + tombol pindah ke Stok Bahan */
 (function(){
-  let tab = 'rec', D = null; const pick = {};
-  const E = s => whEsc(s), STEP = { potong: 'Potong', jahit: 'Jahit', qc: 'QC', packing: 'Packing', selesai: 'Selesai' };
-  const P = { 1: ['Pesanan', '#c0392b'], 2: ['Habis', '#c0392b'], 3: ['Menipis', '#d97706'] };
-  const badge = (t, c) => `<span style="padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;color:#fff;background:${c}">${t}</span>`;
-  const row = (a, b) => `<div style="display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(128,128,128,.18)"><div style="flex:1;min-width:0;font-size:13px">${a}</div>${b}</div>`;
-  const num = (attr, v) => `<input type="number" inputmode="numeric" min="0" class="fi" ${attr} value="${v}" style="width:72px;margin:0">`;
-  async function load(){
-    try { D = await whCall('spk_data'); } catch (e) { const el = document.getElementById('spk'); if (el) el.innerHTML = `<div style="padding:14px">${E(whErr(e))}</div>`; return; }
-    draw();
-  }
+  let view = 'spk', tab = 'rec', flt = 0, q = '', limit = 24, D = null; const pick = {};
+  const E = s => whEsc(s), STEPS = ['potong', 'jahit', 'qc', 'packing'], NAME = { potong: 'Potong', jahit: 'Jahit', qc: 'QC', packing: 'Packing', selesai: 'Selesai' };
+  const P = { 1: ['Pesanan', '#b91c1c'], 2: ['Habis', '#dc2626'], 3: ['Menipis', '#d97706'] };
+  const $ = s => document.querySelector('#spk ' + s), $$ = s => document.querySelectorAll('#spk ' + s);
+  const total = () => Object.values(pick).reduce((a, b) => a + b, 0);
+  const pill = (t, c) => `<span class="sk-pill" style="color:${c};background:${c}1a">${t}</span>`;
+  async function load(){ try { D = await whCall('spk_data'); draw(); } catch (e) { const el = document.getElementById('spk'); if (el) el.innerHTML = `<div class="sk-empty">${E(whErr(e))}</div>`; } }
   async function run(fn, args, ok){
-    try { const r = await whCall(fn, args); toast(ok || '✓ ' + r); if (fn === 'spk_step') await whLoad(); await load(); } catch (e) { toast(whErr(e)); }
+    try { const r = await whCall(fn, args); toast(ok || '✓ ' + r + ' dibuat'); if (fn === 'spk_step') await whLoad(); await load(); return true; } catch (e) { toast(whErr(e)); draw(); return false; }
+  }
+  const openList = () => D.list.filter(s => s.status !== 'selesai');
+  function card(r, i){
+    const n = pick[r.id];
+    return `<div class="sk-card ${n ? 'on' : ''}" data-id="${r.id}" style="animation-delay:${Math.min(i, 12) * 25}ms"><div class="sk-row">${pill(...P[r.prio])}<span class="sk-mute">stok ${Number(r.stok)}${Number(r.pesan) ? ' · dipesan ' + Number(r.pesan) : ''}${Number(r.laku) ? ' · laku ' + Number(r.laku) : ''}</span></div><b class="sk-name">${E(r.name)}</b>
+      <div class="sk-row">${n ? `<div class="sk-qty"><button data-d="-1">−</button><input type="number" inputmode="numeric" value="${n}"><button data-d="1">+</button></div><button class="sk-link" data-d="0">Hapus</button>` : `<span class="sk-mute">Saran ${Number(r.qty)} pcs</span><button class="sk-add">+ Pilih</button>`}</div></div>`;
+  }
+  function recHtml(){
+    const list = D.rec.filter(r => (!flt || r.prio === flt) && r.name.toLowerCase().includes(q.toLowerCase())), n = Object.keys(pick).length, t = total(), c = D.capacity;
+    return `<div class="sk-tools"><input class="fi sk-search" placeholder="Cari motif, warna, atau ukuran…" value="${E(q)}">${[[0, 'Semua'], [1, 'Pesanan'], [2, 'Habis'], [3, 'Menipis']].map(f => `<button class="sk-chip ${flt === f[0] ? 'on' : ''}" data-f="${f[0]}">${f[1]} <small>${f[0] ? D.rec.filter(r => r.prio === f[0]).length : D.rec.length}</small></button>`).join('')}</div>
+      <div class="sk-grid">${list.slice(0, limit).map(card).join('') || '<div class="sk-empty">Tidak ada barang di daftar ini.</div>'}</div>${list.length > limit ? `<button class="sk-more">Tampilkan lagi (${list.length - limit})</button>` : ''}
+      <div class="sk-bar"><div style="flex:1;min-width:160px"><b>${n} barang · ${t} pcs</b><div class="sk-meter"><i style="width:${Math.min(100, t / c * 100)}%"></i></div><small>${t ? 'Perkiraan ' + Math.ceil(t / c) + ' hari kerja' : 'Kapasitas ' + c + ' pcs per hari'}</small></div><button class="sk-ghost" id="sk-auto">Isi otomatis 1 hari</button><button class="sk-main" id="sk-make" ${t ? '' : 'disabled'}>Buat SPK →</button></div>`;
+  }
+  function jobHtml(s, i){
+    const L = s.lines || [], at = s.status === 'selesai' ? 4 : STEPS.indexOf(s.status), goal = L.reduce((a, l) => a + l.qty, 0), good = L.reduce((a, l) => a + l.good, 0);
+    return `<div class="sk-job" data-id="${s.id}" style="animation-delay:${i * 50}ms"><div class="sk-row"><div><b style="font-size:16px">${E(s.no)}</b><div class="sk-mute">Tenggat ${whDay(s.due)} · ${good}/${goal} pcs jadi</div></div>${pill(NAME[s.status], at === 4 ? '#15803d' : '#2563eb')}</div>
+      <div class="sk-steps">${STEPS.map((k, x) => `<div class="${x < at ? 'done' : x === at ? 'now' : ''}"><i>${x < at ? '✓' : x + 1}</i>${NAME[k]}</div>`).join('')}</div>
+      <details ${s.status === 'packing' ? 'open' : ''}><summary>${L.length} barang</summary>${L.map(l => `<div class="sk-line"><span>${E(l.name)}<small class="sk-mute"> · ${l.good}/${l.qty}${l.reject ? ' · reject ' + l.reject : ''}</small></span>${s.status === 'packing' && l.good < l.qty ? `<label>Jadi<input type="number" min="0" data-g="${l.id}" value="${l.qty - l.good}"></label><label>Reject<input type="number" min="0" data-r="${l.id}" value="0"></label>` : ''}</div>`).join('')}</details>
+      <div class="sk-acts">${at < 3 ? `<button class="sk-main" data-a="next">Selesai ${NAME[s.status]}, lanjut ${NAME[STEPS[at + 1]]} →</button>` : at === 3 ? '<button class="sk-main" data-a="result">Simpan hasil ke stok ✓</button>' : ''}<button class="sk-ghost" data-a="print">Cetak</button>${at < 4 ? '<button class="sk-link" data-a="cancel">Batalkan</button>' : ''}</div></div>`;
   }
   function draw(){
     const el = document.getElementById('spk'); if (!el || !D) return;
-    const open = D.list.filter(s => s.status !== 'selesai'), done = D.list.filter(s => s.status === 'selesai');
-    let h = `<div class="wd-h pad"><span>SPK Produksi</span><small>Kapasitas <input type="number" id="spk-cap" class="fi" value="${D.capacity}" style="width:70px;margin:0 4px"> pcs/hari</small></div>
-      <div style="display:flex;gap:8px;padding:0 14px 8px">${[['rec', `Rekomendasi (${D.rec.length})`], ['open', `Berjalan (${open.length})`], ['done', 'Selesai']].map(t => `<button class="btn-sm ${tab === t[0] ? 'btn-gold' : 'btn-cancel'}" data-t="${t[0]}">${t[1]}</button>`).join('')}</div><div style="padding:0 14px 14px">`;
-    if (tab === 'rec') {
-      const ids = Object.keys(pick), total = ids.reduce((a, i) => a + pick[i], 0);
-      h += `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:6px 0"><button class="btn-sm btn-cancel" id="spk-auto">Pilih otomatis 1 hari</button><b style="flex:1;font-size:13px">${ids.length} barang · ${total} pcs · ±${Math.ceil(total / D.capacity)} hari</b><button class="btn-sm btn-gold" id="spk-make">Buat SPK</button></div>`;
-      h += D.rec.slice(0, 100).map(r => row(`<input type="checkbox" data-p="${r.id}" ${pick[r.id] ? 'checked' : ''} style="width:18px;height:18px;margin-right:8px;vertical-align:middle"><b>${E(r.name)}</b><div style="margin-top:4px">${badge(...P[r.prio])} <span style="opacity:.65">stok ${Number(r.stok)}${Number(r.pesan) ? ' · dipesan ' + Number(r.pesan) : ''}${Number(r.laku) ? ' · laku ' + Number(r.laku) + '/30 hr' : ''}</span></div>`, num(`data-q="${r.id}"`, pick[r.id] || Number(r.qty)))).join('') || '<div style="padding:12px 0">Semua stok aman.</div>';
-    } else {
-      h += (tab === 'open' ? open : done).map(s => {
-        const L = s.lines || [], next = { potong: 'jahit', jahit: 'qc', qc: 'packing' }[s.status];
-        return `<div style="border:1px solid rgba(128,128,128,.25);border-radius:14px;padding:12px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px"><b>${E(s.no)}</b>${badge(STEP[s.status], s.status === 'selesai' ? '#15803d' : '#2563eb')}</div><small style="opacity:.65">Tenggat ${whDay(s.due)} · ${L.reduce((a, l) => a + l.qty, 0)} pcs</small>`
-          + L.map(l => row(`${E(l.name)}<div style="opacity:.65">pesan ${l.qty} · jadi ${l.good} · reject ${l.reject}</div>`, s.status === 'packing' && l.qty > l.good ? `<label style="font-size:10px">jadi${num(`data-g="${l.id}"`, l.qty - l.good)}</label><label style="font-size:10px">reject${num(`data-r="${l.id}"`, 0)}</label>` : '')).join('')
-          + `<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">${next ? `<button class="btn-sm btn-gold" data-a="next" data-id="${s.id}">Lanjut ke ${STEP[next]} →</button>` : ''}${s.status === 'packing' ? `<button class="btn-sm btn-gold" data-a="result" data-id="${s.id}">Simpan hasil & masukkan stok</button>` : ''}<button class="btn-sm btn-cancel" data-print="${s.id}">Cetak</button>${s.status !== 'selesai' ? `<button class="btn-sm btn-cancel" data-a="cancel" data-id="${s.id}" style="color:#c0392b">Batalkan</button>` : ''}</div></div>`;
-      }).join('') || '<div style="padding:12px 0">Belum ada SPK.</div>';
-    }
-    el.innerHTML = h + '</div>';
-    const q = s => el.querySelectorAll(s), val = id => Number((el.querySelector(`[data-q="${id}"]`) || {}).value) || 0;
-    q('[data-t]').forEach(b => { b.onclick = () => { tab = b.dataset.t; draw(); }; });
-    el.querySelector('#spk-cap').onchange = e => run('spk_capacity', { p_n: parseInt(e.target.value, 10) || 0 }, '✓ Kapasitas disimpan');
-    q('[data-p]').forEach(c => { c.onchange = () => { c.checked ? pick[c.dataset.p] = val(c.dataset.p) : delete pick[c.dataset.p]; draw(); }; });
-    q('[data-q]').forEach(c => { c.onchange = () => { const id = c.dataset.q; if (val(id) > 0) pick[id] = val(id); else delete pick[id]; draw(); }; });
-    const auto = el.querySelector('#spk-auto'); if (auto) auto.onclick = () => {
+    const open = openList(), done = D.list.filter(s => s.status === 'selesai'), jalan = open.reduce((a, s) => a + (s.lines || []).reduce((b, l) => b + Math.max(0, l.qty - l.good), 0), 0);
+    el.innerHTML = `<div class="sk-flow">${['Pilih barang', 'Buat SPK', 'Kerjakan 4 tahap', 'Stok masuk otomatis'].map((t, i) => `<span><i>${i + 1}</i>${t}</span>`).join('<em>→</em>')}</div>
+      <div class="sk-kpi">${[['Habis', D.rec.filter(r => Number(r.stok) <= 0).length], ['Perlu diproduksi', D.rec.length], ['Dikerjakan', jalan + ' pcs']].map(k => `<div><small>${k[0]}</small><b>${k[1]}</b></div>`).join('')}<div><small>Kapasitas / hari</small><input type="number" id="sk-cap" value="${D.capacity}"></div></div>
+      <div class="sk-tabs">${[['rec', 'Rekomendasi', D.rec.length], ['open', 'Dikerjakan', open.length], ['done', 'Selesai', done.length]].map(t => `<button class="${tab === t[0] ? 'on' : ''}" data-t="${t[0]}">${t[1]} <small>${t[2]}</small></button>`).join('')}</div>
+      <div class="sk-body">${tab === 'rec' ? recHtml() : (tab === 'open' ? open : done).map(jobHtml).join('') || `<div class="sk-empty">${tab === 'open' ? 'Belum ada SPK yang dikerjakan. Mulai dari tab Rekomendasi.' : 'Belum ada SPK selesai.'}</div>`}</div>`;
+    bind();
+  }
+  function setQty(id, n){ if (n > 0) pick[id] = n; else delete pick[id]; draw(); }
+  function bind(){
+    $$('[data-t]').forEach(b => { b.onclick = () => { tab = b.dataset.t; draw(); }; });
+    $$('[data-f]').forEach(b => { b.onclick = () => { flt = +b.dataset.f; limit = 24; draw(); }; });
+    $('#sk-cap').onchange = e => run('spk_capacity', { p_n: parseInt(e.target.value, 10) || 0 }, '✓ Kapasitas disimpan');
+    const s = $('.sk-search'); if (s) s.oninput = () => { q = s.value; limit = 24; const at = s.selectionStart; draw(); const x = $('.sk-search'); x.focus(); x.setSelectionRange(at, at); };
+    const more = $('.sk-more'); if (more) more.onclick = () => { limit += 24; draw(); };
+    $$('.sk-card').forEach(c => {
+      const id = c.dataset.id, r = D.rec.find(x => x.id === id);
+      const add = c.querySelector('.sk-add'); if (add) add.onclick = () => setQty(id, Number(r.qty) || 1);
+      c.querySelectorAll('[data-d]').forEach(b => { b.onclick = () => setQty(id, +b.dataset.d ? pick[id] + +b.dataset.d : 0); });
+      const i = c.querySelector('input'); if (i) i.onchange = () => setQty(id, parseInt(i.value, 10) || 0);
+    });
+    const auto = $('#sk-auto'); if (auto) auto.onclick = () => {
       Object.keys(pick).forEach(k => delete pick[k]); let left = D.capacity;
       D.rec.forEach(r => { const n = Math.min(Number(r.qty), left); if (n > 0) { pick[r.id] = n; left -= n; } }); draw();
     };
-    const make = el.querySelector('#spk-make'); if (make) make.onclick = async () => {
+    const make = $('#sk-make'); if (make) make.onclick = async () => {
       const lines = Object.entries(pick).map(([id, qty]) => ({ id, qty }));
-      if (!lines.length) return toast('Pilih minimal 1 barang');
-      make.disabled = true; Object.keys(pick).forEach(k => delete pick[k]); tab = 'open';
-      await run('spk_create', { p_lines: lines });
+      if (!(await waiAsk(`Buat SPK untuk ${lines.length} barang (${total()} pcs)?`))) return;
+      make.disabled = true;
+      if (await run('spk_create', { p_lines: lines })) { Object.keys(pick).forEach(k => delete pick[k]); tab = 'open'; draw(); }
     };
-    q('[data-a]').forEach(b => { b.onclick = async () => {
-      const a = b.dataset.a; let lines = null;
+    $$('.sk-job').forEach(j => j.querySelectorAll('[data-a]').forEach(b => { b.onclick = async () => {
+      const a = b.dataset.a, job = D.list.find(x => x.id === j.dataset.id);
+      if (a === 'print') return print(job);
       if (a === 'cancel' && !(await waiAsk('Batalkan SPK ini? Hasil yang sudah masuk stok tetap tersimpan.'))) return;
-      if (a === 'result') lines = [...b.closest('div').parentNode.querySelectorAll('[data-g]')].map(x => ({ id: x.dataset.g, good: parseInt(x.value, 10) || 0, reject: parseInt(el.querySelector(`[data-r="${x.dataset.g}"]`).value, 10) || 0 }));
-      b.disabled = true; await run('spk_step', { p_id: b.dataset.id, p_action: a, p_lines: lines }, '✓ Tersimpan');
-    }; });
-    q('[data-print]').forEach(b => { b.onclick = () => {
-      const s = D.list.find(x => x.id === b.dataset.print), w = window.open('', '_blank'); if (!w) return toast('Izinkan pop-up untuk mencetak');
-      w.document.write(`<title>${E(s.no)}</title><body style="font-family:sans-serif"><h2>SPK ${E(s.no)}</h2><p>Tenggat: ${whDay(s.due)}</p><table border="1" cellpadding="6" style="border-collapse:collapse;width:100%"><tr><th>Barang</th><th>Jumlah</th><th>Jadi</th><th>Reject</th></tr>${(s.lines || []).map(l => `<tr><td>${E(l.name)}</td><td>${l.qty}</td><td></td><td></td></tr>`).join('')}</table>`);
-      w.document.close(); w.print();
-    }; });
+      const lines = a === 'result' ? [...j.querySelectorAll('[data-g]')].map(x => ({ id: x.dataset.g, good: parseInt(x.value, 10) || 0, reject: parseInt(j.querySelector(`[data-r="${x.dataset.g}"]`).value, 10) || 0 })) : null;
+      b.disabled = true; await run('spk_step', { p_id: job.id, p_action: a, p_lines: lines }, '✓ Tersimpan');
+    }; }));
   }
-  const _page = window.whProduksi;
+  function print(s){
+    const w = window.open('', '_blank'); if (!w) return toast('Izinkan pop-up untuk mencetak');
+    w.document.write(`<title>${E(s.no)}</title><body style="font-family:sans-serif"><h2>SPK ${E(s.no)}</h2><p>Tenggat: ${whDay(s.due)}</p><table border="1" cellpadding="6" style="border-collapse:collapse;width:100%"><tr><th>Barang</th><th>Jumlah</th><th>Jadi</th><th>Reject</th></tr>${(s.lines || []).map(l => `<tr><td>${E(l.name)}</td><td>${l.qty}</td><td></td><td></td></tr>`).join('')}</table>`);
+    w.document.close(); w.print();
+  }
+  const base = window.whProduksiAsli;
   window.whProduksi = function(){
-    const boss = whBoss(); if (boss) setTimeout(load, 0);
-    return (boss ? '<div class="wh-card flush" id="spk" style="margin-bottom:12px"><div style="padding:14px">Memuat SPK…</div></div>' : '') + _page.apply(this, arguments);
+    const bahan = base.apply(this, arguments); if (!whBoss()) return bahan;
+    setTimeout(() => {
+      document.querySelectorAll('#sk-switch button').forEach(b => { b.onclick = () => { view = b.dataset.v; whRender(); }; });
+      if (view === 'spk') { draw(); load(); }
+    }, 0);
+    return `<div id="sk-switch">${[['spk', '✂ SPK Produksi'], ['bahan', '▤ Stok Bahan']].map(v => `<button class="${view === v[0] ? 'on' : ''}" data-v="${v[0]}">${v[1]}</button>`).join('')}</div>` + (view === 'spk' ? '<div id="spk"><div class="sk-empty">Memuat SPK…</div></div>' : `<div class="sk-in">${bahan}</div>`);
   };
 })();
 </script>
