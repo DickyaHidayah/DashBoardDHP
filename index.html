@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-23T23-00-00-v157"/>
+<meta name="dhp-build" content="2026-12-24T12-00-00-v159"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -42123,6 +42123,108 @@ const _d=window.whDash;window.whDash=function(){return flowCard()+_d.apply(this,
       const btns = [...bar.querySelectorAll(':scope > button')];
       if (btns.length) { const w = document.createElement('div'); w.className = 'wh-acts'; w.style.cssText = innerWidth > 768 ? 'display:contents' : ''; bar.appendChild(w); btns.forEach(b => w.appendChild(b)); }
     }
+  };
+})();
+</script>
+<script id="wh-status-js">
+/* v158: status stok sprei jadi (min 5, maks 7) berwarna + ringkasan */
+(function(){
+  const ST = { habis: ['Habis', '#c0392b'], tipis: ['Menipis', '#d97706'], aman: ['Aman', '#15803d'], lebih: ['Berlebih', '#2563eb'] };
+  const status = i => {
+    const min = Number(i.min_stock) || 0; if (!min) return '';
+    const t = Number(whTotal(i.id)) || 0, max = Number(i.max_stock) || 0;
+    return t <= 0 ? 'habis' : t < min ? 'tipis' : max && t > max ? 'lebih' : 'aman';
+  };
+  const _table = window.whStokTable;
+  window.whStokTable = function(){
+    const el = document.getElementById('wh-stok-tbl'); if (!el) return _table.apply(this, arguments);
+    const all = WH.items;
+    if (WH.f.st) WH.items = all.filter(i => status(i) === WH.f.st);
+    try { _table.apply(this, arguments); } finally { WH.items = all; }
+    el.querySelectorAll('tbody tr').forEach(tr => {
+      const m = tr.innerHTML.match(/whCard\('([^']+)'\)/), it = m && WH.im[m[1]], s = it && status(it); if (!s) return;
+      const [label, color] = ST[s];
+      const cells = [...tr.children];
+      const name = cells.find(td => td.textContent.includes(it.name));
+      if (name) name.insertAdjacentHTML('beforeend', `<span style="display:inline-block;margin-top:4px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;color:#fff;background:${color}">${label}</span>`);
+      const total = cells.find(td => td.classList.contains('m-total'));
+      if (total) total.style.color = color;
+    });
+    const n = { habis: 0, tipis: 0, aman: 0, lebih: 0 };
+    all.forEach(i => { const s = status(i); if (s) n[s]++; });
+    el.insertAdjacentHTML('afterbegin', `<div id="wh-sum" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:8px 0">${Object.entries(ST).map(([k, v]) =>
+      `<button type="button" data-k="${k}" style="border:1.5px solid ${v[1]};border-radius:12px;padding:8px 4px;cursor:pointer;background:${WH.f.st === k ? v[1] : 'transparent'};color:${WH.f.st === k ? '#fff' : v[1]}"><b style="display:block;font-size:20px">${n[k]}</b><span style="font-size:11px">${v[0]}</span></button>`).join('')}</div>`);
+    el.querySelectorAll('#wh-sum button').forEach(b => { b.onclick = () => { WH.f.st = WH.f.st === b.dataset.k ? '' : b.dataset.k; whStokTable(); }; });
+    // kotak "Menipis saja" lama diganti ringkasan di atas
+    const old = [...document.querySelectorAll('.wh-bar .wh-chk')].find(x => /menipis/i.test(x.textContent)); if (old) old.style.display = 'none';
+  };
+})();
+</script>
+<script id="spk-js">
+/* v159: SPK produksi (rekomendasi, berjalan, selesai) */
+(function(){
+  let tab = 'rec', D = null; const pick = {};
+  const E = s => whEsc(s), STEP = { potong: 'Potong', jahit: 'Jahit', qc: 'QC', packing: 'Packing', selesai: 'Selesai' };
+  const P = { 1: ['Pesanan', '#c0392b'], 2: ['Habis', '#c0392b'], 3: ['Menipis', '#d97706'] };
+  const badge = (t, c) => `<span style="padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;color:#fff;background:${c}">${t}</span>`;
+  const row = (a, b) => `<div style="display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(128,128,128,.18)"><div style="flex:1;min-width:0;font-size:13px">${a}</div>${b}</div>`;
+  const num = (attr, v) => `<input type="number" inputmode="numeric" min="0" class="fi" ${attr} value="${v}" style="width:72px;margin:0">`;
+  async function load(){
+    try { D = await whCall('spk_data'); } catch (e) { const el = document.getElementById('spk'); if (el) el.innerHTML = `<div style="padding:14px">${E(whErr(e))}</div>`; return; }
+    draw();
+  }
+  async function run(fn, args, ok){
+    try { const r = await whCall(fn, args); toast(ok || '✓ ' + r); if (fn === 'spk_step') await whLoad(); await load(); } catch (e) { toast(whErr(e)); }
+  }
+  function draw(){
+    const el = document.getElementById('spk'); if (!el || !D) return;
+    const open = D.list.filter(s => s.status !== 'selesai'), done = D.list.filter(s => s.status === 'selesai');
+    let h = `<div class="wd-h pad"><span>SPK Produksi</span><small>Kapasitas <input type="number" id="spk-cap" class="fi" value="${D.capacity}" style="width:70px;margin:0 4px"> pcs/hari</small></div>
+      <div style="display:flex;gap:8px;padding:0 14px 8px">${[['rec', `Rekomendasi (${D.rec.length})`], ['open', `Berjalan (${open.length})`], ['done', 'Selesai']].map(t => `<button class="btn-sm ${tab === t[0] ? 'btn-gold' : 'btn-cancel'}" data-t="${t[0]}">${t[1]}</button>`).join('')}</div><div style="padding:0 14px 14px">`;
+    if (tab === 'rec') {
+      const ids = Object.keys(pick), total = ids.reduce((a, i) => a + pick[i], 0);
+      h += `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:6px 0"><button class="btn-sm btn-cancel" id="spk-auto">Pilih otomatis 1 hari</button><b style="flex:1;font-size:13px">${ids.length} barang · ${total} pcs · ±${Math.ceil(total / D.capacity)} hari</b><button class="btn-sm btn-gold" id="spk-make">Buat SPK</button></div>`;
+      h += D.rec.slice(0, 100).map(r => row(`<input type="checkbox" data-p="${r.id}" ${pick[r.id] ? 'checked' : ''} style="width:18px;height:18px;margin-right:8px;vertical-align:middle"><b>${E(r.name)}</b><div style="margin-top:4px">${badge(...P[r.prio])} <span style="opacity:.65">stok ${Number(r.stok)}${Number(r.pesan) ? ' · dipesan ' + Number(r.pesan) : ''}${Number(r.laku) ? ' · laku ' + Number(r.laku) + '/30 hr' : ''}</span></div>`, num(`data-q="${r.id}"`, pick[r.id] || Number(r.qty)))).join('') || '<div style="padding:12px 0">Semua stok aman.</div>';
+    } else {
+      h += (tab === 'open' ? open : done).map(s => {
+        const L = s.lines || [], next = { potong: 'jahit', jahit: 'qc', qc: 'packing' }[s.status];
+        return `<div style="border:1px solid rgba(128,128,128,.25);border-radius:14px;padding:12px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px"><b>${E(s.no)}</b>${badge(STEP[s.status], s.status === 'selesai' ? '#15803d' : '#2563eb')}</div><small style="opacity:.65">Tenggat ${whDay(s.due)} · ${L.reduce((a, l) => a + l.qty, 0)} pcs</small>`
+          + L.map(l => row(`${E(l.name)}<div style="opacity:.65">pesan ${l.qty} · jadi ${l.good} · reject ${l.reject}</div>`, s.status === 'packing' && l.qty > l.good ? `<label style="font-size:10px">jadi${num(`data-g="${l.id}"`, l.qty - l.good)}</label><label style="font-size:10px">reject${num(`data-r="${l.id}"`, 0)}</label>` : '')).join('')
+          + `<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">${next ? `<button class="btn-sm btn-gold" data-a="next" data-id="${s.id}">Lanjut ke ${STEP[next]} →</button>` : ''}${s.status === 'packing' ? `<button class="btn-sm btn-gold" data-a="result" data-id="${s.id}">Simpan hasil & masukkan stok</button>` : ''}<button class="btn-sm btn-cancel" data-print="${s.id}">Cetak</button>${s.status !== 'selesai' ? `<button class="btn-sm btn-cancel" data-a="cancel" data-id="${s.id}" style="color:#c0392b">Batalkan</button>` : ''}</div></div>`;
+      }).join('') || '<div style="padding:12px 0">Belum ada SPK.</div>';
+    }
+    el.innerHTML = h + '</div>';
+    const q = s => el.querySelectorAll(s), val = id => Number((el.querySelector(`[data-q="${id}"]`) || {}).value) || 0;
+    q('[data-t]').forEach(b => { b.onclick = () => { tab = b.dataset.t; draw(); }; });
+    el.querySelector('#spk-cap').onchange = e => run('spk_capacity', { p_n: parseInt(e.target.value, 10) || 0 }, '✓ Kapasitas disimpan');
+    q('[data-p]').forEach(c => { c.onchange = () => { c.checked ? pick[c.dataset.p] = val(c.dataset.p) : delete pick[c.dataset.p]; draw(); }; });
+    q('[data-q]').forEach(c => { c.onchange = () => { const id = c.dataset.q; if (val(id) > 0) pick[id] = val(id); else delete pick[id]; draw(); }; });
+    const auto = el.querySelector('#spk-auto'); if (auto) auto.onclick = () => {
+      Object.keys(pick).forEach(k => delete pick[k]); let left = D.capacity;
+      D.rec.forEach(r => { const n = Math.min(Number(r.qty), left); if (n > 0) { pick[r.id] = n; left -= n; } }); draw();
+    };
+    const make = el.querySelector('#spk-make'); if (make) make.onclick = async () => {
+      const lines = Object.entries(pick).map(([id, qty]) => ({ id, qty }));
+      if (!lines.length) return toast('Pilih minimal 1 barang');
+      make.disabled = true; Object.keys(pick).forEach(k => delete pick[k]); tab = 'open';
+      await run('spk_create', { p_lines: lines });
+    };
+    q('[data-a]').forEach(b => { b.onclick = async () => {
+      const a = b.dataset.a; let lines = null;
+      if (a === 'cancel' && !(await waiAsk('Batalkan SPK ini? Hasil yang sudah masuk stok tetap tersimpan.'))) return;
+      if (a === 'result') lines = [...b.closest('div').parentNode.querySelectorAll('[data-g]')].map(x => ({ id: x.dataset.g, good: parseInt(x.value, 10) || 0, reject: parseInt(el.querySelector(`[data-r="${x.dataset.g}"]`).value, 10) || 0 }));
+      b.disabled = true; await run('spk_step', { p_id: b.dataset.id, p_action: a, p_lines: lines }, '✓ Tersimpan');
+    }; });
+    q('[data-print]').forEach(b => { b.onclick = () => {
+      const s = D.list.find(x => x.id === b.dataset.print), w = window.open('', '_blank'); if (!w) return toast('Izinkan pop-up untuk mencetak');
+      w.document.write(`<title>${E(s.no)}</title><body style="font-family:sans-serif"><h2>SPK ${E(s.no)}</h2><p>Tenggat: ${whDay(s.due)}</p><table border="1" cellpadding="6" style="border-collapse:collapse;width:100%"><tr><th>Barang</th><th>Jumlah</th><th>Jadi</th><th>Reject</th></tr>${(s.lines || []).map(l => `<tr><td>${E(l.name)}</td><td>${l.qty}</td><td></td><td></td></tr>`).join('')}</table>`);
+      w.document.close(); w.print();
+    }; });
+  }
+  const _page = window.whProduksi;
+  window.whProduksi = function(){
+    const boss = whBoss(); if (boss) setTimeout(load, 0);
+    return (boss ? '<div class="wh-card flush" id="spk" style="margin-bottom:12px"><div style="padding:14px">Memuat SPK…</div></div>' : '') + _page.apply(this, arguments);
   };
 })();
 </script>
