@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-25T13-55-00-v164"/>
+<meta name="dhp-build" content="2026-12-25T15-25-00-v165"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -42454,9 +42454,8 @@ body:not(.light) #pg-gudang{--w-ink:#e6e9f0;--w-on:#141a26}
 #pg-gudang,#pg-stokview,#modal-ov{--t-panel:#f3f4f7;--t-row:#fff;--t-ink:#1b2437;--t-mut:#7b8497;--t-line:rgba(27,36,55,.07);--t-hov:0 6px 18px rgba(27,36,55,.09),0 1px 2px rgba(27,36,55,.06)}
 body:not(.light) #pg-gudang,body:not(.light) #pg-stokview,body:not(.light) #modal-ov{--t-panel:#17150f;--t-row:#211e17;--t-ink:#e8ebf2;--t-mut:#929bad;--t-line:rgba(255,255,255,.07);--t-hov:0 6px 18px rgba(0,0,0,.35)}
 .t-sw,.t-av{display:inline-flex;flex:none;align-items:center;justify-content:center;width:28px;height:28px;margin-right:11px;vertical-align:middle;position:relative}
-.t-sw{border-radius:9px;background:var(--c);box-shadow:inset 0 0 0 1px rgba(27,36,55,.12),inset 0 -9px 12px rgba(0,0,0,.08)}
-.t-sw::after{content:'';position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 1px,transparent 1px 4px)}
-.t-sw.m{background:radial-gradient(circle at 30% 30%,#fff 0 2px,transparent 2.5px),radial-gradient(circle at 72% 68%,#fff 0 2px,transparent 2.5px),var(--c)}
+.t-sw{border-radius:9px;background:var(--c);box-shadow:inset 0 0 0 1px rgba(127,135,155,.35)}
+.t-sw.m{background:radial-gradient(circle,#8f7f6b 0 2.2px,transparent 2.8px) 0 0/10px 10px,radial-gradient(circle,#c4b29a 0 2.2px,transparent 2.8px) 5px 5px/10px 10px,#efe8dc}
 .t-av{border-radius:50%;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c);font:700 11px/1 inherit}
 .t-ty{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
 .t-ty i{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;font-style:normal;font-size:12px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent)}
@@ -42530,9 +42529,11 @@ body:not(.light) #pg-gudang .wh-card:not(.flush):has(table),body:not(.light) #mo
 <script id="wh-v164-js">
 /* warna kain & avatar di depan nama; ikon jenis mutasi */
 (function(){
-  const KAIN = { 'abu tua':'#5d626b','abu muda':'#b9bec6','abu':'#8d929b','navy':'#22365e','sage':'#9cb29a','ungu muda':'#b9a4d6','ungu':'#7c5aa6','lilac':'#bba8d8','pinky':'#eea9bc','pink':'#eea0b6','dusty':'#c49a9a','marun':'#7b2334','maroon':'#7b2334','coktu':'#5a3a28','coklat':'#8a5a3b','magenta':'#b8246f','olive':'#76793a','krem':'#e4d3ae','cream':'#e4d3ae','hitam':'#23252a','black':'#23252a','putih':'#f1f1ee','white':'#f1f1ee','merah':'#c0392f','red':'#c0392f','biru':'#3d6fb6','blue':'#3d6fb6','denim':'#4d6d94','hijau':'#3f8a62','tosca':'#2fa6a0','kuning':'#e3b83a','mustard':'#c8962a','orange':'#dd7a32','oren':'#dd7a32','silver':'#c3c7cd','gold':'#c9a45c','mocca':'#9a775c','peach':'#f0b89a','salem':'#e8a08c' };
-  const RX = new RegExp('\\b(' + Object.keys(KAIN).sort((a, b) => b.length - a.length).join('|') + ')\\b', 'i');
-  const LEMBUT = ['#8fa3c7','#c59aa9','#93b3a4','#c2ab83','#a99ac4','#c89880','#86abb8'];
+  /* kode warna kain resmi Confetti */
+  const KAIN = { 'kuning muda':'#fae46e','kuning tua':'#F2BC46','kuning':'#F2BC46','orange':'#FC6A15','oren':'#FC6A15','teracota':'#D6621E','terakota':'#D6621E','terracotta':'#D6621E','salem':'#FBB393','ungu muda':'#D296EA','lilac':'#D296EA','ungu':'#B127B2','baby pink':'#FB9EBE','dusty pink':'#E03576','pink':'#E03576','pinky':'#E03576','fanta':'#D20F59','magenta':'#D20F59','blush':'#cb5061','marun':'#772237','maroon':'#772237','ocean blue':'#4E7090','ocean':'#4E7090','blue':'#4E7090','baby blue':'#8BAEFD','turkish':'#55C9FD','turkis':'#55C9FD','benhur':'#0F2BD6','navy':'#0F2250','putih':'#F7F7F4','white':'#F7F7F4','abu muda':'#A3AAC2','abu tua':'#444C59','abu':'#A3AAC2','hitam':'#0F141B','black':'#0F141B','krem':'#F0EFAF','cream':'#F0EFAF','coklat susu':'#D6C698','coksu':'#D6C698','latte':'#D6C698','mocca':'#AA8C66','moka':'#AA8C66','caramel':'#B37D38','karamel':'#B37D38','coklat tua':'#422828','coktu':'#422828','coklat':'#422828','mint':'#86F3BA','sage':'#61A8B4','tosca':'#138B8B','toska':'#138B8B','hijau muda':'#A5E78A','hijau tua':'#0D972E','hijau botol':'#065834','hijau':'#0D972E','olive':'#375D40','hijol':'#375D40','army':'#375D40' };
+  const RX = new RegExp('(?<![a-z])(' + Object.keys(KAIN).sort((a, b) => b.length - a.length).map(k => k.replace(/ /g, '\\s*')).join('|') + ')(?![a-z])', 'i');
+  const warna = m => { const k = m.toLowerCase().replace(/\s+/g, ''); return KAIN[Object.keys(KAIN).find(x => x.replace(/ /g, '') === k)]; };
+  const ALAT = /karung|lakban|plastik|benang|tas /i;
   const AV = ['#3560ad','#157a51','#a96a06','#8a4fb3','#b1435f','#2b7f8c'];
   const hash = s => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
   const TIPE = [[/pindah masuk/i,'→','#3560ad'],[/pindah keluar/i,'←','#3560ad'],[/keluar|jual|invoice|beban/i,'↑','#c43c3c'],[/masuk|produksi|retur|rakit|import|impor/i,'↓','#157a51'],[/koreksi|opname/i,'±','#a96a06']];
@@ -42543,7 +42544,10 @@ body:not(.light) #pg-gudang .wh-card:not(.flush):has(table),body:not(.light) #mo
     cell.dataset.t = 1;
     const s = document.createElement('span'); s.setAttribute('aria-hidden', 'true');
     if (av) { const k = name.split(/\s+/).filter(w => !/^(ibu|bpk|bapak|toko|cv|pt)$/i.test(w)); s.className = 't-av'; s.textContent = ((k[0] || name)[0] + ((k[1] || '')[0] || '')).toUpperCase(); s.style.setProperty('--c', AV[hash(name) % AV.length]); cell.classList.add('t-who'); }
-    else { const m = name.match(RX); s.className = 't-sw' + (/motif/i.test(name) ? ' m' : ''); s.style.setProperty('--c', m ? KAIN[m[1].toLowerCase()] : LEMBUT[hash(name) % LEMBUT.length]); }
+    else { const m = name.match(RX);
+      /* motif (atau nama tanpa warna) pakai satu tekstur yang sama; selain itu warna polos */
+      if (/motif/i.test(name) || (!m && !ALAT.test(name))) s.className = 't-sw m';
+      else { s.className = 't-sw'; s.style.setProperty('--c', m ? warna(m[1]) : '#d5d8e0'); } }
     cell.insertBefore(s, cell.firstChild);
   }
   function deco(t){
@@ -42567,6 +42571,24 @@ body:not(.light) #pg-gudang .wh-card:not(.flush):has(table),body:not(.light) #mo
   const later = () => { if (!wait) { wait = true; requestAnimationFrame(run); } };
   roots.forEach(r => new MutationObserver(later).observe(r, { childList: true, subtree: true }));
   later();
+})();
+</script>
+<script id="wh-v165-js">
+/* v165: nama mengandung "sprei" masuk kategori sprei (bukan bedcover). Ada ukuran 90-200 = barang jadi, tanpa ukuran = bahan baku. */
+(function(){
+  const ukuran = n => { const m = String(n || '').match(/(?<!\d)(90|100|120|140|160|180|200)(?!\d)(?!\s*(m|meter|roll)\b)/i); return m ? +m[1] : null; };
+  window.whKlas = function(o){
+    const n = String(o.name || '');
+    if (!/se?prei/i.test(n) || /bundling|bed ?cover|bantal|guling|(^|\s)tas\s|plastik|bahan/i.test(n)) return o;
+    const u = Number(o.w) || ukuran(n);
+    if (u) { o.category = 'sprei'; o.item_type = 'jadi'; if (!Number(o.w)) { o.w = u; if (!Number(o.l)) o.l = 200; } }
+    else { o.category = 'bahan baku'; o.item_type = 'bahan'; }
+    return o;
+  };
+  const pay = window.whItemPayload;
+  window.whItemPayload = function(){ return whKlas(pay.apply(this, arguments)); };
+  const go = window.whImpGo;
+  window.whImpGo = function(){ (WH.imp || []).forEach(whKlas); return go.apply(this, arguments); };
 })();
 </script>
 </body>
