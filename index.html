@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-24T22-01-00-v161"/>
+<meta name="dhp-build" content="2026-12-25T08-22-00-v162"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -36587,7 +36587,7 @@ function whStok() {
 function whStokTable() {
   const el = document.getElementById('wh-stok-tbl'); if (!el) return;
   const f = WH.f, q = f.q.trim().toLowerCase(), boss = whBoss();
-  const cols = f.wh ? WH.whs.filter(w => w.id === f.wh) : WH.whs;
+  const cols = f.wh ? WH.whs.filter(w => w.id === f.wh) : WH.whs.filter(w => WH.items.some(i => whQty(i.id, w.id))); /* v162: gudang kosong disembunyikan */
   let rows = WH.items.filter(i => {
     if (f.cat && i.category !== f.cat) return false;
     if (q && !(`${i.sku} ${i.name} ${i.color || ''} ${i.material || ''}`.toLowerCase().includes(q))) return false;
@@ -36782,6 +36782,7 @@ function whMTable() {
     const st = m.voided ? '<span class="wh-pill bad">Dibatalkan</span>' : m.verified ? '<span class="wh-pill ok">Terverifikasi</span>' : (['masuk', 'keluar', 'transfer_in', 'transfer_out'].includes(m.type) ? '<span class="wh-pill warn">Belum verifikasi</span>' : '<span class="s">Otomatis</span>');
     return `<tr class="${m.voided ? 'void' : ''}"><td class="nw">${whDate(m.at)}</td><td><b>${whEsc(m.name)}</b><div class="s">${whEsc(m.sku)} ${whEsc(m.note || '')}${m.ref_no ? ' · ' + whEsc(m.ref_no) : ''}${m.void_reason ? ' · batal: ' + whEsc(m.void_reason) : ''}</div></td><td>${whEsc(m.wh)}</td><td>${WH_TYPE[m.type] || m.type}</td><td class="r"><b class="${m.qty >= 0 ? 'pos' : 'neg'}">${m.qty >= 0 ? '+' : ''}${whNum(m.qty)}</b></td><td class="r">${whNum(m.bal)}</td><td>${whEsc(m.user)}</td><td>${st}</td>${boss ? `<td class="r nw">${!m.voided && !m.verified && !m.ref_type || (!m.voided && !m.verified && m.ref_type === 'manual') ? `<button class="btn-sm btn-cancel" onclick="whVerify(['${m.id}'])">✓</button> ` : ''}${manual && !m.voided && m.type !== 'koreksi' ? `<button class="btn-sm btn-cancel" onclick="whVoid('${m.id}')">Batalkan</button>` : ''}</td>` : ''}</tr>`;
   }).join('')}</tbody></table>`;
+  el.querySelectorAll('tbody tr').forEach(tr => [...tr.children].forEach((td, i) => { td.dataset.l = ['Waktu', 'Barang', 'Gudang', 'Jenis', 'Jumlah', 'Saldo', 'Oleh', 'Status', ''][i] || ''; }));
 }
 async function whVerify(ids) { try { await whCall('wh_verify_moves', { p_ids: ids }); toast('✓ Diverifikasi'); await whTabData(); whRender(); } catch (e) { toast('Gagal: ' + whErr(e)); } }
 async function whVerifyAll() {
@@ -39449,11 +39450,22 @@ function syGo(pg, nav) { navTo(pg, document.getElementById(nav)); if (nav === 'n
 (function () { const o = window.renderStats; window.renderStats = function () { o.apply(this, arguments); try { if (syCan()) { syEnsureBox(); syOps(); } } catch (e) { /* abaikan */ } }; })();
 
 /* ───────── realtime lintas modul ───────── */
+/* v162: perubahan yang datang saat mengetik / popup terbuka disusulkan, tidak dibuang */
+async function syFlushWh() {
+  if (!SY.whDirty || document.hidden || syModalOpen() || syTyping()) return;
+  SY.whDirty = false;
+  try {
+    if (syActive('pg-gudang') && WH.loaded) { await whLoad(); await whTabData(); whRender(); }
+    if (syActive('pg-stokview')) svLoad();
+    if (syActive('pg-sales_form') && window.soOpen) soOpen();
+  } catch (e) { /* abaikan */ }
+}
+setInterval(syFlushWh, 4000);
 function syRefresh(kind) {
   clearTimeout(SY.tmr.r); SY.tmr.r = setTimeout(async () => {
     try {
       syOps(true);
-      if (kind === 'wh') { if (syActive('pg-gudang') && !syModalOpen() && !syTyping() && WH.loaded) { await whLoad(); await whTabData(); whRender(); } if (syActive('pg-stokview') && !syTyping()) svLoad(); }
+      if (kind === 'wh') { SY.whDirty = true; syFlushWh(); if (window.soPoll) soPoll(); }
       if (kind === 'live') { if (syActive('pg-live_hub') && !syModalOpen() && !syTyping() && LH.tab !== 'import') lhRender(); if (syActive('pg-live_dashboard') && typeof loadLiveDashboard === 'function' && !syModalOpen()) loadLiveDashboard(); }
     } catch (e) { /* abaikan */ }
   }, 700);
@@ -41461,6 +41473,7 @@ const call=(fn,a)=>whCall(fn,a);
 
 function newLine(){return{kind:'',motif:'',color:'',item_id:'',sarbagul_item_id:'',size:'',qty:1,price:''}}
 function sub(){return SO.lines.reduce((t,l)=>t+(Number(l.qty)||0)*(Number(l.price)||0),0)}
+window.soPoll=function(){if(!currentUser||!isApprover())return;call('so_list',{p_scope:'pending',p_limit:100}).then(a=>{SO.pend=a;badge();}).catch(()=>{});};
 window.soOpen=async function(){
   if(!SO.lines.length)SO.lines=[newLine()];
   SO.form=SO.form||{buyer_type:'',buyer:'',address:'',courier:'',shipping:'',pay:'',note:''};
@@ -42286,5 +42299,23 @@ window.whProduksiAsli=window.whProduksi;
   };
 })();
 </script>
+<style id="v162-css">
+.wh-kpi .k-v{white-space:nowrap}
+.wd-kv{overflow-wrap:normal!important;white-space:nowrap}
+@media(min-width:769px){.wd-kv{font-size:18px!important}}
+#wh-stok-tbl td:nth-child(3){min-width:190px}
+@media(min-width:769px){.wh-kpis{grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}}
+@media(max-width:768px){
+  .wh-kpi .k-v{font-size:17px}
+  #wh-m-tbl .wh-t{min-width:0;display:block}#wh-m-tbl thead{display:none}#wh-m-tbl tbody{display:block}
+  #wh-m-tbl tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:12px;border-bottom:1px solid var(--border)}
+  #wh-m-tbl td{display:block;padding:0;border:0;text-align:left;white-space:normal;min-width:0}
+  #wh-m-tbl td::before{content:attr(data-l);display:block;font-size:10px;text-transform:uppercase;opacity:.5}
+  #wh-m-tbl td:nth-child(2),#wh-m-tbl td:nth-child(9){grid-column:1/-1}
+  #wh-m-tbl td:nth-child(2){order:-1}
+  #spk .sk-bar{gap:8px;padding:10px}#spk .sk-bar>div:first-child{flex-basis:100%}
+  #spk .sk-bar button{flex:1;padding:10px;white-space:nowrap}
+}
+</style>
 </body>
 </html>
