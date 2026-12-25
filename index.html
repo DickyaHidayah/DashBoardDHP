@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-25T19-42-00-v166"/>
+<meta name="dhp-build" content="2026-12-25T19-52-00-v167"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -42589,6 +42589,50 @@ body:not(.light) #pg-gudang .wh-card:not(.flush):has(table),body:not(.light) #mo
   window.whItemPayload = function(){ return whKlas(pay.apply(this, arguments)); };
   const go = window.whImpGo;
   window.whImpGo = function(){ (WH.imp || []).forEach(whKlas); return go.apply(this, arguments); };
+})();
+</script>
+<script id="wh-v167-js">
+/* v167: barang yang sudah ada tidak dimasukkan lagi (impor). Form barang baru ditolak di database. */
+(function(){
+  const key = n => (String(n || '').toLowerCase().match(/[a-z]+|[0-9]+/g) || []).sort().join(' ');
+  window.whDobel = function(rows, items, update){
+    const nama = new Set(items.map(i => key(i.name))), sku = new Set(items.map(i => String(i.sku || '').toLowerCase()));
+    const seen = new Set(), pakai = []; let ada = 0, kembar = 0;
+    rows.forEach(r => {
+      const k = key(r.name) || String(r.sku || '').toLowerCase();
+      if (k && seen.has(k)) { kembar++; return; }
+      seen.add(k);
+      const sudah = (r.sku && sku.has(String(r.sku).toLowerCase())) || (r.name && nama.has(key(r.name)));
+      if (sudah) { ada++; if (!update) return; }
+      pakai.push(r);
+    });
+    return { pakai, ada, kembar };
+  };
+  const cek = () => !!(document.getElementById('wim-upd') || {}).checked;
+  function info(){
+    const btn = document.getElementById('wim-go'); if (!btn || !WH.imp) return;
+    let box = document.getElementById('wim-dup');
+    if (!box) {
+      btn.insertAdjacentHTML('beforebegin', '<div id="wim-dup" class="hintbox" style="margin:10px 0"><div id="wim-dup-t"></div><label style="display:flex;gap:8px;align-items:center;margin-top:6px;cursor:pointer"><input type="checkbox" id="wim-upd"> Perbarui juga barang yang sudah ada (stok dan harga)</label></div>');
+      document.getElementById('wim-upd').onchange = info; box = document.getElementById('wim-dup');
+    }
+    const h = whDobel(WH.imp, WH.items, cek());
+    const teks = `${h.ada} barang sudah ada (${cek() ? 'akan diperbarui' : 'dilewati'})${h.kembar ? `, ${h.kembar} baris dobel di file dilewati` : ''}.`;
+    const t = document.getElementById('wim-dup-t'); if (t.textContent !== teks) t.textContent = teks;
+    const label = h.pakai.length ? `Import ${h.pakai.length} barang` : 'Tidak ada barang baru';
+    if (btn.textContent !== label) btn.textContent = label;
+    btn.disabled = !h.pakai.length;
+  }
+  const go = window.whImpGo;
+  window.whImpGo = async function(){
+    const all = WH.imp; if (!all || !all.length) return;
+    const h = whDobel(all, WH.items, cek());
+    if (!h.pakai.length) return toast('Semua barang di file sudah ada, tidak ada yang dimasukkan');
+    WH.imp = h.pakai;
+    try { return await go.apply(this, arguments); } finally { if (WH.imp) { WH.imp = all; info(); } }
+  };
+  const root = document.getElementById('wh-root');
+  if (root) new MutationObserver(() => { const b = document.getElementById('wim-go'); if (b && !document.getElementById('wim-dup')) info(); }).observe(root, { childList: true, subtree: true });
 })();
 </script>
 </body>
