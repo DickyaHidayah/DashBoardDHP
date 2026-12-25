@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-25T20-00-00-v168"/>
+<meta name="dhp-build" content="2026-12-25T20-02-00-v169"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -37241,8 +37241,8 @@ const WH_SZ = { 90: 'Single', 100: 'Single+', 120: 'Super Single', 160: 'Queen',
 const WH_STD = [[90, 200], [100, 200], [120, 200], [160, 200], [180, 200], [200, 200]];
 /* v168: nama dasar tanpa ukuran, supaya satu warna = satu baris di matriks */
 const whBase = i => { let n = String(i.name || '').replace(/\s+(custom\s+)?\d+\s*[x×]\s*\d+(\s*[x×]\s*\d+)?\s*$/i, ''); if (i.w) n = n.replace(new RegExp('(?<!\\d)' + i.w + '(?=\\s|$)'), ' '); return n.replace(/\s+/g, ' ').trim(); };
-/* v168: urutan cek stok: sprei polos, sprei motif, sarbagul (sarung bantal guling) polos, sarbagul motif, lalu lainnya; di dalamnya A-Z dan ukuran kecil ke besar */
-const WH_URUT = ['Sprei Polos', 'Sprei Motif', 'Sarbagul Polos', 'Sarbagul Motif', 'Sprei Microsilk', 'Bedcover', 'Bundling', 'Lainnya'];
+/* v168: urutan cek stok: sprei polos, sprei motif, sprei microsilk, sarbagul (sarung bantal guling) polos, sarbagul motif, lalu lainnya; di dalamnya A-Z dan ukuran kecil ke besar */
+const WH_URUT = ['Sprei Polos', 'Sprei Motif', 'Sprei Microsilk', 'Sarbagul Polos', 'Sarbagul Motif', 'Bedcover', 'Bundling', 'Lainnya'];
 const whGol = i => { const n = String(i.name || ''), c = String(i.category || '').toLowerCase();
   if (i.is_bundle || c === 'bundling') return 'Bundling';
   if (c === 'bedcover' || /bed ?cover/i.test(n)) return 'Bedcover';
