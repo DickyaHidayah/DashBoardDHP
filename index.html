@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-25T19-52-00-v167"/>
+<meta name="dhp-build" content="2026-12-25T20-00-00-v168"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -37239,7 +37239,19 @@ whDash = function () { return whFlowStrip() + _whDash0(); };
 /* ───────── KATALOG SPREI: jenis × ukuran ───────── */
 const WH_SZ = { 90: 'Single', 100: 'Single+', 120: 'Super Single', 160: 'Queen', 180: 'King', 200: 'Super King' };
 const WH_STD = [[90, 200], [100, 200], [120, 200], [160, 200], [180, 200], [200, 200]];
-const whBase = i => String(i.name || '').replace(/\s+(custom\s+)?\d+\s*[x×]\s*\d+(\s*[x×]\s*\d+)?\s*$/i, '').trim();
+/* v168: nama dasar tanpa ukuran, supaya satu warna = satu baris di matriks */
+const whBase = i => { let n = String(i.name || '').replace(/\s+(custom\s+)?\d+\s*[x×]\s*\d+(\s*[x×]\s*\d+)?\s*$/i, ''); if (i.w) n = n.replace(new RegExp('(?<!\\d)' + i.w + '(?=\\s|$)'), ' '); return n.replace(/\s+/g, ' ').trim(); };
+/* v168: urutan cek stok: sprei polos, sprei motif, sarbagul (sarung bantal guling) polos, sarbagul motif, lalu lainnya; di dalamnya A-Z dan ukuran kecil ke besar */
+const WH_URUT = ['Sprei Polos', 'Sprei Motif', 'Sarbagul Polos', 'Sarbagul Motif', 'Sprei Microsilk', 'Bedcover', 'Bundling', 'Lainnya'];
+const whGol = i => { const n = String(i.name || ''), c = String(i.category || '').toLowerCase();
+  if (i.is_bundle || c === 'bundling') return 'Bundling';
+  if (c === 'bedcover' || /bed ?cover/i.test(n)) return 'Bedcover';
+  if (/bantal|guling|sarbagul/i.test(n)) return /motif/i.test(n) ? 'Sarbagul Motif' : 'Sarbagul Polos';
+  if (c !== 'sprei') return 'Lainnya';
+  if (/microsilk/i.test(n + ' ' + (i.material || ''))) return 'Sprei Microsilk';
+  if (/motif/i.test(n)) return 'Sprei Motif';
+  return /polos|kaos/i.test(n) ? 'Sprei Polos' : 'Sprei Motif'; };
+const whCmp = (a, b) => WH_URUT.indexOf(whGol(a)) - WH_URUT.indexOf(whGol(b)) || whBase(a).localeCompare(whBase(b), 'id', { numeric: true, sensitivity: 'base' }) || (a.w || 0) - (b.w || 0) || (a.l || 0) - (b.l || 0);
 const whSzKey = i => (i.w && i.l) ? `${i.w}×${i.l}` : '';
 function whKatalog() {
   const boss = whBoss(), items = WH.items.filter(i => !i.is_bundle && i.item_type !== 'bahan');
@@ -37251,13 +37263,13 @@ function whKatalog() {
   const std = items.filter(i => !i.is_custom && i.w && i.l);
   const cols = [...new Map(std.map(i => [whSzKey(i), { k: whSzKey(i), w: i.w, l: i.l }])).values()].sort((a, b) => a.w - b.w || a.l - b.l);
   const groups = {};
-  items.forEach(i => { const b = whBase(i), k = (i.category || 'lainnya') + '|' + b; (groups[k] = groups[k] || { cat: i.category || 'lainnya', base: b, mat: i.material, col: i.color, items: [] }).items.push(i); });
+  items.forEach(i => { const b = whBase(i), k = whGol(i) + '|' + b.toLowerCase(); (groups[k] = groups[k] || { cat: whGol(i), base: b, mat: i.material, col: i.color, items: [] }).items.push(i); });
   const hasPlain = items.some(i => !i.is_custom && !(i.w && i.l)), hasCust = items.some(i => i.is_custom);
   const span = cols.length + 1 + (hasPlain ? 1 : 0) + (hasCust ? 1 : 0);
   const tot = new Array(cols.length).fill(0); let totPlain = 0, totCust = 0;
   h += `<div class="wh-card flush"><div class="wh-scroll"><table class="wh-t wh-mx"><thead><tr><th>Jenis</th>${cols.map(c => `<th class="r">${c.w}×${c.l}${WH_SZ[c.w] && c.l === 200 ? `<small>${WH_SZ[c.w]}</small>` : ''}</th>`).join('')}${hasPlain ? '<th class="r">Tanpa ukuran</th>' : ''}${hasCust ? '<th class="r">Custom</th>' : ''}</tr></thead><tbody>`;
   let lastCat = '';
-  Object.values(groups).sort((a, b) => a.cat.localeCompare(b.cat) || a.base.localeCompare(b.base)).forEach(g => {
+  Object.values(groups).sort((a, b) => WH_URUT.indexOf(a.cat) - WH_URUT.indexOf(b.cat) || a.base.localeCompare(b.base, 'id', { numeric: true })).forEach(g => {
     if (g.cat !== lastCat) { h += `<tr class="mx-cat"><td colspan="${span}">${whEsc(g.cat)}</td></tr>`; lastCat = g.cat; }
     h += `<tr><td class="mx-n"><b>${whEsc(g.base)}</b><div class="s">${whEsc([g.mat, g.col].filter(Boolean).join(' · ') || '—')}</div></td>`;
     cols.forEach((c, ci) => {
@@ -37799,7 +37811,7 @@ function svLine(i) {
 }
 function svCopyOne(id) { const i = SV.data.items.find(x => x.id === id); if (i) svClip(svLine(i)); }
 function svCopyAll() {
-  const jadi = SV.data.items.filter(i => i.type !== 'bahan'), by = s => jadi.filter(i => svSt(i) === s).sort((a, b) => a.name.localeCompare(b.name));
+  const jadi = SV.data.items.filter(i => i.type !== 'bahan'), by = s => jadi.filter(i => svSt(i) === s).sort(whCmp);
   const sec = (t, l) => l.length ? `*${t}*\n` + l.map(i => '• ' + svLine(i)).join('\n') + '\n\n' : '';
   svClip((`*Stok Confetti Bedsheet* (${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })})\n\n` + sec('READY', by('ready')) + sec('TERBATAS', by('ltd')) + sec('PRE-ORDER', by('po'))).trim());
 }
@@ -37825,22 +37837,24 @@ function svBody() {
   el.innerHTML = SV.tab === 'bahan' ? svBahan(m) : (SV.view === 'mx' ? svMatrix(m) : svList(m)); whIconize(el);
 }
 function svList(m) {
-  const rows = SV.data.items.filter(i => i.type !== 'bahan' && m(i) && (!SV.cat || i.category === SV.cat) && (SV.st === 'all' || svSt(i) === SV.st)).sort((a, b) => SV_PRI[svSt(a)] - SV_PRI[svSt(b)] || a.name.localeCompare(b.name));
+  const rows = SV.data.items.filter(i => i.type !== 'bahan' && m(i) && (!SV.cat || i.category === SV.cat) && (SV.st === 'all' || svSt(i) === SV.st)).sort(whCmp);
+  let gol = '';
   if (!rows.length) return '<div class="sv-empty">Tidak ada barang yang cocok.</div>';
   return `<div class="sv-card"><table class="sv-t"><thead><tr><th>Produk</th><th>Ukuran</th><th class="r">Harga</th><th class="r">Stok</th><th>Status</th><th></th></tr></thead><tbody>${rows.slice(0, 400).map(i => {
+    const g = whGol(i), kepala = g !== gol ? `<tr class="cat"><td colspan="8">${(gol = g)}</td></tr>` : '';
     const st = svSt(i), sz = (i.w && i.l) ? `${i.w}×${i.l}${i.h ? '×' + i.h : ''}` : '–', pr = i.price ? whRp(i.price) : '–';
-    return `<tr><td class="c-n"><b>${whEsc(i.name)}</b>${i.is_custom ? ' <span class="wh-chip">custom</span>' : ''}${i.is_bundle ? ' <span class="wh-chip">bundling</span>' : ''}<div class="s">${whEsc([i.sku, i.material, i.color].filter(Boolean).join(' · '))}</div></td><td class="c-z pc">${sz}</td><td class="c-p pc r">${pr}</td><td class="c-m mb">${[sz !== '–' ? sz : '', pr !== '–' ? pr : ''].filter(Boolean).join(' · ') || '–'}</td><td class="c-q r">${st === 'po' || st === 'out' ? '<span class="dim">0</span>' : `<b>${whNum(i.qty)}</b>`} <span class="u">${whEsc(i.unit || 'pcs')}</span></td><td class="c-s">${svBadge(st)}${st === 'po' ? `<div class="sv-pn">${svPoTxt(i)}</div>` : ''}</td><td class="c-a r"><button class="sv-ic" title="Salin info" aria-label="Salin info" onclick="svCopyOne('${i.id}')">${whIc('clip')}</button></td></tr>`;
+    return kepala + `<tr><td class="c-n"><b>${whEsc(i.name)}</b>${i.is_custom ? ' <span class="wh-chip">custom</span>' : ''}${i.is_bundle ? ' <span class="wh-chip">bundling</span>' : ''}<div class="s">${whEsc([i.sku, i.material, i.color].filter(Boolean).join(' · '))}</div></td><td class="c-z pc">${sz}</td><td class="c-p pc r">${pr}</td><td class="c-m mb">${[sz !== '–' ? sz : '', pr !== '–' ? pr : ''].filter(Boolean).join(' · ') || '–'}</td><td class="c-q r">${st === 'po' || st === 'out' ? '<span class="dim">0</span>' : `<b>${whNum(i.qty)}</b>`} <span class="u">${whEsc(i.unit || 'pcs')}</span></td><td class="c-s">${svBadge(st)}${st === 'po' ? `<div class="sv-pn">${svPoTxt(i)}</div>` : ''}</td><td class="c-a r"><button class="sv-ic" title="Salin info" aria-label="Salin info" onclick="svCopyOne('${i.id}')">${whIc('clip')}</button></td></tr>`;
   }).join('')}</tbody></table></div>`;
 }
 function svMatrix(m) {
   const items = SV.data.items.filter(i => i.type !== 'bahan' && !i.is_custom && m(i) && (!SV.cat || i.category === SV.cat));
   if (!items.length) return '<div class="sv-empty">Tidak ada barang yang cocok.</div>';
   const cols = [...new Map(items.filter(i => i.w && i.l).map(i => [whSzKey(i), { k: whSzKey(i), w: i.w, l: i.l }])).values()].sort((a, b) => a.w - b.w || a.l - b.l), groups = {};
-  items.forEach(i => { const b = i.is_bundle ? i.name : whBase(i), k = (i.is_bundle ? 'bundling' : (i.category || 'lainnya')) + '|' + b; (groups[k] = groups[k] || { cat: i.is_bundle ? 'bundling' : (i.category || 'lainnya'), base: b, mat: i.material, col: i.color, items: [] }).items.push(i); });
+  items.forEach(i => { const b = i.is_bundle ? i.name : whBase(i), k = whGol(i) + '|' + b.toLowerCase(); (groups[k] = groups[k] || { cat: whGol(i), base: b, mat: i.material, col: i.color, items: [] }).items.push(i); });
   const nos = items.some(i => !(i.w && i.l)), span = cols.length + 1 + (nos ? 1 : 0);
   let h = `<div class="sv-card"><div class="sv-scroll"><table class="sv-mx"><thead><tr><th>Jenis</th>${cols.map(c => `<th>${c.w}×${c.l}${WH_SZ[c.w] && c.l === 200 ? `<small>${WH_SZ[c.w]}</small>` : ''}</th>`).join('')}${nos ? '<th>Lainnya</th>' : ''}</tr></thead><tbody>`, last = '';
   const cell = it => { if (!it) return '<td class="na">·</td>'; const st = svSt(it), dim = SV.st !== 'all' && st !== SV.st ? ' dim' : '', t = st === 'ready' || st === 'ltd' ? whNum(it.qty) : st === 'po' ? 'PO' : 'Habis', tip = `${it.sku} · ${SV_LBL[st]}${st === 'po' ? ' · ' + svPoTxt(it) : ''}`; return `<td><button class="sv-c sv-${st}${dim}" title="${whEsc(tip)}" onclick="svCopyOne('${it.id}')">${t}</button></td>`; };
-  Object.values(groups).sort((a, b) => a.cat.localeCompare(b.cat) || a.base.localeCompare(b.base)).forEach(g => {
+  Object.values(groups).sort((a, b) => WH_URUT.indexOf(a.cat) - WH_URUT.indexOf(b.cat) || a.base.localeCompare(b.base, 'id', { numeric: true })).forEach(g => {
     if (g.cat !== last) { h += `<tr class="cat"><td colspan="${span}">${whEsc(g.cat)}</td></tr>`; last = g.cat; }
     h += `<tr><th scope="row"><b>${whEsc(g.base)}</b><div class="s">${whEsc([g.mat, g.col].filter(Boolean).join(' · ') || '–')}</div></th>`;
     cols.forEach(c => { h += cell(g.items.find(i => whSzKey(i) === c.k)); });
@@ -39385,18 +39399,18 @@ function syStokRows() {
   if (!SV.data) return null; const isJ = SV.tab === 'jadi', q = (SV.q || '').toLowerCase();
   let it = SV.data.items.filter(i => isJ ? i.type !== 'bahan' : i.type === 'bahan');
   if (SV.st !== 'all') it = it.filter(i => svSt(i) === SV.st); if (isJ && SV.cat) it = it.filter(i => i.category === SV.cat); if (q) it = it.filter(i => (i.name + ' ' + i.sku + ' ' + (i.category || '')).toLowerCase().includes(q));
-  it.sort((a, b) => String(a.category || '').localeCompare(String(b.category || '')) || String(a.name).localeCompare(String(b.name))); return { isJ, it };
+  it.sort(whCmp); return { isJ, it };
 }
 function syStokPdf() {
   const r = syStokRows(); if (!r) return; const { isJ, it } = r;
   const cnt = {}; it.forEach(i => { const s = svSt(i); cnt[s] = (cnt[s] || 0) + 1; });
   syTablePdf({ title: isJ ? 'Stok Barang Jadi' : 'Stok Bahan Baku', sub: `${it.length} item · data realtime gudang${SV.st !== 'all' ? ' · filter: ' + SV_LBL[SV.st] : ''}`, file: `Stok-${isJ ? 'BarangJadi' : 'Bahan'}_${syStamp()}.pdf`,
     kpis: Object.keys(cnt).map(k => [SV_LBL[k], cnt[k]]), head: isJ ? ['SKU', 'Nama', 'Kategori', 'Stok', 'Status', 'Harga'] : ['SKU', 'Nama', 'Kategori', 'Stok', 'Status'],
-    body: it.map(i => { const s = svSt(i), base = [i.sku || '', whBase(i) + ((i.w && i.l) ? ` ${i.w}×${i.l}` : ''), i.category || '', `${whNum(i.qty)} ${i.unit || ''}`, SV_LBL[s] + (s === 'po' ? ` (${svPoTxt(i).toLowerCase()})` : '')]; return isJ ? base.concat([i.price ? whRp(i.price) : '—']) : base; }),
+    body: it.map(i => { const s = svSt(i), base = [i.sku || '', whBase(i) + ((i.w && i.l) ? ` ${i.w}×${i.l}` : ''), isJ ? whGol(i) : (i.category || ''), `${whNum(i.qty)} ${i.unit || ''}`, SV_LBL[s] + (s === 'po' ? ` (${svPoTxt(i).toLowerCase()})` : '')]; return isJ ? base.concat([i.price ? whRp(i.price) : '—']) : base; }),
     cols: { 3: { halign: 'right', fontStyle: 'bold' }, 5: { halign: 'right' } },
     fill: (ri, ci) => { if (ci !== 4) return null; const s = svSt(it[ri]); return { fg: { ready: [46, 158, 106], ok: [46, 158, 106], ltd: [184, 125, 15], low: [184, 125, 15], po: [63, 120, 204], out: [192, 80, 77] }[s], bold: true }; } });
 }
-function syStokXlsx() { const r = syStokRows(); if (!r) return; syXlsx(`Stok-${r.isJ ? 'BarangJadi' : 'Bahan'}_${syStamp()}.xlsx`, [['Stok', [['SKU', 'Nama', 'Kategori', 'Ukuran', 'Stok', 'Satuan', 'Status', 'Stok minimum', 'Harga']].concat(r.it.map(i => [i.sku || '', whBase(i), i.category || '', (i.w && i.l) ? `${i.w}x${i.l}` : '', Number(i.qty) || 0, i.unit || '', SV_LBL[svSt(i)], Number(i.min) || 0, i.price ? Number(i.price) : '']))]]); }
+function syStokXlsx() { const r = syStokRows(); if (!r) return; syXlsx(`Stok-${r.isJ ? 'BarangJadi' : 'Bahan'}_${syStamp()}.xlsx`, [['Stok', [['SKU', 'Nama', 'Kategori', 'Ukuran', 'Stok', 'Satuan', 'Status', 'Stok minimum', 'Harga']].concat(r.it.map(i => [i.sku || '', whBase(i), r.isJ ? whGol(i) : (i.category || ''), (i.w && i.l) ? `${i.w}x${i.l}` : '', Number(i.qty) || 0, i.unit || '', SV_LBL[svSt(i)], Number(i.min) || 0, i.price ? Number(i.price) : '']))]]); }
 (function () { const o = window.svRender; window.svRender = function () { o(); const top = document.querySelector('#sv-root .sv-upd'); if (top && SV.data && !top.querySelector('.sy-ex')) top.insertAdjacentHTML('beforeend', '<span class="sy-ex"><button class="btn-sm btn-cancel" onclick="syStokPdf()">PDF</button><button class="btn-sm btn-cancel" onclick="syStokXlsx()">Excel</button></span>'); }; })();
 
 /* Daftar faktur */
@@ -39981,7 +39995,7 @@ function bmOpForm(id) {
     `<button class="btn-sm btn-cancel" onclick="closeModal()">Tutup</button><button class="btn-sm btn-cancel" onclick="bmOpSave(false)">Simpan Draft</button><button class="btn-sm btn-gold" onclick="bmOpSave(true)">Ajukan untuk Persetujuan</button>`, '820px'); bmOpRows();
 }
 function bmOpRows() {
-  const o = BM.op, q = (o.q || '').toLowerCase().trim(); let it = WH.items.filter(i => i.is_active !== false && (!q || `${i.sku} ${i.name}`.toLowerCase().includes(q))); const tot = it.length; it = it.slice(0, 250);
+  const o = BM.op, q = (o.q || '').toLowerCase().trim(); let it = WH.items.filter(i => i.is_active !== false && (!q || `${i.sku} ${i.name}`.toLowerCase().includes(q))); const tot = it.length; it = it.slice().sort((a, b) => (a.item_type === 'bahan') - (b.item_type === 'bahan') || whCmp(a, b)).slice(0, 250);
   const el = document.getElementById('bo-rows'); if (!el) return;
   el.innerHTML = `<table class="bm-t bm-t2"><thead><tr><th>Barang</th><th class="r">Sistem</th><th>Fisik</th><th class="r">Selisih</th></tr></thead><tbody>${it.map(i => { const sys = (WH.st[i.id] || {})[o.wh] || 0, c = o.c[i.id]; const d = c === undefined || c === '' ? null : Number(c) - sys;
     return `<tr><td data-l="Barang"><b>${bmE(i.name)}</b><div class="s">${bmE(i.sku)}${i.item_type === 'bahan' ? ' · bahan' : ''}</div></td><td class="r" data-l="Sistem">${whNum(sys)}</td><td data-l="Fisik"><input class="fi bo-i" type="number" min="0" step="any" value="${c === undefined ? '' : c}" data-i="${i.id}" data-s="${sys}" oninput="bmOpIn(this)"/></td><td class="r" data-l="Selisih"><b id="bd-${i.id}" class="${d < 0 ? 'bm-dn' : d > 0 ? 'bm-up' : ''}">${d === null ? '—' : (d > 0 ? '+' : '') + whNum(d)}</b></td></tr>`; }).join('')}</tbody></table>${tot > 250 ? `<div class="sv-note">Menampilkan 250 dari ${tot} barang — gunakan pencarian.</div>` : ''}`; bmOpSum();
@@ -42021,21 +42035,22 @@ const _d=window.whDash;window.whDash=function(){return flowCard()+_d.apply(this,
 <script id="wh-filter-js">
 /* v152: filter gudang menyaring barang, daftar dikelompokkan per jenis */
 (function(){
-  const ORDER = ['Kaos', 'Katun Motif', 'Katun Polos', 'Microsilk', 'Bedcover', 'Perlengkapan', 'Bahan Baku', 'Lainnya'];
+  const ORDER = [...WH_URUT.slice(0, -1), 'Perlengkapan', 'Bahan Baku', 'Lainnya'];
   const HOME = { 'Kaos': 'GBJ', 'Katun Motif': 'BARANG', 'Katun Polos': 'GKP', 'Microsilk': 'GBJ', 'Bedcover': 'GBC', 'Perlengkapan': 'GPL', 'Bahan Baku': 'GBB' };
-  const jenis = i => {
+  const gudangAsal = i => {
     const c = String(i.category || '').toLowerCase();
     if (i.item_type === 'bahan') return c === 'perlengkapan' ? 'Perlengkapan' : 'Bahan Baku';
     if (c === 'bedcover') return 'Bedcover';
     if (/microsilk/i.test((i.material || '') + ' ' + i.name)) return 'Microsilk';
     return { kaos: 'Kaos', motif: 'Katun Motif', polos: 'Katun Polos' }[whGrp(i)] || 'Lainnya';
   };
+  const jenis = i => i.item_type === 'bahan' ? gudangAsal(i) : whGol(i);
   const _table = window.whStokTable;
   window.whStokTable = function(){
     const all = WH.items, w = WH.f.wh && WH.wm[WH.f.wh];
     // tampil kalau ada stok di gudang itu; yang stoknya 0 di mana pun ikut gudang sesuai jenisnya
-    const list = all.filter(i => !w || whQty(i.id, w.id) || (!whTotal(i.id) && HOME[jenis(i)] === w.code));
-    list.sort((a, b) => ORDER.indexOf(jenis(a)) - ORDER.indexOf(jenis(b)) || String(a.name).localeCompare(String(b.name), 'id', { numeric: true }));
+    const list = all.filter(i => !w || whQty(i.id, w.id) || (!whTotal(i.id) && HOME[gudangAsal(i)] === w.code));
+    list.sort((a, b) => ORDER.indexOf(jenis(a)) - ORDER.indexOf(jenis(b)) || whCmp(a, b));
     WH.items = list;
     try { _table.apply(this, arguments); } finally { WH.items = all; }
     const table = document.querySelector('#wh-stok-tbl table'); if (!table) return;
