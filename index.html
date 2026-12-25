@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-25T15-25-00-v165"/>
+<meta name="dhp-build" content="2026-12-25T19-42-00-v166"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -42530,7 +42530,7 @@ body:not(.light) #pg-gudang .wh-card:not(.flush):has(table),body:not(.light) #mo
 /* warna kain & avatar di depan nama; ikon jenis mutasi */
 (function(){
   /* kode warna kain resmi Confetti */
-  const KAIN = { 'kuning muda':'#fae46e','kuning tua':'#F2BC46','kuning':'#F2BC46','orange':'#FC6A15','oren':'#FC6A15','teracota':'#D6621E','terakota':'#D6621E','terracotta':'#D6621E','salem':'#FBB393','ungu muda':'#D296EA','lilac':'#D296EA','ungu':'#B127B2','baby pink':'#FB9EBE','dusty pink':'#E03576','pink':'#E03576','pinky':'#E03576','fanta':'#D20F59','magenta':'#D20F59','blush':'#cb5061','marun':'#772237','maroon':'#772237','ocean blue':'#4E7090','ocean':'#4E7090','blue':'#4E7090','baby blue':'#8BAEFD','turkish':'#55C9FD','turkis':'#55C9FD','benhur':'#0F2BD6','navy':'#0F2250','putih':'#F7F7F4','white':'#F7F7F4','abu muda':'#A3AAC2','abu tua':'#444C59','abu':'#A3AAC2','hitam':'#0F141B','black':'#0F141B','krem':'#F0EFAF','cream':'#F0EFAF','coklat susu':'#D6C698','coksu':'#D6C698','latte':'#D6C698','mocca':'#AA8C66','moka':'#AA8C66','caramel':'#B37D38','karamel':'#B37D38','coklat tua':'#422828','coktu':'#422828','coklat':'#422828','mint':'#86F3BA','sage':'#61A8B4','tosca':'#138B8B','toska':'#138B8B','hijau muda':'#A5E78A','hijau tua':'#0D972E','hijau botol':'#065834','hijau':'#0D972E','olive':'#375D40','hijol':'#375D40','army':'#375D40' };
+  const KAIN = { 'kuning muda':'#fae46e','kuning tua':'#F2BC46','kuning':'#F2BC46','kutu':'#F2BC46','merah':'#D32027','red':'#D32027','orange':'#FC6A15','oren':'#FC6A15','teracota':'#D6621E','terakota':'#D6621E','terracotta':'#D6621E','salem':'#FBB393','ungu muda':'#D296EA','lilac':'#D296EA','ungu':'#B127B2','baby pink':'#FB9EBE','dusty pink':'#E03576','pink':'#E03576','pinky':'#E03576','fanta':'#D20F59','magenta':'#D20F59','blush':'#cb5061','marun':'#772237','maroon':'#772237','ocean blue':'#4E7090','ocean':'#4E7090','blue':'#4E7090','baby blue':'#8BAEFD','turkish':'#55C9FD','turkis':'#55C9FD','benhur':'#0F2BD6','navy':'#0F2250','putih':'#F7F7F4','white':'#F7F7F4','abu muda':'#A3AAC2','abu tua':'#444C59','abu':'#A3AAC2','hitam':'#0F141B','black':'#0F141B','krem':'#F0EFAF','cream':'#F0EFAF','coklat susu':'#D6C698','coksu':'#D6C698','latte':'#D6C698','mocca':'#AA8C66','moka':'#AA8C66','caramel':'#B37D38','karamel':'#B37D38','coklat tua':'#422828','coktu':'#422828','coklat':'#422828','mint':'#86F3BA','sage':'#61A8B4','tosca':'#138B8B','toska':'#138B8B','hijau muda':'#A5E78A','hijau tua':'#0D972E','hijau botol':'#065834','hijau':'#0D972E','olive':'#375D40','hijol':'#375D40','army':'#375D40' };
   const RX = new RegExp('(?<![a-z])(' + Object.keys(KAIN).sort((a, b) => b.length - a.length).map(k => k.replace(/ /g, '\\s*')).join('|') + ')(?![a-z])', 'i');
   const warna = m => { const k = m.toLowerCase().replace(/\s+/g, ''); return KAIN[Object.keys(KAIN).find(x => x.replace(/ /g, '') === k)]; };
   const ALAT = /karung|lakban|plastik|benang|tas /i;
