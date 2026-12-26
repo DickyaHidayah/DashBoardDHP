@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-26T16-10-00-v172"/>
+<meta name="dhp-build" content="2026-12-26T23-00-00-v173"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -41493,6 +41493,10 @@ const isApprover=()=>{try{return can.whBoss(currentUser.role)||currentUser.role=
 const myName=()=>{try{return currentUser.full_name||currentUser.name||currentUser.id}catch(e){return ''}};
 const call=(fn,a)=>whCall(fn,a);
 
+const isKatun=k=>k==='Full Katun';
+/* sarbagul katun otomatis mengikuti motif yang diketik, selama belum dipilih manual */
+function samaMotif(l){if(!isKatun(l.kind)||l.sbPicked)return;const x=sbOpts(l.kind).find(a=>ck(a.motif)===ck(l.motif));l.sarbagul_item_id=x&&Number(x.stock)>0?x.id:'';}
+function katunSb(l,i){return `<div class="so-f"><label>Motif sarbagul <span style="opacity:.6">— otomatis sama, boleh diganti</span></label><select id="so-ks${i}" onchange="soPick(${i},'ks',this.value)"><option value="">Pilih sarbagul…</option>${sbOpts(l.kind).map(x=>`<option value="${x.id}" ${l.sarbagul_item_id===x.id?'selected':''} ${Number(x.stock)>0?'':'disabled'}>${E(x.motif)} — ${Number(x.stock)>0?'stok '+Number(x.stock):'habis'}</option>`).join('')}</select></div>`;}
 function newLine(){return{kind:'',motif:'',color:'',item_id:'',sarbagul_item_id:'',size:'',qty:1,price:''}}
 function sub(){return SO.lines.reduce((t,l)=>t+(Number(l.qty)||0)*(Number(l.price)||0),0)}
 /* diskon untuk harga barang (ongkir tidak didiskon) */
@@ -41563,7 +41567,7 @@ function sbHtml(l,i){
   return `<div class="so-f"><label>Warna sprei</label><select onchange="soPick(${i},'sprei',this.value)"><option value="">Pilih warna…</option>${Object.values(by).map(x=>opt(x.id,x.color,x.max,l.item_id===x.id)).join('')}</select></div>
    <div class="so-f"><label>${l.kind==='Full Kaos'?'Warna sarbagul <span style="opacity:.6">— otomatis sama, boleh diganti</span>':'Motif sarbagul (katun)'}</label><select onchange="soPick(${i},'bg',this.value)"><option value="">Pilih sarbagul…</option>${sbOpts(l.kind).map(x=>opt(x.id,x.motif,Number(x.stock),l.sarbagul_item_id===x.id)).join('')}</select></div>`;
 }
-window.soPick=(i,what,id)=>{const l=SO.lines[i];if(what==='sprei'){const x=(SO.meta.sprei||[]).find(a=>a.id===id);l.item_id=id;l.color=x?x.color:'';sameColor(l);render();}else{const x=sbList(l.kind).find(a=>a.id===id);l.sarbagul_item_id=id;l.motif=x?x.motif:'';l.sbPicked=!!id;}};
+window.soPick=(i,what,id)=>{const l=SO.lines[i];if(what==='ks'){l.sarbagul_item_id=id;l.sbPicked=!!id;return;}if(what==='sprei'){const x=(SO.meta.sprei||[]).find(a=>a.id===id);l.item_id=id;l.color=x?x.color:'';sameColor(l);render();}else{const x=sbList(l.kind).find(a=>a.id===id);l.sarbagul_item_id=id;l.motif=x?x.motif:'';l.sbPicked=!!id;}};
 window.soSize=(i,z)=>{const l=SO.lines[i];l.size=z;if(isSB(l.kind)){l.item_id='';l.color='';sameColor(l);}reprice(l);render();};
 window.soKind=(i,k)=>{Object.assign(SO.lines[i],{kind:k,motif:'',color:'',item_id:'',sarbagul_item_id:'',addons:{},sbPicked:false});reprice(SO.lines[i]);render();};
 window.soBuyer=v=>{const c=(SO.meta.customers||[]).find(x=>x.name.toLowerCase()===v.trim().toLowerCase());if(!c)return;SO.form.buyer=c.name;SO.form.address=c.address||SO.form.address;SO.form.buyer_type=c.type||SO.form.buyer_type;repriceAll();render();soToast('Data pelanggan tersimpan dipakai');};
@@ -41574,7 +41578,7 @@ function formHtml(){
   const lines=SO.lines.map((l,i)=>`<div class="so-ln"><div class="no"><span>Barang ${i+1}</span>${SO.lines.length>1?`<button class="so-x" onclick="soDel(${i})">Hapus</button>`:''}</div>
    <div class="so-f"><label>Kategori</label><select onchange="soKind(${i},this.value)"><option value="">Pilih kategori…</option>${KINDS.map(k=>`<option value="${k}" ${l.kind===k?'selected':''}>${k==='Full Kaos'?'Full Kaos (Sprei + Sarbagul Kaos)':k}</option>`).join('')}</select></div>
    ${l.kind?`${isSB(l.kind)?'':`<div class="so-f"><label>${vLabel(l.kind)} <span style="opacity:.6">— ketik untuk cari</span></label><input id="so-m${i}" list="so-motifs" value="${E(l.motif)}" placeholder="${l.kind.endsWith('Katun')?'Cari motif…':'Cari warna…'}" oninput="soL(${i},'motif',this.value)"></div>`}
-   <div class="so-f"><label>Ukuran</label><div class="so-chips">${SIZES.map(z=>`<button class="${String(l.size)===String(z)?'on':''}" onclick="soSize(${i},'${z}')">${z}</button>`).join('')}</div></div>${isSB(l.kind)?sbHtml(l,i):''}
+   <div class="so-f"><label>Ukuran</label><div class="so-chips">${SIZES.map(z=>`<button class="${String(l.size)===String(z)?'on':''}" onclick="soSize(${i},'${z}')">${z}</button>`).join('')}</div></div>${isSB(l.kind)?sbHtml(l,i):isKatun(l.kind)?katunSb(l,i):''}
    ${addHtml(l,i)}<div class="so-row2"><div class="so-f"><label>Jumlah</label><div class="so-qty"><button onclick="soQ(${i},-1)">−</button><input id="so-q${i}" type="number" min="1" inputmode="numeric" value="${E(l.qty)}" oninput="soL(${i},'qty',this.value)"><button onclick="soQ(${i},1)">+</button></div></div>
    <div class="so-f"><label>Harga satuan${l.auto?' <span style="opacity:.55">(otomatis)</span>':''}</label><input id="so-p${i}" type="number" min="0" inputmode="numeric" value="${E(l.price)}" placeholder="Rp" oninput="SO_manual(${i});soL(${i},'price',this.value)"></div></div>
    <div class="so-lsub"><span style="opacity:.55">Subtotal</span><b id="so-ls${i}">${rp((Number(l.qty)||0)*(Number(l.price)||0))}</b></div>`:''}
@@ -41598,7 +41602,7 @@ function tot(){const t=sub(),ship=Number(SO.form.shipping)||0;const a=document.g
 window.soF=(k,v,tt)=>{SO.form[k]=v;if(tt)tot();};
 window.soChip=(k,v)=>{SO.form[k]=v;if(k==='buyer_type')repriceAll();render();};
 window.soQ=(i,d)=>{const l=SO.lines[i];l.qty=Math.max(1,(Number(l.qty)||0)+d);const e=document.getElementById('so-q'+i);if(e)e.value=l.qty;soL(i,'qty',l.qty);};
-window.soL=(i,k,v,rr)=>{SO.lines[i][k]=v;if(rr){render();return;}const l=SO.lines[i];const e=document.getElementById('so-ls'+i);if(e)e.textContent=rp((Number(l.qty)||0)*(Number(l.price)||0));tot();};
+window.soL=(i,k,v,rr)=>{SO.lines[i][k]=v;if(k==='motif'&&isKatun(SO.lines[i].kind)){samaMotif(SO.lines[i]);const e=document.getElementById('so-ks'+i);if(e)e.value=SO.lines[i].sarbagul_item_id;}if(rr){render();return;}const l=SO.lines[i];const e=document.getElementById('so-ls'+i);if(e)e.textContent=rp((Number(l.qty)||0)*(Number(l.price)||0));tot();};
 window.soAdd=()=>{SO.lines.push(newLine());render();};
 window.soDel=i=>{SO.lines.splice(i,1);render();};
 function soToast(m,err){document.querySelectorAll('.so-tst').forEach(e=>e.remove());const d=document.createElement('div');d.className='so-tst'+(err?' err':'');d.textContent=m;document.body.appendChild(d);setTimeout(()=>{d.style.transition='opacity .3s';d.style.opacity=0;setTimeout(()=>d.remove(),300)},2600);}
@@ -41607,7 +41611,7 @@ window.soSubmit=async function(){
   const f=SO.form;
   if(!f.buyer_type)return soToast('Pilih jenis pembeli: Ecer, Reseller, atau Agen',1);
   if(!f.buyer.trim())return soToast('Nama pembeli wajib diisi',1);if(!f.address.trim())return soToast('Alamat wajib diisi',1);
-  for(const l of SO.lines){ if(!l.kind||!l.size)return soToast('Lengkapi kategori & ukuran tiap barang',1); if(isSB(l.kind)&&!l.item_id)return soToast('Pilih warna sprei',1); if(isSB(l.kind)&&!l.sarbagul_item_id)return soToast('Pilih sarbagul',1); if(!String(l.motif).trim())return soToast(vLabel(l.kind)+' wajib diisi',1); if(!(Number(l.qty)>0))return soToast('Jumlah harus lebih dari 0',1); if(l.price===''||Number(l.price)<0)return soToast('Isi harga satuan',1); }
+  for(const l of SO.lines){ if(!l.kind||!l.size)return soToast('Lengkapi kategori & ukuran tiap barang',1); if(isSB(l.kind)&&!l.item_id)return soToast('Pilih warna sprei',1); if((isSB(l.kind)||isKatun(l.kind))&&!l.sarbagul_item_id)return soToast('Pilih sarbagul',1); if(!String(l.motif).trim())return soToast(vLabel(l.kind)+' wajib diisi',1); if(!(Number(l.qty)>0))return soToast('Jumlah harus lebih dari 0',1); if(l.price===''||Number(l.price)<0)return soToast('Isi harga satuan',1); }
   if(!f.courier)return soToast('Pilih ekspedisi',1); if(f.shipping==='')return soToast('Isi ongkir (0 jika gratis)',1); if(f.pay_status!=='booking'&&!f.pay)return soToast('Pilih media pembayaran',1);
   const dv=Number(f.disc)||0;if(dv<0)return soToast('Diskon tidak boleh minus',1);if(f.disc_type==='persen'&&dv>100)return soToast('Diskon maksimal 100%',1);if(f.disc_type==='rp'&&dv>sub())return soToast('Diskon melebihi harga barang',1);
   const b=document.getElementById('so-submit');b.disabled=true;b.textContent='Mengirim…';
@@ -41617,7 +41621,7 @@ window.soSubmit=async function(){
     SO.form={buyer_type:'',buyer:'',address:'',courier:'',shipping:'',pay:'',note:'',pay_status:'lunas',disc_type:'rp',disc:''};try{SO.meta=await call('so_meta')||SO.meta}catch(e){}SO.lines=[newLine()];SO.tab='mine';await soRefresh();
   }catch(e){soToast('Gagal: '+(e.message||e),1);b.disabled=false;b.textContent=f.pay_status==='booking'?'Simpan booking':'Kirim untuk ACC';}
 };
-function lineTxt(l){return `${E(l.kind)}${addTxt(l.addons)?' · '+E(addTxt(l.addons)):''}${l.color?' · sprei '+E(l.color):''}${l.motif?(l.sarbagul_item_id?' · sarbagul ':' · ')+E(l.motif):''} · ${l.size} × ${Number(l.qty)}`}
+function lineTxt(l){return `${E(l.kind)}${addTxt(l.addons)?' · '+E(addTxt(l.addons)):''}${l.color?' · sprei '+E(l.color):''}${l.motif?(l.sarbagul_item_id&&!isKatun(l.kind)?' · sarbagul ':' · ')+E(l.motif)+(isKatun(l.kind)&&l.sarbagul_item_id?' + sarbagul':''):''} · ${l.size} × ${Number(l.qty)}`}
 function listHtml(arr,approve,showCreator){
   if(!arr.length)return '<div class="so-empty">'+(approve?'Tidak ada form yang menunggu ACC 🎉':'Belum ada data.')+'</div>';
   return arr.map(o=>{
@@ -41658,7 +41662,7 @@ function stockOf(itemId,wh){return (WH.st[itemId]||{})[wh];}
 function approveHtml(o){
   const whs=(WH.whs)||[];const def=(whs.find(w=>w.code==='GBJ')||whs.find(w=>w.kind==='utama')||whs[0]||{}).id;
   const dl='<datalist id="so-items">'+((WH.items)||[]).map(i=>`<option value="${E(i.sku+' · '+i.name)}">`).join('')+'</datalist>';
-  const rows=o.lines.map(l=>{const g=SO.map&&SO.map[l.id]||guess(l);return `<div class="so-map"><div style="font-size:13px;margin-bottom:6px;font-weight:600">${lineTxt(l)}</div><input class="so-mi" data-line="${l.id}" list="so-items" value="${g?E(g.sku+' · '+g.name):''}" placeholder="Pilih item gudang…" >${l.sarbagul_item_id?`<div style="font-size:12px;opacity:.65;margin-top:5px">+ Sarbagul ${E(l.motif)} × ${Number(l.qty)} dipotong otomatis dari gudang sarbagul</div>`:''}</div>`}).join('');
+  const rows=o.lines.map(l=>{const g=SO.map&&SO.map[l.id]||guess(l);return `<div class="so-map"><div style="font-size:13px;margin-bottom:6px;font-weight:600">${lineTxt(l)}</div><input class="so-mi" data-line="${l.id}" list="so-items" value="${g?E(g.sku+' · '+g.name):''}" placeholder="Pilih item gudang…" >${l.sarbagul_item_id?`<div style="font-size:12px;opacity:.65;margin-top:5px">+ Sarbagul ${E(l.motif)} × ${Number(l.qty)*(1+(Number((l.addons||{}).bg)||0))} dipotong otomatis dari gudang sarbagul</div>`:''}${[['sb','Sarung bantal (2 pcs)'],['sc','Sarung bantal cinta']].filter(x=>Number((l.addons||{})[x[0]])>0).map(x=>`<div class="so-xm"><span>+ ${x[1]} × ${Number(l.addons[x[0]])*Number(l.qty)}</span><input class="so-xi" data-line="${l.id}" data-key="${x[0]}" list="so-items" placeholder="Pilih item gudang (kosongkan jika tidak distok)"></div>`).join('')}</div>`}).join('');
   return `<div class="so-det" data-o="${o.id}">${dl}<div class="so-f"><label>Potong stok dari gudang</label><select class="so-wh">${whs.map(w=>`<option value="${w.id}" ${w.id===def?'selected':''}>${E(w.name)}</option>`).join('')}</select></div>${rows}
    ${(WH.items&&WH.items.length)?'':'<div style="font-size:12px;color:#b45309;margin-bottom:6px">Katalog gudang masih kosong — isi dulu di modul Gudang agar bisa dipetakan.</div>'}
    <div class="so-f"><label>Catatan (wajib jika ditolak)</label><input class="so-dn"></div>
@@ -41675,7 +41679,8 @@ window.soDecide=async function(id,ok){
   const map=[];
   if(ok){
     for(const inp of box.querySelectorAll('.so-mi')){const it=WH.byLabel[inp.value.trim()];if(!it)return soToast('Pilih item gudang untuk semua baris',1);map.push({line_id:inp.dataset.line,item_id:it.id});}
-    if(!(await waiAsk('Setujui dan potong stok semua barang sekarang?')))return;
+    for(const inp of box.querySelectorAll('.so-xi')){const v=inp.value.trim();if(!v)continue;const it=WH.byLabel[v];if(!it)return soToast('Item tambahan tidak dikenali, pilih dari daftar',1);map.push({x_line:inp.dataset.line,key:inp.dataset.key,item_id:it.id});}
+    if(!(await waiAsk('Setujui, potong stok, dan buat faktur sekarang?')))return;
   } else if(!note.trim())return soToast('Isi alasan penolakan',1);
   try{
     const r=await call('so_decide',{p_id:id,p_approve:ok,p_wh:ok?wh:null,p_map:map,p_note:note});
@@ -41692,7 +41697,7 @@ function soShort(r){
 }
 function soApplied(r){
   const rows=r.done.map((x,i)=>`<div class="so-sr" style="animation-delay:${.7+i*.08}s"><div class="so-srh"><b>${E(x.name)}</b><span style="font-weight:600">−${Number(x.qty)}</span></div><small>${Number(x.before)} → <b>${Number(x.after)}</b> di ${E(r.warehouse)}</small></div>`).join('');
-  pop(`<div style="text-align:center"><svg viewBox="0 0 52 52" style="width:64px;height:64px"><circle cx="26" cy="26" r="25"/><path d="M14 27l8 8 16-17"/></svg><h3>Disetujui</h3><p>${E(r.no)} · stok sudah dipotong</p></div><div style="margin:16px 0 14px;max-height:40vh;overflow:auto">${rows}</div><button class="so-btn" style="width:100%" data-x>Selesai</button>`);
+  pop(`<div style="text-align:center"><svg viewBox="0 0 52 52" style="width:64px;height:64px"><circle cx="26" cy="26" r="25"/><path d="M14 27l8 8 16-17"/></svg><h3>Disetujui</h3><p>${E(r.no)} · stok sudah dipotong${r.invoice?'<br>Faktur '+E(r.invoice)+' dibuat otomatis (lunas)':''}</p></div><div style="margin:16px 0 14px;max-height:40vh;overflow:auto">${rows}</div><button class="so-btn" style="width:100%" data-x>Selesai</button>`);
   try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
 }
 /* muat katalog gudang untuk penyetuju saat tab antrian dibuka */
@@ -42929,6 +42934,28 @@ body:not(.light) #pg-gudang .wh-card:not(.flush):has(table),body:not(.light) #mo
   ['wh-root', 'exd-root', 'pg-gudang'].map(i => document.getElementById(i)).filter(Boolean).forEach(r => new MutationObserver(nanti).observe(r, { childList: true, subtree: true }));
   const poll = window.soPoll; window.soPoll = function(){ if (poll) poll(); if (boleh()) segar(); };
   setInterval(() => { nanti(); if (!document.hidden && boleh() && document.querySelector('.so-kpi:not([hidden])') && Date.now() - at > 90000) segar(); }, 3000);
+})();
+</script>
+<style id="wh-v173">
+.so-xm{margin-top:8px;font-size:12px}
+.so-xm span{display:block;opacity:.7;margin-bottom:4px}
+#so-root .so-xm input{width:100%}
+</style>
+<script id="wh-v173-js">
+/* v173: cegah faktur manual dobel untuk pesanan yang sudah punya faktur otomatis */
+(function(){
+  const asli = window.waiRpc;
+  window.waiRpc = async function (nama, a) {
+    const p = a && a.p;
+    if (nama === 'wh_invoice_save' && p && !p.id) {
+      let daftar = null;
+      try { daftar = (await asli.call(this, 'wh_invoices', { p_user: a.p_user, p_limit: 200 })); daftar = daftar && daftar.data !== undefined ? daftar.data : daftar; } catch (e) { daftar = null; }
+      const n = String(p.customer || '').trim().toLowerCase(), batas = Date.now() - 7 * 864e5;
+      const ada = (Array.isArray(daftar) ? daftar : []).find(v => v.so_no && v.status !== 'batal' && String(v.customer).trim().toLowerCase() === n && new Date(v.date).getTime() >= batas);
+      if (ada && !(await waiAsk(`${ada.customer} sudah punya faktur otomatis ${ada.no} dari ${ada.so_no}. Faktur baru akan memotong stok lagi. Tetap buat?`))) throw new Error('Dibatalkan, pakai faktur ' + ada.no);
+    }
+    return asli.apply(this, arguments);
+  };
 })();
 </script>
 </body>
