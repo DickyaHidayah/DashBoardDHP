@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-26T09-30-00-v170"/>
+<meta name="dhp-build" content="2026-12-26T15-30-00-v171"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -37785,7 +37785,14 @@ whFlowStrip = function () {
 };
 
 /* ═════════════ CEK STOK: halaman baca-saja untuk SEMUA tim ═════════════ */
-const SV = { data: null, view: null, tab: 'jadi', q: '', st: 'all', cat: '', err: '' };
+const SV = { data: null, view: null, tab: 'jadi', q: '', st: 'all', cat: '', jn: '', err: '' };
+/* v171: sorot per jenis barang jadi */
+const SV_JENIS = ['Sprei Kaos', 'Sprei Katun', 'Sprei Microsilk', 'Sprei Waterproof', 'Sprei Lain', 'Sarbagul', 'Bedcover', 'Bundling', 'Lainnya'];
+const svJenis = i => { const g = whGol(i); if (/^Sarbagul/.test(g)) return 'Sarbagul'; if (!/^Sprei/.test(g)) return g;
+  const t = i.name + ' ' + (i.material || '');
+  if (/microsilk/i.test(t)) return 'Sprei Microsilk'; if (/water ?pro+f/i.test(t)) return 'Sprei Waterproof';
+  if (/kaos/i.test(t)) return 'Sprei Kaos'; if (/katun/i.test(t)) return 'Sprei Katun'; return 'Sprei Lain'; };
+const svJnOk = i => !SV.jn || svJenis(i) === SV.jn;
 const SV_LBL = { ready: 'Ready', ltd: 'Terbatas', po: 'Pre-order', out: 'Habis', ok: 'Aman', low: 'Menipis' };
 const SV_PRI = { ready: 0, ltd: 1, po: 2, out: 3 };
 function svSt(i) {
@@ -37811,22 +37818,23 @@ function svLine(i) {
 }
 function svCopyOne(id) { const i = SV.data.items.find(x => x.id === id); if (i) svClip(svLine(i)); }
 function svCopyAll() {
-  const jadi = SV.data.items.filter(i => i.type !== 'bahan'), by = s => jadi.filter(i => svSt(i) === s).sort(whCmp);
+  const jadi = SV.data.items.filter(i => i.type !== 'bahan' && svJnOk(i)), by = s => jadi.filter(i => svSt(i) === s).sort(whCmp);
   const sec = (t, l) => l.length ? `*${t}*\n` + l.map(i => '• ' + svLine(i)).join('\n') + '\n\n' : '';
-  svClip((`*Stok Confetti Bedsheet* (${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })})\n\n` + sec('READY', by('ready')) + sec('TERBATAS', by('ltd')) + sec('PRE-ORDER', by('po'))).trim());
+  svClip((`*Stok Confetti Bedsheet${SV.jn ? ' - ' + SV.jn : ''}* (${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })})\n\n` + sec('READY', by('ready')) + sec('TERBATAS', by('ltd')) + sec('PRE-ORDER', by('po'))).trim());
 }
 function svRender() {
   const root = document.getElementById('sv-root'); if (!root) return;
   if (!SV.data) { root.innerHTML = `<div class="sv-empty">${SV.err ? whEsc(SV.err) + '<br><button class="btn-sm btn-gold" onclick="svLoad()">Coba lagi</button>' : 'Memuat stok…'}</div>`; return; }
   const all = SV.data.items, jadi = all.filter(i => i.type !== 'bahan'), bahan = all.filter(i => i.type === 'bahan');
-  const cj = { ready: 0, ltd: 0, po: 0, out: 0 }, cb = { ok: 0, low: 0, out: 0 }; jadi.forEach(i => cj[svSt(i)]++); bahan.forEach(i => cb[svSt(i)]++);
-  const isJ = SV.tab === 'jadi', keys = isJ ? ['ready', 'ltd', 'po', 'out'] : ['ok', 'low', 'out'], cnt = isJ ? cj : cb, tot = isJ ? jadi.length : bahan.length;
+  const cj = { ready: 0, ltd: 0, po: 0, out: 0 }, cb = { ok: 0, low: 0, out: 0 }; jadi.filter(svJnOk).forEach(i => cj[svSt(i)]++); bahan.forEach(i => cb[svSt(i)]++);
+  const isJ = SV.tab === 'jadi', keys = isJ ? ['ready', 'ltd', 'po', 'out'] : ['ok', 'low', 'out'], cnt = isJ ? cj : cb, tot = isJ ? jadi.filter(svJnOk).length : bahan.length;
   const at = new Date(SV.data.at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
   let h = `<div class="sv-top"><div class="sv-seg" role="tablist"><button class="${isJ ? 'on' : ''}" onclick="svSet('tab','jadi');SV.st='all'">${whIc('box')}Barang Jadi <em>${jadi.length}</em></button><button class="${!isJ ? 'on' : ''}" onclick="svSet('tab','bahan');SV.st='all'">${whIc('layers')}Bahan Baku <em>${bahan.length}</em></button></div><div class="sv-upd"><span>Diperbarui ${at}</span><button class="btn-sm btn-cancel" onclick="svLoad()">${whIc('swap')} Muat ulang</button></div></div>`;
+  if (isJ) { const n = {}; jadi.forEach(i => { const j = svJenis(i); n[j] = (n[j] || 0) + 1; });
+    h += `<div class="sv-jenis" role="group" aria-label="Pilih jenis"><button class="${!SV.jn ? 'on' : ''}" aria-pressed="${!SV.jn}" onclick="svSet('jn','')">Semua jenis <em>${jadi.length}</em></button>${SV_JENIS.filter(j => n[j]).map(j => `<button class="${SV.jn === j ? 'on' : ''}" aria-pressed="${SV.jn === j}" onclick="svSet('jn','${j}')">${j} <em>${n[j]}</em></button>`).join('')}</div>`; }
   h += `<div class="sv-chips"><button class="sv-chip ${SV.st === 'all' ? 'on' : ''}" onclick="svSet('st','all')"><b>${tot}</b><span>Semua</span></button>${keys.map(k => `<button class="sv-chip sv-${k} ${SV.st === k ? 'on' : ''}" onclick="svSet('st','${k}')"><b>${cnt[k]}</b><span>${SV_LBL[k]}</span></button>`).join('')}</div>`;
-  const cats = [...new Set(jadi.map(i => i.category).filter(Boolean))].sort();
   h += `<div class="sv-bar"><input class="fi" id="sv-q" placeholder="Cari nama, SKU, bahan, warna…" value="${whEsc(SV.q)}" oninput="svQ(this.value)"/>`;
-  if (isJ) h += `<select class="fi" onchange="svSet('cat',this.value)"><option value="">Semua kategori</option>${cats.map(c => `<option ${SV.cat === c ? 'selected' : ''}>${whEsc(c)}</option>`).join('')}</select><div class="sv-seg sm"><button class="${SV.view === 'mx' ? 'on' : ''}" onclick="svSet('view','mx')">Matriks</button><button class="${SV.view === 'ls' ? 'on' : ''}" onclick="svSet('view','ls')">Daftar</button></div><button class="btn-sm btn-gold" onclick="svCopyAll()">${whIc('clip')} Salin untuk WA</button>`;
+  if (isJ) h += `<div class="sv-seg sm"><button class="${SV.view === 'mx' ? 'on' : ''}" onclick="svSet('view','mx')">Matriks</button><button class="${SV.view === 'ls' ? 'on' : ''}" onclick="svSet('view','ls')">Daftar</button></div><button class="btn-sm btn-gold" onclick="svCopyAll()">${whIc('clip')} Salin untuk WA</button>`;
   h += '</div><div id="sv-body"></div>';
   h += `<details class="sv-help"><summary>${whIc('circ')} Arti status</summary><div class="sv-hg">${isJ ? `<div>${svBadge('ready')}<p>Stok ada, aman dijual langsung.</p></div><div>${svBadge('ltd')}<p>Stok hampir habis. Konfirmasi jumlah sebelum menjanjikan ke pelanggan.</p></div><div>${svBadge('po')}<p>Stok kosong tapi bisa dipesan. Gunakan estimasi hari yang tertera.</p></div><div>${svBadge('out')}<p>Stok kosong dan tidak menerima PO.</p></div>` : `<div>${svBadge('ok')}<p>Bahan cukup.</p></div><div>${svBadge('low')}<p>Di bawah batas minimum, produksi bisa terganggu.</p></div><div>${svBadge('out')}<p>Bahan habis.</p></div>`}</div></details>`;
   root.innerHTML = h; svBody();
@@ -37837,7 +37845,7 @@ function svBody() {
   el.innerHTML = SV.tab === 'bahan' ? svBahan(m) : (SV.view === 'mx' ? svMatrix(m) : svList(m)); whIconize(el);
 }
 function svList(m) {
-  const rows = SV.data.items.filter(i => i.type !== 'bahan' && m(i) && (!SV.cat || i.category === SV.cat) && (SV.st === 'all' || svSt(i) === SV.st)).sort(whCmp);
+  const rows = SV.data.items.filter(i => i.type !== 'bahan' && m(i) && svJnOk(i) && (SV.st === 'all' || svSt(i) === SV.st)).sort(whCmp);
   let gol = '';
   if (!rows.length) return '<div class="sv-empty">Tidak ada barang yang cocok.</div>';
   return `<div class="sv-card"><table class="sv-t"><thead><tr><th>Produk</th><th>Ukuran</th><th class="r">Harga</th><th class="r">Stok</th><th>Status</th><th></th></tr></thead><tbody>${rows.slice(0, 400).map(i => {
@@ -37847,7 +37855,7 @@ function svList(m) {
   }).join('')}</tbody></table></div>`;
 }
 function svMatrix(m) {
-  const items = SV.data.items.filter(i => i.type !== 'bahan' && !i.is_custom && m(i) && (!SV.cat || i.category === SV.cat));
+  const items = SV.data.items.filter(i => i.type !== 'bahan' && !i.is_custom && m(i) && svJnOk(i));
   if (!items.length) return '<div class="sv-empty">Tidak ada barang yang cocok.</div>';
   const cols = [...new Map(items.filter(i => i.w && i.l).map(i => [whSzKey(i), { k: whSzKey(i), w: i.w, l: i.l }])).values()].sort((a, b) => a.w - b.w || a.l - b.l), groups = {};
   items.forEach(i => { const b = i.is_bundle ? i.name : whBase(i), k = whGol(i) + '|' + b.toLowerCase(); (groups[k] = groups[k] || { cat: whGol(i), base: b, mat: i.material, col: i.color, items: [] }).items.push(i); });
@@ -39398,13 +39406,13 @@ const syStamp = () => new Date().toISOString().slice(0, 10);
 function syStokRows() {
   if (!SV.data) return null; const isJ = SV.tab === 'jadi', q = (SV.q || '').toLowerCase();
   let it = SV.data.items.filter(i => isJ ? i.type !== 'bahan' : i.type === 'bahan');
-  if (SV.st !== 'all') it = it.filter(i => svSt(i) === SV.st); if (isJ && SV.cat) it = it.filter(i => i.category === SV.cat); if (q) it = it.filter(i => (i.name + ' ' + i.sku + ' ' + (i.category || '')).toLowerCase().includes(q));
+  if (SV.st !== 'all') it = it.filter(i => svSt(i) === SV.st); if (isJ && SV.jn) it = it.filter(svJnOk); if (q) it = it.filter(i => (i.name + ' ' + i.sku + ' ' + (i.category || '')).toLowerCase().includes(q));
   it.sort(whCmp); return { isJ, it };
 }
 function syStokPdf() {
   const r = syStokRows(); if (!r) return; const { isJ, it } = r;
   const cnt = {}; it.forEach(i => { const s = svSt(i); cnt[s] = (cnt[s] || 0) + 1; });
-  syTablePdf({ title: isJ ? 'Stok Barang Jadi' : 'Stok Bahan Baku', sub: `${it.length} item · data realtime gudang${SV.st !== 'all' ? ' · filter: ' + SV_LBL[SV.st] : ''}`, file: `Stok-${isJ ? 'BarangJadi' : 'Bahan'}_${syStamp()}.pdf`,
+  syTablePdf({ title: isJ ? 'Stok Barang Jadi' : 'Stok Bahan Baku', sub: `${it.length} item · data realtime gudang${isJ && SV.jn ? ' · ' + SV.jn : ''}${SV.st !== 'all' ? ' · filter: ' + SV_LBL[SV.st] : ''}`, file: `Stok-${isJ ? 'BarangJadi' : 'Bahan'}_${syStamp()}.pdf`,
     kpis: Object.keys(cnt).map(k => [SV_LBL[k], cnt[k]]), head: isJ ? ['SKU', 'Nama', 'Kategori', 'Stok', 'Status', 'Harga'] : ['SKU', 'Nama', 'Kategori', 'Stok', 'Status'],
     body: it.map(i => { const s = svSt(i), base = [i.sku || '', whBase(i) + ((i.w && i.l) ? ` ${i.w}×${i.l}` : ''), isJ ? whGol(i) : (i.category || ''), `${whNum(i.qty)} ${i.unit || ''}`, SV_LBL[s] + (s === 'po' ? ` (${svPoTxt(i).toLowerCase()})` : '')]; return isJ ? base.concat([i.price ? whRp(i.price) : '—']) : base; }),
     cols: { 3: { halign: 'right', fontStyle: 'bold' }, 5: { halign: 'right' } },
@@ -42819,6 +42827,45 @@ body:not(.light) #pg-gudang .wh-card:not(.flush):has(table),body:not(.light) #mo
     let h = _wb().replace('Bundling Baru</button>', 'Buat Bundling</button>');
     return h.replace(/Paket bundling dirakit dari komponen[^<]*/, 'Susun paket dari sprei, sarbagul, dan barang lain. Saat dirakit, stok isi berkurang dan stok paket bertambah.');
   };
+})();
+</script>
+<style id="wh-v171">
+.sv-jenis{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.sv-jenis button{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:600 12.5px inherit;cursor:pointer;white-space:nowrap}
+.sv-jenis button em{font-style:normal;font-weight:500;font-size:11px;opacity:.6}
+.sv-jenis button.on{background:var(--text);border-color:var(--text);color:var(--bg)}
+@media(max-width:640px){.sv-jenis{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}}
+@media(max-width:860px){#pg-stokview .sv-mx tbody th,#pg-gudang .sv-mx tbody th{text-transform:none;letter-spacing:0;color:var(--text)}}
+/* judul kolom tetap terlihat saat digulir */
+#pg-stokview .sv-scroll.th-fit,#pg-gudang .th-box.th-fit{overflow:visible!important;max-height:none!important}
+#pg-stokview .th-box:not(.th-fit),#pg-gudang .th-box:not(.th-fit){overflow:auto!important;max-height:calc(100dvh - 150px)!important}
+#pg-stokview .th-box table thead th,#pg-gudang .th-box table thead th{position:sticky!important;top:var(--th-top,0px)!important;z-index:3;background:var(--t-panel)!important;box-shadow:0 -7px 0 var(--t-panel),0 6px 0 var(--t-panel)}
+#pg-stokview .th-box table thead th:first-child,#pg-gudang .th-box table.sv-mx thead th:first-child{z-index:4}
+</style>
+<script id="wh-v171-js">
+/* v171: bungkus tabel supaya barisan judul (jenis, ukuran) terkunci saat scroll */
+(function(){
+  const roots = ['pg-stokview','pg-gudang'].map(id => document.getElementById(id)).filter(Boolean);
+  function atur(){
+    roots.forEach(r => { if (!r.offsetParent) return;
+      r.querySelectorAll('table:is(.sv-mx,.sv-t,.wh-t,.bm-t)').forEach(t => {
+        const box = t.parentElement; if (!t.tHead || !box || t.closest('#modal-ov')) return;
+        box.classList.add('th-box');
+        /* muat selebar layar: judul menempel ke halaman; kalau tidak muat: tabel digulir di kotaknya sendiri */
+        box.classList.add('th-fit');
+        const muat = t.scrollWidth <= box.clientWidth + 1;
+        box.classList.toggle('th-fit', muat);
+        const bar = document.querySelector('.topbar');
+        const top = muat && bar && /(sticky|fixed)/.test(getComputedStyle(bar).position) ? bar.offsetHeight : 0;
+        box.style.setProperty('--th-top', top + 'px');
+        /* kartu pembungkus tidak boleh memotong judul yang menempel */
+        for (let p = box; p && p !== r; p = p.parentElement) if (muat && /(hidden|auto|scroll)/.test(getComputedStyle(p).overflowX + getComputedStyle(p).overflowY) && p.scrollHeight <= p.clientHeight + 1) p.style.overflow = 'visible';
+      });
+    });
+  }
+  let wait = false; const nanti = () => { if (!wait) { wait = true; requestAnimationFrame(() => { wait = false; atur(); }); } };
+  roots.forEach(r => new MutationObserver(nanti).observe(r, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }));
+  addEventListener('resize', nanti); nanti();
 })();
 </script>
 </body>
