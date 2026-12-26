@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-25T20-02-00-v169"/>
+<meta name="dhp-build" content="2026-12-26T09-30-00-v170"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -42580,6 +42580,7 @@ body:not(.light) #pg-gudang .wh-card:not(.flush):has(table),body:not(.light) #mo
       if (c && !c.dataset.t) { const x = c.textContent.trim(), m = TIPE.find(a => a[0].test(x)); if (m) { c.dataset.t = 1; c.innerHTML = `<span class="t-ty" style="--c:${m[2]}"><i aria-hidden="true">${m[1]}</i></span>`; c.firstChild.append(x); } }
     });
   }
+  window.whSwatch = nama => { const m = String(nama).match(RX); if (/motif/i.test(nama) || (!m && !ALAT.test(nama))) return '<span class="t-sw m" aria-hidden="true"></span>'; return `<span class="t-sw" aria-hidden="true" style="--c:${m ? warna(m[1]) : '#d5d8e0'}"></span>`; };
   const roots = ['wh-root', 'pg-stokview', 'modal-ov'].map(id => document.getElementById(id)).filter(Boolean);
   let wait = false;
   const run = () => { wait = false; roots.forEach(r => r.querySelectorAll('table:is(.wh-t,.bm-t,.fk-t,.sv-t,.sv-mx)').forEach(deco)); };
@@ -42648,6 +42649,176 @@ body:not(.light) #pg-gudang .wh-card:not(.flush):has(table),body:not(.light) #mo
   };
   const root = document.getElementById('wh-root');
   if (root) new MutationObserver(() => { const b = document.getElementById('wim-go'); if (b && !document.getElementById('wim-dup')) info(); }).observe(root, { childList: true, subtree: true });
+})();
+</script>
+<style id="wh-v170">
+.bd-add{display:flex;gap:8px;flex-wrap:wrap}
+.bd-add button{height:36px;border-radius:10px}
+.bd-rows{display:flex;flex-direction:column;gap:8px}
+.bd-row{display:grid;grid-template-columns:28px minmax(0,1fr) 112px 30px;gap:6px 10px;align-items:center;background:var(--t-row);border-radius:12px;padding:10px 12px;box-shadow:0 1px 3px rgba(27,36,55,.07)}
+.bd-row>.t-sw{margin:0}
+.bd-pick{display:flex;gap:6px;flex-wrap:wrap;min-width:0}
+.bd-pick .fi{width:auto;flex:1 1 130px;min-width:0}
+.bd-pick .bd-g{flex:0 0 168px;font-weight:600}
+.bd-pick .bd-s{flex:0 1 120px}
+.bd-qty{display:flex;align-items:center;gap:4px}
+.bd-qty button{width:30px;height:32px;border:1px solid var(--border);background:transparent;color:inherit;border-radius:8px;cursor:pointer;font-size:15px}
+.bd-qty input.fi{width:44px;text-align:center;padding:6px 2px;-moz-appearance:textfield}
+.bd-x{border:0;background:transparent;color:var(--t-mut);cursor:pointer;font-size:15px;height:32px}
+.bd-info{grid-column:2/-1;display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--t-mut)}
+.bd-info select.fi{width:auto;padding:4px 28px 4px 8px;font-size:12px;height:30px}
+.bd-info b{color:var(--t-ink)}
+.bd-bad{color:var(--red)!important;font-weight:600}
+.bd-sum{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:13px;background:var(--t-panel);border-radius:12px;padding:11px 14px;color:var(--t-mut)}
+.bd-sum b{color:var(--t-ink)}
+.bd-nama{font-size:15px!important;font-weight:600!important}
+@media(max-width:640px){.bd-row{grid-template-columns:28px minmax(0,1fr) 30px}.bd-qty{grid-column:2/-1;grid-row:2}.bd-x{grid-column:3;grid-row:1}.bd-info{grid-row:3}.bd-pick .fi,.bd-pick .bd-g,.bd-pick .bd-s{flex:1 1 100%}}
+</style>
+<script id="wh-v170-js">
+/* v170: susun bundling: nama paket, lalu isi (sprei, sarbagul, bedcover, barang lain) */
+(function(){
+  const GRUP = ['Sprei Polos','Sprei Motif','Sprei Microsilk','Sarbagul Polos','Sarbagul Motif','Bedcover','Lainnya'];
+  const G = id => document.getElementById(id);
+  const isi = () => WH.items.filter(i => !i.is_bundle && whGol(i) !== 'Bundling' && i.is_active !== false);
+  const grupItems = g => isi().filter(i => whGol(i) === g).sort(whCmp);
+  const bersih = n => n.replace(/^(sprei|bantal\s+guling|sarbagul)\s+/i, '').replace(/^(polos|motif|microsilk)\s+/i, '').replace(/^kaos\s+/i, '').trim() || n;
+  const namaList = g => [...new Set(grupItems(g).map(i => whBase(i)))];
+  const gudang = () => WH.whs.filter(w => w.is_active !== false && w.kind !== 'konsinyasi');
+  const paketQty = () => Math.max(Number((G('bd-q') || {}).value) || 0, 0);
+  const punyaRakit = () => { const el = G('bd-q'); return !!el; };
+  /* gudang asal: yang stoknya cukup (utamakan gudang paket), kalau tidak ada yang stoknya terbanyak */
+  function asal(id, butuh, utama){
+    const w = gudang().map(g => ({ id: g.id, q: whQty(id, g.id) })).sort((a, b) => b.q - a.q);
+    const u = w.find(x => x.id === utama);
+    if (u && u.q >= butuh && butuh > 0) return u.id;
+    return w.length && w[0].q > 0 ? w[0].id : utama;
+  }
+  function blank(kind){
+    const L = { kind, g: '', base: '', item: '', qty: kind === 'sarbagul' ? 2 : 1, src: '', q: '' };
+    if (kind !== 'lain') { const opts = GRUP.filter(g => g.toLowerCase().startsWith(kind)); L.g = opts.find(g => grupItems(g).length) || opts[0]; }
+    return L;
+  }
+  const dari = id => { const i = WH.im[id]; const g = i ? whGol(i) : 'Lainnya';
+    const kind = /^sprei/i.test(g) ? 'sprei' : /^sarbagul/i.test(g) ? 'sarbagul' : g === 'Bedcover' ? 'bedcover' : 'lain';
+    return { kind, g, base: i ? whBase(i) : '', item: id, qty: 1, src: '', q: i ? i.sku + ' · ' + i.name : '' }; };
+
+  function swatch(L){
+    const td = document.createElement('table'); td.innerHTML = '<thead><tr><th>Barang</th></tr></thead><tbody><tr><td></td></tr></tbody>';
+    const i = WH.im[L.item]; const nm = i ? i.name : (L.base || (/motif/i.test(L.g) ? 'motif' : ''));
+    if (!nm) return '<span class="t-sw" style="--c:#d5d8e0"></span>';
+    return window.whSwatch ? window.whSwatch(nm) : '<span class="t-sw" style="--c:#d5d8e0"></span>';
+  }
+  function picker(L, n){
+    if (L.kind === 'lain') return `<input class="fi" list="wh-dl" placeholder="Ketik SKU / nama barang" value="${whEsc(L.q)}" oninput="bdCari(${n},this.value)"/>`;
+    const gs = GRUP.filter(g => g.toLowerCase().startsWith(L.kind));
+    const names = namaList(L.g), vs = grupItems(L.g).filter(i => whBase(i) === L.base);
+    const dobel = v => vs.filter(x => whSize(x) === whSize(v)).length > 1;
+    let h = gs.length > 1 ? `<select class="fi bd-g" aria-label="Jenis" onchange="bdSet(${n},'g',this.value)">${gs.map(g => `<option ${g === L.g ? 'selected' : ''}>${g}</option>`).join('')}</select>` : `<span class="fi bd-g">${L.g}</span>`;
+    h += `<select class="fi" aria-label="Warna atau motif" onchange="bdSet(${n},'base',this.value)"><option value="">${/motif/i.test(L.g) ? 'Pilih motif' : L.kind === 'bedcover' ? 'Pilih bedcover' : 'Pilih warna'}</option>${names.map(x => `<option value="${whEsc(x)}" ${x === L.base ? 'selected' : ''}>${whEsc(bersih(x))}</option>`).join('')}</select>`;
+    if (L.base && (vs.length > 1 || (vs[0] && vs[0].w))) h += `<select class="fi bd-s" aria-label="Ukuran" onchange="bdSet(${n},'item',this.value)">${vs.length > 1 ? '<option value="">Pilih ukuran</option>' : ''}${vs.map(v => `<option value="${v.id}" ${v.id === L.item ? 'selected' : ''}>${whEsc((v.w ? whSize(v) : 'tanpa ukuran') + (dobel(v) ? ' · ' + v.sku : ''))}</option>`).join('')}</select>`;
+    return h;
+  }
+  function info(L, n){
+    const i = WH.im[L.item]; if (!i) return '<span>Belum dipilih</span>';
+    const utama = (G('bd-wh') || {}).value, butuh = (Number(L.qty) || 0) * (paketQty() || 1);
+    if (!L.src) L.src = asal(i.id, butuh, utama);
+    const have = whQty(i.id, L.src), kurang = have < butuh;
+    return `<span>Diambil dari</span><select class="fi" onchange="bdSet(${n},'src',this.value)">${gudang().map(w => `<option value="${w.id}" ${w.id === L.src ? 'selected' : ''}>${whEsc(w.name)} (${whNum(whQty(i.id, w.id))})</option>`).join('')}</select><span class="${kurang ? 'bd-bad' : ''}">${kurang ? 'Stok kurang: ' : ''}perlu <b>${whNum(butuh)}</b>, ada <b>${whNum(have)}</b></span>${Number(i.price) ? `<span>${whRp(i.price)}</span>` : ''}`;
+  }
+  function ringkas(){
+    const el = G('bd-sum'); if (!el) return;
+    let normal = 0, modal = 0, max = Infinity, n = 0, pakai = {};
+    WH.bd.rows.forEach(L => { const i = WH.im[L.item], q = Number(L.qty) || 0; if (!i || !(q > 0)) return; n++; normal += q * (Number(i.price) || 0); modal += q * (Number(i.cost) || 0); const k = i.id + '|' + L.src; pakai[k] = (pakai[k] || 0) + q; });
+    for (const k in pakai) { const [id, wh] = k.split('|'); max = Math.min(max, Math.floor(whQty(id, wh) / pakai[k])); }
+    const jual = Number(G('bd-price').value) || 0;
+    el.innerHTML = `<span>Isi <b>${n}</b> barang</span><span>Bisa dirakit <b>${isFinite(max) ? whNum(max) : 0}</b> paket</span>${normal ? `<span>Harga satuan <b>${whRp(normal)}</b></span>` : ''}${jual && normal > jual ? `<span>Hemat <b>${whRp(normal - jual)}</b></span>` : ''}${whBoss() && modal ? `<span>Modal <b>${whRp(modal)}</b></span>` : ''}`;
+  }
+  function baris(n){
+    const L = WH.bd.rows[n];
+    return `<div class="bd-row" id="bd-r${n}">${swatch(L)}<div class="bd-pick">${picker(L, n)}</div><div class="bd-qty"><button type="button" aria-label="Kurangi" onclick="bdStep(${n},-1)">−</button><input class="fi" type="number" min="1" aria-label="Jumlah per paket" value="${whEsc(L.qty)}" oninput="bdQty(${n},this.value)"/><button type="button" aria-label="Tambah" onclick="bdStep(${n},1)">＋</button></div><button type="button" class="bd-x" aria-label="Hapus baris" onclick="bdDel(${n})">✕</button><div class="bd-info" id="bd-i${n}">${info(L, n)}</div></div>`;
+  }
+  const semua = () => { G('bd-rows').innerHTML = WH.bd.rows.map((_, n) => baris(n)).join('') || '<div class="hintbox">Belum ada isi. Tambah sprei, sarbagul, atau barang lain di atas.</div>'; if (!whBoss()) G('bd-rows').querySelectorAll('.bd-pick .fi,.bd-qty button,.bd-qty input,.bd-x').forEach(e => e.disabled = true); ringkas(); };
+  const info1 = n => { const e = G('bd-i' + n); if (e) e.innerHTML = info(WH.bd.rows[n], n); ringkas(); };
+  window.bdAdd = k => { WH.bd.rows.push(blank(k)); semua(); };
+  window.bdDel = n => { WH.bd.rows.splice(n, 1); semua(); };
+  window.bdStep = (n, d) => { const L = WH.bd.rows[n]; L.qty = Math.max(1, (Number(L.qty) || 0) + d); G('bd-r' + n).querySelector('.bd-qty input').value = L.qty; info1(n); };
+  window.bdQty = (n, v) => { WH.bd.rows[n].qty = v; info1(n); };
+  window.bdCari = (n, v) => { const L = WH.bd.rows[n], it = WH.byLabel[v], before = L.item; L.q = v; L.item = it && !it.is_bundle ? it.id : ''; if (L.item !== before) { L.src = ''; const sw = G('bd-r' + n).firstElementChild; sw.outerHTML = swatch(L); info1(n); } };
+  window.bdSet = (n, key, v) => {
+    const L = WH.bd.rows[n];
+    if (key === 'src') { L.src = v; return info1(n); }
+    L[key] = v; L.src = '';
+    if (key === 'g') { L.base = ''; L.item = ''; }
+    if (key === 'base') { const vs = grupItems(L.g).filter(i => whBase(i) === v); const lama = WH.im[L.item]; const sama = lama && vs.find(x => x.w === lama.w); L.item = vs.length === 1 ? vs[0].id : sama ? sama.id : ''; }
+    semua();
+  };
+  window.bdWh = () => { if (!WH.bd) return; WH.bd.rows.forEach(L => L.src = ''); semua(); };
+  window.bdJml = () => { WH.bd.rows.forEach((L, n) => { L.src = ''; const e = G('bd-i' + n); if (e) e.innerHTML = info(L, n); }); ringkas(); };
+  window.bdHarga = ringkas;
+
+  const paketByName = v => { const k = String(v || '').trim().toLowerCase(); return k ? WH.items.find(i => (i.is_bundle || whGol(i) === 'Bundling') && i.name.trim().toLowerCase() === k) : null; };
+  function muat(it){
+    WH.bd.id = it ? it.id : '';
+    const rc = it ? WH.rec.filter(r => r.b === it.id) : [];
+    if (rc.length) WH.bd.rows = rc.map(r => Object.assign(dari(r.c), { qty: Number(r.q) }));
+    if (it && Number(it.price)) G('bd-price').value = Number(it.price);
+    G('bd-note').textContent = !it ? 'Nama baru: akan dibuat sebagai bundling baru.' : rc.length ? 'Bundling ini sudah ada. Isinya dimuat, kalau diubah resepnya ikut diperbarui.' : 'Barang ini sudah ada di daftar tapi belum punya isi. Isi lalu simpan.';
+  }
+  window.bdNama = v => { const it = paketByName(v); if (!v.trim()) { WH.bd.id = ''; G('bd-note').textContent = ''; return; } if ((it ? it.id : '') === WH.bd.id && WH.bd.id) return; const ada = !!it; muat(it); if (ada) semua(); };
+
+  window.bdOpen = function(id){
+    if (blockIfOwner()) return;
+    const boss = whBoss(), b = id ? WH.im[id] : null, mine = gudang();
+    const def = (mine.find(w => w.kind === 'bundling') || mine[0] || {}).id;
+    WH.bd = { id: id || '', rows: [] };
+    const nama = [...new Set(WH.items.filter(i => i.is_bundle || whGol(i) === 'Bundling').map(i => i.name))].sort();
+    whModal(id ? 'Ubah Bundling' : 'Buat Bundling', `<div class="wh-form">
+      <label>Nama bundling<input class="fi bd-nama" id="bd-name" list="bd-dl" ${boss ? '' : 'readonly'} placeholder="Pilih nama yang ada atau ketik nama baru" value="${whEsc(b ? b.name : '')}" oninput="${id ? '' : 'bdNama(this.value)'}"/></label><datalist id="bd-dl">${nama.map(x => `<option value="${whEsc(x)}"></option>`).join('')}</datalist>
+      <div class="hint" id="bd-note"></div>
+      <div class="wh-sec sm">Isi 1 paket</div>
+      ${boss ? `<div class="bd-add"><button type="button" class="btn-sm btn-gold" onclick="bdAdd('sprei')">＋ Sprei</button><button type="button" class="btn-sm btn-gold" onclick="bdAdd('sarbagul')">＋ Sarbagul</button><button type="button" class="btn-sm btn-cancel" onclick="bdAdd('bedcover')">＋ Bedcover</button><button type="button" class="btn-sm btn-cancel" onclick="bdAdd('lain')">＋ Barang lain</button></div>` : ''}
+      <div class="bd-rows" id="bd-rows"></div>
+      <div class="bd-sum" id="bd-sum"></div>
+      <div class="wh-row3"><label>Harga jual paket<input class="fi" type="number" min="0" id="bd-price" value="${whEsc(b && b.price ? Number(b.price) : '')}" oninput="bdHarga()" ${boss ? '' : 'readonly'}/></label><label>Jumlah dirakit<input class="fi" type="number" min="1" id="bd-q" value="1" oninput="bdJml()"/></label><label>Paket disimpan di<select class="fi" id="bd-wh" onchange="bdWh()">${mine.map(w => `<option value="${w.id}" ${w.id === def ? 'selected' : ''}>${whEsc(w.name)}</option>`).join('')}</select></label></div>
+      <label>Catatan<input class="fi" id="bd-n" placeholder="nama pemesan atau no. order (opsional)"/></label></div>`,
+      `<button class="btn-sm btn-cancel" onclick="closeModal()">Batal</button>${boss ? '<button class="btn-sm btn-cancel" id="bd-simpan" onclick="bdSave(false)">Simpan resep saja</button>' : ''}<button class="btn-sm btn-gold" id="bd-rakit" onclick="bdSave(true)">Simpan &amp; Rakit</button>`, '820px');
+    if (b) muat(b); else if (boss) WH.bd.rows = [blank('sprei'), blank('sarbagul')];
+    semua();
+  };
+
+  window.bdSave = async function(rakit){
+    const boss = whBoss(), name = G('bd-name').value.trim(), q = paketQty();
+    if (!name) return toast('Isi nama bundling');
+    const rows = WH.bd.rows;
+    if (!rows.length) return toast('Tambah isi paketnya dulu');
+    const k = rows.findIndex(L => !L.item || !(Number(L.qty) > 0));
+    if (k >= 0) return toast('Baris ' + (k + 1) + ' belum lengkap: pilih warna/ukuran dan jumlah');
+    if (rakit && !(q > 0)) return toast('Jumlah dirakit harus lebih dari 0');
+    /* satu barang satu gudang asal */
+    const src = {}, need = {};
+    for (const L of rows) { if (src[L.item] && src[L.item] !== L.src) return toast('Barang yang sama harus diambil dari gudang yang sama'); src[L.item] = L.src; need[L.item] = (need[L.item] || 0) + Number(L.qty) * q; }
+    if (rakit) for (const id in need) if (whQty(id, src[id]) < need[id]) return toast('Stok kurang: ' + WH.im[id].name);
+    const btn = G(rakit ? 'bd-rakit' : 'bd-simpan'); whBusy(btn, true); let id = WH.bd.id, tersimpan = false;
+    try {
+      if (boss) {
+        const old = id ? WH.im[id] : null;
+        const base = old ? { sku: old.sku, material: old.material, color: old.color, w: old.w, l: old.l, h: old.h, unit: old.unit, note: old.note, item_type: old.item_type } : { sku: 'BDL-' + Date.now().toString(36).toUpperCase() };
+        const r = await whCall('wh_bundle_save', { p: Object.assign(base, { id: id || null, name, price: G('bd-price').value, components: rows.map(L => ({ item: L.item, qty: Number(L.qty) })) }) });
+        id = r.id; WH.bd.id = id; tersimpan = true;
+      }
+      if (rakit) await whCall('wh_make_bundle_src', { p_bundle: id, p_wh: G('bd-wh').value, p_qty: q, p_sources: src, p_note: G('bd-n').value });
+      closeModal(); toast(rakit ? `✓ ${q} paket "${name}" dirakit` : '✓ Bundling disimpan'); await whLoad(); whRender();
+    } catch (e) { toast((tersimpan ? 'Resep tersimpan, tapi rakit gagal: ' : 'Gagal: ') + whErr(e)); if (tersimpan) await whLoad(); }
+    finally { whBusy(btn, false); }
+  };
+
+  window.whBundleForm = whBundleForm = function(id){ bdOpen(id || ''); };
+  window.whMake = whMake = function(id){ bdOpen(id); };
+  const _wb = _whBundling0;
+  whBundling = function(){
+    let h = _wb().replace('Bundling Baru</button>', 'Buat Bundling</button>');
+    return h.replace(/Paket bundling dirakit dari komponen[^<]*/, 'Susun paket dari sprei, sarbagul, dan barang lain. Saat dirakit, stok isi berkurang dan stok paket bertambah.');
+  };
 })();
 </script>
 </body>
