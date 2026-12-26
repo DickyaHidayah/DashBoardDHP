@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-26T15-30-00-v171"/>
+<meta name="dhp-build" content="2026-12-26T16-10-00-v172"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -37851,7 +37851,7 @@ function svList(m) {
   return `<div class="sv-card"><table class="sv-t"><thead><tr><th>Produk</th><th>Ukuran</th><th class="r">Harga</th><th class="r">Stok</th><th>Status</th><th></th></tr></thead><tbody>${rows.slice(0, 400).map(i => {
     const g = whGol(i), kepala = g !== gol ? `<tr class="cat"><td colspan="8">${(gol = g)}</td></tr>` : '';
     const st = svSt(i), sz = (i.w && i.l) ? `${i.w}×${i.l}${i.h ? '×' + i.h : ''}` : '–', pr = i.price ? whRp(i.price) : '–';
-    return kepala + `<tr><td class="c-n"><b>${whEsc(i.name)}</b>${i.is_custom ? ' <span class="wh-chip">custom</span>' : ''}${i.is_bundle ? ' <span class="wh-chip">bundling</span>' : ''}<div class="s">${whEsc([i.sku, i.material, i.color].filter(Boolean).join(' · '))}</div></td><td class="c-z pc">${sz}</td><td class="c-p pc r">${pr}</td><td class="c-m mb">${[sz !== '–' ? sz : '', pr !== '–' ? pr : ''].filter(Boolean).join(' · ') || '–'}</td><td class="c-q r">${st === 'po' || st === 'out' ? '<span class="dim">0</span>' : `<b>${whNum(i.qty)}</b>`} <span class="u">${whEsc(i.unit || 'pcs')}</span></td><td class="c-s">${svBadge(st)}${st === 'po' ? `<div class="sv-pn">${svPoTxt(i)}</div>` : ''}</td><td class="c-a r"><button class="sv-ic" title="Salin info" aria-label="Salin info" onclick="svCopyOne('${i.id}')">${whIc('clip')}</button></td></tr>`;
+    return kepala + `<tr><td class="c-n"><b>${whEsc(i.name)}</b>${i.is_custom ? ' <span class="wh-chip">custom</span>' : ''}${i.is_bundle ? ' <span class="wh-chip">bundling</span>' : ''}<div class="s">${whEsc([i.sku, i.material, i.color].filter(Boolean).join(' · '))}</div></td><td class="c-z pc">${sz}</td><td class="c-p pc r">${pr}</td><td class="c-m mb">${[sz !== '–' ? sz : '', pr !== '–' ? pr : ''].filter(Boolean).join(' · ') || '–'}</td><td class="c-q r">${st === 'po' || st === 'out' ? '<span class="dim">0</span>' : `<b>${whNum(i.qty)}</b>`} <span class="u">${whEsc(i.unit || 'pcs')}</span></td><td class="c-s">${svBadge(st)}${st === 'po' ? `<div class="sv-pn">${svPoTxt(i)}</div>` : ''}${Number(i.booked) ? `<div class="sv-pn">Dibooking ${whNum(i.booked)}</div>` : ''}</td><td class="c-a r"><button class="sv-ic" title="Salin info" aria-label="Salin info" onclick="svCopyOne('${i.id}')">${whIc('clip')}</button></td></tr>`;
   }).join('')}</tbody></table></div>`;
 }
 function svMatrix(m) {
@@ -37861,7 +37861,7 @@ function svMatrix(m) {
   items.forEach(i => { const b = i.is_bundle ? i.name : whBase(i), k = whGol(i) + '|' + b.toLowerCase(); (groups[k] = groups[k] || { cat: whGol(i), base: b, mat: i.material, col: i.color, items: [] }).items.push(i); });
   const nos = items.some(i => !(i.w && i.l)), span = cols.length + 1 + (nos ? 1 : 0);
   let h = `<div class="sv-card"><div class="sv-scroll"><table class="sv-mx"><thead><tr><th>Jenis</th>${cols.map(c => `<th>${c.w}×${c.l}${WH_SZ[c.w] && c.l === 200 ? `<small>${WH_SZ[c.w]}</small>` : ''}</th>`).join('')}${nos ? '<th>Lainnya</th>' : ''}</tr></thead><tbody>`, last = '';
-  const cell = it => { if (!it) return '<td class="na">·</td>'; const st = svSt(it), dim = SV.st !== 'all' && st !== SV.st ? ' dim' : '', t = st === 'ready' || st === 'ltd' ? whNum(it.qty) : st === 'po' ? 'PO' : 'Habis', tip = `${it.sku} · ${SV_LBL[st]}${st === 'po' ? ' · ' + svPoTxt(it) : ''}`; return `<td><button class="sv-c sv-${st}${dim}" title="${whEsc(tip)}" onclick="svCopyOne('${it.id}')">${t}</button></td>`; };
+  const cell = it => { if (!it) return '<td class="na">·</td>'; const st = svSt(it), dim = SV.st !== 'all' && st !== SV.st ? ' dim' : '', t = st === 'ready' || st === 'ltd' ? whNum(it.qty) : st === 'po' ? 'PO' : 'Habis', tip = `${it.sku} · ${SV_LBL[st]}${st === 'po' ? ' · ' + svPoTxt(it) : ''}${Number(it.booked) ? ' · dibooking ' + whNum(it.booked) : ''}`; return `<td><button class="sv-c sv-${st}${dim}" title="${whEsc(tip)}" onclick="svCopyOne('${it.id}')">${t}${Number(it.booked) ? `<small class="sv-bk">${whNum(it.booked)} booking</small>` : ''}</button></td>`; };
   Object.values(groups).sort((a, b) => WH_URUT.indexOf(a.cat) - WH_URUT.indexOf(b.cat) || a.base.localeCompare(b.base, 'id', { numeric: true })).forEach(g => {
     if (g.cat !== last) { h += `<tr class="cat"><td colspan="${span}">${whEsc(g.cat)}</td></tr>`; last = g.cat; }
     h += `<tr><th scope="row"><b>${whEsc(g.base)}</b><div class="s">${whEsc([g.mat, g.col].filter(Boolean).join(' · ') || '–')}</div></th>`;
@@ -41495,10 +41495,14 @@ const call=(fn,a)=>whCall(fn,a);
 
 function newLine(){return{kind:'',motif:'',color:'',item_id:'',sarbagul_item_id:'',size:'',qty:1,price:''}}
 function sub(){return SO.lines.reduce((t,l)=>t+(Number(l.qty)||0)*(Number(l.price)||0),0)}
+/* diskon untuk harga barang (ongkir tidak didiskon) */
+function disc(){const t=sub(),v=Math.max(0,Number(SO.form.disc)||0);return SO.form.disc_type==='persen'?Math.round(t*Math.min(v,100)/100):Math.min(v,t);}
+const discTxt=o=>o.disc_type==='persen'?'Diskon '+Number(o.disc_value)+'%':'Diskon';
+const payChips=o=>`<div class="so-pay"><span>Sudah dibayar? Pilih bank lalu tandai lunas</span><div>${['BCA','BNI','BRI'].map(c=>`<button class="so-btn ghost" onclick="soPaid('${o.id}','${c}')">Lunas via ${c}</button>`).join('')}</div></div>`;
 window.soPoll=function(){if(!currentUser||!isApprover())return;call('so_list',{p_scope:'pending',p_limit:100}).then(a=>{SO.pend=a;badge();}).catch(()=>{});};
 window.soOpen=async function(){
   if(!SO.lines.length)SO.lines=[newLine()];
-  SO.form=SO.form||{buyer_type:'',buyer:'',address:'',courier:'',shipping:'',pay:'',note:''};
+  SO.form=SO.form||{buyer_type:'',buyer:'',address:'',courier:'',shipping:'',pay:'',note:'',pay_status:'lunas',disc_type:'rp',disc:''};
   render();
   try{ if(!isApprover()||true){const m=await call('so_meta');SO.meta=m||{motifs:[]};} }catch(e){}
   await soRefresh();
@@ -41580,13 +41584,17 @@ function formHtml(){
   <div class="so-card"><h4>Pengiriman &amp; pembayaran</h4>
    <div class="so-f"><label>Ekspedisi</label><div class="so-chips">${['Lion Parcel','JagoPack'].map(c=>`<button class="${f.courier===c?'on':''}" onclick="soChip('courier','${c}')">${c}</button>`).join('')}</div></div>
    <div class="so-f"><label>Ongkir</label><input id="so-ship" type="number" min="0" inputmode="numeric" value="${E(f.shipping)}" placeholder="Rp (0 jika gratis)" oninput="soF('shipping',this.value,1)"></div>
-   <div class="so-f"><label>Pembayaran</label><div class="so-chips">${['BCA','BNI','BRI'].map(c=>`<button class="${f.pay===c?'on':''}" onclick="soChip('pay','${c}')">${c}</button>`).join('')}</div></div>
+   <div class="so-f"><label>Status bayar</label><div class="so-chips">${[['lunas','Lunas'],['booking','Booking (belum bayar)']].map(c=>`<button class="${f.pay_status===c[0]?'on':''}" aria-pressed="${f.pay_status===c[0]}" onclick="soChip('pay_status','${c[0]}')">${c[1]}</button>`).join('')}</div></div>
+   ${f.pay_status==='booking'?'<div class="so-hint">Barang ditahan untuk pembeli ini. Stok baru dipotong setelah ditandai lunas dan di-ACC.</div>':`<div class="so-f"><label>Pembayaran</label><div class="so-chips">${['BCA','BNI','BRI'].map(c=>`<button class="${f.pay===c?'on':''}" onclick="soChip('pay','${c}')">${c}</button>`).join('')}</div></div>`}
    <div class="so-f"><input id="so-note" value="${E(f.note)}" placeholder="Catatan (opsional)" oninput="soF('note',this.value)"></div></div>
-  <div class="so-sum"><span>Barang <b id="so-t1">${rp(t)}</b></span><span>Ongkir <b id="so-t2">${rp(ship)}</b></span></div>
-  <div class="so-bar"><div class="t"><small>Total</small><b id="so-t3">${rp(t+ship)}</b></div><button class="so-btn" id="so-submit" onclick="soSubmit()">Kirim untuk ACC</button></div>
+  <div class="so-card"><h4>Diskon</h4><div class="so-disc"><div class="so-dt" role="group" aria-label="Jenis diskon">${[['rp','Rupiah'],['persen','Persen']].map(c=>`<button class="${f.disc_type===c[0]?'on':''}" aria-pressed="${f.disc_type===c[0]}" onclick="soDiscType('${c[0]}')">${c[1]}</button>`).join('')}</div><input id="so-disc" type="number" min="0" ${f.disc_type==='persen'?'max="100"':''} inputmode="numeric" aria-label="Nilai diskon" value="${E(f.disc)}" placeholder="${f.disc_type==='persen'?'% (kosongkan jika tidak ada)':'Rp (kosongkan jika tidak ada)'}" oninput="soF('disc',this.value,1)"></div><div class="so-hint" id="so-dh">${discHint()}</div></div>
+  <div class="so-sum"><span>Barang <b id="so-t1">${rp(t)}</b></span><span>Diskon <b id="so-t4">- ${rp(disc())}</b></span><span>Ongkir <b id="so-t2">${rp(ship)}</b></span></div>
+  <div class="so-bar"><div class="t"><small>Total</small><b id="so-t3">${rp(t-disc()+ship)}</b></div><button class="so-btn" id="so-submit" onclick="soSubmit()">${f.pay_status==='booking'?'Simpan booking':'Kirim untuk ACC'}</button></div>
   <div class="so-copy">© Diinput oleh ${E(myName())} · ${E(dt(new Date()))}</div>`;
 }
-function tot(){const t=sub(),ship=Number(SO.form.shipping)||0;const a=document.getElementById('so-t1');if(!a)return;a.textContent=rp(t);document.getElementById('so-t2').textContent=rp(ship);document.getElementById('so-t3').textContent=rp(t+ship);}
+function discHint(){const d=disc(),v=Number(SO.form.disc)||0;if(!d)return 'Tanpa diskon.';if(SO.form.disc_type==='persen')return v>100?'Maksimal 100%.':`Potongan ${rp(d)} (${v}% dari ${rp(sub())}).`;return v>sub()?'Diskon melebihi harga barang.':`Potongan ${rp(d)} (${sub()?Math.round(d/sub()*1000)/10:0}% dari ${rp(sub())}).`;}
+window.soDiscType=v=>{if(SO.form.disc_type===v)return;SO.form.disc_type=v;SO.form.disc='';render();};
+function tot(){const t=sub(),ship=Number(SO.form.shipping)||0;const a=document.getElementById('so-t1');if(!a)return;a.textContent=rp(t);document.getElementById('so-t2').textContent=rp(ship);document.getElementById('so-t3').textContent=rp(t-disc()+ship);document.getElementById('so-t4').textContent='- '+rp(disc());document.getElementById('so-dh').textContent=discHint();}
 window.soF=(k,v,tt)=>{SO.form[k]=v;if(tt)tot();};
 window.soChip=(k,v)=>{SO.form[k]=v;if(k==='buyer_type')repriceAll();render();};
 window.soQ=(i,d)=>{const l=SO.lines[i];l.qty=Math.max(1,(Number(l.qty)||0)+d);const e=document.getElementById('so-q'+i);if(e)e.value=l.qty;soL(i,'qty',l.qty);};
@@ -41594,19 +41602,20 @@ window.soL=(i,k,v,rr)=>{SO.lines[i][k]=v;if(rr){render();return;}const l=SO.line
 window.soAdd=()=>{SO.lines.push(newLine());render();};
 window.soDel=i=>{SO.lines.splice(i,1);render();};
 function soToast(m,err){document.querySelectorAll('.so-tst').forEach(e=>e.remove());const d=document.createElement('div');d.className='so-tst'+(err?' err':'');d.textContent=m;document.body.appendChild(d);setTimeout(()=>{d.style.transition='opacity .3s';d.style.opacity=0;setTimeout(()=>d.remove(),300)},2600);}
-function soDone(r,buyer){const o=document.createElement('div');o.className='so-ov';o.innerHTML=`<div class="so-ok"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="25"/><path d="M14 27l8 8 16-17"/></svg><h3>Terkirim!</h3><p>${E(buyer)} · ${E(r.no)}<br>Menunggu ACC dari PPIC.<br>Stok dipotong otomatis setelah disetujui.</p><div class="big">${rp(r.total)}</div><button class="so-btn" style="width:100%">Selesai</button></div>`;const close=()=>{o.style.transition='opacity .2s';o.style.opacity=0;setTimeout(()=>o.remove(),200)};o.onclick=e=>{if(e.target===o||e.target.tagName==='BUTTON')close()};document.body.appendChild(o);try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}setTimeout(close,6000);}
+function soDone(r,buyer){const o=document.createElement('div');o.className='so-ov';o.innerHTML=`<div class="so-ok"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="25"/><path d="M14 27l8 8 16-17"/></svg><h3>Terkirim!</h3><p>${E(buyer)} · ${E(r.no)}<br>${r.pay_status==='booking'?'Tersimpan sebagai booking. Barang ditahan.<br>Tandai lunas di Riwayat Saya setelah dibayar.':'Menunggu ACC dari PPIC.<br>Stok dipotong otomatis setelah disetujui.'}${Number(r.discount)?'<br>Diskon '+rp(r.discount):''}</p><div class="big">${rp(r.total)}</div><button class="so-btn" style="width:100%">Selesai</button></div>`;const close=()=>{o.style.transition='opacity .2s';o.style.opacity=0;setTimeout(()=>o.remove(),200)};o.onclick=e=>{if(e.target===o||e.target.tagName==='BUTTON')close()};document.body.appendChild(o);try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}setTimeout(close,6000);}
 window.soSubmit=async function(){
   const f=SO.form;
   if(!f.buyer_type)return soToast('Pilih jenis pembeli: Ecer, Reseller, atau Agen',1);
   if(!f.buyer.trim())return soToast('Nama pembeli wajib diisi',1);if(!f.address.trim())return soToast('Alamat wajib diisi',1);
   for(const l of SO.lines){ if(!l.kind||!l.size)return soToast('Lengkapi kategori & ukuran tiap barang',1); if(isSB(l.kind)&&!l.item_id)return soToast('Pilih warna sprei',1); if(isSB(l.kind)&&!l.sarbagul_item_id)return soToast('Pilih sarbagul',1); if(!String(l.motif).trim())return soToast(vLabel(l.kind)+' wajib diisi',1); if(!(Number(l.qty)>0))return soToast('Jumlah harus lebih dari 0',1); if(l.price===''||Number(l.price)<0)return soToast('Isi harga satuan',1); }
-  if(!f.courier)return soToast('Pilih ekspedisi',1); if(f.shipping==='')return soToast('Isi ongkir (0 jika gratis)',1); if(!f.pay)return soToast('Pilih media pembayaran',1);
+  if(!f.courier)return soToast('Pilih ekspedisi',1); if(f.shipping==='')return soToast('Isi ongkir (0 jika gratis)',1); if(f.pay_status!=='booking'&&!f.pay)return soToast('Pilih media pembayaran',1);
+  const dv=Number(f.disc)||0;if(dv<0)return soToast('Diskon tidak boleh minus',1);if(f.disc_type==='persen'&&dv>100)return soToast('Diskon maksimal 100%',1);if(f.disc_type==='rp'&&dv>sub())return soToast('Diskon melebihi harga barang',1);
   const b=document.getElementById('so-submit');b.disabled=true;b.textContent='Mengirim…';
   try{
-    const r=await call('so_create',{p:{buyer_type:f.buyer_type,buyer:f.buyer,address:f.address,courier:f.courier,shipping:Number(f.shipping)||0,pay_method:f.pay,note:f.note,lines:SO.lines.map(l=>({addons:PRICES[l.kind]?l.addons||{}:null,kind:l.kind,color:l.color,item_id:l.item_id,sarbagul_item_id:l.sarbagul_item_id,motif:l.motif,size:Number(l.size),qty:Number(l.qty),price:Number(l.price)||0}))}});
+    const r=await call('so_create',{p:{buyer_type:f.buyer_type,buyer:f.buyer,address:f.address,courier:f.courier,shipping:Number(f.shipping)||0,pay_status:f.pay_status,pay_method:f.pay_status==='booking'?'':f.pay,disc_type:dv>0?f.disc_type:'',disc_value:dv,note:f.note,lines:SO.lines.map(l=>({addons:PRICES[l.kind]?l.addons||{}:null,kind:l.kind,color:l.color,item_id:l.item_id,sarbagul_item_id:l.sarbagul_item_id,motif:l.motif,size:Number(l.size),qty:Number(l.qty),price:Number(l.price)||0}))}});
     soDone(r,f.buyer);
-    SO.form={buyer_type:'',buyer:'',address:'',courier:'',shipping:'',pay:'',note:''};try{SO.meta=await call('so_meta')||SO.meta}catch(e){}SO.lines=[newLine()];SO.tab='mine';await soRefresh();
-  }catch(e){soToast('Gagal: '+(e.message||e),1);b.disabled=false;b.textContent='Kirim untuk ACC';}
+    SO.form={buyer_type:'',buyer:'',address:'',courier:'',shipping:'',pay:'',note:'',pay_status:'lunas',disc_type:'rp',disc:''};try{SO.meta=await call('so_meta')||SO.meta}catch(e){}SO.lines=[newLine()];SO.tab='mine';await soRefresh();
+  }catch(e){soToast('Gagal: '+(e.message||e),1);b.disabled=false;b.textContent=f.pay_status==='booking'?'Simpan booking':'Kirim untuk ACC';}
 };
 function lineTxt(l){return `${E(l.kind)}${addTxt(l.addons)?' · '+E(addTxt(l.addons)):''}${l.color?' · sprei '+E(l.color):''}${l.motif?(l.sarbagul_item_id?' · sarbagul ':' · ')+E(l.motif):''} · ${l.size} × ${Number(l.qty)}`}
 function listHtml(arr,approve,showCreator){
@@ -41616,19 +41625,21 @@ function listHtml(arr,approve,showCreator){
     let d='';
     if(open){
       d='<div class="so-det">'+o.lines.map(l=>`<div class="l"><span>${lineTxt(l)}</span><b>${rp(l.qty*l.price)}</b></div>`).join('')+
-      `<div class="l"><span>Alamat</span><span style="text-align:right;max-width:70%">${E(o.address||'-')}</span></div><div class="l"><span>Ongkir (${E(o.courier)})</span><b>${rp(o.shipping)}</b></div><div class="l"><span>Bayar via</span><b>${E(o.pay_method)}</b></div>`+
+      `<div class="l"><span>Alamat</span><span style="text-align:right;max-width:70%">${E(o.address||'-')}</span></div><div class="l"><span>Ongkir (${E(o.courier)})</span><b>${rp(o.shipping)}</b></div><div class="l"><span>Subtotal barang</span><b>${rp(o.subtotal)}</b></div>`+(Number(o.discount)?`<div class="l"><span>${discTxt(o)} (oleh ${E(o.creator)})</span><b>- ${rp(o.discount)}</b></div>`:'')+`<div class="l"><span>Total</span><b>${rp(o.total)}</b></div><div class="l"><span>Pembayaran</span><b>${o.pay_status==='booking'?'Booking, belum lunas':'Lunas via '+E(o.pay_method)}</b></div>`+
       (o.note?`<div class="l"><span>Catatan</span><span>${E(o.note)}</span></div>`:'')+
       (o.status!=='menunggu'?`<div class="l"><span>${o.status==='disetujui'?'Disetujui':'Ditolak'} oleh ${E(o.decider||o.decided_by||'-')}</span><span>${E(dt(o.decided_at))}</span></div>`:'')+
       (o.decide_note?`<div class="l"><span>Catatan ACC</span><span>${E(o.decide_note)}</span></div>`:'')+
       `<div class="so-copy" style="margin:8px 0 0">© Diinput oleh ${E(o.creator)} · ${E(dt(o.created_at))}</div></div>`;
+      const book=o.status==='menunggu'&&o.pay_status==='booking';
+      if(book)d+=payChips(o);
       if(approve)d+=approveHtml(o);
       else d+=`<div class="so-act"><button class="so-btn ghost" onclick="soAgain('${o.id}')">Isi lagi</button></div>`;
     }
-    return `<div class="so-card"><div class="so-hd" onclick="${approve?'':`soTog('${o.id}')`}" style="cursor:pointer"><div><b>${E(o.buyer)}</b>${o.buyer_type?' <span style="font-size:11px;opacity:.6">'+E(o.buyer_type)+'</span>':''}<small>${E(o.no)} · ${E(dt(o.created_at))}${showCreator||approve?' · '+E(o.creator):''}</small></div><div style="text-align:right"><div class="so-chip ${o.status}">${o.status}</div><div style="font-weight:700;margin-top:4px;font-size:14px">${rp(o.total)}</div></div></div>${d}</div>`;
+    return `<div class="so-card"><div class="so-hd" onclick="${approve?'':`soTog('${o.id}')`}" style="cursor:pointer"><div><b>${E(o.buyer)}</b>${o.buyer_type?' <span style="font-size:11px;opacity:.6">'+E(o.buyer_type)+'</span>':''}<small>${E(o.no)} · ${E(dt(o.created_at))}${showCreator||approve?' · '+E(o.creator):''}</small></div><div style="text-align:right"><div class="so-chip ${o.status==='menunggu'&&o.pay_status==='booking'?'booking':o.status}">${o.status==='menunggu'&&o.pay_status==='booking'?'booking':o.status}</div>${Number(o.discount)?`<div style="font-size:11px;opacity:.6;margin-top:3px">${discTxt(o)} ${rp(o.discount)}</div>`:''}<div style="font-weight:700;margin-top:4px;font-size:14px">${rp(o.total)}</div></div></div>${d}</div>`;
   }).join('');
 }
 window.soTog=id=>{SO.open[id]=!SO.open[id];render();};
-window.soAgain=id=>{const o=[...SO.mine,...SO.all].find(x=>x.id===id);if(!o)return;SO.form={buyer_type:o.buyer_type||'',buyer:o.buyer,address:o.address||'',courier:o.courier,shipping:o.shipping,pay:o.pay_method,note:o.note||''};SO.lines=o.lines.map(l=>({addons:l.addons||{},kind:l.kind,color:l.color||'',item_id:l.color?l.item_id||'':'',sarbagul_item_id:l.sarbagul_item_id||'',motif:l.motif||'',size:l.size,qty:l.qty,price:l.price}));repriceAll();SO.tab='form';render();window.scrollTo(0,0);soToast('Form disalin — ubah seperlunya lalu kirim');};
+window.soAgain=id=>{const o=[...SO.mine,...SO.all].find(x=>x.id===id);if(!o)return;SO.form={buyer_type:o.buyer_type||'',buyer:o.buyer,address:o.address||'',courier:o.courier,shipping:o.shipping,pay:o.pay_method||'',note:o.note||'',pay_status:'lunas',disc_type:o.disc_type||'rp',disc:o.disc_type?Number(o.disc_value):''};SO.lines=o.lines.map(l=>({addons:l.addons||{},kind:l.kind,color:l.color||'',item_id:l.color?l.item_id||'':'',sarbagul_item_id:l.sarbagul_item_id||'',motif:l.motif||'',size:l.size,qty:l.qty,price:l.price}));repriceAll();SO.tab='form';render();window.scrollTo(0,0);soToast('Form disalin — ubah seperlunya lalu kirim');};
 /* ── ACC ── */
 function guess(l){
   const its=(WH.items)||[];if(l.item_id&&WH.im&&WH.im[l.item_id])return WH.im[l.item_id];let best=null,bs=0;
@@ -41645,14 +41656,18 @@ function guess(l){
 }
 function stockOf(itemId,wh){return (WH.st[itemId]||{})[wh];}
 function approveHtml(o){
-  const whs=(WH.whs)||[];const def=(whs.find(w=>w.kind==='utama')||whs[0]||{}).id;
+  const whs=(WH.whs)||[];const def=(whs.find(w=>w.code==='GBJ')||whs.find(w=>w.kind==='utama')||whs[0]||{}).id;
   const dl='<datalist id="so-items">'+((WH.items)||[]).map(i=>`<option value="${E(i.sku+' · '+i.name)}">`).join('')+'</datalist>';
   const rows=o.lines.map(l=>{const g=SO.map&&SO.map[l.id]||guess(l);return `<div class="so-map"><div style="font-size:13px;margin-bottom:6px;font-weight:600">${lineTxt(l)}</div><input class="so-mi" data-line="${l.id}" list="so-items" value="${g?E(g.sku+' · '+g.name):''}" placeholder="Pilih item gudang…" >${l.sarbagul_item_id?`<div style="font-size:12px;opacity:.65;margin-top:5px">+ Sarbagul ${E(l.motif)} × ${Number(l.qty)} dipotong otomatis dari gudang sarbagul</div>`:''}</div>`}).join('');
   return `<div class="so-det" data-o="${o.id}">${dl}<div class="so-f"><label>Potong stok dari gudang</label><select class="so-wh">${whs.map(w=>`<option value="${w.id}" ${w.id===def?'selected':''}>${E(w.name)}</option>`).join('')}</select></div>${rows}
    ${(WH.items&&WH.items.length)?'':'<div style="font-size:12px;color:#b45309;margin-bottom:6px">Katalog gudang masih kosong — isi dulu di modul Gudang agar bisa dipetakan.</div>'}
    <div class="so-f"><label>Catatan (wajib jika ditolak)</label><input class="so-dn"></div>
-   <div class="so-act"><button class="so-btn grn" onclick="soDecide('${o.id}',true)">Setujui &amp; potong stok</button><button class="so-btn red" onclick="soDecide('${o.id}',false)">Tolak</button></div></div>`;
+   <div class="so-act">${o.pay_status==='booking'?'<button class="so-btn grn" disabled>ACC setelah lunas</button>':`<button class="so-btn grn" onclick="soDecide('${o.id}',true)">Setujui &amp; potong stok</button>`}<button class="so-btn red" onclick="soDecide('${o.id}',false)">${o.pay_status==='booking'?'Batalkan booking':'Tolak'}</button></div></div>`;
 }
+window.soPaid=async function(id,bank){
+  if(!(await waiAsk('Tandai booking ini sudah lunas via '+bank+'?')))return;
+  try{await call('so_pay',{p_id:id,p_method:bank});soToast('Booking ditandai lunas');await soRefresh();}catch(e){soToast('Gagal: '+(e.message||e),1);}
+};
 const _renderOrig=render;
 window.soDecide=async function(id,ok){
   const box=document.querySelector(`.so-det[data-o="${id}"]`);if(!box)return;
@@ -42866,6 +42881,54 @@ body:not(.light) #pg-gudang .wh-card:not(.flush):has(table),body:not(.light) #mo
   let wait = false; const nanti = () => { if (!wait) { wait = true; requestAnimationFrame(() => { wait = false; atur(); }); } };
   roots.forEach(r => new MutationObserver(nanti).observe(r, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }));
   addEventListener('resize', nanti); nanti();
+})();
+</script>
+<style id="wh-v172">
+.so-hint{font-size:12px;opacity:.7;margin:-2px 0 10px;line-height:1.45}
+.so-disc{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.so-dt{display:flex;border:1px solid var(--border);border-radius:12px;padding:3px;gap:3px}
+.so-dt button{border:0;background:transparent;color:inherit;border-radius:9px;padding:0 14px;min-height:36px;font-size:13px;cursor:pointer}
+.so-dt button.on{background:var(--text);color:var(--bg)}
+#so-root .so-disc input{flex:1 1 180px;width:auto;min-width:0;min-height:44px;border:1px solid var(--border);border-radius:12px;background:transparent;color:inherit;padding:0 14px;font-size:14px}
+.so-chip.booking{background:#dbeafe;color:#1e40af}
+#so-root .so-hd .so-chip{display:inline-block}
+.so-pay{margin:10px 0;padding:12px;border-radius:12px;background:var(--surface2);font-size:12.5px}
+.so-pay div{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.so-pay .so-btn{flex:1 1 110px}
+.so-act .so-btn:disabled{opacity:.45;cursor:not-allowed}
+.sv-bk{display:block;font-size:9.5px;font-weight:500;line-height:1.2;opacity:.75}
+.so-kpi{border:1px solid var(--border);background:var(--surface);border-radius:18px;padding:16px;margin:0 0 14px}
+.so-kpi h3{font-size:14px;margin:0 0 10px}
+.so-kg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.so-kg div{background:var(--surface2);border-radius:12px;padding:11px 12px;min-width:0}
+.so-kg b{display:block;font-size:18px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.so-kg span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.so-kl{margin:10px 0 0;padding:0;list-style:none;font-size:12.5px}
+.so-kl li{display:flex;justify-content:space-between;gap:10px;padding:7px 2px;border-top:1px solid var(--border)}
+@media(max-width:700px){.so-kg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<script id="wh-v172-js">
+/* v172: ringkasan form penjualan (penjualan, diskon, booking) di Dashboard Gudang dan Dashboard utama */
+(function(){
+  const rp = n => 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+  let data = null, at = 0, jalan = null;
+  const boleh = () => { try { return !!currentUser && (can.whBoss(currentUser.role) || currentUser.role === 'head_moderator' || currentUser.id === 'owner' || currentUser.role === 'owner'); } catch (e) { return false; } };
+  function ambil(){ if (data && Date.now() - at < 45000) return Promise.resolve(data); if (!jalan) jalan = whCall('so_summary').then(d => { data = d; at = Date.now(); return d; }).catch(() => { at = Date.now(); return data; }).finally(() => { jalan = null; }); return jalan; }
+  function isi(el, d){ if (!d) { el.innerHTML = ''; el.hidden = true; return; } el.hidden = false; const s = d.sales, b = d.booking, w = d.waiting;
+    const h = `<h3>Form Penjualan</h3><div class="so-kg"><div><b>${rp(s.total)}</b><span>Penjualan bulan ini (${s.n} form)</span></div><div><b>${rp(s.discount)}</b><span>Diskon diberikan bulan ini</span></div><div><b>${b.n}</b><span>Booking belum lunas · ${Number(b.qty)} pcs · ${rp(b.total)}</span></div><div><b>${w.n}</b><span>Lunas, menunggu ACC · ${rp(w.total)}</span></div></div>${d.bookings.length ? `<ul class="so-kl">${d.bookings.map(x => `<li><span>${whEsc(x.buyer)} · ${whEsc(x.no)} · ${Number(x.qty)} pcs</span><b>${rp(x.total)}</b></li>`).join('')}</ul>` : ''}`;
+    if (el.innerHTML !== h) el.innerHTML = h; }
+  function pasang(){
+    if (!boleh()) return;
+    const wb = document.getElementById('wh-body');
+    if (wb && wb.offsetParent && typeof WH !== 'undefined' && WH.tab === 'dash' && !document.getElementById('so-kpi-wh')) { const el = document.createElement('div'); el.className = 'so-kpi'; el.id = 'so-kpi-wh'; el.hidden = true; wb.prepend(el); ambil().then(d => isi(el, d)); }
+    const ex = document.getElementById('exd-root');
+    if (ex && ex.offsetParent && !document.getElementById('so-kpi-ex')) { const el = document.createElement('div'); el.className = 'so-kpi'; el.id = 'so-kpi-ex'; el.hidden = true; ex.before(el); ambil().then(d => isi(el, d)); }
+  }
+  function segar(){ at = 0; ambil().then(d => ['so-kpi-wh', 'so-kpi-ex'].forEach(id => { const el = document.getElementById(id); if (el) isi(el, d); })); }
+  let wait = false; const nanti = () => { if (!wait) { wait = true; setTimeout(() => { wait = false; pasang(); }, 120); } };
+  ['wh-root', 'exd-root', 'pg-gudang'].map(i => document.getElementById(i)).filter(Boolean).forEach(r => new MutationObserver(nanti).observe(r, { childList: true, subtree: true }));
+  const poll = window.soPoll; window.soPoll = function(){ if (poll) poll(); if (boleh()) segar(); };
+  setInterval(() => { nanti(); if (!document.hidden && boleh() && document.querySelector('.so-kpi:not([hidden])') && Date.now() - at > 90000) segar(); }, 3000);
 })();
 </script>
 </body>
