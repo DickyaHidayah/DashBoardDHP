@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-26T23-00-00-v173"/>
+<meta name="dhp-build" content="2026-12-27T12-45-00-v174"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -28067,7 +28067,11 @@ async function trkRenderTeamDailySection(root) {
   await trkLoadTeamRecap();
 }
 
-function trkTeamDateChange(v) { _trkTeamDate = v; trkLoadTeamRecap(); }
+function trkTeamDateChange(v) {
+  _trkTeamDate = v || trkTodayStr();   // tanggal dikosongkan → kembali ke hari ini
+  const el = document.getElementById('trk-team-date'); if (el && !v) el.value = _trkTeamDate;
+  trkLoadTeamRecap();
+}
 
 /* ═══════════════════════════════════════════════════════════════════════
    v80 — REKAP BULANAN TIM (Moderator/Owner)
