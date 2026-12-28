@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-28T19-00-00-v180"/>
+<meta name="dhp-build" content="2026-12-28T20-00-00-v181"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -43298,6 +43298,25 @@ body:not(.light) #pk{--bg:#111413;--card:#1a1f1d;--ink:#f1f1ec;--mute:#9aa6a1;--
 .pk-o .go{width:100%;margin-top:10px;display:flex;justify-content:center;gap:8px;align-items:center;padding:14px;border:0;border-radius:12px;background:var(--ok);color:#fff;font:700 15px inherit;cursor:pointer}
 .pk-o .go:disabled{background:var(--line);color:var(--mute);cursor:default}
 #pk button:focus-visible,#pk input:focus-visible,#pk select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#pk{--bg:#fff;--line:#e8e8e8;--navy:#1f293d}
+body:not(.light) #pk{--bg:#111413;--line:#2d3532;--navy:#34405a}
+#pk>div{max-width:none;padding:28px 20px 60px}
+#pk h2{font-size:22px}#pk p{font-size:13px}
+.pk-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.pk-top button{display:flex;gap:8px;align-items:center;padding:11px 18px;border:0;border-radius:10px;background:var(--navy);color:#fff;font:600 14px inherit;cursor:pointer}
+.pk-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:22px}
+.pk-st{display:flex;gap:16px;align-items:center;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.pk-st i{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;background:rgba(168,123,45,.1);color:var(--gold)}
+.pk-st b{display:block;font-size:24px;line-height:1.1}.pk-st span{color:var(--mute);font-size:13px}
+.pk-panel{margin-top:16px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px}
+.pk-bar{margin:0;align-items:center}
+.pk-tabs{margin:0;gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px}
+.pk-tabs button{flex:none;min-width:0;padding:9px 18px;border:0;border-radius:999px;background:none;font-size:13px}
+.pk-tabs .on{background:var(--ink);color:var(--card);box-shadow:none}
+.pk-empty{grid-column:1/-1;text-align:center;padding:56px 16px;color:var(--mute)}
+.pk-empty svg{width:56px!important;height:56px!important;color:var(--gold);stroke-width:1!important}
+.pk-empty b{display:block;margin:12px 0 4px;color:var(--ink);font:600 20px 'Cormorant Garamond',serif}
+.pk-o{border-radius:12px}
 </style><script>
 (()=>{
 const E=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -43310,24 +43329,27 @@ const BOX='M21 8l-9-5-9 5v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8',OK='M5 12l5 5 9-10',
 const ring=(n,t)=>`<svg viewBox="0 0 36 36" style="width:48px;height:48px" role="img" aria-label="${n} dari ${t} disiapkan"><circle cx="18" cy="18" r="15" style="stroke:var(--line);stroke-width:3"/><circle cx="18" cy="18" r="15" pathLength="100" stroke-dasharray="${t?n/t*100:0} 100" transform="rotate(-90 18 18)" style="stroke:var(--ok);stroke-width:3"/><text x="18" y="21.5" text-anchor="middle" style="fill:var(--ink);stroke:none;font-size:9px;font-weight:700">${n}/${t}</text></svg>`;
 function draw(){
   const todo=rows.filter(o=>!o.prepared_at).length;
-  box.querySelector('.pk-tabs').innerHTML=[['todo',BOX,todo,'Perlu disiapkan'],['done',OK,rows.length-todo,'Menunggu ACC Jamal']].map(t=>`<button data-t="${t[0]}" class="${tab===t[0]?'on':''}">${ic(t[1])}<span><b>${t[2]}</b>${t[3]}</span></button>`).join('');
+  box.querySelector('.pk-tabs').innerHTML=[['todo','Perlu disiapkan'],['done','Menunggu ACC']].map(t=>`<button data-t="${t[0]}" class="${tab===t[0]?'on':''}">${t[1]}</button>`).join('');
+  const open=rows.filter(o=>!o.prepared_at);
+  box.querySelector('.pk-stats').innerHTML=[[BOX,todo,'Pesanan perlu disiapkan'],[OK,open.reduce((t,o)=>t+o.lines.filter(x=>!x.prepared).reduce((u,x)=>u+Number(x.qty),0),0),'Barang belum dicentang'],[SEND,rows.length-todo,'Menunggu ACC Jamal']].map(c=>`<div class="pk-st"><i>${ic(c[0])}</i><div><b>${c[1]}</b><span>${c[2]}</span></div></div>`).join('');
   if(badge)badge.textContent=todo||'';
   const l=rows.filter(o=>(tab==='done')===!!o.prepared_at&&(!d||day(o.created_at)===d)&&(o.buyer+' '+o.no).toLowerCase().includes(q.toLowerCase()))
     .sort((a,b)=>sort==='name'?a.buyer.localeCompare(b.buyer):(sort==='old'?1:-1)*(new Date(a.created_at)-new Date(b.created_at)));
   box.querySelector('#pk-list').innerHTML=l.map(o=>{const n=o.lines.filter(x=>x.prepared).length,all=n===o.lines.length;
     return `<div class="pk-o ${all?'ok':''}"><div class="pk-h"><div><b>${E(o.buyer)}</b><small>${E(o.no)}, ${new Date(o.created_at).toLocaleDateString('id-ID',{day:'numeric',month:'long',timeZone:'Asia/Jakarta'})}</small><small>${E(o.courier)}, ${o.pay_status==='lunas'?'lunas':'belum lunas'}</small></div>${ring(n,o.lines.length)}</div>${o.note?'<small>Catatan: '+E(o.note)+'</small>':''}
     ${o.lines.map(x=>`<label><input type="checkbox" data-l="${x.id}" ${x.prepared?'checked':''} ${o.prepared_at?'disabled':''}><span>${E([x.kind,x.color||x.motif,x.size&&'ukuran '+x.size].filter(Boolean).join(' '))}${x.sarbagul?'<small>Sarbagul: '+E(x.sarbagul)+'</small>':''}${Object.entries(x.addons||{}).filter(a=>+a[1]).map(a=>'<small>Tambahan '+E(a[0])+': '+E(a[1])+'</small>').join('')}</span><em>× ${E(x.qty)}</em></label>`).join('')}
-    ${o.prepared_at?'<small>Sudah dikirim ke Jamal, menunggu ACC.</small>':`<button class="go" data-go="${o.id}" ${all?'':'disabled'}>${ic(SEND)}Selesai, kirim ke Jamal</button>`}</div>`}).join('')||`<p>${tab==='todo'?'Tidak ada pesanan yang perlu disiapkan.':'Belum ada pesanan yang menunggu ACC.'}</p>`;
+    ${o.prepared_at?'<small>Sudah dikirim ke Jamal, menunggu ACC.</small>':`<button class="go" data-go="${o.id}" ${all?'':'disabled'}>${ic(SEND)}Selesai, kirim ke Jamal</button>`}</div>`}).join('')||`<div class="pk-empty">${ic(BOX)}<b>${q||d?'Pesanan tidak ditemukan':tab==='todo'?'Semua pesanan sudah disiapkan':'Belum ada yang menunggu ACC'}</b>${q||d?'Ubah kata kunci atau tanggalnya.':tab==='todo'?'Pesanan baru dari CS akan muncul di sini.':'Pesanan yang kamu kirim ke Jamal akan muncul di sini.'}</div>`;
 }
 function show(){document.querySelectorAll('#sidebar .nav-item.active').forEach(x=>x.classList.remove('active'));btn.classList.add('active');document.getElementById('sidebar').classList.remove('open');box.style.display='block';const c=document.querySelector('.main>.content');c.style.display='none';load();}
 function hide(){if(!box||box.style.display!=='block')return;box.style.display='none';document.querySelector('.main>.content').style.display='';btn.classList.remove('active');}
 function make(){
   box=document.createElement('div');box.id='pk';
-  box.innerHTML=`<div><h2>Siapkan pesanan</h2><p>Centang barang yang sudah disiapkan, lalu kirim ke Jamal.</p><div class="pk-tabs"></div><div class="pk-bar"><input id="pk-q" placeholder="Cari nama atau nomor pesanan" aria-label="Cari pesanan"><input id="pk-d" type="date" aria-label="Tanggal"><select id="pk-s" aria-label="Urutkan"><option value="old">Terlama dulu</option><option value="new">Terbaru dulu</option><option value="name">Nama A–Z</option></select></div><div id="pk-list"></div></div>`;
+  box.innerHTML=`<div><div class="pk-top"><div><h2>Siapkan pesanan</h2><p>Centang barang yang sudah disiapkan, lalu kirim ke Jamal.</p></div><button data-r>Muat ulang</button></div><div class="pk-stats"></div><div class="pk-panel"><div class="pk-bar"><div class="pk-tabs"></div><input id="pk-q" placeholder="Cari nama atau nomor pesanan" aria-label="Cari pesanan"><input id="pk-d" type="date" aria-label="Tanggal"><select id="pk-s" aria-label="Urutkan"><option value="old">Terlama dulu</option><option value="new">Terbaru dulu</option><option value="name">Nama A–Z</option></select></div></div><div id="pk-list"></div></div>`;
   box.oninput=e=>{const t=e.target;if(t.id==='pk-q')q=t.value;else if(t.id==='pk-d')d=t.value;else if(t.id==='pk-s')sort=t.value;else return;draw();};
   box.onchange=async e=>{const id=e.target.dataset.l;if(!id)return;try{await whCall('so_prep_check',{p_line:id,p_on:e.target.checked});}catch(x){toast(x.message);}load();};
   box.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
-    if(b.dataset.t){tab=b.dataset.t;draw();}
+    if('r' in b.dataset)load();
+    else if(b.dataset.t){tab=b.dataset.t;draw();}
     else if(b.dataset.go){b.disabled=true;try{await whCall('so_prep_submit',{p_id:b.dataset.go});toast('Terkirim ke Jamal');}catch(x){toast(x.message);}load();}};
   btn=document.createElement('button');btn.className='nav-item';btn.id='n-pk';
   btn.innerHTML=`<span class="nav-icon">${ic(BOX).replace('<svg','<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"')}</span><span>Siapkan Pesanan</span><b style="margin-left:auto"></b>`;
