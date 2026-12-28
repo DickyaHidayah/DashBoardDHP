@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-28T11-55-00-v176"/>
+<meta name="dhp-build" content="2026-12-28T16-00-00-v177"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -41584,7 +41584,7 @@ function sub(){return SO.lines.reduce((t,l)=>t+(Number(l.qty)||0)*(Number(l.pric
 function disc(){const t=sub(),v=Math.max(0,Number(SO.form.disc)||0);return SO.form.disc_type==='persen'?Math.round(t*Math.min(v,100)/100):Math.min(v,t);}
 const discTxt=o=>o.disc_type==='persen'?'Diskon '+Number(o.disc_value)+'%':'Diskon';
 const payChips=o=>`<div class="so-pay"><span>Sudah dibayar? Pilih bank lalu tandai lunas</span><div>${['BCA','BNI','BRI','Mandiri'].map(c=>`<button class="so-btn ghost" onclick="soPaid('${o.id}','${c}')">Lunas via ${c}</button>`).join('')}</div></div>`;
-window.soPoll=function(){if(!currentUser||!isApprover())return;call('so_list',{p_scope:'pending',p_limit:100}).then(a=>{SO.pend=a;badge();}).catch(()=>{});};
+window.soPoll=function(){if(!currentUser||!isApprover())return;call('so_list',{p_scope:'pending',p_limit:100}).then(a=>{SO.pend=a.filter(o=>o.prepared_at);badge();}).catch(()=>{});};
 window.soOpen=async function(){
   if(!SO.lines.length)SO.lines=[newLine()];
   SO.form=SO.form||{buyer_type:'',buyer:'',address:'',courier:'',shipping:'',pay:'',note:'',pay_status:'lunas',disc_type:'rp',disc:''};
@@ -41594,7 +41594,7 @@ window.soOpen=async function(){
 };
 async function soRefresh(){
   try{ SO.mine=await call('so_list',{p_scope:'mine',p_limit:100}); }catch(e){ SO.mine=[]; }
-  if(isApprover()){ try{ SO.pend=await call('so_list',{p_scope:'pending',p_limit:100}); SO.all=await call('so_list',{p_scope:'all',p_limit:150}); }catch(e){} }
+  if(isApprover()){ try{ SO.pend=(await call('so_list',{p_scope:'pending',p_limit:100})).filter(o=>o.prepared_at); SO.all=await call('so_list',{p_scope:'all',p_limit:150}); }catch(e){} }
   badge(); render();
 }
 function badge(){const b=document.getElementById('so-pending-badge');if(!b)return;const n=SO.pend.length;b.textContent=n;b.style.display=(isApprover()&&n)?'':'none';}
@@ -41791,7 +41791,7 @@ window.soTab=function(t){ _tab(t); if(t==='pend'&&!WH.loaded){whLoad().then(()=>
 const _open=window.soOpen;
 window.soOpen=async function(){ const p=_open(); if(isApprover()&&!WH.loaded){whLoad().then(()=>{if(SO.tab==='pend')render();}).catch(()=>{});} return p; };
 /* badge antrian utk penyetuju */
-setInterval(()=>{try{if(currentUser&&isApprover()&&!document.hidden)call('so_list',{p_scope:'pending',p_limit:100}).then(a=>{SO.pend=a;badge();}).catch(()=>{});}catch(e){}},90000);
+setInterval(()=>{try{if(currentUser&&isApprover()&&!document.hidden)call('so_list',{p_scope:'pending',p_limit:100}).then(a=>{SO.pend=a.filter(o=>o.prepared_at);badge();}).catch(()=>{});}catch(e){}},90000);
 })();
 </script>
 <style id="wh-imp2-css">
@@ -43258,5 +43258,47 @@ body:not(.light) #pg-gudang .wh-card:not(.flush):has(table),body:not(.light) #mo
 #so-root .so-up img{max-width:100%;max-height:220px;border-radius:10px}
 #so-root .so-up input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}
 </style>
+<style>
+#pk-btn{position:fixed;right:14px;bottom:84px;z-index:900;background:#0f5c4d;color:#fff;border:0;border-radius:24px;padding:12px 18px;font-weight:700}
+#pk{position:fixed;inset:0;z-index:901;background:#eef2f0;color:#14231f;overflow:auto;padding:16px;display:none}
+#pk>div{max-width:720px;margin:auto}#pk h2{margin:0 0 10px}
+#pk input,#pk select,#pk button.s{padding:10px;border:1px solid #b7c6c0;border-radius:8px;background:#fff;color:inherit;font:inherit}
+.pk-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.pk-o{background:#fff;border-left:5px solid #c98a12;border-radius:6px;padding:12px;margin-bottom:10px}.pk-o.ok{border-color:#0f5c4d}
+.pk-o label{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #e2e9e6}.pk-o input[type=checkbox]{width:22px;height:22px}
+.pk-o .go{width:100%;padding:12px;border:0;border-radius:8px;background:#0f5c4d;color:#fff;font-weight:700}.pk-o .go:disabled{background:#c3cfca}
+</style><script>
+(()=>{
+const E=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const day=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'});
+let rows=[],q='',d='',sort='old',tab='todo',box,btn,who;
+const can=()=>currentUser&&['gudang_staff','moderator'].includes(currentUser.role);
+async function load(){try{rows=await whCall('so_prep_list',{});draw();}catch(e){toast('Gagal memuat pesanan: '+e.message);}}
+function draw(){
+  const l=rows.filter(o=>(tab==='done')===!!o.prepared_at&&(!d||day(o.created_at)===d)&&(o.buyer+' '+o.no).toLowerCase().includes(q.toLowerCase()))
+    .sort((a,b)=>sort==='name'?a.buyer.localeCompare(b.buyer):(sort==='old'?1:-1)*(new Date(a.created_at)-new Date(b.created_at)));
+  box.querySelector('#pk-list').innerHTML=l.map(o=>{const n=o.lines.filter(x=>x.prepared).length,all=n===o.lines.length;
+    return `<div class="pk-o ${all?'ok':''}"><b>${E(o.buyer)}</b> · ${E(o.no)}<br><small>${day(o.created_at)}, ${E(o.courier)}, ${o.pay_status==='lunas'?'lunas':'belum lunas'}. Disiapkan ${n}/${o.lines.length}</small>${o.note?'<br><small>Catatan: '+E(o.note)+'</small>':''}
+    ${o.lines.map(x=>`<label><input type="checkbox" data-l="${x.id}" ${x.prepared?'checked':''} ${o.prepared_at?'disabled':''}><span>${E([x.kind,x.color||x.motif,x.size&&'ukuran '+x.size].filter(Boolean).join(' '))}${x.sarbagul?'<br><small>Sarbagul: '+E(x.sarbagul)+'</small>':''}${Object.entries(x.addons||{}).filter(a=>+a[1]).map(a=>' +'+E(a[0])+' '+E(a[1])).join('')}</span><b style="margin-left:auto">× ${E(x.qty)}</b></label>`).join('')}
+    ${o.prepared_at?'<small>Sudah dikirim ke Jamal, menunggu ACC.</small>':`<button class="go" data-go="${o.id}" ${all?'':'disabled'}>Selesai, kirim ke Jamal</button>`}</div>`}).join('')||'<p>Tidak ada pesanan di filter ini.</p>';
+}
+function make(){
+  box=document.createElement('div');box.id='pk';
+  box.innerHTML=`<div><h2>Siapkan pesanan</h2><div class="pk-bar"><button class="s" data-t="todo">Perlu disiapkan</button><button class="s" data-t="done">Menunggu ACC Jamal</button><button class="s" data-x>Tutup</button></div><div class="pk-bar"><input id="pk-q" placeholder="Cari nama / no. pesanan"><input id="pk-d" type="date" aria-label="Tanggal"><select id="pk-s" aria-label="Urutkan"><option value="old">Terlama dulu</option><option value="new">Terbaru dulu</option><option value="name">Nama A–Z</option></select></div><div id="pk-list"></div></div>`;
+  box.oninput=e=>{const t=e.target;if(t.id==='pk-q')q=t.value;else if(t.id==='pk-d')d=t.value;else if(t.id==='pk-s')sort=t.value;else return;draw();};
+  box.onchange=async e=>{const id=e.target.dataset.l;if(!id)return;try{await whCall('so_prep_check',{p_line:id,p_on:e.target.checked});}catch(x){toast(x.message);}load();};
+  box.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+    if('x' in b.dataset)box.style.display='none';
+    else if(b.dataset.t){tab=b.dataset.t;draw();}
+    else if(b.dataset.go){b.disabled=true;try{await whCall('so_prep_submit',{p_id:b.dataset.go});toast('Terkirim ke Jamal');}catch(x){toast(x.message);}load();}};
+  btn=document.createElement('button');btn.id='pk-btn';btn.textContent='Siapkan pesanan';btn.onclick=()=>{box.style.display='block';load();};
+  document.body.append(box,btn);
+}
+setInterval(()=>{const ok=can();if(!box){if(!ok)return;make();}btn.hidden=!ok;
+  if(!ok){box.style.display='none';who=null;return;}
+  if(who!==currentUser.user_id){who=currentUser.user_id;if(currentUser.role==='gudang_staff'){box.style.display='block';load();}}},1500);
+setInterval(()=>{if(box&&box.style.display==='block'&&!document.hidden)load();},30000);
+})();
+</script>
 </body>
 </html>
