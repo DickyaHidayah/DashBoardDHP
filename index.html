@@ -39995,11 +39995,32 @@ function bmReturXlsx() { syXlsx(`Retur_${syStamp()}.xlsx`, [['Retur', [['Retur',
 const BM_OS = { draft: ['Draft', 'draft'], diajukan: ['Menunggu persetujuan', 'terbit'], disetujui: ['Disetujui', 'lunas'], ditolak: ['Ditolak', 'batal'] };
 function bmOpname() {
   const L = BM.opn, pend = L.filter(s => s.status === 'diajukan'), mon = fkToday().slice(0, 7), ap = L.filter(s => s.status === 'disetujui' && String(s.decided_at).slice(0, 7) === mon);
-  return `<div class="fk-top"><div><div class="fk-h">Stok Opname</div><div class="fk-live" id="fk-live0"><i></i>Hitung fisik → ajukan → disetujui PPIC → stok menyesuaikan</div></div><span class="grow"></span>${whWrite() ? `<button class="btn-sm btn-gold" onclick="bmOpForm()">${whIc('plus')} Opname Baru</button>` : ''}</div>
+  return `<div class="fk-top"><div><div class="fk-h">Stok Opname</div><div class="fk-live" id="fk-live0"><i></i>Hitung fisik → ajukan → disetujui PPIC → stok menyesuaikan</div></div><span class="grow"></span><button class="btn-sm btn-cancel" onclick="bmOpSheet()">Print Lembar Opname</button>${whWrite() ? `<button class="btn-sm btn-gold" onclick="bmOpForm()">${whIc('plus')} Opname Baru</button>` : ''}</div>
   <div class="wd-kpis">${bmKp('receipt', pend.length, 'Menunggu persetujuan', whBoss() ? 'perlu keputusanmu' : 'diperiksa PPIC', pend.length > 0 && whBoss())}${bmKp('check', ap.length, 'Disetujui bulan ini', 'stok sudah disesuaikan', false)}${bmKp('trend', (ap.reduce((s, x) => s + Number(x.diff_qty), 0) >= 0 ? '+' : '') + whNum(ap.reduce((s, x) => s + Number(x.diff_qty), 0)), 'Selisih bersih (pcs)', 'bulan ini', false)}${bmKp('coin', whRp(ap.reduce((s, x) => s + Number(x.diff_value), 0)), 'Nilai selisih', 'berdasarkan harga pokok', false)}</div>
   <div class="sv-card">${L.length ? `<table class="bm-t"><thead><tr><th>Opname</th><th>Gudang</th><th>Dibuat oleh</th><th>Status</th><th class="r">Selisih</th><th class="r">Nilai</th><th></th></tr></thead><tbody>${L.map(s => `<tr onclick="bmOpView('${s.id}')"><td data-l="Opname"><b>${bmE(s.no)}</b><div class="s">${fkD(s.created_at)}</div></td><td data-l="Gudang">${bmE(s.wh)}</td><td data-l="Dibuat oleh">${bmE(s.by || '')}</td><td data-l="Status"><span class="fk-b ${BM_OS[s.status][1]}">${BM_OS[s.status][0]}</span></td>
     <td class="r" data-l="Selisih"><b class="${Number(s.diff_qty) < 0 ? 'bm-dn' : Number(s.diff_qty) > 0 ? 'bm-up' : ''}">${Number(s.diff_qty) > 0 ? '+' : ''}${whNum(s.diff_qty)}</b></td><td class="r" data-l="Nilai">${whRp(s.diff_value)}</td><td class="bm-ac"><button class="btn-sm btn-cancel">Lihat</button></td></tr>`).join('')}</tbody></table>` : '<div class="wh-empty">Belum ada sesi opname. Mulai dengan tombol Opname Baru.</div>'}</div>
   <p class="sv-note">Staf menghitung dan mengajukan; PPIC/Moderator menyetujui. Saat disetujui, stok disesuaikan sebesar selisih (fisik − stok sistem saat diajukan) dan tercatat di Mutasi Stok.</p>`;
+}
+async function bmOpSheet() {
+  const win = window.open('', '_blank'); if (!win) return toast('Izinkan pop-up dulu');
+  try {
+    const D = await whCall('wh_bootstrap'), q = {}, ord = ['GBJ', 'GKP', 'BARANG'], rank = w => (ord.indexOf(w.code) + 1) || 9;
+    D.stock.forEach(x => q[x.w + x.i] = Number(x.q));
+    const whs = D.warehouses.slice().sort((a, b) => rank(a) - rank(b));
+    const body = () => {
+      const d = win.document, sel = d.getElementById('wh').value, all = d.getElementById('all').checked, blind = d.getElementById('blind').checked;
+      d.getElementById('out').innerHTML = whs.filter(w => !sel || w.id === sel).map(w => {
+        const it = D.items.filter(i => !i.is_bundle && (all || q[w.id + i.id])).sort((a, b) => String(a.category || '').localeCompare(b.category || '') || a.name.localeCompare(b.name));
+        if (!it.length) return ''; let cat;
+        const rows = it.map((i, n) => { const c = i.category || 'Lainnya', h = c !== cat ? `<tr class="cat"><td colspan="8">${bmE(cat = c)}</td></tr>` : '';
+          return h + `<tr><td>${n + 1}</td><td>${bmE(i.sku || '')}</td><td>${bmE(i.name)}</td><td>${bmE(i.unit || '')}</td><td>${blind ? '' : q[w.id + i.id] || 0}</td><td></td><td><span class="box"></span></td><td></td></tr>`; }).join('');
+        return `<section><h2>STOK OPNAME: ${bmE(w.name)}</h2><p>${it.length} barang · dicetak ${new Date().toLocaleString('id-ID')} · Tanggal hitung: ________</p><table><thead><tr><th>No</th><th>SKU</th><th>Nama barang</th><th>Satuan</th><th>Sistem</th><th width="60">Fisik</th><th>Cek</th><th width="100">Catatan</th></tr></thead><tbody>${rows}</tbody></table><p class="ttd">Dihitung: ______________ &nbsp; Dicek: ______________ &nbsp; Disetujui: ______________</p></section>`;
+      }).join('') || 'Tidak ada barang untuk pilihan ini.';
+    };
+    win.document.write(`<title>Lembar Stok Opname</title><style>body{font:12px Arial;margin:16px;color:#111}table{width:100%;border-collapse:collapse}th,td{border:1px solid #777;padding:6px 5px;text-align:left}thead{display:table-header-group}tr{break-inside:avoid}th,.cat td{background:#e8dcc0;font-weight:bold}.box{display:inline-block;width:15px;height:15px;border:2px solid #111}section{break-after:page}section:last-child{break-after:auto}.ttd{margin-top:36px}@page{size:A4;margin:10mm}@media print{#bar{display:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style><div id="bar"><select id="wh"><option value="">Semua gudang</option>${whs.map(w => `<option value="${bmE(w.id)}">${bmE(w.name)}</option>`).join('')}</select> <label><input type="checkbox" id="all"> Semua barang (termasuk stok 0)</label> <label><input type="checkbox" id="blind" checked> Sembunyikan stok sistem</label> <button id="pr">Print / Simpan PDF</button></div><div id="out"></div>`);
+    win.document.close(); ['wh', 'all', 'blind'].forEach(i => win.document.getElementById(i).onchange = body);
+    win.document.getElementById('pr').onclick = () => win.print(); body();
+  } catch (e) { win.close(); toast('Gagal: ' + whErr(e)); }
 }
 function bmOpForm(id) {
   if (!whWrite()) return; const s = id ? BM.opn.find(x => x.id === id) : null; const whs = WH.whs.filter(w => w.is_active !== false);
@@ -41838,7 +41859,7 @@ window.whAccMap=function(aoa){
     const val=num(g(r,'val')),buy=num(g(r,'buy')),pr=num(g(r,'price')),mn=num(g(r,'min'));
     const cost=val||buy;if(cost)o.cost=cost;if(pr)o.price=pr;if(mn)o.min_stock=mn;
     if(/^(y|ya|true|1|x)$/i.test(String(g(r,'off')).trim()))o.active=false;
-    if(qty!=null){o.qty=qty;let w=String(g(r,'wh')).trim();if(!w&&qty>0)w=isRaw?'Gudang Bahan Baku':isSup?'Gudang Perlengkapan':'Gudang Barang Jadi';if(w)o.warehouse=w;}
+    if(qty!=null){o.qty=qty;let w=String(g(r,'wh')).trim();if(!w&&qty>0)w=isRaw?'Gudang Bahan Baku':isSup?'Gudang Perlengkapan':'GBJ';if(w)o.warehouse=w;}
     rows.push(o);meta.push({xl,name});
   }
   return{rows,meta,bad,total};
