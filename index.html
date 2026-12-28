@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-28T16-00-00-v177"/>
+<meta name="dhp-build" content="2026-12-28T17-00-00-v178"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -41598,6 +41598,28 @@ async function soRefresh(){
   badge(); render();
 }
 function badge(){const b=document.getElementById('so-pending-badge');if(!b)return;const n=SO.pend.length;b.textContent=n;b.style.display=(isApprover()&&n)?'':'none';}
+/* filter, urutkan, dan bersihkan daftar (data di database tidak dihapus) */
+const SOF={q:'',st:'',from:'',to:'',sort:'new'};
+const soHidden=()=>{try{return JSON.parse(localStorage.getItem('so_hidden')||'[]')}catch(e){return[]}};
+const soSaveHidden=a=>{try{localStorage.setItem('so_hidden',JSON.stringify(a))}catch(e){}};
+function soView(list){
+  const hid=new Set(soHidden()),day=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'});
+  const by={new:(a,b)=>new Date(b.created_at)-new Date(a.created_at),old:(a,b)=>new Date(a.created_at)-new Date(b.created_at),
+    name:(a,b)=>a.buyer.localeCompare(b.buyer),total:(a,b)=>b.total-a.total};
+  return list.filter(o=>!hid.has(o.id)&&(!SOF.st||o.status===SOF.st)&&(!SOF.from||day(o.created_at)>=SOF.from)&&(!SOF.to||day(o.created_at)<=SOF.to)
+    &&(o.buyer+' '+o.no+' '+(o.creator||'')).toLowerCase().includes(SOF.q.toLowerCase())).sort(by[SOF.sort]);
+}
+function soBar(list){
+  const c='padding:9px;border:1px solid #ccc;border-radius:10px;background:transparent;color:inherit;font:inherit;min-width:0';
+  const sel=(k,o)=>`<select style="${c}" onchange="soF('${k}',this.value)">${o.map(x=>`<option value="${x[0]}" ${SOF[k]===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select>`;
+  const inp=(k,t,l)=>`<input type="${t}" style="${c}" aria-label="${l}" title="${l}" placeholder="${l}" value="${E(SOF[k])}" onchange="soF('${k}',this.value)">`;
+  const hid=new Set(soHidden()),n=list.filter(o=>hid.has(o.id)).length;
+  return `<div style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px">${inp('q','search','Cari nama, nomor, penginput')}${sel('st',[['','Semua status'],['menunggu','Menunggu'],['disetujui','Disetujui'],['ditolak','Ditolak']])}${inp('from','date','Dari tanggal')}${inp('to','date','Sampai tanggal')}${sel('sort',[['new','Terbaru'],['old','Terlama'],['name','Nama A–Z'],['total','Total terbesar']])}
+  <button class="so-btn ghost" onclick="soClear()">Bersihkan yang selesai</button>${n?`<button class="so-btn ghost" onclick="soRestore()">Tampilkan lagi (${n})</button>`:''}</div>`;
+}
+window.soF=(k,v)=>{SOF[k]=v;render();};
+window.soClear=()=>{const done=soView(SO.tab==='mine'?SO.mine:SO.all).filter(o=>o.status!=='menunggu').map(o=>o.id);soSaveHidden([...new Set([...soHidden(),...done])]);render();};
+window.soRestore=()=>{soSaveHidden([]);render();};
 function render(){ try{ renderX(); }catch(e){ const r=document.getElementById('so-root'); if(r) r.innerHTML='<div class="so-empty">Gagal memuat tampilan: '+E(e.message)+'<br><br><button class="so-btn" onclick="soOpen()">Coba lagi</button></div>'; } }
 function renderX(){
   const r=document.getElementById('so-root');if(!r)return;
@@ -41605,9 +41627,9 @@ function renderX(){
   if(isApprover()){tabs.push(['pend','Antrian ACC'+(SO.pend.length?' ('+SO.pend.length+')':'')]);tabs.push(['all','Semua']);}
   let h='<div class="so-tabs">'+tabs.map(t=>`<button class="${SO.tab===t[0]?'on':''}" onclick="soTab('${t[0]}')">${E(t[1])}</button>`).join('')+'</div>';
   if(SO.tab==='form')h+=formHtml();
-  else if(SO.tab==='mine')h+=listHtml(SO.mine,false);
+  else if(SO.tab==='mine')h+=soBar(SO.mine)+listHtml(soView(SO.mine),false);
   else if(SO.tab==='pend')h+=listHtml(SO.pend,true);
-  else h+=listHtml(SO.all,false,true);
+  else h+=soBar(SO.all)+listHtml(soView(SO.all),false,true);
   const keep=document.activeElement&&document.activeElement.id;
   r.innerHTML=h;
   if(keep){const el=document.getElementById(keep);if(el){el.focus();try{const v=el.value;el.setSelectionRange(v.length,v.length)}catch(e){}}}
