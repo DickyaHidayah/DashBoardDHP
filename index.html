@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-28T18-00-00-v179"/>
+<meta name="dhp-build" content="2026-12-28T19-00-00-v180"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -43281,7 +43281,7 @@ body:not(.light) #pg-gudang .wh-card:not(.flush):has(table),body:not(.light) #mo
 #so-root .so-up input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}
 </style>
 <style>
-#pk{--bg:#f7f6f3;--card:#fff;--ink:#16201d;--mute:#66716d;--line:#e7e2d8;--gold:#a87b2d;--ok:#1f7a5c;position:fixed;top:0;right:0;bottom:0;left:0;z-index:90;background:var(--bg);color:var(--ink);overflow:auto;display:none;font-size:15px}
+#pk{--bg:#f7f6f3;--card:#fff;--ink:#16201d;--mute:#66716d;--line:#e7e2d8;--gold:#a87b2d;--ok:#1f7a5c;flex:1;min-height:0;width:100%;background:var(--bg);color:var(--ink);overflow:auto;display:none;font-size:15px}
 body:not(.light) #pk{--bg:#111413;--card:#1a1f1d;--ink:#f1f1ec;--mute:#9aa6a1;--line:#2d3532;--gold:#d3a857;--ok:#4cc095}
 #pk>div{max-width:1060px;margin:auto;padding:28px 22px 60px}
 #pk h2{margin:0;font:600 30px 'Cormorant Garamond',serif}#pk p{margin:4px 0 0;color:var(--mute)}
@@ -43319,9 +43319,8 @@ function draw(){
     ${o.lines.map(x=>`<label><input type="checkbox" data-l="${x.id}" ${x.prepared?'checked':''} ${o.prepared_at?'disabled':''}><span>${E([x.kind,x.color||x.motif,x.size&&'ukuran '+x.size].filter(Boolean).join(' '))}${x.sarbagul?'<small>Sarbagul: '+E(x.sarbagul)+'</small>':''}${Object.entries(x.addons||{}).filter(a=>+a[1]).map(a=>'<small>Tambahan '+E(a[0])+': '+E(a[1])+'</small>').join('')}</span><em>× ${E(x.qty)}</em></label>`).join('')}
     ${o.prepared_at?'<small>Sudah dikirim ke Jamal, menunggu ACC.</small>':`<button class="go" data-go="${o.id}" ${all?'':'disabled'}>${ic(SEND)}Selesai, kirim ke Jamal</button>`}</div>`}).join('')||`<p>${tab==='todo'?'Tidak ada pesanan yang perlu disiapkan.':'Belum ada pesanan yang menunggu ACC.'}</p>`;
 }
-function fit(){const sb=document.getElementById('sidebar').getBoundingClientRect();box.style.left=innerWidth>900&&sb.right>0?sb.right+'px':'0';}
-function show(){document.querySelectorAll('#sidebar .nav-item.active').forEach(x=>x.classList.remove('active'));btn.classList.add('active');document.getElementById('sidebar').classList.remove('open');box.style.display='block';fit();load();}
-function hide(){box.style.display='none';btn.classList.remove('active');}
+function show(){document.querySelectorAll('#sidebar .nav-item.active').forEach(x=>x.classList.remove('active'));btn.classList.add('active');document.getElementById('sidebar').classList.remove('open');box.style.display='block';const c=document.querySelector('.main>.content');c.style.display='none';load();}
+function hide(){if(!box||box.style.display!=='block')return;box.style.display='none';document.querySelector('.main>.content').style.display='';btn.classList.remove('active');}
 function make(){
   box=document.createElement('div');box.id='pk';
   box.innerHTML=`<div><h2>Siapkan pesanan</h2><p>Centang barang yang sudah disiapkan, lalu kirim ke Jamal.</p><div class="pk-tabs"></div><div class="pk-bar"><input id="pk-q" placeholder="Cari nama atau nomor pesanan" aria-label="Cari pesanan"><input id="pk-d" type="date" aria-label="Tanggal"><select id="pk-s" aria-label="Urutkan"><option value="old">Terlama dulu</option><option value="new">Terbaru dulu</option><option value="name">Nama A–Z</option></select></div><div id="pk-list"></div></div>`;
@@ -43333,14 +43332,12 @@ function make(){
   btn=document.createElement('button');btn.className='nav-item';btn.id='n-pk';
   btn.innerHTML=`<span class="nav-icon">${ic(BOX).replace('<svg','<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"')}</span><span>Siapkan Pesanan</span><b style="margin-left:auto"></b>`;
   badge=btn.querySelector('b');btn.onclick=show;
-  document.getElementById('sb-nav').prepend(btn);document.body.append(box);
+  document.getElementById('sb-nav').prepend(btn);document.querySelector('.main>.content').before(box);const nav=window.navTo;window.navTo=function(){hide();return nav.apply(this,arguments);};
   document.getElementById('sidebar').addEventListener('click',e=>{const n=e.target.closest('.nav-item');if(n&&n!==btn&&!n.classList.contains('nav-grp-head'))hide();});
-  addEventListener('resize',fit);
 }
 setInterval(()=>{const ok=can();if(!box){if(!ok)return;make();}btn.style.display=ok?'':'none';
   if(!ok){hide();who=null;return;}
-  if(who!==currentUser.user_id){who=currentUser.user_id;load();if(currentUser.role==='gudang_staff')show();}
-  if(box.style.display==='block')fit();},1500);
+  if(who!==currentUser.user_id){who=currentUser.user_id;load();if(currentUser.role==='gudang_staff')show();}},1500);
 setInterval(()=>{if(box&&can()&&!document.hidden)load();},30000);
 })();
 </script>
