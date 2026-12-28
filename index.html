@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-28T23-00-00-v184"/>
+<meta name="dhp-build" content="2026-12-28T23-30-00-v185"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -41688,7 +41688,7 @@ function formHtml(){
   return `<div class="so-card"><h4>Pembeli</h4><div class="so-f"><label>Jenis pembeli</label><div class="so-chips">${['Ecer','Reseller','Agen'].map(c=>`<button class="${f.buyer_type===c?'on':''}" onclick="soChip('buyer_type','${c}')">${c}</button>`).join('')}</div></div><div class="so-f"><input id="so-buyer" list="so-cust" autocomplete="off" value="${E(f.buyer)}" oninput="soF('buyer',this.value)" onchange="soBuyer(this.value)" placeholder="Nama pembeli"><datalist id="so-cust">${(SO.meta.customers||[]).map(c=>`<option value="${E(c.name)}">${E(c.type||'')}</option>`).join('')}</datalist></div><div class="so-f"><textarea id="so-addr" rows="2" oninput="soF('address',this.value)" placeholder="Alamat lengkap pengiriman" style="resize:none">${E(f.address)}</textarea></div></div>
   <div class="so-card"><h4>Barang</h4>${lines}${dl}<button class="so-btn ghost" onclick="soAdd()">+ Tambah barang</button></div>
   <div class="so-card"><h4>Pengiriman &amp; pembayaran</h4>
-   <div class="so-f"><label>Ekspedisi</label><div class="so-chips">${['Lion Parcel','JagoPack','Instan','Central'].map(c=>`<button class="${f.courier===c?'on':''}" onclick="soChip('courier','${c}')">${c}</button>`).join('')}</div></div>
+   <div class="so-f"><label>Ekspedisi</label><div class="so-ex">${[['Lion Parcel',['Lion Parcel','RegPack','JagoPack','BossPack','BigPack']],['Cargo',['JNT Cargo','Sentral Cargo']],['Kurir cepat',['Instan']]].map(g=>`<div><small>${g[0]}</small><div>${g[1].map(c=>`<button type="button" class="${f.courier===c?'on':''}" aria-pressed="${f.courier===c}" onclick="soChip('courier','${c}')">${c}</button>`).join('')}</div></div>`).join('')}</div></div>
    <div class="so-f"><label>Ongkir</label><input id="so-ship" type="number" min="0" inputmode="numeric" value="${E(f.shipping)}" placeholder="Rp (0 jika gratis)" oninput="soF('shipping',this.value,1)"></div>
    <div class="so-f"><label>Status bayar</label><div class="so-chips">${[['lunas','Lunas'],['dp','DP'],['booking','Booking (belum bayar)']].map(c=>`<button class="${f.pay_status===c[0]?'on':''}" aria-pressed="${f.pay_status===c[0]}" onclick="soChip('pay_status','${c[0]}')">${c[1]}</button>`).join('')}</div></div>
    ${f.pay_status!=='lunas'?'<div class="so-hint">Barang ditahan untuk pembeli ini. Stok baru dipotong setelah ditandai lunas dan di-ACC.</div>':''}${f.pay_status==='dp'?`<div class="so-f"><label>Nominal DP</label><input type="number" min="0" inputmode="numeric" value="${E(f.dp||'')}" placeholder="Rp" oninput="soF('dp',this.value,1)"></div>`:''}${f.pay_status==='booking'?'':`<div class="so-f"><label>${f.pay_status==='dp'?'DP dibayar via':'Pembayaran'}</label><div class="so-chips">${['BCA','BNI','BRI','Mandiri'].map(c=>`<button class="${f.pay===c?'on':''}" onclick="soChip('pay','${c}')">${c}</button>`).join('')}</div></div>`}
@@ -43385,6 +43385,15 @@ setInterval(()=>{if(box&&can()&&!document.hidden)load();},30000);
 .soe-ov>div>svg{width:44px;height:44px;color:#c0392b}.soe-ov .del{background:#c0392b;color:#fff}.soe-ov .del:hover{background:#a93226}
 @keyframes soeFade{from{opacity:0}}@keyframes soeUp{from{opacity:0;transform:translateY(16px) scale(.96)}}
 @media(prefers-reduced-motion:reduce){.soe-ov,.soe-ov>div{animation:none}}
+</style>
+<style>
+.so-ex{border:1px solid rgba(127,127,127,.22);border-radius:14px;overflow:hidden}
+.so-ex>div{padding:12px}.so-ex>div+div{border-top:1px solid rgba(127,127,127,.18)}
+.so-ex small{display:block;margin-bottom:8px;font-size:12px;opacity:.6}
+.so-ex>div>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.so-ex button{padding:11px 6px;border:1px solid rgba(127,127,127,.28);border-radius:10px;background:transparent;color:inherit;font:600 13px inherit;cursor:pointer;transition:border-color .15s,background .15s}
+.so-ex button:hover{border-color:#a87b2d}.so-ex button.on{background:#111;border-color:#111;color:#fff}
+body:not(.light) .so-ex button.on{background:#f1f1ec;border-color:#f1f1ec;color:#111}
 </style>
 </body>
 </html>
