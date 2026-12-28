@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-28T23-45-00-v186"/>
+<meta name="dhp-build" content="2026-12-28T23-55-00-v187"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -41640,21 +41640,24 @@ window.soTab=t=>{if(t!=='form'&&SO.edit){SO.edit=null;SO.form=null;SO.lines=[new
 const KAOS={Ecer:{p:{90:300000,100:300000,120:310000,160:390000,180:400000,200:415000},a:{t:10000,bg:95000,sb:95000,sc:70000}},
  Reseller:{p:{90:270000,100:270000,120:280000,160:355000,180:365000,200:380000},a:{t:10000,bg:90000,sb:90000,sc:65000}},
  Agen:{p:{90:250000,100:250000,120:260000,160:330000,180:340000,200:355000},a:{t:10000,bg:85000,sb:85000,sc:60000}}};
-const PRICES={'Full Kaos':KAOS};
+/* Sprei saja (tanpa sarung): Ecer / Reseller / Agen, tambahan hanya tinggi */
+const sprei=(a,b,c,d,e)=>({p:{90:a,100:a,120:b,160:c,180:d,200:e},a:{t:10000}});
+const PRICES={'Full Kaos':KAOS,'Sprei Kaos Only':{Ecer:sprei(250000,260000,305000,315000,325000),Reseller:sprei(220000,230000,270000,280000,290000),Agen:sprei(205000,215000,250000,260000,270000)}};
 const ADD=[['t','Tambah tinggi (per 5 cm)'],['bg','Sarung bantal & guling (psg)'],['sb','Sarung bantal (2 pcs)'],['sc','Sarung bantal cinta (pcs)']];
 const tarif=l=>PRICES[l.kind]&&PRICES[l.kind][SO.form.buyer_type];
 const addTxt=a=>!a?'':ADD.filter(x=>Number(a[x[0]])>0).map(x=>x[0]==='t'?'tinggi +'+a.t*5+' cm':x[1].replace(/ \(.*\)/,'')+' ×'+a[x[0]]).join(', ');
 function reprice(l){
   const r=tarif(l),base=r&&r.p[Number(l.size)];
   if(!base){if(l.auto){l.price='';l.auto=false;}return;}
-  l.price=base+ADD.reduce((t,x)=>t+(Number((l.addons||{})[x[0]])||0)*r.a[x[0]],0);l.auto=true;
+  Object.keys(l.addons||{}).forEach(k=>{if(!r.a[k])delete l.addons[k];});
+  l.price=base+ADD.reduce((t,x)=>t+(Number((l.addons||{})[x[0]])||0)*(r.a[x[0]]||0),0);l.auto=true;
 }
 const repriceAll=()=>SO.lines.forEach(reprice);
 function addHtml(l,i){
   if(!PRICES[l.kind])return '';
   if(!SO.form.buyer_type)return '<div class="so-f" style="font-size:12px;color:#b45309">Pilih jenis pembeli dulu supaya harga muncul otomatis.</div>';
   const r=tarif(l);
-  return `<div class="so-f"><label>Tambahan per sprei (opsional)</label>${ADD.map(x=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-size:13px"><span>${x[1]} <span style="opacity:.55">${rp(r.a[x[0]])}</span></span><span style="display:flex;align-items:center;gap:10px"><button class="so-x" onclick="soAddon(${i},'${x[0]}',-1)">−</button><b>${Number((l.addons||{})[x[0]])||0}</b><button class="so-x" onclick="soAddon(${i},'${x[0]}',1)">+</button></span></div>`).join('')}</div>`;
+  return `<div class="so-f"><label>Tambahan per sprei (opsional)</label>${ADD.filter(x=>r.a[x[0]]).map(x=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-size:13px"><span>${x[1]} <span style="opacity:.55">${rp(r.a[x[0]])}</span></span><span style="display:flex;align-items:center;gap:10px"><button class="so-x" onclick="soAddon(${i},'${x[0]}',-1)">−</button><b>${Number((l.addons||{})[x[0]])||0}</b><button class="so-x" onclick="soAddon(${i},'${x[0]}',1)">+</button></span></div>`).join('')}</div>`;
 }
 window.SO_manual=i=>{SO.lines[i].auto=false;};
 window.soAddon=(i,k,d)=>{const l=SO.lines[i];l.addons=l.addons||{};l.addons[k]=Math.max(0,(Number(l.addons[k])||0)+d);reprice(l);render();};
