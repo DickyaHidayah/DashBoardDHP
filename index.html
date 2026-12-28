@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-28T23-30-00-v185"/>
+<meta name="dhp-build" content="2026-12-28T23-45-00-v186"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -41584,7 +41584,7 @@ function sub(){return SO.lines.reduce((t,l)=>t+(Number(l.qty)||0)*(Number(l.pric
 /* diskon untuk harga barang (ongkir tidak didiskon) */
 function disc(){const t=sub(),v=Math.max(0,Number(SO.form.disc)||0);return SO.form.disc_type==='persen'?Math.round(t*Math.min(v,100)/100):Math.min(v,t);}
 const discTxt=o=>o.disc_type==='persen'?'Diskon '+Number(o.disc_value)+'%':'Diskon';
-const payChips=o=>`<div class="so-pay"><span>Sudah dibayar? Pilih bank lalu tandai lunas</span><div>${['BCA','BNI','BRI','Mandiri'].map(c=>`<button class="so-btn ghost" onclick="soPaid('${o.id}','${c}')">Lunas via ${c}</button>`).join('')}</div></div>`;
+const payChips=o=>`<div class="so-pay"><span>Pelunasan sudah masuk? Pilih banknya</span><div>${['BCA','BNI','BRI','Mandiri'].map(c=>`<button class="so-btn ghost" onclick="soPaidAsk('${o.id}','${c}')">Lunas via ${c}</button>`).join('')}</div></div>`;
 window.soPoll=function(){if(!currentUser||!isApprover())return;call('so_list',{p_scope:'pending',p_limit:100}).then(a=>{SO.pend=a.filter(o=>o.prepared_at);badge();}).catch(()=>{});};
 window.soOpen=async function(){
   if(!SO.lines.length)SO.lines=[newLine()];
@@ -41612,16 +41612,16 @@ function soView(list){
 }
 function soBar(list){
   const c='padding:9px;border:1px solid #ccc;border-radius:10px;background:transparent;color:inherit;font:inherit;min-width:0';
-  const sel=(k,o)=>`<select style="${c}" onchange="soF('${k}',this.value)">${o.map(x=>`<option value="${x[0]}" ${SOF[k]===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select>`;
-  const inp=(k,t,l)=>`<input type="${t}" style="${c}" aria-label="${l}" title="${l}" placeholder="${l}" value="${E(SOF[k])}" onchange="soF('${k}',this.value)">`;
+  const sel=(k,o)=>`<select style="${c}" onchange="soFil('${k}',this.value)">${o.map(x=>`<option value="${x[0]}" ${SOF[k]===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select>`;
+  const inp=(k,t,l)=>`<input type="${t}" style="${c}" aria-label="${l}" title="${l}" placeholder="${l}" value="${E(SOF[k])}" onchange="soFil('${k}',this.value)">`;
   const hid=new Set(soHidden()),n=list.filter(o=>hid.has(o.id)).length;
   return `<div style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px">${inp('q','search','Cari nama, nomor, penginput')}${sel('st',[['','Semua status'],['menunggu','Menunggu'],['disetujui','Disetujui'],['ditolak','Ditolak']])}${inp('from','date','Dari tanggal')}${inp('to','date','Sampai tanggal')}${sel('sort',[['new','Terbaru'],['old','Terlama'],['name','Nama A–Z'],['total','Total terbesar']])}
   <button class="so-btn ghost" onclick="soClear()">Bersihkan yang selesai</button>${n?`<button class="so-btn ghost" onclick="soRestore()">Tampilkan lagi (${n})</button>`:''}</div>`;
 }
-window.soF=(k,v)=>{SOF[k]=v;render();};
+window.soFil=(k,v)=>{SOF[k]=v;render();};
 window.soClear=()=>{const done=soView(SO.tab==='mine'?SO.mine:SO.all).filter(o=>o.status!=='menunggu').map(o=>o.id);soSaveHidden([...new Set([...soHidden(),...done])]);render();};
 window.soRestore=()=>{soSaveHidden([]);render();};
-function render(){ try{ renderX(); }catch(e){ const r=document.getElementById('so-root'); if(r) r.innerHTML='<div class="so-empty">Gagal memuat tampilan: '+E(e.message)+'<br><br><button class="so-btn" onclick="soOpen()">Coba lagi</button></div>'; } }
+function render(){ try{ renderX(); dpFill(); }catch(e){ const r=document.getElementById('so-root'); if(r) r.innerHTML='<div class="so-empty">Gagal memuat tampilan: '+E(e.message)+'<br><br><button class="so-btn" onclick="soOpen()">Coba lagi</button></div>'; } }
 function renderX(){
   const r=document.getElementById('so-root');if(!r)return;
   const tabs=[['form','Isi Form'],['mine','Riwayat Saya']];
@@ -41691,7 +41691,7 @@ function formHtml(){
    <div class="so-f"><label>Ekspedisi</label><div class="so-ex">${[['Lion Parcel',['Lion Parcel','RegPack','JagoPack','BossPack','BigPack']],['Cargo',['JNT Cargo','Sentral Cargo']],['Kurir cepat',['Instan']]].map(g=>`<div><small>${g[0]}</small><div>${g[1].map(c=>`<button type="button" class="${f.courier===c?'on':''}" aria-pressed="${f.courier===c}" onclick="soChip('courier','${c}')">${c}</button>`).join('')}</div></div>`).join('')}</div></div>
    <div class="so-f"><label>Ongkir</label><input id="so-ship" type="number" min="0" inputmode="numeric" value="${E(f.shipping)}" placeholder="Rp (0 jika gratis)" oninput="soF('shipping',this.value,1)"></div>
    <div class="so-f"><label>Status bayar</label><div class="so-chips">${[['lunas','Lunas'],['dp','DP'],['booking','Booking (belum bayar)']].map(c=>`<button class="${f.pay_status===c[0]?'on':''}" aria-pressed="${f.pay_status===c[0]}" onclick="soChip('pay_status','${c[0]}')">${c[1]}</button>`).join('')}</div></div>
-   ${f.pay_status!=='lunas'?'<div class="so-hint">Barang ditahan untuk pembeli ini. Stok baru dipotong setelah ditandai lunas dan di-ACC.</div>':''}${f.pay_status==='dp'?`<div class="so-f"><label>Nominal DP</label><input type="number" min="0" inputmode="numeric" value="${E(f.dp||'')}" placeholder="Rp" oninput="soF('dp',this.value,1)"></div>`:''}${f.pay_status==='booking'?'':`<div class="so-f"><label>${f.pay_status==='dp'?'DP dibayar via':'Pembayaran'}</label><div class="so-chips">${['BCA','BNI','BRI','Mandiri'].map(c=>`<button class="${f.pay===c?'on':''}" onclick="soChip('pay','${c}')">${c}</button>`).join('')}</div></div>`}
+   ${f.pay_status!=='lunas'?'<div class="so-hint">Barang ditahan untuk pembeli ini. Stok baru dipotong setelah ditandai lunas dan di-ACC.</div>':''}${f.pay_status==='dp'?`<div class="so-dp"><div><span>Total pesanan</span><b id="dp-t"></b></div></div><div class="so-f"><label>Nominal DP</label><input type="number" min="0" inputmode="numeric" value="${E(f.dp||'')}" placeholder="Rp" oninput="soF('dp',this.value,1)"></div><div class="so-dp"><div class="sisa"><span>Sisa yang harus dibayar</span><b id="dp-s"></b></div></div>`:''}${f.pay_status==='booking'?'':`<div class="so-f"><label>${f.pay_status==='dp'?'DP dibayar via':'Pembayaran'}</label><div class="so-chips">${['BCA','BNI','BRI','Mandiri'].map(c=>`<button class="${f.pay===c?'on':''}" onclick="soChip('pay','${c}')">${c}</button>`).join('')}</div></div>`}
    <div class="so-f"><input id="so-note" value="${E(f.note)}" placeholder="Catatan (opsional)" oninput="soF('note',this.value)"></div></div>
   ${f.pay_status!=='lunas'?'':`<div class="so-card"><h4>Invoice</h4><label class="so-up ${f.file?'has':''}">${f.preview?`<img src="${f.preview}" alt="Gambar invoice">`:''}<span>${f.file?E(f.file.name)+' · ketuk untuk ganti':'<b>Unggah gambar invoice (wajib)</b><br>Format PNG atau JPG'}</span><input type="file" accept="image/png,image/jpeg" onchange="soFile(this)"></label></div>`}
   <div class="so-card"><h4>Diskon</h4><div class="so-disc"><div class="so-dt" role="group" aria-label="Jenis diskon">${[['rp','Rupiah'],['persen','Persen']].map(c=>`<button class="${f.disc_type===c[0]?'on':''}" aria-pressed="${f.disc_type===c[0]}" onclick="soDiscType('${c[0]}')">${c[1]}</button>`).join('')}</div><input id="so-disc" type="number" min="0" ${f.disc_type==='persen'?'max="100"':''} inputmode="numeric" aria-label="Nilai diskon" value="${E(f.disc)}" placeholder="${f.disc_type==='persen'?'% (kosongkan jika tidak ada)':'Rp (kosongkan jika tidak ada)'}" oninput="soF('disc',this.value,1)"></div><div class="so-hint" id="so-dh">${discHint()}</div></div>
@@ -41701,7 +41701,12 @@ function formHtml(){
 }
 function discHint(){const d=disc(),v=Number(SO.form.disc)||0;if(!d)return 'Tanpa diskon.';if(SO.form.disc_type==='persen')return v>100?'Maksimal 100%.':`Potongan ${rp(d)} (${v}% dari ${rp(sub())}).`;return v>sub()?'Diskon melebihi harga barang.':`Potongan ${rp(d)} (${sub()?Math.round(d/sub()*1000)/10:0}% dari ${rp(sub())}).`;}
 window.soDiscType=v=>{if(SO.form.disc_type===v)return;SO.form.disc_type=v;SO.form.disc='';render();};
-function tot(){const t=sub(),ship=Number(SO.form.shipping)||0;const a=document.getElementById('so-t1');if(!a)return;a.textContent=rp(t);document.getElementById('so-t2').textContent=rp(ship);document.getElementById('so-t3').textContent=rp(t-disc()+ship);document.getElementById('so-t4').textContent='- '+rp(disc());document.getElementById('so-dh').textContent=discHint();}
+function tot(){const t=sub(),ship=Number(SO.form.shipping)||0;const a=document.getElementById('so-t1');if(!a)return;a.textContent=rp(t);document.getElementById('so-t2').textContent=rp(ship);document.getElementById('so-t3').textContent=rp(t-disc()+ship);document.getElementById('so-t4').textContent='- '+rp(disc());document.getElementById('so-dh').textContent=discHint();dpFill();}
+function dpFill(){const x=document.getElementById('dp-t');if(!x)return;const T=sub()-disc()+(Number(SO.form.shipping)||0);x.textContent=rp(T);document.getElementById('dp-s').textContent=rp(Math.max(0,T-(Number(SO.form.dp)||0)));}
+function flowHtml(o){const dp=Number(o.dp_amount)||0,lunas=o.pay_status==='lunas';
+  const st=[['Dibuat',1],...(dp?[['DP',1]]:[]),['Lunas',lunas],['Disiapkan',o.prepared_at],['ACC',o.status==='disetujui']];
+  return (dp||!lunas?`<div class="so-dp"><div><span>Total pesanan</span><b>${rp(o.total)}</b></div>${dp?`<div><span>DP masuk${o.dp_method?' via '+E(o.dp_method):''}</span><b>${rp(dp)}</b></div>`:''}<div class="${lunas?'ok':'sisa'}"><span>${lunas?'Sudah lunas':'Kurang'}</span><b>${rp(lunas?0:o.total-dp)}</b></div></div>`:'')+
+    (o.status==='ditolak'?'':`<ol class="so-flow">${st.map(x=>`<li class="${x[1]?'done':''}">${x[0]}</li>`).join('')}</ol>`);}
 window.soF=(k,v,tt)=>{SO.form[k]=v;if(tt)tot();};
 window.soChip=(k,v)=>{SO.form[k]=v;if(k==='buyer_type')repriceAll();render();};
 window.soQ=(i,d)=>{const l=SO.lines[i];l.qty=Math.max(1,(Number(l.qty)||0)+d);const e=document.getElementById('so-q'+i);if(e)e.value=l.qty;soL(i,'qty',l.qty);};
@@ -41714,8 +41719,9 @@ window.soEdit=id=>{const o=[...SO.mine,...SO.all].find(x=>x.id===id);if(!o)retur
   const lunas=o.pay_status==='lunas'&&o.invoice_path;
   Object.assign(SO.form,{pay_status:o.pay_status,pay:(o.pay_status==='dp'?o.dp_method:o.pay_method)||'',dp:o.dp_amount||'',path:lunas?o.invoice_path:'',file:lunas?{name:'Invoice tersimpan',type:'image/png'}:null,preview:''});
   SO.lines.forEach((l,i)=>l.price=o.lines[i].price);render();soToast('Mengedit '+o.no+'. Tekan tombol kirim untuk menyimpan.');};
-function soAsk(title,text,yes){return new Promise(done=>{const m=document.createElement('div');m.className='soe-ov';
-  m.innerHTML=`<div role="alertdialog" aria-modal="true"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg><h3>${title}</h3><p>${E(text)}</p><div class="soe-row"><button data-v="">Batal</button><button class="del" data-v="1">${yes}</button></div></div>`;
+window.soPaidAsk=async(id,bank)=>{const o=[...SO.mine,...SO.pend,...SO.all].find(x=>x.id===id);if(o&&await soAsk('Tandai lunas?',o.no+': pelunasan '+rp(o.total-(Number(o.dp_amount)||0))+' via '+bank+'.','Ya, lunas',1))soPaid(id,bank);};
+function soAsk(title,text,yes,ok){return new Promise(done=>{const m=document.createElement('div');m.className='soe-ov';
+  m.innerHTML=`<div role="alertdialog" aria-modal="true"><svg viewBox="0 0 24 24" ${ok?'style="color:#1f7a5c"':''}><path d="${ok?'M5 12l5 5 9-10':'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6'}"/></svg><h3>${title}</h3><p>${E(text)}</p><div class="soe-row"><button data-v="">Batal</button><button class="${ok?'go':'del'}" data-v="1">${yes}</button></div></div>`;
   m.onclick=e=>{const b=e.target.closest('button');if(!b&&e.target!==m)return;m.remove();done(!!(b&&b.dataset.v));};document.body.append(m);m.querySelector('button').focus();});}
 window.soDel=async id=>{const o=[...SO.mine,...SO.all].find(x=>x.id===id);if(!o||!await soAsk('Hapus form ini?',o.no+' atas nama '+o.buyer+' akan dibatalkan.','Ya, hapus'))return;
   try{await call('so_delete',{p_id:id});soToast('Form '+o.no+' sudah dihapus');await soRefresh();}catch(e){soToast('Gagal menghapus: '+(e.message||e),1);}};
@@ -41752,6 +41758,7 @@ function listHtml(arr,approve,showCreator){
       (o.decide_note?`<div class="l"><span>Catatan ACC</span><span>${E(o.decide_note)}</span></div>`:'')+
       `<div class="so-copy" style="margin:8px 0 0">© Diinput oleh ${E(o.creator)} · ${E(dt(o.created_at))}</div></div>`;
       const book=o.status==='menunggu'&&o.pay_status!=='lunas';
+      d+=flowHtml(o);
       if(book)d+=payChips(o);
       if(!approve&&o.status==='menunggu'&&currentUser&&(o.created_by===currentUser.id||currentUser.role==='moderator'))d+=`<div class="soe-row"><button onclick="soEdit('${o.id}')"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>Edit</button><button class="del" onclick="soDel('${o.id}')"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>Hapus</button></div>`;
       if(approve)d+=approveHtml(o);
@@ -43394,6 +43401,14 @@ setInterval(()=>{if(box&&can()&&!document.hidden)load();},30000);
 .so-ex button{padding:11px 6px;border:1px solid rgba(127,127,127,.28);border-radius:10px;background:transparent;color:inherit;font:600 13px inherit;cursor:pointer;transition:border-color .15s,background .15s}
 .so-ex button:hover{border-color:#a87b2d}.so-ex button.on{background:#111;border-color:#111;color:#fff}
 body:not(.light) .so-ex button.on{background:#f1f1ec;border-color:#f1f1ec;color:#111}
+</style>
+<style>
+.so-dp{margin:10px 0;border:1px solid rgba(127,127,127,.22);border-radius:12px;overflow:hidden}
+.so-dp>div{display:flex;justify-content:space-between;gap:12px;padding:11px 14px}.so-dp>div+div{border-top:1px solid rgba(127,127,127,.16)}
+.so-dp .sisa{background:rgba(201,138,18,.12)}.so-dp .ok{background:rgba(31,122,92,.12)}
+.so-flow{display:flex;list-style:none;padding:0;margin:12px 0;gap:6px}
+.so-flow li{flex:1;padding-top:8px;border-top:4px solid rgba(127,127,127,.22);border-radius:3px;text-align:center;font-size:12px;opacity:.6}
+.so-flow li.done{border-color:#1f7a5c;opacity:1;font-weight:700}.soe-ov .go{background:#1f7a5c;color:#fff}
 </style>
 </body>
 </html>
