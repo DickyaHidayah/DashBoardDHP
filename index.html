@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-28T20-00-00-v181"/>
+<meta name="dhp-build" content="2026-12-28T21-00-00-v182"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -41634,7 +41634,7 @@ function renderX(){
   r.innerHTML=h;
   if(keep){const el=document.getElementById(keep);if(el){el.focus();try{const v=el.value;el.setSelectionRange(v.length,v.length)}catch(e){}}}
 }
-window.soTab=t=>{SO.tab=t;render();if(t!=='form')soRefresh();};
+window.soTab=t=>{if(t!=='form'&&SO.edit){SO.edit=null;SO.form=null;SO.lines=[newLine()];SO.form={buyer_type:'',buyer:'',address:'',courier:'',shipping:'',pay:'',note:'',pay_status:'lunas',disc_type:'rp',disc:''};}SO.tab=t;render();if(t!=='form')soRefresh();};
 /* Price list Confetti 2025. Kategori lain tinggal ditambah di PRICES. */
 const KAOS={Ecer:{p:{90:300000,100:300000,120:310000,160:390000,180:400000,200:415000},a:{t:10000,bg:95000,sb:95000,sc:70000}},
  Reseller:{p:{90:270000,100:270000,120:280000,160:355000,180:365000,200:380000},a:{t:10000,bg:90000,sb:90000,sc:65000}},
@@ -41709,6 +41709,15 @@ window.soAdd=()=>{SO.lines.push(newLine());render();};
 window.soDel=i=>{SO.lines.splice(i,1);render();};
 function soToast(m,err){document.querySelectorAll('.so-tst').forEach(e=>e.remove());const d=document.createElement('div');d.className='so-tst'+(err?' err':'');d.textContent=m;document.body.appendChild(d);setTimeout(()=>{d.style.transition='opacity .3s';d.style.opacity=0;setTimeout(()=>d.remove(),300)},2600);}
 function soDone(r,buyer){const o=document.createElement('div');o.className='so-ov';o.innerHTML=`<div class="so-ok"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="25"/><path d="M14 27l8 8 16-17"/></svg><h3>Terkirim!</h3><p>${E(buyer)} · ${E(r.no)}<br>${r.pay_status!=='lunas'?'Tersimpan, belum lunas. Barang ditahan.<br>Tandai lunas di Riwayat Saya setelah dibayar.':'Menunggu ACC dari PPIC.<br>Stok dipotong otomatis setelah disetujui.'}${Number(r.discount)?'<br>Diskon '+rp(r.discount):''}</p><div class="big">${rp(r.total)}</div><button class="so-btn" style="width:100%">Selesai</button></div>`;const close=()=>{o.style.transition='opacity .2s';o.style.opacity=0;setTimeout(()=>o.remove(),200)};o.onclick=e=>{if(e.target===o||e.target.tagName==='BUTTON')close()};document.body.appendChild(o);try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}setTimeout(close,6000);}
+window.soEdit=id=>{const o=[...SO.mine,...SO.all].find(x=>x.id===id);if(!o)return;soAgain(id);SO.edit=id;
+  const lunas=o.pay_status==='lunas'&&o.invoice_path;
+  Object.assign(SO.form,{pay_status:o.pay_status,pay:(o.pay_status==='dp'?o.dp_method:o.pay_method)||'',dp:o.dp_amount||'',path:lunas?o.invoice_path:'',file:lunas?{name:'Invoice tersimpan',type:'image/png'}:null,preview:''});
+  SO.lines.forEach((l,i)=>l.price=o.lines[i].price);render();soToast('Mengedit '+o.no+'. Tekan tombol kirim untuk menyimpan.');};
+function soAsk(title,text,yes){return new Promise(done=>{const m=document.createElement('div');m.className='soe-ov';
+  m.innerHTML=`<div role="alertdialog" aria-modal="true"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg><h3>${title}</h3><p>${E(text)}</p><div class="soe-row"><button data-v="">Batal</button><button class="del" data-v="1">${yes}</button></div></div>`;
+  m.onclick=e=>{const b=e.target.closest('button');if(!b&&e.target!==m)return;m.remove();done(!!(b&&b.dataset.v));};document.body.append(m);m.querySelector('button').focus();});}
+window.soDel=async id=>{const o=[...SO.mine,...SO.all].find(x=>x.id===id);if(!o||!await soAsk('Hapus form ini?',o.no+' atas nama '+o.buyer+' akan dibatalkan.','Ya, hapus'))return;
+  try{await call('so_delete',{p_id:id});soToast('Form '+o.no+' sudah dihapus');await soRefresh();}catch(e){soToast('Gagal menghapus: '+(e.message||e),1);}};
 window.soSubmit=async function(){
   const f=SO.form;
   if(!f.buyer_type)return soToast('Pilih jenis pembeli: Ecer, Reseller, atau Agen',1);
@@ -41721,10 +41730,10 @@ window.soSubmit=async function(){
   const b=document.getElementById('so-submit');b.disabled=true;b.textContent='Mengirim…';
   try{
     const invoice_path=f.pay_status!=='lunas'?'':await invUpload();
-    const r=await call('so_create',{p:{invoice_path,buyer_type:f.buyer_type,buyer:f.buyer,address:f.address,courier:f.courier,shipping:Number(f.shipping)||0,pay_status:f.pay_status,dp_amount:f.pay_status==='dp'?Number(f.dp):0,pay_method:f.pay_status==='booking'?'':f.pay,disc_type:dv>0?f.disc_type:'',disc_value:dv,note:f.note,lines:SO.lines.map(l=>({addons:PRICES[l.kind]?l.addons||{}:null,kind:l.kind,color:l.color,item_id:l.item_id,sarbagul_item_id:l.sarbagul_item_id,motif:l.motif,size:Number(l.size),qty:Number(l.qty),price:Number(l.price)||0}))}});
+    const r=await call(SO.edit?'so_replace':'so_create',{...(SO.edit?{p_id:SO.edit}:{}),p:{invoice_path,buyer_type:f.buyer_type,buyer:f.buyer,address:f.address,courier:f.courier,shipping:Number(f.shipping)||0,pay_status:f.pay_status,dp_amount:f.pay_status==='dp'?Number(f.dp):0,pay_method:f.pay_status==='booking'?'':f.pay,disc_type:dv>0?f.disc_type:'',disc_value:dv,note:f.note,lines:SO.lines.map(l=>({addons:PRICES[l.kind]?l.addons||{}:null,kind:l.kind,color:l.color,item_id:l.item_id,sarbagul_item_id:l.sarbagul_item_id,motif:l.motif,size:Number(l.size),qty:Number(l.qty),price:Number(l.price)||0}))}});
     soDone(r,f.buyer);
     if(f.preview)URL.revokeObjectURL(f.preview);
-    SO.form={buyer_type:'',buyer:'',address:'',courier:'',shipping:'',pay:'',note:'',pay_status:'lunas',disc_type:'rp',disc:''};try{SO.meta=await call('so_meta')||SO.meta}catch(e){}SO.lines=[newLine()];SO.tab='mine';await soRefresh();
+    SO.form={buyer_type:'',buyer:'',address:'',courier:'',shipping:'',pay:'',note:'',pay_status:'lunas',disc_type:'rp',disc:''};try{SO.meta=await call('so_meta')||SO.meta}catch(e){}SO.lines=[newLine()];SO.edit=null;SO.tab='mine';await soRefresh();
   }catch(e){soToast('Gagal: '+(e.message||e),1);b.disabled=false;b.textContent=f.pay_status==='booking'?'Simpan booking':f.pay_status==='dp'?'Simpan DP':'Kirim untuk ACC';}
 };
 function lineTxt(l){return `${E(l.kind)}${addTxt(l.addons)?' · '+E(addTxt(l.addons)):''}${l.color?' · sprei '+E(l.color):''}${l.motif?(l.sarbagul_item_id&&!isKatun(l.kind)?' · sarbagul ':' · ')+E(l.motif)+(isKatun(l.kind)&&l.sarbagul_item_id?' + sarbagul':''):''} · ${l.size} × ${Number(l.qty)}`}
@@ -41743,6 +41752,7 @@ function listHtml(arr,approve,showCreator){
       `<div class="so-copy" style="margin:8px 0 0">© Diinput oleh ${E(o.creator)} · ${E(dt(o.created_at))}</div></div>`;
       const book=o.status==='menunggu'&&o.pay_status!=='lunas';
       if(book)d+=payChips(o);
+      if(!approve&&o.status==='menunggu'&&currentUser&&(o.created_by===currentUser.user_id||currentUser.role==='moderator'))d+=`<div class="soe-row"><button onclick="soEdit('${o.id}')"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>Edit</button><button class="del" onclick="soDel('${o.id}')"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>Hapus</button></div>`;
       if(approve)d+=approveHtml(o);
       else d+=`<div class="so-act"><button class="so-btn ghost" onclick="soAgain('${o.id}')">Isi lagi</button></div>`;
     }
@@ -41750,7 +41760,7 @@ function listHtml(arr,approve,showCreator){
   }).join('');
 }
 window.soTog=id=>{SO.open[id]=!SO.open[id];render();};
-window.soAgain=id=>{const o=[...SO.mine,...SO.all].find(x=>x.id===id);if(!o)return;SO.form={buyer_type:o.buyer_type||'',buyer:o.buyer,address:o.address||'',courier:o.courier,shipping:o.shipping,pay:o.pay_method||'',note:o.note||'',pay_status:'lunas',disc_type:o.disc_type||'rp',disc:o.disc_type?Number(o.disc_value):''};SO.lines=o.lines.map(l=>({addons:l.addons||{},kind:l.kind,color:l.color||'',item_id:l.color?l.item_id||'':'',sarbagul_item_id:l.sarbagul_item_id||'',motif:l.motif||'',size:l.size,qty:l.qty,price:l.price}));repriceAll();SO.tab='form';render();window.scrollTo(0,0);soToast('Form disalin — ubah seperlunya lalu kirim');};
+window.soAgain=id=>{SO.edit=null;const o=[...SO.mine,...SO.all].find(x=>x.id===id);if(!o)return;SO.form={buyer_type:o.buyer_type||'',buyer:o.buyer,address:o.address||'',courier:o.courier,shipping:o.shipping,pay:o.pay_method||'',note:o.note||'',pay_status:'lunas',disc_type:o.disc_type||'rp',disc:o.disc_type?Number(o.disc_value):''};SO.lines=o.lines.map(l=>({addons:l.addons||{},kind:l.kind,color:l.color||'',item_id:l.color?l.item_id||'':'',sarbagul_item_id:l.sarbagul_item_id||'',motif:l.motif||'',size:l.size,qty:l.qty,price:l.price}));repriceAll();SO.tab='form';render();window.scrollTo(0,0);soToast('Form disalin — ubah seperlunya lalu kirim');};
 /* ── ACC ── */
 function guess(l){
   const its=(WH.items)||[];if(l.item_id&&WH.im&&WH.im[l.item_id])return WH.im[l.item_id];let best=null,bs=0;
@@ -43363,5 +43373,16 @@ setInterval(()=>{const ok=can();if(!box){if(!ok)return;make();}btn.style.display
 setInterval(()=>{if(box&&can()&&!document.hidden)load();},30000);
 })();
 </script>
+<style>
+.soe-row{display:flex;gap:10px;margin-top:10px}
+.soe-row button{flex:1;display:flex;gap:8px;justify-content:center;align-items:center;padding:12px;border:1px solid #d9d9d9;border-radius:12px;background:transparent;color:inherit;font:600 14px inherit;cursor:pointer;transition:transform .15s,background .15s}
+.soe-row button:hover{transform:translateY(-1px);background:rgba(127,127,127,.08)}.soe-row .del{color:#c0392b;border-color:rgba(192,57,43,.35)}
+.soe-row svg,.soe-ov svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.soe-ov{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.45);animation:soeFade .2s}
+.soe-ov>div{width:min(360px,100%);padding:26px;border-radius:18px;background:#fff;color:#16201d;text-align:center;animation:soeUp .28s cubic-bezier(.2,.9,.3,1.2)}
+.soe-ov>div>svg{width:44px;height:44px;color:#c0392b}.soe-ov .del{background:#c0392b;color:#fff}.soe-ov .del:hover{background:#a93226}
+@keyframes soeFade{from{opacity:0}}@keyframes soeUp{from{opacity:0;transform:translateY(16px) scale(.96)}}
+@media(prefers-reduced-motion:reduce){.soe-ov,.soe-ov>div{animation:none}}
+</style>
 </body>
 </html>
