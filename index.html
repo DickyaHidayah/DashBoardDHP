@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-27T12-45-00-v174"/>
+<meta name="dhp-build" content="2026-12-28T11-40-00-v175"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -6531,6 +6531,7 @@ body:not(.light) #pg-exec_dash .oh-p.dn{color:#e88a80;background:rgba(232,138,12
           <button class="nav-item" onclick="navTo('gudang',this);whTab('mutasi')" id="n-wh-mutasi" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 6.5H20M8.5 12H20M8.5 17.5H20"/><circle cx="4.7" cy="6.5" r=".9"/><circle cx="4.7" cy="12" r=".9"/><circle cx="4.7" cy="17.5" r=".9"/></svg></span><span>Mutasi Stok</span></button>
                     <button class="nav-item" onclick="navTo('gudang',this);whTab('produksi')" id="n-wh-produksi" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="6.5" cy="17.5" r="2.5"/><path d="M8.5 8 20 18M8.5 16 20 6"/></svg></span><span>Produksi &amp; Bahan</span></button>
           <button class="nav-item" onclick="navTo('gudang',this);whTab('bundling')" id="n-wh-bundling" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5 12.5V20h14v-7.5M12 8.5V20"/><path d="M12 8.5C10 8.5 7.5 8 7.5 6 7.5 4.5 9 4 10 4.6c1.2.7 2 2.4 2 3.9zM12 8.5c2 0 4.5-.5 4.5-2.5 0-1.5-1.5-2-2.5-1.4-1.2.7-2 2.4-2 3.9z"/></svg></span><span>Bundling</span></button>
+          <button class="nav-item" onclick="navTo('gudang',this);whTab('beli')" id="n-wh-beli" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h10.2L20 7H6M9 20a1 1 0 1 0 0-.01M17 20a1 1 0 1 0 0-.01"/></svg></span> Pembelian Bahan</button>
           <button class="nav-item" onclick="navTo('gudang',this);whTab('invoice')" id="n-wh-invoice" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12V21l-2.5-1.6L13 21l-2-1.6L8.5 21 6 19.4z"/><path d="M9 8h6M9 11.5h6M9 15h3"/></svg></span><span>Invoice</span></button>
           <button class="nav-item" onclick="navTo('gudang',this);whTab('konsinyasi')" id="n-wh-konsinyasi" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 10 18.7l1-1"/></svg></span><span>Konsinyasi</span></button>
           <button class="nav-item" onclick="navTo('gudang',this);whTab('gudang')" id="n-wh-gudang" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 4l9 6.5V20H3z"/><path d="M8 20v-6h8v6M8 17h8"/></svg></span><span>Gudang &amp; Akses</span></button>
@@ -10576,6 +10577,7 @@ async function initDashboard() {
     ['dash','katalog','stok','mutasi','produksi','bundling','invoice'].forEach(k => navShow('n-wh-' + k, whOn));
     navShow('n-wh-monitor', isMod || isOwner);
     navShow('n-wh-konsinyasi', whBossR || isOwner);
+    navShow('n-wh-beli', whBossR || isOwner);
     navShow('n-wh-gudang', whBossR); navShow('n-wh-import', whBossR); }
   navShow('ns-wa',            isMod || isOwner || can.isNdbStaff(r)); // v125
   navShow('n-wa-inbox',       isMod || isOwner || can.isNdbStaff(r));
@@ -36436,10 +36438,10 @@ try { roleNames.ppic = roleNames.ppic || 'PPIC'; roleNames.gudang_staff = roleNa
 const WH = { loaded: false, role: '', whs: [], items: [], im: {}, wm: {}, st: {}, rec: [], staff: [], tab: 'dash', moves: [], inv: [], con: [], f: { q: '', wh: '', cat: '', low: false }, mf: { wh: '', type: '', from: '', to: '', q: '' }, ent: null, inf: null, imp: null, byLabel: {} };
 const WH_TABS = [
   ['dash', 'Ringkasan', 'all'], ['monitor', 'Monitoring', 'mod'], ['stok', 'Stok', 'all'], ['mutasi', 'Mutasi Stok', 'all'], ['bundling', 'Bundling', 'all'],
-  ['invoice', 'Invoice', 'all'], ['konsinyasi', 'Konsinyasi', 'boss+view'], ['gudang', 'Gudang & Akses', 'boss'], ['import', 'Import / Export', 'boss']
+  ['invoice', 'Invoice', 'all'], ['beli', 'Pembelian Bahan', 'boss+view'], ['konsinyasi', 'Konsinyasi', 'boss+view'], ['gudang', 'Gudang & Akses', 'boss'], ['import', 'Import / Export', 'boss']
 ];
 const WH_TYPE = { masuk: 'Masuk', keluar: 'Keluar', transfer_in: 'Pindah masuk', transfer_out: 'Pindah keluar', opname: 'Opname', koreksi: 'Koreksi', bundle_use: 'Bahan bundling', bundle_make: 'Hasil bundling', invoice_out: 'Invoice', invoice_cancel: 'Batal invoice', consign_out: 'Kirim konsinyasi', consign_in: 'Terima konsinyasi', consign_sold: 'Konsinyasi terjual', consign_return_out: 'Tarik konsinyasi', consign_return_in: 'Retur konsinyasi', consign_beban: 'Masuk beban', import: 'Import' };
-const WH_KIND = { utama: 'Utama', dna: 'DNA', bundling: 'Bundling', konsinyasi: 'Konsinyasi', retur: 'Retur', lain: 'Lainnya' };
+const WH_KIND = { utama: 'Utama', dna: 'DNA', bundling: 'Bundling', konsinyasi: 'Konsinyasi', retur: 'Retur', lain: 'Lainnya', reject: 'Reject' };
 const WH_CATS = ['sprei', 'sarung bantal', 'sarung guling', 'bedcover', 'bundling', 'lainnya'];
 const WH_CH = ['Shopee', 'TikTok Shop', 'Tokopedia', 'WhatsApp', 'Offline', 'Reseller', 'Lainnya'];
 
@@ -36451,7 +36453,7 @@ const whWrite = () => WH.role && WH.role !== 'viewer';
 const whCall = (fn, args) => waiRpc(fn, Object.assign({ p_user: waiMe() }, args || {}));
 const whErr = e => { const m = (e && e.message) || String(e); return /Could not find the function|schema cache/i.test(m) ? 'Fungsi gudang belum ada di database.' : m; };
 const whSize = i => (i.w && i.l) ? `${i.w}×${i.l}${i.h ? '×' + i.h : ''}` : (i.w ? String(i.w) : '—');
-const whTotal = id => Object.values(WH.st[id] || {}).reduce((a, b) => a + b, 0);
+const whTotal = id => Object.entries(WH.st[id] || {}).reduce((a, [w, q]) => a + (((WH.wm || {})[w] || {}).kind === 'reject' ? 0 : q), 0); // stok reject tidak dihitung siap jual
 const whQty = (id, w) => ((WH.st[id] || {})[w]) || 0;
 const whDate = s => { try { return new Date(s).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return s || ''; } };
 const whDay = s => { try { return new Date(s + (String(s).length <= 10 ? 'T00:00:00' : '')).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }); } catch (e) { return s || ''; } };
@@ -41859,7 +41861,7 @@ window.whImport=function(){
 </style>
 <script id="wh-tidy">
 (function(){
-const SEC=[['Harian',['stok','katalog','mutasi','invoice','pesanan']],['Produksi',['produksi','bundling']],['Tagihan & Mitra',['piutang','pelanggan','konsinyasi']],['Koreksi',['retur','opname']],['Pengaturan',['gudang','import','monitor']]];
+const SEC=[['Harian',['stok','katalog','mutasi','beli','invoice','pesanan']],['Produksi',['produksi','bundling']],['Tagihan & Mitra',['piutang','pelanggan','konsinyasi']],['Koreksi',['retur','opname']],['Pengaturan',['gudang','import','monitor']]];
 const SECS=SEC;
 function gst(){if(window.__whNavSt)return window.__whNavSt;try{const v=JSON.parse(localStorage.getItem('wh_nav_open')||'null');if(v)return v;}catch(e){}return{Harian:1};}
 function sst(v){try{localStorage.setItem('wh_nav_open',JSON.stringify(v));}catch(e){}window.__whNavSt=v;}
@@ -42959,6 +42961,199 @@ body:not(.light) #pg-gudang .wh-card:not(.flush):has(table),body:not(.light) #mo
       if (ada && !(await waiAsk(`${ada.customer} sudah punya faktur otomatis ${ada.no} dari ${ada.so_no}. Faktur baru akan memotong stok lagi. Tetap buat?`))) throw new Error('Dibatalkan, pakai faktur ' + ada.no);
     }
     return asli.apply(this, arguments);
+  };
+})();
+</script>
+<style id="wh-v175">
+#pg-gudang .pb{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
+#pg-gudang .pb-card{background:var(--surface);border:1px solid var(--w-line);border-radius:18px;padding:18px;margin-bottom:14px}
+#pg-gudang .pb-card h4{margin:0 0 12px;font-size:14px;font-weight:700}
+#pg-gudang .pb label{display:block;font-size:11.5px;color:var(--text2);min-width:0}
+#pg-gudang .pb .fi{width:100%;margin:5px 0 0;height:40px;border-radius:10px;box-sizing:border-box}
+#pg-gudang .pb-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#pg-gudang .pb-ln{border-top:1px solid var(--w-line);padding:12px 0}
+#pg-gudang .pb-ln:first-of-type{border-top:0;padding-top:0}
+#pg-gudang .pb-lg{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) minmax(0,1.3fr) 36px;gap:10px;align-items:end}
+#pg-gudang .pb-u{display:inline-flex;background:var(--w-soft);border-radius:10px;padding:3px;margin-bottom:10px}
+#pg-gudang .pb-u button{border:0;background:none;color:var(--text2);font:inherit;font-size:12px;font-weight:600;padding:6px 16px;border-radius:8px;cursor:pointer}
+#pg-gudang .pb-u button.on{background:var(--w-ink);color:var(--w-on)}
+#pg-gudang .pb-sub{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--text2);margin-top:8px}
+#pg-gudang .pb-sub b{color:var(--text)}
+#pg-gudang .pb label.pb-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:130px;border:1.5px dashed var(--w-line);border-radius:14px;cursor:pointer;text-align:center;padding:10px;font-size:12px;color:var(--text2);position:relative}
+#pg-gudang .pb label.pb-drop.has{border-style:solid;border-color:#2e9e63}
+#pg-gudang .pb-drop img{max-width:100%;max-height:220px;border-radius:10px}
+#pg-gudang .pb-drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+#pg-gudang .pb-tot{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 10px}
+#pg-gudang .pb-tot b{font-size:24px;font-variant-numeric:tabular-nums}
+#pg-gudang .pb .pb-go{width:100%;min-height:46px}
+@media(max-width:900px){#pg-gudang .pb{grid-template-columns:1fr}#pg-gudang .pb-lg{grid-template-columns:1fr 1fr}#pg-gudang .pb-lg label:first-child{grid-column:1/-1}}
+</style>
+<script id="wh-v175-js">
+/* v175: Pembelian Bahan Baku (kg / meter / roll), data toko tersimpan, foto invoice wajib */
+(function(){
+  try { WH_TTL.beli = ['Pembelian Bahan', 'Catat belanja bahan baku, stok bertambah otomatis']; WH_TYPE.purchase_in = 'Pembelian'; WH_TYPE.purchase_void = 'Batal pembelian'; WH_TYPE.reject_in = 'Reject produksi'; } catch (e) {}
+  const today = () => new Date().toLocaleDateString('en-CA');
+  const blankLine = () => ({ unit: 'kg', name: '', qty: '', price: '' });
+  const blank = () => ({ sup: { id: '', name: '', phone: '', address: '' }, date: today(), wh: '', pay: 'Transfer', note: '', upd: true, lines: [blankLine()], file: null, preview: '', path: '' });
+  let F = blank(), DATA = { suppliers: [], list: [] }, busy = false;
+  const E = v => whEsc(v), $ = id => document.getElementById(id);
+  const rp = n => whRp(n);
+  const UNIT = { kg: 'Kg', m: 'Meter', roll: 'Roll' };
+  const num = v => Number(String(v).replace(',', '.')) || 0;
+  const total = () => F.lines.reduce((s, l) => s + Math.round(num(l.qty) * num(l.price)), 0);
+  const canSave = () => whBoss();
+  const whs = () => WH.whs.filter(w => w.is_active !== false && !['reject', 'konsinyasi'].includes(w.kind));
+  const bahan = u => WH.items.filter(i => i.item_type === 'bahan' && i.unit === u);
+  const match = l => bahan(l.unit).find(i => i.name.trim().toLowerCase() === l.name.trim().toLowerCase());
+
+  async function load() { DATA = await whCall('wh_purchase_data'); }
+
+  function lineHtml(l, n) {
+    const it = l.name && match(l);
+    return `<div class="pb-ln"><div class="pb-u">${Object.keys(UNIT).map(u => `<button type="button" class="${l.unit === u ? 'on' : ''}" onclick="pbUnit(${n},'${u}')">${UNIT[u]}</button>`).join('')}</div>
+      <div class="pb-lg"><label>Nama bahan<input class="fi" list="pb-dl-${l.unit}" value="${E(l.name)}" placeholder="Pilih atau ketik bahan baru" oninput="pbLine(${n},'name',this.value)"/></label>
+      <label>Jumlah (${UNIT[l.unit]})<input class="fi" type="number" min="0" step="any" inputmode="decimal" value="${E(l.qty)}" oninput="pbLine(${n},'qty',this.value)"/></label>
+      <label>Harga per ${UNIT[l.unit]}<input class="fi" id="pb-pr-${n}" type="number" min="0" step="any" inputmode="decimal" value="${E(l.price)}" oninput="pbLine(${n},'price',this.value)"/></label>
+      <button type="button" class="btn-sm w-ib" title="Hapus baris" onclick="pbDel(${n})">×</button></div>
+      <div class="pb-sub"><span id="pb-info-${n}">${info(l, it)}</span><b id="pb-sub-${n}">${rp(Math.round(num(l.qty) * num(l.price)))}</b></div></div>`;
+  }
+  function info(l, it) {
+    if (!l.name.trim()) return '';
+    it = it || match(l);
+    return it ? `Stok sekarang ${whNum(whTotal(it.id))} ${UNIT[l.unit]}` : 'Bahan baru, akan ditambahkan ke gudang';
+  }
+  function formHtml() {
+    if (!F.wh) F.wh = (whs().find(w => w.code === 'GBB') || whs()[0] || {}).id || '';
+    return `${Object.keys(UNIT).map(u => `<datalist id="pb-dl-${u}">${bahan(u).map(i => `<option value="${E(i.name)}"></option>`).join('')}</datalist>`).join('')}
+    <datalist id="pb-dl-sup">${DATA.suppliers.map(x => `<option value="${E(x.name)}"></option>`).join('')}</datalist>
+    <div class="pb"><div>
+      <div class="pb-card"><h4>Toko / supplier</h4><div class="pb-g">
+        <label>Nama toko<input class="fi" id="pb-sn" list="pb-dl-sup" value="${E(F.sup.name)}" placeholder="Pilih toko tersimpan atau ketik baru" oninput="pbSup('name',this.value)"/></label>
+        <label>No. telepon<input class="fi" id="pb-sp" value="${E(F.sup.phone)}" oninput="pbSup('phone',this.value)"/></label></div>
+        <label style="margin-top:10px">Alamat<input class="fi" id="pb-sa" value="${E(F.sup.address)}" oninput="pbSup('address',this.value)"/></label>
+        <button type="button" class="btn-sm" id="pb-sbtn" style="margin-top:10px" onclick="pbSaveSup()">${F.sup.id ? 'Perbarui data toko' : 'Simpan toko'}</button></div>
+      <div class="pb-card"><h4>Bahan yang dibeli</h4>${F.lines.map(lineHtml).join('')}<button type="button" class="btn-sm" onclick="pbAdd()">+ Tambah bahan</button></div>
+    </div><div>
+      <div class="pb-card"><h4>Invoice &amp; pembayaran</h4>
+        <label class="pb-drop ${F.file ? 'has' : ''}">${F.preview ? `<img src="${F.preview}" alt="Foto invoice"/>` : ''}<span>${F.file ? E(F.file.name) + ' (ketuk untuk ganti)' : '<b>Foto invoice (wajib)</b><br/>Ketuk untuk ambil foto atau pilih file'}</span><input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onchange="pbFile(this)"/></label>
+        <div class="pb-g" style="margin-top:12px"><label>Tanggal beli<input class="fi" type="date" value="${F.date}" onchange="pbSet('date',this.value)"/></label>
+        <label>Bayar<select class="fi" onchange="pbSet('pay',this.value)">${['Transfer', 'Cash', 'QRIS', 'Tempo'].map(x => `<option ${F.pay === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div>
+        <label style="margin-top:10px">Masuk ke gudang<select class="fi" onchange="pbSet('wh',this.value)">${whs().map(w => `<option value="${w.id}" ${F.wh === w.id ? 'selected' : ''}>${E(w.name)}</option>`).join('')}</select></label>
+        <label style="margin-top:10px">Catatan<input class="fi" value="${E(F.note)}" oninput="pbSet('note',this.value)"/></label>
+        <label style="margin-top:10px;display:flex;gap:8px;align-items:center"><input type="checkbox" ${F.upd ? 'checked' : ''} onchange="pbSet('upd',this.checked)"/> Jadikan harga ini sebagai HPP bahan</label>
+        <div class="pb-tot"><span>Total</span><b id="pb-total">${rp(total())}</b></div>
+        <button type="button" class="btn-sm btn-gold pb-go" id="pb-go" onclick="pbSave()">Simpan pembelian</button></div>
+    </div></div>`;
+  }
+  function histHtml() {
+    const rows = DATA.list;
+    return `<div class="wh-card flush"><div class="wh-card-h" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>Riwayat pembelian</span><button class="btn-sm" onclick="pbXlsx()">Excel</button></div>
+      ${rows.length ? `<div class="wh-scroll"><table class="wh-t"><thead><tr><th>Nomor</th><th>Toko</th><th>Bahan</th><th class="r">Total</th><th></th></tr></thead><tbody>${rows.map((h, n) => `<tr style="${h.status === 'batal' ? 'opacity:.45' : ''}">
+        <td><b>${E(h.no)}</b><div class="s">${whDay(h.buy_date)}</div></td><td><b>${E(h.supplier_name)}</b><div class="s">${E(h.pay_method || '')} · ${E(h.by_name)}${h.status === 'batal' ? ' · Dibatalkan' : ''}</div></td>
+        <td>${(h.lines || []).map(l => `${E(l.name)} <span class="s">${whNum(l.qty)} ${UNIT[l.unit]}</span>`).join('<br/>')}</td><td class="r"><b>${rp(h.total)}</b></td>
+        <td class="r" style="white-space:nowrap"><button class="btn-sm" onclick="pbView(${n})">Invoice</button> <button class="btn-sm" onclick="pbPrint(${n})">Cetak</button>${canSave() && h.status !== 'batal' ? ` <button class="btn-sm" onclick="pbVoid(${n})">Batalkan</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`
+      : '<div class="wh-empty">Belum ada pembelian. Isi form di atas, lalu simpan.</div>'}</div>`;
+  }
+  const view = () => (canSave() ? `<div id="pb-form">${formHtml()}</div>` : '') + `<div id="pb-hist">${histHtml()}</div>`;
+  function redraw() { const f = $('pb-form'); if (f) f.innerHTML = formHtml(); }
+  function redrawHist() { const h = $('pb-hist'); if (h) h.innerHTML = histHtml(); }
+
+  const oData = window.whTabData; window.whTabData = async function () {
+    if (WH.tab === 'beli') { if (!WH.loaded) return; try { await load(); } catch (e) { toast('Gudang: ' + whErr(e)); } return; }
+    return oData.apply(this, arguments);
+  };
+  const oRender = window.whRender; window.whRender = function () {
+    if (WH.tab !== 'beli') return oRender.apply(this, arguments);
+    const body = $('wh-body'); if (!body || !WH.loaded) return;
+    whShell();
+    // jangan ganggu input yang sedang diketik saat ada pembaruan realtime
+    if ($('pb-form') && $('pb-form').contains(document.activeElement)) return redrawHist();
+    body.innerHTML = view();
+  };
+
+  window.pbSet = (k, v) => { F[k] = v; };
+  window.pbSup = (k, v) => {
+    F.sup[k] = v;
+    if (k !== 'name') return;
+    const x = DATA.suppliers.find(a => a.name.trim().toLowerCase() === v.trim().toLowerCase());
+    if (x) { F.sup = { id: x.id, name: x.name, phone: x.phone || '', address: x.address || '' }; $('pb-sp').value = F.sup.phone; $('pb-sa').value = F.sup.address; }
+    else if (!DATA.suppliers.some(a => a.id === F.sup.id)) F.sup.id = '';
+    else if (!v.trim()) F.sup = { id: '', name: '', phone: '', address: '' };
+    $('pb-sbtn').textContent = F.sup.id ? 'Perbarui data toko' : 'Simpan toko';
+  };
+  window.pbSaveSup = async () => {
+    if (!F.sup.name.trim()) return toast('Isi nama toko dulu');
+    try { const r = await whCall('wh_supplier_save', { p: F.sup }); F.sup.id = r.id; await load(); redraw(); toast('✓ Data toko disimpan'); } catch (e) { toast(whErr(e)); }
+  };
+  window.pbLine = (n, k, v) => {
+    const l = F.lines[n]; l[k] = v;
+    if (k === 'name') { const it = match(l); if (it && !l.price && Number(it.cost) > 0) { l.price = String(Number(it.cost)); $('pb-pr-' + n).value = l.price; } $('pb-info-' + n).textContent = info(l, it); }
+    $('pb-sub-' + n).textContent = rp(Math.round(num(l.qty) * num(l.price))); $('pb-total').textContent = rp(total());
+  };
+  window.pbUnit = (n, u) => { const l = F.lines[n]; if (l.unit === u) return; l.unit = u; if (!match(l)) l.name = ''; l.price = ''; redraw(); };
+  window.pbAdd = () => { F.lines.push(blankLine()); redraw(); };
+  window.pbDel = n => { F.lines.splice(n, 1); if (!F.lines.length) F.lines.push(blankLine()); redraw(); };
+
+  // foto diperkecil dulu supaya unggah cepat di HP
+  async function shrink(file) {
+    if (file.type === 'application/pdf') return file;
+    try {
+      const img = await createImageBitmap(file), k = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      const b = await new Promise(r => c.toBlob(r, 'image/jpeg', .82));
+      return b ? new File([b], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) : file;
+    } catch (e) { return file; }
+  }
+  window.pbFile = async el => {
+    const f = el.files && el.files[0]; if (!f) return;
+    const x = await shrink(f);
+    if (x.size > 6 * 1024 * 1024) return toast('File terlalu besar (maksimal 6 MB)');
+    if (F.preview) URL.revokeObjectURL(F.preview);
+    F.file = x; F.path = ''; F.preview = x.type.startsWith('image/') ? URL.createObjectURL(x) : ''; redraw();
+  };
+  window.pbSave = async () => {
+    if (busy) return;
+    if (!F.sup.name.trim()) return toast('Nama toko wajib diisi');
+    for (const l of F.lines) { if (!l.name.trim()) return toast('Nama bahan wajib diisi'); if (num(l.qty) <= 0) return toast('Jumlah ' + l.name + ' belum diisi'); if (num(l.price) <= 0) return toast('Harga ' + l.name + ' belum diisi'); }
+    if (!F.file) return toast('Foto invoice wajib diunggah');
+    busy = true; whBusy($('pb-go'), true);
+    try {
+      if (!F.path) {
+        const ext = F.file.type === 'application/pdf' ? 'pdf' : (F.file.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+        const path = `${F.date.slice(0, 7)}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+        const { error } = await db.storage.from('purchase-invoices').upload(path, F.file, { contentType: F.file.type, upsert: false });
+        if (error) throw new Error('Unggah foto invoice gagal: ' + error.message);
+        F.path = path;
+      }
+      const r = await whCall('wh_purchase_save', { p: { supplier: F.sup, buy_date: F.date, warehouse_id: F.wh, pay_method: F.pay, note: F.note, invoice_path: F.path, update_cost: F.upd,
+        lines: F.lines.map(l => ({ name: l.name.trim(), unit: l.unit, qty: num(l.qty), price: num(l.price) })) } });
+      if (F.preview) URL.revokeObjectURL(F.preview);
+      F = blank(); await whLoad(); await load(); if (document.activeElement) document.activeElement.blur(); whRender();
+      toast(`✓ ${r.no} disimpan, stok bertambah`);
+    } catch (e) { toast(whErr(e)); }
+    busy = false; whBusy($('pb-go'), false);
+  };
+  async function signed(path) { const { data, error } = await db.storage.from('purchase-invoices').createSignedUrl(path, 600); if (error) throw error; return data.signedUrl; }
+  window.pbView = async n => {
+    const h = DATA.list[n];
+    try {
+      const u = await signed(h.invoice_path);
+      whModal('Invoice ' + h.no, (/\.pdf$/i.test(h.invoice_path) ? '<p>Invoice berbentuk PDF.</p>' : `<img src="${E(u)}" alt="Invoice ${E(h.no)}" style="max-width:100%;border-radius:12px"/>`), `<a class="btn-sm btn-gold" href="${E(u)}" target="_blank" rel="noopener">Buka ukuran penuh</a><button class="btn-sm btn-cancel" onclick="closeModal()">Tutup</button>`, '640px');
+    } catch (e) { toast('Foto invoice tidak bisa dibuka: ' + whErr(e)); }
+  };
+  window.pbPrint = n => {
+    const h = DATA.list[n], w = window.open('', '_blank'); if (!w) return toast('Izinkan pop-up untuk mencetak');
+    w.document.write(`<!doctype html><meta charset="utf-8"><title>${E(h.no)}</title><style>body{font:13px Arial,sans-serif;margin:32px;color:#111}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #999;padding:7px;text-align:left}.r{text-align:right}h2{margin:0}</style>
+      <h2>Faktur Pembelian</h2><div>PT Confettindo Berkah Abadi</div><p><b>${E(h.no)}</b> · ${whDay(h.buy_date)}${h.status === 'batal' ? ' · DIBATALKAN' : ''}<br/>Toko: ${E(h.supplier_name)}<br/>Gudang: ${E(h.wh)} · Bayar: ${E(h.pay_method || '-')}<br/>Dicatat oleh: ${E(h.by_name)}${h.note ? '<br/>Catatan: ' + E(h.note) : ''}</p>
+      <table><tr><th>Bahan</th><th class="r">Jumlah</th><th class="r">Harga</th><th class="r">Subtotal</th></tr>${(h.lines || []).map(l => `<tr><td>${E(l.name)}</td><td class="r">${whNum(l.qty)} ${UNIT[l.unit]}</td><td class="r">${rp(l.price)}</td><td class="r">${rp(l.subtotal)}</td></tr>`).join('')}<tr><th colspan="3" class="r">Total</th><th class="r">${rp(h.total)}</th></tr></table>`);
+    w.document.close(); w.focus(); setTimeout(() => w.print(), 300);
+  };
+  window.pbXlsx = () => whXlsx(DATA.list.flatMap(h => (h.lines || []).map(l => ({ Nomor: h.no, Tanggal: h.buy_date, Toko: h.supplier_name, Bahan: l.name, Jumlah: Number(l.qty), Satuan: UNIT[l.unit], Harga: Number(l.price), Subtotal: Number(l.subtotal), Bayar: h.pay_method || '', Gudang: h.wh, Status: h.status === 'batal' ? 'Batal' : 'Masuk', Oleh: h.by_name }))), 'pembelian_bahan', 'Pembelian');
+  window.pbVoid = async n => {
+    const h = DATA.list[n];
+    if (!(await waiAsk(`Batalkan ${h.no}? Stok yang masuk akan dikurangi lagi.`))) return;
+    try { await whCall('wh_purchase_void', { p_id: h.id }); await whLoad(); await load(); redrawHist(); toast('✓ Pembelian dibatalkan'); } catch (e) { toast(whErr(e)); }
   };
 })();
 </script>
