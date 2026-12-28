@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-28T21-00-00-v182"/>
+<meta name="dhp-build" content="2026-12-28T22-00-00-v183"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -41752,7 +41752,7 @@ function listHtml(arr,approve,showCreator){
       `<div class="so-copy" style="margin:8px 0 0">© Diinput oleh ${E(o.creator)} · ${E(dt(o.created_at))}</div></div>`;
       const book=o.status==='menunggu'&&o.pay_status!=='lunas';
       if(book)d+=payChips(o);
-      if(!approve&&o.status==='menunggu'&&currentUser&&(o.created_by===currentUser.user_id||currentUser.role==='moderator'))d+=`<div class="soe-row"><button onclick="soEdit('${o.id}')"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>Edit</button><button class="del" onclick="soDel('${o.id}')"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>Hapus</button></div>`;
+      if(!approve&&o.status==='menunggu'&&currentUser&&(o.created_by===currentUser.id||currentUser.role==='moderator'))d+=`<div class="soe-row"><button onclick="soEdit('${o.id}')"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>Edit</button><button class="del" onclick="soDel('${o.id}')"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>Hapus</button></div>`;
       if(approve)d+=approveHtml(o);
       else d+=`<div class="so-act"><button class="so-btn ghost" onclick="soAgain('${o.id}')">Isi lagi</button></div>`;
     }
@@ -43369,7 +43369,7 @@ function make(){
 }
 setInterval(()=>{const ok=can();if(!box){if(!ok)return;make();}btn.style.display=ok?'':'none';
   if(!ok){hide();who=null;return;}
-  if(who!==currentUser.user_id){who=currentUser.user_id;load();if(currentUser.role==='gudang_staff')show();}},1500);
+  if(who!==currentUser.id){who=currentUser.id;load();if(currentUser.role==='gudang_staff')show();}},1500);
 setInterval(()=>{if(box&&can()&&!document.hidden)load();},30000);
 })();
 </script>
