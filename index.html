@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-28T22-00-00-v183"/>
+<meta name="dhp-build" content="2026-12-28T23-00-00-v184"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -10803,6 +10803,7 @@ async function initDashboard() {
                                       'n-ad-scheduler'
     );
     navTo(homePage, homeNavBtn);
+    if (currentUser && currentUser.role === 'gudang_staff') setTimeout(() => { if (window.pkHome) window.pkHome(); }, 0); // Staf gudang mendarat di Siapkan Pesanan
     setTimeout(() => { if (!document.querySelector('.sp.active')) { console.warn('[DHP] halaman kosong, fallback'); try { navTo(homePage === 'tracking_report' ? 'tracking_report' : 'ad_scheduler', homeNavBtn); } catch (e2) {} if (!document.querySelector('.sp.active')) { const t = document.getElementById('pg-' + homePage); if (t) t.classList.add('active'); try { loadPageData(homePage); } catch (e3) {} } } }, 1500);
   } catch (e) {
     console.warn('[DHP] navigasi home gagal, fallback:', e);
@@ -43367,6 +43368,7 @@ function make(){
   document.getElementById('sb-nav').prepend(btn);document.querySelector('.main>.content').before(box);const nav=window.navTo;window.navTo=function(){hide();return nav.apply(this,arguments);};
   document.getElementById('sidebar').addEventListener('click',e=>{const n=e.target.closest('.nav-item');if(n&&n!==btn&&!n.classList.contains('nav-grp-head'))hide();});
 }
+window.pkHome=()=>{if(!can())return;if(!box)make();who=currentUser.id;show();};
 setInterval(()=>{const ok=can();if(!box){if(!ok)return;make();}btn.style.display=ok?'':'none';
   if(!ok){hide();who=null;return;}
   if(who!==currentUser.id){who=currentUser.id;load();if(currentUser.role==='gudang_staff')show();}},1500);
