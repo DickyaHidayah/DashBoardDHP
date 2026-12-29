@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-29T14-00-00-v191"/>
+<meta name="dhp-build" content="2026-12-29T16-00-00-v193"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -41645,8 +41645,13 @@ const KAOS={Ecer:{p:{90:300000,100:300000,120:310000,160:390000,180:400000,200:4
  Agen:{p:{90:250000,100:250000,120:260000,160:330000,180:340000,200:355000},a:{t:10000,bg:85000,sb:85000,sc:60000}}};
 /* Sprei saja (tanpa sarung): Ecer / Reseller / Agen, tambahan hanya tinggi */
 const sprei=(a,b,c,d,e)=>({p:{90:a,100:a,120:b,160:c,180:d,200:e},a:{t:10000}});
-const PRICES={'Full Kaos':KAOS,'Sprei Kaos Only':{Ecer:sprei(250000,260000,305000,315000,325000),Reseller:sprei(220000,230000,270000,280000,290000),Agen:sprei(205000,215000,250000,260000,270000)}};
-const ADD=[['t','Tambah tinggi (per 5 cm)'],['bg','Sarung bantal & guling (psg)'],['sb','Sarung bantal (2 pcs)'],['sc','Sarung bantal cinta (pcs)']];
+/* Sprei Kaos Sarbagul Katun (90/100, 120, 160, 180, 200, bedcover single & double) */
+const sbk=(a,b,c,d,e,bcs,bcd,bg,sb,sc)=>({p:{90:a,100:a,120:b,160:c,180:d,200:e},a:{t:10000,bg,sb,sc,bcs,bcd}});
+const SBK={Ecer:sbk(285000,295000,370000,380000,395000,350000,400000,80000,85000,60000),Reseller:sbk(255000,265000,335000,345000,360000,325000,375000,70000,75000,50000),Agen:sbk(235000,245000,310000,320000,335000,305000,355000,70000,75000,50000)};
+/* Full Katun = price list Katun Lokal */
+const FK={Ecer:sbk(205000,215000,280000,290000,300000,350000,400000,80000,85000,60000),Reseller:sbk(185000,195000,260000,270000,280000,325000,375000,75000,80000,55000),Agen:sbk(170000,180000,240000,250000,260000,305000,355000,70000,75000,50000)};
+const PRICES={'Full Katun':FK,'Sprei Kaos Sarbagul Katun':SBK,'Full Kaos':KAOS,'Sprei Kaos Only':{Ecer:sprei(250000,260000,305000,315000,325000),Reseller:sprei(220000,230000,270000,280000,290000),Agen:sprei(205000,215000,250000,260000,270000)}};
+const ADD=[['t','Tambah tinggi (per 5 cm)'],['bg','Sarung bantal & guling (psg)'],['sb','Sarung bantal (2 pcs)'],['sc','Sarung bantal cinta (pcs)'],['bcs','Bedcover single'],['bcd','Bedcover double']];
 const tarif=l=>PRICES[l.kind]&&PRICES[l.kind][SO.form.buyer_type];
 const addTxt=a=>!a?'':ADD.filter(x=>Number(a[x[0]])>0).map(x=>x[0]==='t'?'tinggi +'+a.t*5+' cm':x[1].replace(/ \(.*\)/,'')+' ×'+a[x[0]]).join(', ');
 function reprice(l){
@@ -41684,7 +41689,7 @@ function formHtml(){
   const f=SO.form,t=sub(),ship=Number(f.shipping)||0;
   const dl='<datalist id="so-motifs">'+(SO.meta.motifs||[]).map(m=>`<option value="${E(m)}">`).join('')+'</datalist>';
   const lines=SO.lines.map((l,i)=>`<div class="so-ln"><div class="no"><span>Barang ${i+1}</span>${SO.lines.length>1?`<button class="so-x" onclick="soDel(${i})">Hapus</button>`:''}</div>
-   <div class="so-f"><label>Kategori</label><select onchange="soKind(${i},this.value)"><option value="">Pilih kategori…</option>${KINDS.map(k=>`<option value="${k}" ${l.kind===k?'selected':''}>${k==='Full Kaos'?'Full Kaos (Sprei + Sarbagul Kaos)':k}</option>`).join('')}</select></div>
+   <div class="so-f"><label>Kategori</label><select onchange="soKind(${i},this.value)"><option value="">Pilih kategori…</option>${KINDS.map(k=>`<option value="${k}" ${l.kind===k?'selected':''}>${k==='Full Kaos'?'Full Kaos (Sprei + Sarbagul Kaos)':k==='Full Katun'?'Full Katun (Sprei + Sarbagul Katun)':k}</option>`).join('')}</select></div>
    ${l.kind?`${isSB(l.kind)?'':`<div class="so-f"><label>${vLabel(l.kind)} <span style="opacity:.6">— ketik untuk cari</span></label><input id="so-m${i}" list="so-motifs" value="${E(l.motif)}" placeholder="${l.kind.endsWith('Katun')?'Cari motif…':'Cari warna…'}" oninput="soL(${i},'motif',this.value)"></div>`}
    <div class="so-f"><label>Ukuran</label><div class="so-chips">${SIZES.map(z=>`<button class="${String(l.size)===String(z)?'on':''}" onclick="soSize(${i},'${z}')">${z}</button>`).join('')}</div></div>${isSB(l.kind)?sbHtml(l,i):isKatun(l.kind)?katunSb(l,i):''}
    ${addHtml(l,i)}<div class="so-row2"><div class="so-f"><label>Jumlah</label><div class="so-qty"><button onclick="soQ(${i},-1)">−</button><input id="so-q${i}" type="number" min="1" inputmode="numeric" value="${E(l.qty)}" oninput="soL(${i},'qty',this.value)"><button onclick="soQ(${i},1)">+</button></div></div>
