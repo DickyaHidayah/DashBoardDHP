@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-29T20-00-00-v197"/>
+<meta name="dhp-build" content="2026-12-29T23-00-00-v198"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -34339,7 +34339,7 @@ function exdHeroChart(rows) {          // rows: [{label, full, top, dl, cmp, not
 function exdRender() {
   const root = document.getElementById('exd-root'); if (!root) return;
   const cur = EXD.ym || exdYmNow(), isNow = cur === exdYmNow(), d = EXD.data;
-  const head = `<div class="exd-head"><div class="exd-month"><button onclick="exdShift(-1)" aria-label="Bulan sebelumnya">${exdSv('left')}</button><span class="mpk-lbl" role="button" tabindex="0" title="Pilih bulan" onclick="mpkOpen(this,'${cur}','exdPick','${exdYmNow()}')">${exdMonthLabel(cur)} <i class="mpk-car">▾</i></span><button onclick="exdShift(1)" aria-label="Bulan berikutnya" ${isNow ? 'disabled' : ''}>${exdSv('right')}</button></div><div style="display:flex;align-items:center;gap:8px"><span class="exd-upd">${EXD.at ? 'Diperbarui ' + EXD.at.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : ''}</span><button class="exd-rf ${EXD.loading ? 'spin' : ''}" onclick="exdFetch(true)" aria-label="Muat ulang">${exdSv('refresh')}</button></div></div>`;
+  const head = `<div class="exd-head"><div class="exd-month"><button onclick="exdShift(-1)" aria-label="Bulan sebelumnya">${exdSv('left')}</button><span class="mpk-lbl" role="button" tabindex="0" title="Pilih bulan" onclick="mpkOpen(this,'${cur}','exdPick','${exdYmNow()}')">${exdMonthLabel(cur)} <i class="mpk-car">▾</i></span><button onclick="exdShift(1)" aria-label="Bulan berikutnya" ${isNow ? 'disabled' : ''}>${exdSv('right')}</button></div><div style="display:flex;align-items:center;gap:8px"><span class="exd-upd">${EXD.at ? 'Diperbarui ' + EXD.at.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : ''}</span><button class="btn-sm btn-gold" onclick="lbOpen()">Laporan PDF</button><button class="exd-rf ${EXD.loading ? 'spin' : ''}" onclick="exdFetch(true)" aria-label="Muat ulang">${exdSv('refresh')}</button></div></div>`;
   if (!d) {
     root.innerHTML = head + (EXD.err ? `<div class="exd-err">⚠ ${escHtml(EXD.err)}</div>` : '<div class="exd-sk" style="height:130px;margin-bottom:12px"></div><div class="exd-kpis">' + '<div class="exd-sk"></div>'.repeat(10) + '</div>');
     return;
@@ -43637,6 +43637,208 @@ setInterval(()=>{const ok=can();if(!box){if(!ok)return;make();}btn.style.display
 /* segarkan otomatis, kecuali sedang mengisi form */
 setInterval(()=>{if(box&&can()&&!document.hidden)load().then(()=>{if(box.style.display==='block'&&(tab!=='form'||!entered().length)&&!busy)draw();});},30000);
 })();
+</script>
+<script id="lb-js">
+/* ═════════ LAPORAN BULANAN (PDF A4) — Dashboard Eksekutif ═════════ */
+const LB_C = { gold: [176, 138, 70], goldSoft: [250, 246, 238], line: [224, 216, 200], ink: [38, 36, 33], mute: [118, 112, 104], grey: [236, 234, 230],
+  blue: [74, 132, 190], green: [66, 152, 102], red: [196, 90, 80], purple: [138, 112, 188], amber: [214, 150, 50], teal: [52, 160, 154], shopee: [222, 92, 52], dark: [52, 52, 58] };
+const LB_M = 14, LB_W = 210, LB_H = 297, LB_CW = LB_W - LB_M * 2;
+const lbT = s => String(s == null ? '' : s).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2013\u2014]/g, '-').replace(/[\u00b7\u2022]/g, '|').replace(/[^\x20-\x7E]/g, '').replace(/\s+/g, ' ').trim();
+const lbN = v => Math.round(Number(v) || 0).toLocaleString('id-ID');
+const lbRp = v => 'Rp ' + lbN(v);
+const lbShort = v => { v = Number(v) || 0; const f = (x, s) => x.toLocaleString('id-ID', { maximumFractionDigits: 1 }) + s; return v >= 1e9 ? f(v / 1e9, ' M') : v >= 1e6 ? f(v / 1e6, ' jt') : v >= 1e3 ? f(v / 1e3, ' rb') : lbN(v); };
+const lbPct = (a, b) => (b > 0 ? Math.round(a / b * 100) : 0);
+const lbHr = v => (Math.round((Number(v) || 0) * 10) / 10).toLocaleString('id-ID');
+const lbMonth = ym => { const [y, m] = ym.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }); };
+const lbShift = (ym, n) => { const [y, m] = ym.split('-').map(Number), d = new Date(y, m - 1 + n, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
+const lbDelta = (c, p) => { c = Number(c) || 0; p = Number(p) || 0; if (!p) return ''; const x = Math.round((c - p) / p * 100); return (x > 0 ? '+' : '') + x + '% dari bulan lalu'; };
+
+/* ── susun dokumen (murni menggambar, tanpa akses database) ── */
+function lbBuild(R) {
+  const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
+  const d = R.d, co = R.co || {}, M = LB_M, CW = LB_CW, label = lbMonth(d.ym);
+  const running = String(d.today).slice(0, 7) === d.ym;
+  let y = 0;
+  const fill = c => doc.setFillColor(c[0], c[1], c[2]), ink = c => doc.setTextColor(c[0], c[1], c[2]), stroke = c => doc.setDrawColor(c[0], c[1], c[2]);
+  const txt = (s, x, yy, o) => { o = o || {}; doc.setFont('helvetica', o.b ? 'bold' : 'normal'); doc.setFontSize(o.s || 8.5); ink(o.c || LB_C.ink); doc.text(lbT(s), x, yy, o.a ? { align: o.a } : undefined); };
+  const clip = (s, w, size) => { doc.setFont('helvetica', 'normal'); doc.setFontSize(size || 8); s = lbT(s); if (doc.getTextWidth(s) <= w) return s; while (s.length > 1 && doc.getTextWidth(s + '...') > w) s = s.slice(0, -1); return s + '...'; };
+  const logo = (x, yy, mw, mh) => { if (!co.logo || !R.logoSize) return 0; const k = Math.min(mw / R.logoSize.w, mh / R.logoSize.h), w = R.logoSize.w * k, h = R.logoSize.h * k; try { doc.addImage(co.logo, /^data:image\/jpe?g/i.test(co.logo) ? 'JPEG' : 'PNG', x, yy + (mh - h) / 2, w, h, 'lb-logo'); return w; } catch (e) { return 0; } };
+  const newPage = () => { doc.addPage(); y = 26; };
+  const need = h => { if (y + h > LB_H - 18) newPage(); };
+  const section = (t, sub, minH) => { need((minH || 30) + 13); fill(LB_C.gold); doc.rect(M, y, 1.6, 7.6, 'F'); txt(t.toUpperCase(), M + 4.5, y + 3.6, { b: true, s: 10.5 }); if (sub) txt(sub, M + 4.5, y + 7.4, { s: 7.5, c: LB_C.mute }); stroke(LB_C.line); doc.setLineWidth(.25); doc.line(M, y + 9.6, M + CW, y + 9.6); y += 13.5; };
+  const note = s => { doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); const l = doc.splitTextToSize(lbT(s), CW); need(l.length * 3.4 + 2); ink(LB_C.mute); doc.text(l, M, y + 2.5); y += l.length * 3.4 + 3; };
+  const sub = t => { need(24); txt(t, M, y + 3, { b: true, s: 8.5, c: LB_C.gold }); y += 5.5; };
+  const kpis = (items, cols) => { const g = 3, w = (CW - g * (cols - 1)) / cols, h = 19; for (let i = 0; i < items.length; i += cols) { need(h + g); items.slice(i, i + cols).forEach((k, j) => { const x = M + j * (w + g); fill(LB_C.goldSoft); stroke(LB_C.line); doc.setLineWidth(.25); doc.roundedRect(x, y, w, h, 1.5, 1.5, 'FD'); txt(k[0].toUpperCase(), x + 3, y + 4.8, { s: 6.5, c: LB_C.mute }); let fs = 12.5; doc.setFont('helvetica', 'bold'); doc.setFontSize(fs); while (doc.getTextWidth(lbT(k[1])) > w - 6 && fs > 8) doc.setFontSize(fs -= .5); ink(LB_C.ink); doc.text(lbT(k[1]), x + 3, y + 11.3); if (k[2]) txt(clip(k[2], w - 6, 6.5), x + 3, y + 16, { s: 6.5, c: LB_C.mute }); }); y += h + g; } y += 2; };
+  const table = (head, body, o) => { o = o || {}; if (!body.length) return note(o.empty || 'Belum ada data pada bulan ini.'); need(20); const right = o.right || [];
+    doc.autoTable({ startY: y, margin: { left: M, right: M, top: 26, bottom: 18 }, head: [head.map(lbT)], body: body.map(r => r.map(c => lbT(c))), theme: 'grid', showHead: 'everyPage', rowPageBreak: 'avoid',
+      styles: { font: 'helvetica', fontSize: 8, cellPadding: 1.8, lineColor: LB_C.line, lineWidth: .2, textColor: LB_C.ink, overflow: 'linebreak', valign: 'middle' },
+      headStyles: { fillColor: LB_C.gold, textColor: 255, fontStyle: 'bold' }, alternateRowStyles: { fillColor: [252, 250, 246] }, columnStyles: o.cols || {},
+      didParseCell: c => { if (right.includes(c.column.index)) c.cell.styles.halign = 'right'; if (o.total && c.section === 'body' && c.row.index === body.length - 1) { c.cell.styles.fontStyle = 'bold'; c.cell.styles.fillColor = [242, 235, 220]; } } });
+    y = doc.lastAutoTable.finalY + 5; };
+  const hbars = (rows, o) => { o = o || {}; rows = rows.filter(r => r.v > 0); if (!rows.length) return note('Belum ada data pada bulan ini.'); const mx = Math.max(...rows.map(r => r.v)), tot = rows.reduce((a, r) => a + r.v, 0), lw = o.lw || 46, vw = 36, bw = CW - lw - vw;
+    rows.forEach(r => { need(6); txt(clip(r.k, lw - 2), M, y + 3.4, { s: 8 }); fill(LB_C.grey); doc.rect(M + lw, y + .6, bw, 3.6, 'F'); fill(r.c || o.color || LB_C.gold); doc.rect(M + lw, y + .6, Math.max(.8, bw * r.v / mx), 3.6, 'F'); txt(`${(o.fmt || lbN)(r.v)} (${lbPct(r.v, tot)}%)`, M + CW, y + 3.4, { s: 7.5, a: 'right' }); y += 5.8; }); y += 3; };
+  const legend = (items, x, yy) => { items.forEach(it => { fill(it.c); doc.rect(x, yy - 2.3, 2.6, 2.6, 'F'); txt(it.n, x + 3.8, yy, { s: 7.5, c: LB_C.mute }); doc.setFontSize(7.5); x += doc.getTextWidth(lbT(it.n)) + 10; }); };
+  /* grafik kolom bertumpuk */
+  const columns = (labels, series, o) => { o = o || {}; const h = o.h || 46; need(h + 14); const L = M + 14, W = CW - 14, base = y + h, tots = labels.map((_, i) => series.reduce((a, s) => a + (Number(s.v[i]) || 0), 0)); let mx = Math.max(...tots, 0); if (!mx) return note('Belum ada data pada bulan ini.');
+    for (let g = 0; g <= 4; g++) { const gy = base - (h - 5) * g / 4; stroke(LB_C.line); doc.setLineWidth(.15); doc.line(L, gy, L + W, gy); txt(lbShort(mx * g / 4), L - 1.5, gy + 1, { s: 6.2, a: 'right', c: LB_C.mute }); }
+    const slot = W / labels.length, bw = Math.min(16, slot * .66);
+    labels.forEach((l, i) => { const x = L + i * slot + (slot - bw) / 2; let yy = base; series.forEach(s => { const v = Number(s.v[i]) || 0; if (v <= 0) return; const bh = v / mx * (h - 5); yy -= bh; fill(s.c); doc.rect(x, yy, bw, bh, 'F'); }); if (o.values && tots[i]) txt(lbShort(tots[i]), x + bw / 2, yy - 1.2, { s: 6.8, a: 'center', b: true }); txt(l, x + bw / 2, base + 3.6, { s: 6.5, a: 'center', c: LB_C.mute }); });
+    legend(series.map(s => ({ n: s.n, c: s.c })), L, base + 9); y = base + 13; };
+  /* donut + keterangan */
+  const donut = (items, center, o) => { o = o || {}; const list = items.filter(i => i.v > 0), tot = list.reduce((a, i) => a + i.v, 0); if (!tot) return note('Belum ada data pada bulan ini.'); const h = Math.max(38, list.length * 5.6 + 6); need(h + 2);
+    const cx = M + 22, cy = y + h / 2, r1 = 17, r0 = 10.5; let a0 = -Math.PI / 2;
+    list.forEach(it => { const a1 = a0 + it.v / tot * Math.PI * 2, n = Math.max(2, Math.ceil((a1 - a0) / .08)), pts = []; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; pts.push([cx + r1 * Math.cos(a), cy + r1 * Math.sin(a)]); } for (let i = n; i >= 0; i--) { const a = a0 + (a1 - a0) * i / n; pts.push([cx + r0 * Math.cos(a), cy + r0 * Math.sin(a)]); } fill(it.c); doc.lines(pts.slice(1).map((p, i) => [p[0] - pts[i][0], p[1] - pts[i][1]]), pts[0][0], pts[0][1], [1, 1], 'F', true); a0 = a1; });
+    txt(center, cx, cy + 1.2, { b: true, s: 9, a: 'center' });
+    let ly = cy - (list.length - 1) * 2.8 + 1; list.forEach(it => { fill(it.c); doc.rect(M + 48, ly - 2.4, 2.8, 2.8, 'F'); txt(clip(it.k, 70), M + 53, ly, { s: 8 }); txt((o.fmt || lbN)(it.v), M + 152, ly, { s: 8, b: true, a: 'right' }); txt(lbPct(it.v, tot) + '%', M + CW, ly, { s: 8, a: 'right', c: LB_C.mute }); ly += 5.6; }); y += h + 3; };
+
+  /* ── angka utama ── */
+  const om = d.omset || {}, B = d.budget || {}, C = d.crm || {}, A = d.ads || {}, K = d.content || {}, T = d.tracking || {}, KL = d.kol || {}, L = d.live || {}, W = d.wa || {}, FU = d.followup || {};
+  const mpRows = R.mp || [], mpOf = (m, p) => mpRows.filter(x => x.period === m && (!p || x.platform === p)).reduce((a, x) => a + (Number(x.revenue) || 0), 0);
+  const mpNow = mpOf(d.ym), live = Number(om.month_live) || 0, chat = Number(om.team_month) || 0;
+  const omset = chat + (mpNow > 0 ? mpNow : live);
+  const hist = R.hist || [], prev = hist.length > 1 ? hist[hist.length - 2] : null;
+  const omOf = h => h.chat == null ? null : h.chat + (mpOf(h.ym) > 0 ? mpOf(h.ym) : h.live);
+  const teams = (d.teams || []).filter(t => EXD_TEAM[t.team]);
+  const tgt = teams.reduce((a, t) => a + Number(t.target || 0), 0), ach = teams.reduce((a, t) => a + Number(t.achieved || 0), 0);
+
+  /* ── kop halaman pertama (gaya faktur) ── */
+  let tx = M; const lw = logo(M, 10, 34, 22); if (lw) tx = M + lw + 5;
+  const coW = 118 - tx; doc.setFont('helvetica', 'bold'); let nf = 13; doc.setFontSize(nf); while (doc.getTextWidth(lbT(co.name || 'Confetti Bedsheet')) > coW && nf > 8) doc.setFontSize(nf -= .5);
+  ink(LB_C.ink); doc.text(lbT(co.name || 'Confetti Bedsheet'), tx, 17);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(7.8); ink(LB_C.mute); let ay = 21.5;
+  [co.address, co.city, co.country, [co.phone && 'Telp. ' + co.phone, co.email].filter(Boolean).join(' | ')].filter(Boolean).forEach(s => { doc.splitTextToSize(lbT(s), coW).forEach(l => { doc.text(l, tx, ay); ay += 3.5; }); });
+  txt('LAPORAN BULANAN', M + CW, 15.5, { b: true, s: 16, a: 'right' }); txt('Marketing & Penjualan', M + CW, 20.5, { s: 9, a: 'right', c: LB_C.gold });
+  const bx = 122, meta = [['Periode', label], ['Nomor', `LAP/${d.ym.replace('-', '.')}`], ['Dicetak', R.printedAt], ['Oleh', R.by]];
+  stroke(LB_C.line); doc.setLineWidth(.25); meta.forEach((m, i) => { const yy = 23.5 + i * 5.4; doc.rect(bx, yy, 20, 5.4); doc.rect(bx + 20, yy, M + CW - bx - 20, 5.4); txt(m[0], bx + 2, yy + 3.7, { s: 7.2, c: LB_C.mute }); txt(clip(m[1], M + CW - bx - 24, 7.8), bx + 22, yy + 3.7, { s: 7.8, b: i === 0 }); });
+  y = Math.max(ay, 45) + 4; fill(LB_C.gold); doc.rect(M, y, CW, 1.1, 'F'); y += 6;
+  if (running) note(`Bulan masih berjalan: angka bersifat sementara sampai ${new Date(d.today + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}.`);
+
+  /* 1. ringkasan */
+  section('Ringkasan bulan ini', 'Angka utama ' + label, 45);
+  kpis([
+    ['Omset bulan ini', lbRp(omset), prev && omOf(prev) != null ? lbDelta(omset, omOf(prev)) : ''],
+    ['Target tim tercapai', tgt ? lbPct(ach, tgt) + '%' : '-', tgt ? `${lbShort(ach)} dari ${lbShort(tgt)}` : 'target belum diisi'],
+    ['Budget marketing', lbRp(B.total), lbDelta(B.total, B.prev_total)],
+    ['Database baru', lbN(C.new_month), lbDelta(C.new_month, C.new_prev)],
+    ['Leads masuk', lbN(C.leads_month), lbDelta(C.leads_month, C.leads_prev)],
+    ['Konten upload', `${lbN(K.done)} / ${lbN(K.total)}`, `${lbPct(K.done, K.total)}% selesai`],
+    ['Jam live', lbHr(L.hours_month) + ' jam', `${lbN(L.sessions_month)} sesi`],
+    ['Follow up', lbN(FU.total), `${lbN(FU.customers)} pelanggan`]
+  ], 4);
+
+  /* 2. omset */
+  section('Omset per kanal', 'Tim chat dari Leaderboard, marketplace dari laporan income yang di-import', 55);
+  const parts = [{ k: 'Tim chat (Admin, B2B, CS Hunter)', v: chat, c: LB_C.gold }];
+  if (mpNow > 0) parts.push({ k: 'Shopee', v: mpOf(d.ym, 'shopee'), c: LB_C.shopee }, { k: 'TikTok Shop', v: mpOf(d.ym, 'tiktok'), c: LB_C.dark }, { k: 'Marketplace lain', v: mpNow - mpOf(d.ym, 'shopee') - mpOf(d.ym, 'tiktok'), c: LB_C.purple });
+  else parts.push({ k: 'Live (laporan host)', v: live, c: LB_C.teal });
+  donut(parts, lbShort(omset), { fmt: lbRp });
+  if (R.mp == null) note('Data marketplace gagal dimuat, sehingga omset di atas belum memuat penjualan marketplace.');
+  else if (mpNow > 0) note(`Laporan marketplace sudah mencakup penjualan live (${lbRp(live)}), jadi live tidak dijumlahkan dua kali.`);
+  else note('Laporan marketplace bulan ini belum di-import, sehingga memakai omset live dari laporan host.');
+  if (hist.filter(h => omOf(h) != null).length > 1) { sub('Tren omset 6 bulan'); columns(hist.map(h => exdMonShort(h.ym)), [{ n: 'Tim chat', c: LB_C.gold, v: hist.map(h => h.chat || 0) }, { n: 'Marketplace', c: LB_C.shopee, v: hist.map(h => h.chat == null ? 0 : mpOf(h.ym)) }, { n: 'Live (tanpa data marketplace)', c: LB_C.teal, v: hist.map(h => h.chat == null || mpOf(h.ym) > 0 ? 0 : h.live) }], { values: true }); }
+
+  /* 3. target */
+  section('Target penjualan tim', tgt ? `Total ${lbRp(ach)} dari target ${lbRp(tgt)} (${lbPct(ach, tgt)}%)` : 'Target bulan ini belum diisi', 40);
+  const tRows = []; teams.forEach(t => (t.members || []).forEach(m => tRows.push([EXD_TEAM[t.team], m.name, lbRp(m.target), lbRp(m.achieved), m.target > 0 ? lbPct(m.achieved, m.target) + '%' : '-', m.target > m.achieved ? lbRp(m.target - m.achieved) : (m.target > 0 ? 'Tercapai' : '-')])));
+  if (tRows.length) tRows.push(['TOTAL', '', lbRp(tgt), lbRp(ach), tgt ? lbPct(ach, tgt) + '%' : '-', tgt > ach ? lbRp(tgt - ach) : (tgt ? 'Tercapai' : '-')]);
+  table(['Tim', 'Nama', 'Target', 'Tercapai', '%', 'Kekurangan'], tRows, { right: [2, 3, 4, 5], total: true });
+  const days = (d.daily || []).filter(x => !(running && x.d > d.today));
+  sub('Closing harian tim (tracking report)'); columns(days.map(x => String(Number(x.d.slice(8)))), [{ n: 'Nominal closing', c: LB_C.gold, v: days.map(x => x.closing) }], { h: 38 });
+
+  /* 4. budget & ads */
+  section('Budget marketing & iklan', `${lbRp(B.total)} dari ${lbN(B.entries)} pengeluaran`, 40);
+  hbars((B.by_cat || []).map(x => ({ k: x.k, v: Number(x.v) })), { fmt: lbRp, color: LB_C.red });
+  table(['Jadwal iklan', 'Tayang', 'Draft', 'Tugas selesai'], [[lbN(A.total_month), lbN(A.published), lbN(A.draft), `${lbN(A.tasks_done)} / ${lbN(A.tasks_total)}`]], { right: [0, 1, 2, 3] });
+
+  /* 5. konten */
+  section('Konten', `${lbN(K.done)} selesai upload dari ${lbN(K.total)} konten`, 56 + Math.min(20, (K.by_creator || []).length) * 6.5);
+  const stC = { done_upload: LB_C.green, menunggu_acc: LB_C.amber, sudah_preview: LB_C.purple, editing: LB_C.blue, belum_dikerjakan: [170, 166, 158] };
+  donut((K.by_status || []).map(x => ({ k: (EXD_CONTENT[x.k] || [x.k])[0], v: Number(x.v), c: stC[x.k] || LB_C.grey })), lbPct(K.done, K.total) + '%');
+  if ((K.by_creator || []).length) need(14 + Math.min(20, K.by_creator.length) * 6.5);
+  if ((K.by_creator || []).length) table(['Content creator', 'Total', 'Selesai', '%'], K.by_creator.map(c => [c.name, lbN(c.total), lbN(c.done), lbPct(c.done, c.total) + '%']), { right: [1, 2, 3] });
+
+  /* 6. live */
+  section('Live streaming', `${lbHr(L.hours_month)} jam | ${lbN(L.sessions_month)} sesi | ${lbN(L.approved_month)} laporan disetujui`, 40);
+  kpis([['Penghasilan live', lbRp(L.sales_month)], ['GMV Shopee', lbRp(L.shopee_month)], ['GMV TikTok', lbRp(L.tiktok_month)], ['Penonton', lbN(L.viewers_month)]], 4);
+  table(['Host', 'Jam live', 'Sesi', 'Penjualan', 'Rata-rata / jam'], (L.by_host || []).map(h => [h.name, lbHr(h.hours), lbN(h.sessions), lbRp(h.sales), h.hours > 0 ? lbRp(h.sales / h.hours) : '-']), { right: [1, 2, 3, 4] });
+
+  /* 7. CRM & follow up */
+  section('Database pelanggan & follow up', `Total database ${lbN(C.total)} kontak (posisi saat dicetak) | baru bulan ini ${lbN(C.new_month)}`, 45);
+  if ((C.by_channel || []).length) { sub('Sumber database baru'); hbars(C.by_channel.map(x => ({ k: x.k, v: Number(x.v) })), { color: LB_C.green }); }
+  sub('Follow up bulan ini menurut status pelanggan');
+  const hc = { Cold: LB_C.blue, Warm: LB_C.amber, Hot: LB_C.red, Closing: LB_C.green };
+  donut((FU.by_heat || []).map(x => ({ k: x.k, v: Number(x.v), c: hc[x.k] || [170, 166, 158] })), lbN(FU.total));
+  table(['Nama', 'Peran', 'Cold', 'Warm', 'Hot', 'Closing', 'Total'], (FU.by_user || []).map(x => [x.k, x.rl, lbN(x.cold), lbN(x.warm), lbN(x.hot), lbN(x.closing), lbN(x.v)]), { right: [2, 3, 4, 5, 6] });
+
+  /* 8. tracking */
+  section('Kedisiplinan tracking report', `${lbN(T.total)} laporan | ${lbN(T.approved)} disetujui | ${lbN(T.pending)} menunggu | ${lbN(T.late)} telat`, 35);
+  if (R.trk == null) note('Rincian per orang gagal dimuat.');
+  else table(['Nama', 'Wajib', 'Tepat waktu', 'Telat', 'Kosong', 'Closing', 'Nominal closing'], R.trk.map(u => [u.name, lbN(u.expected), lbN(u.on_time), lbN(u.late), lbN(u.missing), lbN(u.closing), lbRp(u.nominal)]), { right: [1, 2, 3, 4, 5, 6] });
+
+  /* 9. KOL, marketplace, WA */
+  section('KOL & affiliate', `${lbN(KL.total)} KOL pada periode ini`, 24);
+  table(['KOL', 'Tugas konten', 'Laporan', 'Penjualan', 'Budget KOL'], [[lbN(KL.total), `${lbN(KL.tasks_done)} / ${lbN(KL.tasks_target)}`, lbN(KL.reports_month), lbRp(KL.sales_total), lbRp(KL.budget_month)]], { right: [0, 1, 2, 3, 4] });
+  if (R.mp != null) { section('Pendapatan marketplace', 'Dari file income yang di-import', 24);
+    table(['Platform', 'Pesanan', 'Penjualan kotor', 'Pendapatan', 'Total biaya', 'Dana diterima'], mpRows.filter(x => x.period === d.ym).map(x => [x.platform === 'shopee' ? 'Shopee' : x.platform === 'tiktok' ? 'TikTok Shop' : x.platform, lbN(x.orders), lbRp(x.gross), lbRp(x.revenue), lbRp(Math.abs(x.fees)), lbRp(x.released)]), { right: [1, 2, 3, 4, 5], empty: `Belum ada file income ${label} yang di-import.` }); }
+  const wk = W.by_kind || {};
+  section('AI WhatsApp', 'Aktivitas bulan ini', 24);
+  table(['Pesan masuk', 'Dijawab AI', 'Balasan otomatis', 'Diserahkan ke tim', 'Error'], [[lbN(W.inbound_month), lbN(wk.ai), lbN((wk.rule || 0) + (wk.cache || 0)), lbN(wk.handoff), lbN(wk.error)]], { right: [0, 1, 2, 3, 4] });
+
+  /* tanda tangan */
+  need(36); y += 4; [['Dibuat oleh', M + 25], ['Diperiksa oleh', M + CW / 2], ['Disetujui oleh', M + CW - 25]].forEach(([t, x]) => { txt(t, x, y + 3, { a: 'center', s: 8.5 }); stroke(LB_C.ink); doc.setLineWidth(.25); doc.line(x - 22, y + 24, x + 22, y + 24); txt('Nama & tanggal', x, y + 28, { a: 'center', s: 7, c: LB_C.mute }); });
+
+  /* kop ringkas & nomor halaman */
+  const n = doc.getNumberOfPages();
+  for (let p = 1; p <= n; p++) {
+    doc.setPage(p);
+    if (p > 1) { const w = logo(M, 8, 20, 10); txt('Laporan Bulanan ' + label, M + (w ? w + 4 : 0), 15, { b: true, s: 9.5 }); txt(co.name || 'Confetti Bedsheet', M + CW, 15, { s: 8, a: 'right', c: LB_C.mute }); stroke(LB_C.gold); doc.setLineWidth(.5); doc.line(M, 20, M + CW, 20); }
+    stroke(LB_C.line); doc.setLineWidth(.25); doc.line(M, LB_H - 13, M + CW, LB_H - 13);
+    txt(`${co.name || 'Confetti Bedsheet'} | Dokumen internal`, M, LB_H - 8.5, { s: 7, c: LB_C.mute }); txt(`Halaman ${p} dari ${n}`, M + CW, LB_H - 8.5, { s: 7, c: LB_C.mute, a: 'right' });
+  }
+  return doc;
+}
+
+/* ── ambil data lalu unduh ── */
+async function lbCollect(ym) {
+  const call = async (fn, args) => { const r = await dbQ(x => x.rpc(fn, args)); return r && !r.error ? r.data : null; };
+  const d = await call('dash_executive', { p_user_id: currentUser.id, p_ym: ym });
+  if (!d) throw new Error('Data dashboard gagal dimuat');
+  const yms = [-5, -4, -3, -2, -1, 0].map(n => lbShift(ym, n));
+  const [trk, mpRes, co, boards] = await Promise.all([
+    call('dash_tracking_detail', { p_user_id: currentUser.id, p_ym: ym }),
+    dbQ(x => x.from('mp_income_summary').select('platform,period,gross,discount,revenue,fees,released,orders')),
+    syBrand(),
+    Promise.all(yms.map(m => call('get_leaderboard_monthly', { p_period_ym: m })))
+  ]);
+  /* omset tiap bulan memakai rumus yang sama: tim chat dari Leaderboard */
+  const m6 = d.months6 || [];
+  const hist = yms.map((m, i) => ({ ym: m, live: Number((m6.find(x => x.ym === m) || {}).omset_live) || 0, chat: boards[i] ? boards[i].filter(r => r.role !== 'host-live').reduce((a, r) => a + (Number(r.total_sales) || 0), 0) : null }));
+  const logoSize = co && co.logo ? await fkImgSize(co.logo) : null;
+  return { d, hist, trk: trk ? trk.users || [] : null, mp: mpRes && !mpRes.error ? mpRes.data || [] : null, co: co || {}, logoSize,
+    by: currentUser.full_name || currentUser.name || currentUser.id,
+    printedAt: new Date().toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) };
+}
+async function lbDownload(btn) {
+  const ym = document.getElementById('lb-ym').value;
+  if (!window.jspdf) return toast('Pustaka PDF belum termuat, muat ulang halaman');
+  btn.disabled = true; btn.textContent = 'Menyusun PDF...';
+  try { lbBuild(await lbCollect(ym)).save(`Laporan-Bulanan-${ym}.pdf`); toast('✓ Laporan PDF diunduh'); lbClose(); }
+  catch (e) { console.error(e); toast('Gagal membuat laporan: ' + e.message); btn.disabled = false; btn.textContent = 'Unduh PDF'; }
+}
+function lbClose() { const e = document.getElementById('lb-ov'); if (e) e.remove(); }
+function lbOpen() {
+  lbClose();
+  const now = exdYmNow(), sel = EXD.ym || now, list = Array.from({ length: 24 }, (_, i) => lbShift(now, -i)); if (!list.includes(sel)) list.push(sel);
+  const ov = document.createElement('div'); ov.id = 'lb-ov';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px';
+  ov.onclick = e => { if (e.target === ov) lbClose(); };
+  ov.innerHTML = `<div role="dialog" aria-label="Laporan Bulanan PDF" style="background:var(--surface,#181818);color:var(--text,#eee);border:1px solid var(--border,#333);border-radius:14px;padding:20px;width:100%;max-width:340px">
+    <div style="font-weight:700;font-size:15px">Laporan Bulanan (PDF A4)</div>
+    <div style="font-size:12px;color:var(--muted,#999);margin:4px 0 14px">Pilih bulan yang mau dilaporkan.</div>
+    <select id="lb-ym" style="width:100%;padding:10px;border-radius:9px;border:1px solid var(--border,#333);background:var(--surface2,#222);color:inherit;font-size:14px">${list.map(m => `<option value="${m}" ${m === sel ? 'selected' : ''}>${lbMonth(m)}</option>`).join('')}</select>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button class="btn-sm btn-cancel" onclick="lbClose()">Batal</button><button class="btn-sm btn-gold" onclick="lbDownload(this)">Unduh PDF</button></div></div>`;
+  document.body.appendChild(ov);
+}
 </script>
 </body>
 </html>
