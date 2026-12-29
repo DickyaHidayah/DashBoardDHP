@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-29T17-00-00-v194"/>
+<meta name="dhp-build" content="2026-12-29T19-00-00-v196"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -41656,7 +41656,10 @@ const FK={Ecer:sbk(205000,215000,280000,290000,300000,350000,400000,80000,85000,
 const PRICES={'Full Katun':FK,'Sprei Kaos Sarbagul Katun':SBK,'Full Kaos':KAOS,'Sprei Kaos Only':{Ecer:sprei(250000,260000,305000,315000,325000),Reseller:sprei(220000,230000,270000,280000,290000),Agen:sprei(205000,215000,250000,260000,270000)}};
 const ADD=[['t','Tambah tinggi (per 5 cm)'],['bg','Sarung bantal & guling (psg)'],['sb','Sarung bantal (2 pcs)'],['sc','Sarung bantal cinta (pcs)'],['bcs','Bedcover single'],['bcd','Bedcover double']];
 const tarif=l=>PRICES[l.kind]&&PRICES[l.kind][SO.form.buyer_type];
-const addTxt=a=>!a?'':ADD.filter(x=>Number(a[x[0]])>0).map(x=>x[0]==='t'?'tinggi +'+a.t*5+' cm':x[1].replace(/ \(.*\)/,'')+' ×'+a[x[0]]).join(', ');
+/* tinggi normal 30 cm; addons.t = selisih per 5 cm (minus = kurang tinggi) */
+const tinggi=a=>30+(Number(a&&a.t)||0)*5;
+const addTxt=a=>['tinggi '+tinggi(a)+' cm'+(tinggi(a)===30?' (normal)':''),...ADD.filter(x=>x[0]!=='t'&&Number((a||{})[x[0]])>0).map(x=>x[1].replace(/ \(.*\)/,'')+' ×'+a[x[0]])].join(', ');
+window.soAddTxt=addTxt;
 function reprice(l){
   const r=tarif(l),base=r&&r.p[Number(l.size)];
   if(!base){if(l.auto){l.price='';l.auto=false;}return;}
@@ -41668,10 +41671,10 @@ function addHtml(l,i){
   if(!PRICES[l.kind])return '';
   if(!SO.form.buyer_type)return '<div class="so-f" style="font-size:12px;color:#b45309">Pilih jenis pembeli dulu supaya harga muncul otomatis.</div>';
   const r=tarif(l);
-  return `<div class="so-f"><label>Tambahan per sprei (opsional)</label>${ADD.filter(x=>r.a[x[0]]).map(x=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-size:13px"><span>${x[1]} <span style="opacity:.55">${rp(r.a[x[0]])}</span></span><span style="display:flex;align-items:center;gap:10px"><button class="so-x" onclick="soAddon(${i},'${x[0]}',-1)">−</button><b>${Number((l.addons||{})[x[0]])||0}</b><button class="so-x" onclick="soAddon(${i},'${x[0]}',1)">+</button></span></div>`).join('')}</div>`;
+  return `<div class="so-f"><label>Tinggi sprei <span style="opacity:.6">(normal 30 cm, ±${rp(r.a.t)} per 5 cm)</span></label><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;font-size:13px"><span><b style="font-size:18px">${tinggi(l.addons)} cm</b> <span style="opacity:.6">${tinggi(l.addons)===30?'normal':(tinggi(l.addons)>30?'tambah ':'kurang ')+Math.abs(tinggi(l.addons)-30)+' cm, '+(tinggi(l.addons)>30?'+':'−')+rp(Math.abs(Number(l.addons.t))*r.a.t)}</span></span><span style="display:flex;align-items:center;gap:10px"><button class="so-x" aria-label="Kurangi tinggi 5 cm" onclick="soAddon(${i},'t',-1)">−</button><button class="so-x" aria-label="Tambah tinggi 5 cm" onclick="soAddon(${i},'t',1)">+</button></span></div><label>Tambahan per sprei (opsional)</label>${ADD.filter(x=>x[0]!=='t'&&r.a[x[0]]).map(x=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-size:13px"><span>${x[1]} <span style="opacity:.55">${rp(r.a[x[0]])}</span></span><span style="display:flex;align-items:center;gap:10px"><button class="so-x" onclick="soAddon(${i},'${x[0]}',-1)">−</button><b>${Number((l.addons||{})[x[0]])||0}</b><button class="so-x" onclick="soAddon(${i},'${x[0]}',1)">+</button></span></div>`).join('')}</div>`;
 }
 window.SO_manual=i=>{SO.lines[i].auto=false;};
-window.soAddon=(i,k,d)=>{const l=SO.lines[i];l.addons=l.addons||{};l.addons[k]=Math.max(0,(Number(l.addons[k])||0)+d);reprice(l);render();};
+window.soAddon=(i,k,d)=>{const l=SO.lines[i];l.addons=l.addons||{};l.addons[k]=Math.max(k==='t'?-4:0,(Number(l.addons[k])||0)+d);reprice(l);render();};
 const isSB=k=>k==='Sprei Kaos Sarbagul Katun'||k==='Full Kaos';
 const ck=s=>String(s||'').toLowerCase().replace(/\s+/g,'');
 const sbList=k=>k==='Full Kaos'?(SO.meta.sarbagul_kaos||[]).map(x=>({id:x.id,motif:x.color,stock:x.stock})):(SO.meta.sarbagul||[]);
@@ -42180,10 +42183,11 @@ const _d=window.whDash;window.whDash=function(){return flowCard()+_d.apply(this,
 <script id="wh-katun-js">
 /* v151: Gudang Katun Motif & Katun Polos, Stok Masuk/Keluar dipilah per jenis */
 (function(){
-  const GRP = { kaos: ['Kaos', 'GBJ'], motif: ['Katun Motif', 'BARANG'], polos: ['Katun Polos', 'GKP'] };
+  const GRP = { kaos: ['Kaos', 'GBJ'], motif: ['Katun Motif', 'BARANG'], polos: ['Katun Polos', 'GKP'], bgk: ['Bantal Guling Kaos', 'BGK'], bgm: ['Bantal Guling Katun', 'BGM'] };
   window.whGrp = function(i){
     const n = String(i.name || '').toLowerCase(), m = String(i.material || '').toLowerCase();
-    if (/bantal guling motif/.test(n)) return 'motif';
+    if (/bantal guling polos/.test(n)) return 'bgk';
+    if (/bantal guling/.test(n)) return 'bgm';
     if (/katun/.test(n) || m === 'katun') return /polos/.test(n) ? 'polos' : 'motif';
     return /kaos/.test(n) || m === 'kaos' ? 'kaos' : '';
   };
@@ -42221,8 +42225,9 @@ const _d=window.whDash;window.whDash=function(){return flowCard()+_d.apply(this,
   const _go = window.whImpGo;
   window.whImpGo = function(){
     (WH.imp || []).forEach(r => {
-      if (!r.qty || r.item_type === 'bahan' || /bahan|bedcover|perlengkapan/i.test(r.category || '') || /bedcover/i.test(r.name || '')) return;
-      const g = whGrp(r); if (g !== 'motif' && g !== 'polos') return;
+      const bg = /bantal guling/i.test(r.name || '');
+      if (!r.qty || (r.item_type === 'bahan' && !bg) || (!bg && /bahan|bedcover|perlengkapan/i.test(r.category || '')) || /bedcover/i.test(r.name || '')) return;
+      const g = whGrp(r); if (!['motif', 'polos', 'bgk', 'bgm'].includes(g)) return;
       const w = WH.whs.find(x => x.code === GRP[g][1]); if (w) r.warehouse = w.name;
     });
     return _go.apply(this, arguments);
@@ -42233,8 +42238,9 @@ const _d=window.whDash;window.whDash=function(){return flowCard()+_d.apply(this,
 /* v152: filter gudang menyaring barang, daftar dikelompokkan per jenis */
 (function(){
   const ORDER = [...WH_URUT.slice(0, -1), 'Perlengkapan', 'Bahan Baku', 'Lainnya'];
-  const HOME = { 'Kaos': 'GBJ', 'Katun Motif': 'BARANG', 'Katun Polos': 'GKP', 'Microsilk': 'GBJ', 'Bedcover': 'GBC', 'Perlengkapan': 'GPL', 'Bahan Baku': 'GBB' };
+  const HOME = { 'Kaos': 'GBJ', 'Katun Motif': 'BARANG', 'Katun Polos': 'GKP', 'Microsilk': 'GBJ', 'Bedcover': 'GBC', 'Perlengkapan': 'GPL', 'Bahan Baku': 'GBB', 'Bantal Guling Kaos': 'BGK', 'Bantal Guling Katun': 'BGM' };
   const gudangAsal = i => {
+    if (/bantal guling/i.test(i.name)) return whGrp(i) === 'bgk' ? 'Bantal Guling Kaos' : 'Bantal Guling Katun';
     const c = String(i.category || '').toLowerCase();
     if (i.item_type === 'bahan') return c === 'perlengkapan' ? 'Perlengkapan' : 'Bahan Baku';
     if (c === 'bedcover') return 'Bedcover';
@@ -43437,7 +43443,7 @@ function draw(){
     .sort((a,b)=>sort==='name'?a.buyer.localeCompare(b.buyer):(sort==='old'?1:-1)*(new Date(a.created_at)-new Date(b.created_at)));
   box.querySelector('#pk-list').innerHTML=l.map(o=>{const n=o.lines.filter(x=>x.prepared).length,all=n===o.lines.length;
     return `<div class="pk-o ${all?'ok':''}"><div class="pk-h"><div><b>${E(o.buyer)}</b><small>${E(o.no)}, ${new Date(o.created_at).toLocaleDateString('id-ID',{day:'numeric',month:'long',timeZone:'Asia/Jakarta'})}</small><small>${E(o.courier)}, ${o.pay_status==='lunas'?'lunas':'belum lunas (siapkan saja, jangan dikirim)'}</small></div>${ring(n,o.lines.length)}</div>${o.note?'<small>Catatan: '+E(o.note)+'</small>':''}
-    ${o.lines.map(x=>`<label><input type="checkbox" data-l="${x.id}" ${x.prepared?'checked':''} ${o.prepared_at?'disabled':''}><span>${E([x.kind,x.color||x.motif,x.size&&'ukuran '+x.size].filter(Boolean).join(' '))}${x.sarbagul?'<small>Sarbagul: '+E(x.sarbagul)+'</small>':''}${Object.entries(x.addons||{}).filter(a=>+a[1]).map(a=>'<small>Tambahan '+E(a[0])+': '+E(a[1])+'</small>').join('')}</span><em>× ${E(x.qty)}</em></label>`).join('')}
+    ${o.lines.map(x=>`<label><input type="checkbox" data-l="${x.id}" ${x.prepared?'checked':''} ${o.prepared_at?'disabled':''}><span>${E([x.kind,x.color||x.motif,x.size&&'ukuran '+x.size].filter(Boolean).join(' '))}${x.sarbagul?'<small>Sarbagul: '+E(x.sarbagul)+'</small>':''}<small><b>${E(window.soAddTxt(x.addons))}</b></small></span><em>× ${E(x.qty)}</em></label>`).join('')}
     ${o.prepared_at?'<small>Sudah dikirim ke Jamal, menunggu ACC.</small>':`<button class="go" data-go="${o.id}" ${all?'':'disabled'}>${ic(SEND)}Selesai, kirim ke Jamal</button><button data-flag="${o.id}" style="margin-top:8px;width:100%;padding:10px;border:1px solid rgba(192,57,43,.4);border-radius:10px;background:none;color:#c0392b;font:600 13px inherit;cursor:pointer">Barang kosong / cacat, lapor Jamal</button>`}</div>`}).join('')||`<div class="pk-empty">${ic(BOX)}<b>${q||d?'Pesanan tidak ditemukan':tab==='todo'?'Semua pesanan sudah disiapkan':'Belum ada yang menunggu ACC'}</b>${q||d?'Ubah kata kunci atau tanggalnya.':tab==='todo'?'Pesanan baru dari CS akan muncul di sini.':'Pesanan yang kamu kirim ke Jamal akan muncul di sini.'}</div>`;
 }
 function show(){document.querySelectorAll('#sidebar .nav-item.active').forEach(x=>x.classList.remove('active'));btn.classList.add('active');document.getElementById('sidebar').classList.remove('open');box.style.display='block';const c=document.querySelector('.main>.content');c.style.display='none';load();}
