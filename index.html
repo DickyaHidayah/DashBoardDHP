@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-29T23-00-00-v198"/>
+<meta name="dhp-build" content="2026-12-29T23-30-00-v199"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -43648,6 +43648,8 @@ const lbN = v => Math.round(Number(v) || 0).toLocaleString('id-ID');
 const lbRp = v => 'Rp ' + lbN(v);
 const lbShort = v => { v = Number(v) || 0; const f = (x, s) => x.toLocaleString('id-ID', { maximumFractionDigits: 1 }) + s; return v >= 1e9 ? f(v / 1e9, ' M') : v >= 1e6 ? f(v / 1e6, ' jt') : v >= 1e3 ? f(v / 1e3, ' rb') : lbN(v); };
 const lbPct = (a, b) => (b > 0 ? Math.round(a / b * 100) : 0);
+const lbP1 = (a, b) => (b > 0 ? (a / b * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + '%' : '-');
+const lbChg = (c, p) => (p > 0 ? (c >= p ? '+' : '-') + lbP1(Math.abs(c - p), p) : '-');
 const lbHr = v => (Math.round((Number(v) || 0) * 10) / 10).toLocaleString('id-ID');
 const lbMonth = ym => { const [y, m] = ym.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }); };
 const lbShift = (ym, n) => { const [y, m] = ym.split('-').map(Number), d = new Date(y, m - 1 + n, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
@@ -43670,14 +43672,21 @@ function lbBuild(R) {
   const sub = t => { need(24); txt(t, M, y + 3, { b: true, s: 8.5, c: LB_C.gold }); y += 5.5; };
   const kpis = (items, cols) => { const g = 3, w = (CW - g * (cols - 1)) / cols, h = 19; for (let i = 0; i < items.length; i += cols) { need(h + g); items.slice(i, i + cols).forEach((k, j) => { const x = M + j * (w + g); fill(LB_C.goldSoft); stroke(LB_C.line); doc.setLineWidth(.25); doc.roundedRect(x, y, w, h, 1.5, 1.5, 'FD'); txt(k[0].toUpperCase(), x + 3, y + 4.8, { s: 6.5, c: LB_C.mute }); let fs = 12.5; doc.setFont('helvetica', 'bold'); doc.setFontSize(fs); while (doc.getTextWidth(lbT(k[1])) > w - 6 && fs > 8) doc.setFontSize(fs -= .5); ink(LB_C.ink); doc.text(lbT(k[1]), x + 3, y + 11.3); if (k[2]) txt(clip(k[2], w - 6, 6.5), x + 3, y + 16, { s: 6.5, c: LB_C.mute }); }); y += h + g; } y += 2; };
   const table = (head, body, o) => { o = o || {}; if (!body.length) return note(o.empty || 'Belum ada data pada bulan ini.'); need(20); const right = o.right || [];
-    doc.autoTable({ startY: y, margin: { left: M, right: M, top: 26, bottom: 18 }, head: [head.map(lbT)], body: body.map(r => r.map(c => lbT(c))), theme: 'grid', showHead: 'everyPage', rowPageBreak: 'avoid',
+    doc.autoTable({ startY: y, margin: { left: M, right: M, top: 26, bottom: 18 }, head: [head.map(lbT)], body: body.map(r => r.map(c => String(c == null ? '' : c).split('\n').map(lbT).join('\n'))), theme: 'grid', showHead: 'everyPage', rowPageBreak: 'avoid',
       styles: { font: 'helvetica', fontSize: 8, cellPadding: 1.8, lineColor: LB_C.line, lineWidth: .2, textColor: LB_C.ink, overflow: 'linebreak', valign: 'middle' },
       headStyles: { fillColor: LB_C.gold, textColor: 255, fontStyle: 'bold' }, alternateRowStyles: { fillColor: [252, 250, 246] }, columnStyles: o.cols || {},
       didParseCell: c => { if (right.includes(c.column.index)) c.cell.styles.halign = 'right'; if (o.total && c.section === 'body' && c.row.index === body.length - 1) { c.cell.styles.fontStyle = 'bold'; c.cell.styles.fillColor = [242, 235, 220]; } } });
     y = doc.lastAutoTable.finalY + 5; };
   const hbars = (rows, o) => { o = o || {}; rows = rows.filter(r => r.v > 0); if (!rows.length) return note('Belum ada data pada bulan ini.'); const mx = Math.max(...rows.map(r => r.v)), tot = rows.reduce((a, r) => a + r.v, 0), lw = o.lw || 46, vw = 36, bw = CW - lw - vw;
-    rows.forEach(r => { need(6); txt(clip(r.k, lw - 2), M, y + 3.4, { s: 8 }); fill(LB_C.grey); doc.rect(M + lw, y + .6, bw, 3.6, 'F'); fill(r.c || o.color || LB_C.gold); doc.rect(M + lw, y + .6, Math.max(.8, bw * r.v / mx), 3.6, 'F'); txt(`${(o.fmt || lbN)(r.v)} (${lbPct(r.v, tot)}%)`, M + CW, y + 3.4, { s: 7.5, a: 'right' }); y += 5.8; }); y += 3; };
+    rows.forEach(r => { need(6); txt(clip(r.k, lw - 2), M, y + 3.4, { s: 8 }); fill(LB_C.grey); doc.rect(M + lw, y + .6, bw, 3.6, 'F'); fill(r.c || o.color || LB_C.gold); doc.rect(M + lw, y + .6, Math.max(.8, bw * r.v / mx), 3.6, 'F'); txt(`${(o.fmt || lbN)(r.v)} (${lbP1(r.v, tot)})`, M + CW, y + 3.4, { s: 7.5, a: 'right' }); y += 5.8; }); y += 3; };
   const legend = (items, x, yy) => { items.forEach(it => { fill(it.c); doc.rect(x, yy - 2.3, 2.6, 2.6, 'F'); txt(it.n, x + 3.8, yy, { s: 7.5, c: LB_C.mute }); doc.setFontSize(7.5); x += doc.getTextWidth(lbT(it.n)) + 10; }); };
+  /* kotak penjelasan di bawah diagram (pengganti tooltip, karena PDF tidak bisa di-hover) */
+  const explain = lines => { lines = lines.filter(Boolean); if (!lines.length) return; doc.setFont('helvetica', 'normal'); doc.setFontSize(8);
+    const wr = lines.map(l => doc.splitTextToSize(lbT(l), CW - 12)), h = 9 + wr.reduce((a, w) => a + w.length * 3.7 + .8, 0); need(h + 3);
+    fill(LB_C.goldSoft); doc.rect(M, y, CW, h, 'F'); fill(LB_C.gold); doc.rect(M, y, 1, h, 'F'); txt('Penjelasan', M + 4, y + 4.8, { b: true, s: 8, c: LB_C.gold }); let ly = y + 9.4;
+    wr.forEach(w => { fill(LB_C.gold); doc.circle(M + 5, ly - 1, .6, 'F'); doc.setFont('helvetica', 'normal'); doc.setFontSize(8); ink(LB_C.ink); doc.text(w, M + 8, ly); ly += w.length * 3.7 + .8; }); y += h + 5; };
+  /* satu kalimat per potongan diagram, urut dari yang terbesar */
+  const slices = (items, unit, fmt) => { const l = items.filter(i => i.v > 0).sort((a, b) => b.v - a.v), tot = l.reduce((a, i) => a + i.v, 0); return l.map(i => `${i.k}: ${(fmt || lbN)(i.v)}${unit ? ' ' + unit : ''} = ${lbP1(i.v, tot)} dari total ${(fmt || lbN)(tot)}${unit ? ' ' + unit : ''}.`); };
   /* grafik kolom bertumpuk */
   const columns = (labels, series, o) => { o = o || {}; const h = o.h || 46; need(h + 14); const L = M + 14, W = CW - 14, base = y + h, tots = labels.map((_, i) => series.reduce((a, s) => a + (Number(s.v[i]) || 0), 0)); let mx = Math.max(...tots, 0); if (!mx) return note('Belum ada data pada bulan ini.');
     for (let g = 0; g <= 4; g++) { const gy = base - (h - 5) * g / 4; stroke(LB_C.line); doc.setLineWidth(.15); doc.line(L, gy, L + W, gy); txt(lbShort(mx * g / 4), L - 1.5, gy + 1, { s: 6.2, a: 'right', c: LB_C.mute }); }
@@ -43689,7 +43698,7 @@ function lbBuild(R) {
     const cx = M + 22, cy = y + h / 2, r1 = 17, r0 = 10.5; let a0 = -Math.PI / 2;
     list.forEach(it => { const a1 = a0 + it.v / tot * Math.PI * 2, n = Math.max(2, Math.ceil((a1 - a0) / .08)), pts = []; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; pts.push([cx + r1 * Math.cos(a), cy + r1 * Math.sin(a)]); } for (let i = n; i >= 0; i--) { const a = a0 + (a1 - a0) * i / n; pts.push([cx + r0 * Math.cos(a), cy + r0 * Math.sin(a)]); } fill(it.c); doc.lines(pts.slice(1).map((p, i) => [p[0] - pts[i][0], p[1] - pts[i][1]]), pts[0][0], pts[0][1], [1, 1], 'F', true); a0 = a1; });
     txt(center, cx, cy + 1.2, { b: true, s: 9, a: 'center' });
-    let ly = cy - (list.length - 1) * 2.8 + 1; list.forEach(it => { fill(it.c); doc.rect(M + 48, ly - 2.4, 2.8, 2.8, 'F'); txt(clip(it.k, 70), M + 53, ly, { s: 8 }); txt((o.fmt || lbN)(it.v), M + 152, ly, { s: 8, b: true, a: 'right' }); txt(lbPct(it.v, tot) + '%', M + CW, ly, { s: 8, a: 'right', c: LB_C.mute }); ly += 5.6; }); y += h + 3; };
+    let ly = cy - (list.length - 1) * 2.8 + 1; list.forEach(it => { fill(it.c); doc.rect(M + 48, ly - 2.4, 2.8, 2.8, 'F'); txt(clip(it.k, 70), M + 53, ly, { s: 8 }); txt((o.fmt || lbN)(it.v), M + 152, ly, { s: 8, b: true, a: 'right' }); txt(lbP1(it.v, tot), M + CW, ly, { s: 8, a: 'right', c: LB_C.mute }); ly += 5.6; }); y += h + 3; };
 
   /* ── angka utama ── */
   const om = d.omset || {}, B = d.budget || {}, C = d.crm || {}, A = d.ads || {}, K = d.content || {}, T = d.tracking || {}, KL = d.kol || {}, L = d.live || {}, W = d.wa || {}, FU = d.followup || {};
@@ -43732,42 +43741,63 @@ function lbBuild(R) {
   if (mpNow > 0) parts.push({ k: 'Shopee', v: mpOf(d.ym, 'shopee'), c: LB_C.shopee }, { k: 'TikTok Shop', v: mpOf(d.ym, 'tiktok'), c: LB_C.dark }, { k: 'Marketplace lain', v: mpNow - mpOf(d.ym, 'shopee') - mpOf(d.ym, 'tiktok'), c: LB_C.purple });
   else parts.push({ k: 'Live (laporan host)', v: live, c: LB_C.teal });
   donut(parts, lbShort(omset), { fmt: lbRp });
+  explain(slices(parts, '', lbRp));
   if (R.mp == null) note('Data marketplace gagal dimuat, sehingga omset di atas belum memuat penjualan marketplace.');
   else if (mpNow > 0) note(`Laporan marketplace sudah mencakup penjualan live (${lbRp(live)}), jadi live tidak dijumlahkan dua kali.`);
   else note('Laporan marketplace bulan ini belum di-import, sehingga memakai omset live dari laporan host.');
-  if (hist.filter(h => omOf(h) != null).length > 1) { sub('Tren omset 6 bulan'); columns(hist.map(h => exdMonShort(h.ym)), [{ n: 'Tim chat', c: LB_C.gold, v: hist.map(h => h.chat || 0) }, { n: 'Marketplace', c: LB_C.shopee, v: hist.map(h => h.chat == null ? 0 : mpOf(h.ym)) }, { n: 'Live (tanpa data marketplace)', c: LB_C.teal, v: hist.map(h => h.chat == null || mpOf(h.ym) > 0 ? 0 : h.live) }], { values: true }); }
+  if (hist.filter(h => omOf(h) != null).length > 1) { sub('Tren omset 6 bulan'); columns(hist.map(h => exdMonShort(h.ym)), [{ n: 'Tim chat', c: LB_C.gold, v: hist.map(h => h.chat || 0) }, { n: 'Marketplace', c: LB_C.shopee, v: hist.map(h => h.chat == null ? 0 : mpOf(h.ym)) }, { n: 'Live (tanpa data marketplace)', c: LB_C.teal, v: hist.map(h => h.chat == null || mpOf(h.ym) > 0 ? 0 : h.live) }], { values: true });
+    const hr = hist.map((h, i) => { const t = omOf(h), p = i > 0 ? omOf(hist[i - 1]) : null, mp = mpOf(h.ym), lv = mp > 0 ? 0 : h.live; return t == null ? [lbMonth(h.ym), '-', '-', '-', 'gagal dimuat', '-'] : [lbMonth(h.ym), `${lbRp(h.chat)}\n${lbP1(h.chat, t)}`, mp > 0 ? `${lbRp(mp)}\n${lbP1(mp, t)}` : '-', lv > 0 ? `${lbRp(lv)}\n${lbP1(lv, t)}` : '-', lbRp(t), p > 0 ? lbChg(t, p) : '-']; });
+    table(['Bulan', 'Tim chat', 'Marketplace', 'Live', 'Total', 'Naik / turun'], hr, { right: [1, 2, 3, 4, 5] });
+    const ok = hist.filter(h => omOf(h) > 0), top = ok.slice().sort((a, b) => omOf(b) - omOf(a))[0], low = ok.slice().sort((a, b) => omOf(a) - omOf(b))[0], tot = ok.reduce((a, h) => a + omOf(h), 0);
+    if (top) explain([`Omset tertinggi: ${lbMonth(top.ym)} sebesar ${lbRp(omOf(top))}.`, `Omset terendah: ${lbMonth(low.ym)} sebesar ${lbRp(omOf(low))}.`, `Total ${ok.length} bulan ${lbRp(tot)}, rata-rata ${lbRp(tot / ok.length)} per bulan.`, prev && omOf(prev) > 0 && `${label} dibanding ${lbMonth(prev.ym)}: ${lbChg(omset, omOf(prev))} (selisih ${lbRp(Math.abs(omset - omOf(prev)))}).`, 'Persen di bawah tiap angka = porsi kanal terhadap total bulan itu.']); }
 
   /* 3. target */
   section('Target penjualan tim', tgt ? `Total ${lbRp(ach)} dari target ${lbRp(tgt)} (${lbPct(ach, tgt)}%)` : 'Target bulan ini belum diisi', 40);
   const tRows = []; teams.forEach(t => (t.members || []).forEach(m => tRows.push([EXD_TEAM[t.team], m.name, lbRp(m.target), lbRp(m.achieved), m.target > 0 ? lbPct(m.achieved, m.target) + '%' : '-', m.target > m.achieved ? lbRp(m.target - m.achieved) : (m.target > 0 ? 'Tercapai' : '-')])));
   if (tRows.length) tRows.push(['TOTAL', '', lbRp(tgt), lbRp(ach), tgt ? lbPct(ach, tgt) + '%' : '-', tgt > ach ? lbRp(tgt - ach) : (tgt ? 'Tercapai' : '-')]);
   table(['Tim', 'Nama', 'Target', 'Tercapai', '%', 'Kekurangan'], tRows, { right: [2, 3, 4, 5], total: true });
+  if (tgt) explain(teams.map(t => `${EXD_TEAM[t.team]}: tercapai ${lbRp(t.achieved)} dari ${lbRp(t.target)} = ${lbP1(Number(t.achieved), Number(t.target))} target tim, menyumbang ${lbP1(Number(t.achieved), ach)} dari seluruh pencapaian.`));
   const days = (d.daily || []).filter(x => !(running && x.d > d.today));
-  sub('Closing harian tim (tracking report)'); columns(days.map(x => String(Number(x.d.slice(8)))), [{ n: 'Nominal closing', c: LB_C.gold, v: days.map(x => x.closing) }], { h: 38 });
+  need(62); sub('Closing harian tim (tracking report)'); columns(days.map(x => String(Number(x.d.slice(8)))), [{ n: 'Nominal closing', c: LB_C.gold, v: days.map(x => x.closing) }], { h: 38 });
+  const dTot = days.reduce((a, x) => a + (Number(x.closing) || 0), 0);
+  if (dTot > 0) {
+    const half = Math.ceil(days.length / 2), cell = x => x ? [String(Number(x.d.slice(8))), lbRp(x.closing), lbP1(Number(x.closing) || 0, dTot)] : ['', '', ''];
+    table(['Tgl', 'Closing', '%', 'Tgl', 'Closing', '%'], Array.from({ length: half }, (_, i) => [...cell(days[i]), ...cell(days[i + half])]), { right: [1, 2, 4, 5], cols: { 0: { cellWidth: 12 }, 3: { cellWidth: 12 } } });
+    const act = days.filter(x => Number(x.closing) > 0), best = act.slice().sort((a, b) => b.closing - a.closing)[0];
+    explain([`Total closing ${lbRp(dTot)} dari ${act.length} hari yang ada closing (${days.length - act.length} hari kosong).`, `Tertinggi: tanggal ${Number(best.d.slice(8))} sebesar ${lbRp(best.closing)} (${lbP1(Number(best.closing), dTot)} dari total).`, `Rata-rata ${lbRp(dTot / act.length)} per hari yang ada closing.`, 'Persen = porsi tanggal itu terhadap total closing bulan ini.']);
+  }
 
   /* 4. budget & ads */
   section('Budget marketing & iklan', `${lbRp(B.total)} dari ${lbN(B.entries)} pengeluaran`, 40);
+  need(Math.min(90, 14 + (B.by_cat || []).length * 10.5));
   hbars((B.by_cat || []).map(x => ({ k: x.k, v: Number(x.v) })), { fmt: lbRp, color: LB_C.red });
+  explain(slices((B.by_cat || []).map(x => ({ k: x.k, v: Number(x.v) })), '', lbRp));
   table(['Jadwal iklan', 'Tayang', 'Draft', 'Tugas selesai'], [[lbN(A.total_month), lbN(A.published), lbN(A.draft), `${lbN(A.tasks_done)} / ${lbN(A.tasks_total)}`]], { right: [0, 1, 2, 3] });
+  if (A.total_month) explain([`Tayang ${lbN(A.published)} dari ${lbN(A.total_month)} jadwal = ${lbP1(A.published, A.total_month)}. Draft ${lbN(A.draft)} = ${lbP1(A.draft, A.total_month)}.`, A.tasks_total && `Tugas iklan selesai ${lbN(A.tasks_done)} dari ${lbN(A.tasks_total)} = ${lbP1(A.tasks_done, A.tasks_total)}.`]);
 
   /* 5. konten */
   section('Konten', `${lbN(K.done)} selesai upload dari ${lbN(K.total)} konten`, 56 + Math.min(20, (K.by_creator || []).length) * 6.5);
   const stC = { done_upload: LB_C.green, menunggu_acc: LB_C.amber, sudah_preview: LB_C.purple, editing: LB_C.blue, belum_dikerjakan: [170, 166, 158] };
   donut((K.by_status || []).map(x => ({ k: (EXD_CONTENT[x.k] || [x.k])[0], v: Number(x.v), c: stC[x.k] || LB_C.grey })), lbPct(K.done, K.total) + '%');
+  explain(slices((K.by_status || []).map(x => ({ k: (EXD_CONTENT[x.k] || [x.k])[0], v: Number(x.v) })), 'konten'));
   if ((K.by_creator || []).length) need(14 + Math.min(20, K.by_creator.length) * 6.5);
   if ((K.by_creator || []).length) table(['Content creator', 'Total', 'Selesai', '%'], K.by_creator.map(c => [c.name, lbN(c.total), lbN(c.done), lbPct(c.done, c.total) + '%']), { right: [1, 2, 3] });
 
   /* 6. live */
   section('Live streaming', `${lbHr(L.hours_month)} jam | ${lbN(L.sessions_month)} sesi | ${lbN(L.approved_month)} laporan disetujui`, 40);
   kpis([['Penghasilan live', lbRp(L.sales_month)], ['GMV Shopee', lbRp(L.shopee_month)], ['GMV TikTok', lbRp(L.tiktok_month)], ['Penonton', lbN(L.viewers_month)]], 4);
+  need(Math.min(90, 24 + (L.by_host || []).length * 11));
   table(['Host', 'Jam live', 'Sesi', 'Penjualan', 'Rata-rata / jam'], (L.by_host || []).map(h => [h.name, lbHr(h.hours), lbN(h.sessions), lbRp(h.sales), h.hours > 0 ? lbRp(h.sales / h.hours) : '-']), { right: [1, 2, 3, 4] });
+  const hs = (L.by_host || []).reduce((a, h) => a + (Number(h.sales) || 0), 0), gm = (Number(L.shopee_month) || 0) + (Number(L.tiktok_month) || 0);
+  explain([...(hs > 0 ? L.by_host.map(h => `${h.name}: ${lbRp(h.sales)} = ${lbP1(Number(h.sales), hs)} dari penjualan semua host, ${lbHr(h.hours)} jam = ${lbP1(Number(h.hours), Number(L.hours_month))} dari total jam live.`) : []), gm > 0 && `GMV laporan: Shopee ${lbP1(Number(L.shopee_month), gm)}, TikTok ${lbP1(Number(L.tiktok_month), gm)}.`]);
 
   /* 7. CRM & follow up */
   section('Database pelanggan & follow up', `Total database ${lbN(C.total)} kontak (posisi saat dicetak) | baru bulan ini ${lbN(C.new_month)}`, 45);
-  if ((C.by_channel || []).length) { sub('Sumber database baru'); hbars(C.by_channel.map(x => ({ k: x.k, v: Number(x.v) })), { color: LB_C.green }); }
+  if ((C.by_channel || []).length) { need(Math.min(90, 20 + C.by_channel.length * 10.5)); sub('Sumber database baru'); hbars(C.by_channel.map(x => ({ k: x.k, v: Number(x.v) })), { color: LB_C.green }); explain(slices(C.by_channel.map(x => ({ k: x.k, v: Number(x.v) })), 'kontak')); }
   sub('Follow up bulan ini menurut status pelanggan');
   const hc = { Cold: LB_C.blue, Warm: LB_C.amber, Hot: LB_C.red, Closing: LB_C.green };
   donut((FU.by_heat || []).map(x => ({ k: x.k, v: Number(x.v), c: hc[x.k] || [170, 166, 158] })), lbN(FU.total));
+  explain(slices((FU.by_heat || []).map(x => ({ k: x.k, v: Number(x.v) })), 'follow up'));
   table(['Nama', 'Peran', 'Cold', 'Warm', 'Hot', 'Closing', 'Total'], (FU.by_user || []).map(x => [x.k, x.rl, lbN(x.cold), lbN(x.warm), lbN(x.hot), lbN(x.closing), lbN(x.v)]), { right: [2, 3, 4, 5, 6] });
 
   /* 8. tracking */
