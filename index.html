@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-29T09-30-00-v189"/>
+<meta name="dhp-build" content="2026-12-29T10-00-00-v190"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -42419,7 +42419,7 @@ window.whProduksiAsli=window.whProduksi;
 /* v160: Produksi & Bahan, tampilan SPK baru + tombol pindah ke Stok Bahan */
 (function(){
   let view = 'spk', tab = 'rec', flt = 0, q = '', limit = 24, D = null; const pick = {};
-  const E = s => whEsc(s), STEPS = ['potong', 'jahit', 'qc', 'packing'], NAME = { potong: 'Potong', jahit: 'Jahit', qc: 'QC', packing: 'Packing', selesai: 'Selesai' };
+  const E = s => whEsc(s), STEPS = ['potong', 'jahit', 'qc'], NAME = { potong: 'Potong', jahit: 'Jahit', qc: 'QC', selesai: 'Selesai' };
   const P = { 1: ['Pesanan', '#b91c1c'], 2: ['Habis', '#dc2626'], 3: ['Menipis', '#d97706'] };
   const $ = s => document.querySelector('#spk ' + s), $$ = s => document.querySelectorAll('#spk ' + s);
   const total = () => Object.values(pick).reduce((a, b) => a + b, 0);
@@ -42441,16 +42441,16 @@ window.whProduksiAsli=window.whProduksi;
       <div class="sk-bar"><div style="flex:1;min-width:160px"><b>${n} barang · ${t} pcs</b><div class="sk-meter"><i style="width:${Math.min(100, t / c * 100)}%"></i></div><small>${t ? 'Perkiraan ' + Math.ceil(t / c) + ' hari kerja' : 'Kapasitas ' + c + ' pcs per hari'}</small></div><button class="sk-ghost" id="sk-auto">Isi otomatis 1 hari</button><button class="sk-main" id="sk-make" ${t ? '' : 'disabled'}>Buat SPK →</button></div>`;
   }
   function jobHtml(s, i){
-    const L = s.lines || [], at = s.status === 'selesai' ? 4 : STEPS.indexOf(s.status), goal = L.reduce((a, l) => a + l.qty, 0), good = L.reduce((a, l) => a + l.good, 0);
-    return `<div class="sk-job" data-id="${s.id}" style="animation-delay:${i * 50}ms"><div class="sk-row"><div><b style="font-size:16px">${E(s.no)}</b><div class="sk-mute">Tenggat ${whDay(s.due)} · ${good}/${goal} pcs jadi</div></div>${pill(NAME[s.status], at === 4 ? '#15803d' : '#2563eb')}</div>
+    const L = s.lines || [], at = s.status === 'selesai' ? 3 : STEPS.indexOf(s.status === 'packing' ? 'qc' : s.status), goal = L.reduce((a, l) => a + l.qty, 0), good = L.reduce((a, l) => a + l.good, 0);
+    return `<div class="sk-job" data-id="${s.id}" style="animation-delay:${i * 50}ms"><div class="sk-row"><div><b style="font-size:16px">${E(s.no)}</b><div class="sk-mute">Tenggat ${whDay(s.due)} · ${good}/${goal} pcs jadi</div></div>${pill(NAME[s.status] || 'QC', at === 3 ? '#15803d' : '#2563eb')}</div>
       <div class="sk-steps">${STEPS.map((k, x) => `<div class="${x < at ? 'done' : x === at ? 'now' : ''}"><i>${x < at ? '✓' : x + 1}</i>${NAME[k]}</div>`).join('')}</div>
-      <details ${s.status === 'packing' ? 'open' : ''}><summary>${L.length} barang</summary>${L.map(l => `<div class="sk-line"><span>${E(l.name)}<small class="sk-mute"> · ${l.good}/${l.qty}${l.reject ? ' · reject ' + l.reject : ''}</small></span>${s.status === 'packing' && l.good < l.qty ? `<label>Jadi<input type="number" min="0" data-g="${l.id}" value="${l.qty - l.good}"></label><label>Reject<input type="number" min="0" data-r="${l.id}" value="0"></label>` : ''}</div>`).join('')}</details>
-      <div class="sk-acts">${at < 3 ? `<button class="sk-main" data-a="next">Selesai ${NAME[s.status]}, lanjut ${NAME[STEPS[at + 1]]} →</button>` : at === 3 ? '<button class="sk-main" data-a="result">Simpan hasil ke stok ✓</button>' : ''}<button class="sk-ghost" data-a="print">Cetak</button>${at < 4 ? '<button class="sk-link" data-a="cancel">Batalkan</button>' : ''}</div></div>`;
+      <details><summary>${L.length} barang</summary>${L.map(l => `<div class="sk-line"><span>${E(l.name)}<small class="sk-mute"> · ${l.good}/${l.qty}${l.reject ? ' · reject ' + l.reject : ''}</small></span></div>`).join('')}</details>
+      <div class="sk-acts">${at < 2 ? `<button class="sk-main" data-a="next">Selesai ${NAME[s.status]}, ${at === 1 ? 'kirim ke QC Opik' : 'lanjut ' + NAME[STEPS[at + 1]]} →</button>` : at === 2 ? '<span class="sk-mute">Menunggu laporan QC Opik dan ACC</span>' : ''}<button class="sk-ghost" data-a="print">Cetak</button>${at < 3 ? '<button class="sk-link" data-a="cancel">Batalkan</button>' : ''}</div></div>`;
   }
   function draw(){
     const el = document.getElementById('spk'); if (!el || !D) return;
     const open = openList(), done = D.list.filter(s => s.status === 'selesai'), jalan = open.reduce((a, s) => a + (s.lines || []).reduce((b, l) => b + Math.max(0, l.qty - l.good), 0), 0);
-    el.innerHTML = `<div class="sk-flow">${['Pilih barang', 'Buat SPK', 'Kerjakan 4 tahap', 'Stok masuk otomatis'].map((t, i) => `<span><i>${i + 1}</i>${t}</span>`).join('<em>→</em>')}</div>
+    el.innerHTML = `<div class="sk-flow">${['Pilih barang', 'Buat SPK', 'Potong & jahit', 'QC Opik + ACC', 'Stok masuk gudang'].map((t, i) => `<span><i>${i + 1}</i>${t}</span>`).join('<em>→</em>')}</div>
       <div class="sk-kpi">${[['Habis', D.rec.filter(r => Number(r.stok) <= 0).length], ['Perlu diproduksi', D.rec.length], ['Dikerjakan', jalan + ' pcs']].map(k => `<div><small>${k[0]}</small><b>${k[1]}</b></div>`).join('')}<div><small>Kapasitas / hari</small><input type="number" id="sk-cap" value="${D.capacity}"></div></div>
       <div class="sk-tabs">${[['rec', 'Rekomendasi', D.rec.length], ['open', 'Dikerjakan', open.length], ['done', 'Selesai', done.length]].map(t => `<button class="${tab === t[0] ? 'on' : ''}" data-t="${t[0]}">${t[1]} <small>${t[2]}</small></button>`).join('')}</div>
       <div class="sk-body">${tab === 'rec' ? recHtml() : (tab === 'open' ? open : done).map(jobHtml).join('') || `<div class="sk-empty">${tab === 'open' ? 'Belum ada SPK yang dikerjakan. Mulai dari tab Rekomendasi.' : 'Belum ada SPK selesai.'}</div>`}</div>`;
@@ -42483,8 +42483,7 @@ window.whProduksiAsli=window.whProduksi;
       const a = b.dataset.a, job = D.list.find(x => x.id === j.dataset.id);
       if (a === 'print') return print(job);
       if (a === 'cancel' && !(await waiAsk('Batalkan SPK ini? Hasil yang sudah masuk stok tetap tersimpan.'))) return;
-      const lines = a === 'result' ? [...j.querySelectorAll('[data-g]')].map(x => ({ id: x.dataset.g, good: parseInt(x.value, 10) || 0, reject: parseInt(j.querySelector(`[data-r="${x.dataset.g}"]`).value, 10) || 0 })) : null;
-      b.disabled = true; await run('spk_step', { p_id: job.id, p_action: a, p_lines: lines }, '✓ Tersimpan');
+      b.disabled = true; await run('spk_step', { p_id: job.id, p_action: a, p_lines: null }, '✓ Tersimpan');
     }; }));
   }
   function print(s){
@@ -43466,10 +43465,19 @@ body.role-qc #sb-nav>:not(#n-qc){display:none!important}
 #qc .st b{display:block;font-size:24px}#qc .st span,#qc small{color:var(--mute);font-size:12px}
 #qc .card{margin-bottom:12px}#qc h4{margin:0 0 8px;font-size:15px}
 #qc input{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
-#qc .row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
-#qc .row .full{grid-column:1/-1}
+#qc .flow{display:flex;gap:6px;margin-top:14px}#qc .flow span{flex:1;padding-top:8px;border-top:4px solid var(--line);font-size:12px;color:var(--mute);text-align:center}#qc .flow .me{border-color:var(--ok);color:var(--ink);font-weight:700}
+#qc .item{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px;margin-bottom:10px}#qc .item.fill{border-color:var(--ok)}
+#qc .hd{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}#qc .hd b{font-size:15px}
+#qc .nums{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:10px;align-items:end}#qc .nums label{font-size:12px;color:var(--mute)}#qc .nums input{font-size:18px;font-weight:700}
+#qc .note{margin-top:8px}#qc .note[hidden]{display:none}
+#qc .send{position:sticky;bottom:0;margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:0 -6px 20px rgba(0,0,0,.08)}
+#qc .sum{display:flex;justify-content:space-between;text-align:center;margin-bottom:10px}#qc .sum b{display:block;font-size:20px}#qc .sum span,#qc small{color:var(--mute);font-size:12px}
+#qc .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+#qc .st,#qc .card{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px}
+#qc .st b{display:block;font-size:24px}#qc .card{margin-bottom:12px}#qc h4{margin:0 0 8px;font-size:15px}
 #qc table{width:100%;border-collapse:collapse;margin:8px 0}#qc th,#qc td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}#qc th:first-child,#qc td:first-child{text-align:left}
 #qc .act{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+@media(max-width:768px){body.has-bnav #qc .send{bottom:62px}}
 </style>
 <script id="qc-js">
 /* v189: Quality Control. Opik membuat laporan, Jamal / moderator menyetujui, stok masuk gudang */
@@ -43480,59 +43488,73 @@ const can=()=>['qc','ppic','moderator','head_moderator','chief-moderator'].inclu
 const boss=()=>can()&&role()!=='qc';
 const day=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'});
 const jam=t=>new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'});
-const blank=k=>({kind:k,name:'',good:'',reject:'',note:''});
-let box,btn,badge,who,tab='form',items=[],rows=[],busy=false,from='',to='';
-let form={note:'',lines:[blank('jadi')]};
-const byName=(n,k)=>items.find(i=>i.kind===k&&i.name.toLowerCase()===String(n).trim().toLowerCase());
-const totals=ls=>ls.filter(l=>l.kind==='jadi').reduce((t,l)=>{const g=Number(l.good)||0,r=Number(l.reject)||0,sb=l.sb??(byName(l.name,'jadi')||{}).sb;t.all+=g+r;t.ok+=g;t.rej+=r;if(sb)t.sb+=g+r;return t;},{all:0,sb:0,ok:0,rej:0});
-const stats=t=>`<div class="stats">${[['all','Total di-QC'],['sb','Sarbagul'],['ok','Lolos'],['rej','Reject']].map(x=>`<div class="st"><b data-s="${x[0]}">${t[x[0]]}</b><span>${x[1]}</span></div>`).join('')}</div>`;
+let box,btn,badge,who,tab='form',items=[],queue=[],rows=[],busy=false,from='',to='';
+/* isian Opik: fill = barang dari antrean SPK (per baris SPK), extra = barang di luar SPK */
+let fill={},extra=[],note='';
+const reset=()=>{fill={};extra=[];note='';};
+const byName=n=>items.find(i=>i.name.toLowerCase()===String(n).trim().toLowerCase());
+const num=v=>Number(v)||0;
+const totals=ls=>ls.reduce((t,l)=>{const g=num(l.good),r=num(l.reject),sb=l.sb??(byName(l.name)||{}).sb;t.all+=g+r;t.ok+=g;t.rej+=r;if(sb)t.sb+=g+r;return t;},{all:0,sb:0,ok:0,rej:0});
+const COLS=[['all','Total di-QC'],['sb','Sarbagul'],['ok','Lolos'],['rej','Reject']];
+const stats=t=>`<div class="stats">${COLS.map(x=>`<div class="st"><b>${t[x[0]]}</b><span>${x[1]}</span></div>`).join('')}</div>`;
+const entered=()=>[...queue.filter(q=>fill[q.line_id]&&(num(fill[q.line_id].good)||num(fill[q.line_id].reject))).map(q=>({...fill[q.line_id],item_id:q.item_id,spk_line_id:q.line_id,name:q.name,sb:q.sb,sisa:q.sisa})),
+  ...extra.filter(l=>l.name.trim()||num(l.good)||num(l.reject))];
 async function load(){
-  try{if(!items.length)items=await whCall('qc_meta',{})||[];rows=await whCall('qc_list',{})||[];}catch(e){toast('Gagal memuat QC: '+e.message);}
-  const n=rows.filter(r=>r.status==='menunggu').length;if(badge)badge.textContent=boss()&&n?n:'';
+  try{if(!items.length)items=(await whCall('qc_meta',{})||[]).filter(i=>i.kind==='jadi');
+    [queue,rows]=await Promise.all([whCall('qc_queue',{}),whCall('qc_list',{})]);queue=queue||[];rows=rows||[];}catch(e){toast('Gagal memuat QC: '+e.message);}
+  if(badge)badge.textContent=(role()==='qc'?queue.length:rows.filter(r=>r.status==='menunggu').length)||'';
 }
-function lineRow(l,i){const j=l.kind==='jadi',u=(byName(l.name,l.kind)||{}).unit;
-  const inp=(k,ph,extra='')=>`<input data-i="${i}" data-k="${k}" value="${E(l[k])}" placeholder="${ph}" aria-label="${ph}" ${extra}>`;
-  return `<div class="row">${inp('name',j?'Cari nama sprei / sarbagul':'Cari nama bahan baku',`class="full" list="qc-${l.kind}"`)}
-    ${inp('good',j?'Lolos (pcs)':'Dipakai'+(u?' ('+u+')':''),'type="number" min="0" inputmode="decimal"')}${inp('reject',j?'Reject (pcs)':'Rusak','type="number" min="0" inputmode="decimal"')}
-    <button data-del="${i}" aria-label="Hapus baris">✕</button>${inp('note','Catatan reject (wajib kalau ada reject)','class="full"')}</div>`;}
+const nums=(v,attr)=>`<div class="nums"><label>Lolos<input ${attr} data-k="good" type="number" min="0" inputmode="numeric" value="${E(v.good)}"></label><label>Reject<input ${attr} data-k="reject" type="number" min="0" inputmode="numeric" value="${E(v.reject)}"></label>`;
+const noteBox=(v,attr)=>`<input class="note" ${attr} data-k="note" value="${E(v.note)}" placeholder="Kenapa reject? (wajib)" aria-label="Catatan reject" ${num(v.reject)?'':'hidden'}>`;
 function formView(){
-  const sec=(k,title,hint)=>`<div class="card"><h4>${title}</h4><small>${hint}</small>${form.lines.map((l,i)=>l.kind===k?lineRow(l,i):'').join('')}<div class="act"><button data-add="${k}">+ Tambah baris</button></div></div>`;
-  return stats(totals(form.lines))+sec('jadi','Barang jadi hasil QC','Lolos masuk gudang barang jadi, reject masuk gudang reject.')+sec('bahan','Bahan baku yang dipakai','Boleh dikosongkan. Kalau diisi, stok bahan dipotong saat disetujui.')+
-    `<div class="card"><input data-note value="${E(form.note)}" placeholder="Catatan laporan (opsional)"><div class="act"><button class="go" data-send style="width:100%">Kirim laporan ke Jamal</button></div></div>`+
-    ['jadi','bahan'].map(k=>`<datalist id="qc-${k}">${items.filter(i=>i.kind===k).map(i=>`<option value="${E(i.name)}">`).join('')}</datalist>`).join('');
+  const q=queue.map(x=>{const v=fill[x.line_id]||{good:'',reject:'',note:''},a=`data-q="${x.line_id}"`;
+    return `<div class="item ${num(v.good)||num(v.reject)?'fill':''}"><div class="hd"><div><b>${E(x.name)}</b><br><small>${E(x.spk_no)} · perlu di-QC ${x.sisa} pcs</small></div><button data-all="${x.line_id}">Semua lolos</button></div>${nums(v,a)}<span></span></div>${noteBox(v,a)}</div>`;}).join('');
+  const m=extra.map((v,i)=>{const a=`data-x="${i}"`;return `<div class="item"><input ${a} data-k="name" list="qc-items" value="${E(v.name)}" placeholder="Cari nama sprei / sarbagul" aria-label="Nama barang">${nums(v,a)}<button data-del="${i}" aria-label="Hapus">✕</button></div>${noteBox(v,a)}</div>`;}).join('');
+  const t=totals(entered());
+  return (q||'<div class="item"><b>Belum ada barang dari produksi.</b><br><small>Barang muncul otomatis di sini setelah Jamal menandai SPK selesai dijahit.</small></div>')+m+
+    `<div class="act"><button data-add>+ Barang di luar SPK</button></div><datalist id="qc-items">${items.map(i=>`<option value="${E(i.name)}">`).join('')}</datalist>
+    <div class="send"><div class="sum">${COLS.map(x=>`<div><b data-s="${x[0]}">${t[x[0]]}</b><span>${x[1]}</span></div>`).join('')}</div><input data-note value="${E(note)}" placeholder="Catatan laporan (opsional)"><div class="act"><button class="go" data-send style="width:100%">Kirim ke Jamal</button></div></div>`;
 }
 function card(r){
   const t=totals(r.lines),label={menunggu:'Menunggu ACC',disetujui:'Disetujui',ditolak:'Ditolak'}[r.status];
   return `<div class="card"><h4>${E(r.no)} · ${label}</h4><small>${E(r.creator)} · ${jam(r.created_at)}${r.decided_at?' · diproses '+E(r.decider)+' '+jam(r.decided_at):''}</small>
-  <table><tr><th>Barang</th><th>Lolos / pakai</th><th>Reject</th></tr>${r.lines.map(l=>`<tr><td>${l.kind==='bahan'?'<small>Bahan</small><br>':''}${E(l.name)}${l.note?'<br><small>Catatan: '+E(l.note)+'</small>':''}</td><td>${Number(l.good)} ${E(l.unit)}</td><td>${Number(l.reject)}</td></tr>`).join('')}</table>
+  <table><tr><th>Barang</th><th>Lolos</th><th>Reject</th></tr>${r.lines.map(l=>`<tr><td>${E(l.name)}${l.note?'<br><small>Catatan: '+E(l.note)+'</small>':''}</td><td>${Number(l.good)} ${E(l.unit)}</td><td>${Number(l.reject)}</td></tr>`).join('')}</table>
   <small>Total di-QC ${t.all} · sarbagul ${t.sb} · lolos ${t.ok} · reject ${t.rej}</small>${r.note?'<p>'+E(r.note)+'</p>':''}${r.decide_note?'<p style="color:var(--bad)">'+E(r.decide_note)+'</p>':''}
   ${r.status==='menunggu'&&boss()?`<div class="act"><button class="go" data-ok="${r.id}">Setujui, masukkan ke gudang</button><button class="no" data-no="${r.id}">Tolak</button></div>`:''}
-  ${r.status==='ditolak'?`<div class="act"><button data-fix="${r.id}">Salin &amp; perbaiki</button></div>`:''}</div>`;}
+  ${r.status==='ditolak'&&role()==='qc'?`<div class="act"><button data-fix="${r.id}">Salin &amp; perbaiki</button></div>`:''}</div>`;}
 function draw(){
-  const tabs=[...(role()==='qc'?[['form','Buat laporan']]:[]),['wait','Menunggu ACC ('+rows.filter(r=>r.status==='menunggu').length+')'],['all','Riwayat & rekap']];
+  const wait=rows.filter(r=>r.status==='menunggu');
+  const tabs=[...(role()==='qc'?[['form','Antrean QC ('+queue.length+')']]:[]),['wait',(role()==='qc'?'Menunggu ACC':'Perlu ACC')+' ('+wait.length+')'],['all','Riwayat & rekap']];
   if(!tabs.some(t=>t[0]===tab))tab=tabs[0][0];
   let body;
   if(tab==='form')body=formView();
-  else if(tab==='wait')body=rows.filter(r=>r.status==='menunggu').map(card).join('')||'<p>Tidak ada laporan yang menunggu.</p>';
+  else if(tab==='wait')body=wait.map(card).join('')||'<p>Tidak ada laporan yang menunggu.</p>';
   else{const l=rows.filter(r=>(!from||day(r.created_at)>=from)&&(!to||day(r.created_at)<=to));
     body=`<div class="act"><label>Dari<input type="date" data-from value="${from}"></label><label>Sampai<input type="date" data-to value="${to}"></label></div><p>Rekap dari laporan yang sudah disetujui.</p>`+stats(totals(l.filter(r=>r.status==='disetujui').flatMap(r=>r.lines)))+(l.map(card).join('')||'<p>Belum ada laporan.</p>');}
-  box.innerHTML=`<div class="w"><h2>Quality Control</h2><p>Laporan QC, lalu disetujui Jamal / moderator, baru stok masuk gudang.</p><div class="tabs">${tabs.map(t=>`<button data-tab="${t[0]}" class="${tab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div>${body}</div>`;
+  const me=role()==='qc'?1:2;
+  box.innerHTML=`<div class="w"><h2>Quality Control barang jadi</h2><div class="flow">${['Potong & jahit','QC Opik','ACC Jamal','Masuk gudang'].map((x,i)=>`<span class="${i===me?'me':''}">${x}</span>`).join('')}</div><div class="tabs">${tabs.map(t=>`<button data-tab="${t[0]}" class="${tab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div>${body}</div>`;
 }
 async function send(){
-  const used=form.lines.filter(l=>l.name.trim()||l.good!==''||l.reject!=='');
-  const bad=used.find(l=>!byName(l.name,l.kind));if(bad)return toast('Pilih barang dari daftar: '+(bad.name||'(kosong)'));
-  const r=await whCall('qc_submit',{p:{note:form.note,lines:used.map(l=>({kind:l.kind,item_id:byName(l.name,l.kind).id,good:l.good,reject:l.reject,note:l.note}))}});
-  form={note:'',lines:[blank('jadi')]};tab='wait';toast(r.no+' terkirim ke Jamal');
+  const used=entered();
+  if(!used.length)return toast('Isi jumlah lolos atau reject dulu');
+  const bad=used.find(l=>!l.item_id&&!byName(l.name));if(bad)return toast('Pilih barang dari daftar: '+(bad.name||'(kosong)'));
+  const lebih=used.find(l=>l.spk_line_id&&num(l.good)>l.sisa);
+  if(lebih&&!(await waiAsk(lebih.name+': lolos melebihi jumlah SPK. Tetap kirim?')))return;
+  const r=await whCall('qc_submit',{p:{note,lines:used.map(l=>({kind:'jadi',item_id:l.item_id||byName(l.name).id,spk_line_id:l.spk_line_id||'',good:l.good,reject:l.reject,note:l.note}))}});
+  reset();tab='wait';toast(r.no+' terkirim ke Jamal');
 }
 function make(){
   box=document.createElement('div');box.id='qc';
-  box.oninput=e=>{const t=e.target;if(t.dataset.k){form.lines[t.dataset.i][t.dataset.k]=t.value;const s=totals(form.lines);box.querySelectorAll('[data-s]').forEach(x=>x.textContent=s[x.dataset.s]);}else if('note' in t.dataset)form.note=t.value;};
+  const rec=d=>d.q?(fill[d.q]=fill[d.q]||{good:'',reject:'',note:''}):extra[d.x];
+  const sumNow=()=>{const t=totals(entered());box.querySelectorAll('[data-s]').forEach(x=>x.textContent=t[x.dataset.s]);};
+  box.oninput=e=>{const t=e.target,d=t.dataset;if(d.k){rec(d)[d.k]=t.value;const it=t.closest('.item');if(d.k==='reject')it.querySelector('.note').hidden=!num(t.value);if(d.q)it.classList.toggle('fill',!!(num(fill[d.q].good)||num(fill[d.q].reject)));sumNow();}else if('note' in d)note=t.value;};
   box.onchange=e=>{const t=e.target;if('from' in t.dataset){from=t.value;draw();}else if('to' in t.dataset){to=t.value;draw();}};
   box.onclick=async e=>{const b=e.target.closest('button');if(!b||busy)return;const d=b.dataset;
     if(d.tab){tab=d.tab;draw();return;}
-    if(d.add){form.lines.push(blank(d.add));draw();return;}
-    if(d.del!==undefined){form.lines.splice(Number(d.del),1);draw();return;}
-    if(d.fix){const r=rows.find(x=>x.id===d.fix);form={note:r.note||'',lines:r.lines.map(l=>({kind:l.kind,name:l.name,good:Number(l.good)||'',reject:Number(l.reject)||'',note:l.note||''}))};tab='form';if(role()!=='qc')toast('Perbaikan dikirim dari akun QC');draw();return;}
+    if(d.all){const x=queue.find(q=>q.line_id===d.all);fill[d.all]={good:x.sisa,reject:'',note:''};draw();return;}
+    if('add' in d){extra.push({name:'',good:'',reject:'',note:''});draw();return;}
+    if(d.del!==undefined){extra.splice(Number(d.del),1);draw();return;}
+    if(d.fix){const r=rows.find(x=>x.id===d.fix);reset();note=r.note||'';r.lines.forEach(l=>{const v={good:num(l.good)||'',reject:num(l.reject)||'',note:l.note||''};if(l.spk_line_id&&queue.some(q=>q.line_id===l.spk_line_id))fill[l.spk_line_id]=v;else extra.push({...v,name:l.name});});tab='form';draw();return;}
     busy=true;b.disabled=true;
     try{
       if('send' in d)await send();
@@ -43555,9 +43577,9 @@ async function show(){
 function hide(){if(!box||box.style.display!=='block')return;box.style.display='none';document.querySelector('.main>.content').style.display='';btn.classList.remove('active');}
 setInterval(()=>{const ok=can();if(!box){if(!ok)return;make();}btn.style.display=ok?'':'none';document.body.classList.toggle('role-qc',role()==='qc');
   if(!ok){hide();who=null;return;}
-  if(who!==currentUser.id){who=currentUser.id;items=[];form={note:'',lines:[blank('jadi')]};load();if(role()==='qc')show();}},1500);
+  if(who!==currentUser.id){who=currentUser.id;items=[];reset();load();if(role()==='qc')show();}},1500);
 /* segarkan otomatis, kecuali sedang mengisi form */
-setInterval(()=>{if(box&&can()&&!document.hidden)load().then(()=>{if(box.style.display==='block'&&tab!=='form'&&!busy)draw();});},30000);
+setInterval(()=>{if(box&&can()&&!document.hidden)load().then(()=>{if(box.style.display==='block'&&(tab!=='form'||!entered().length)&&!busy)draw();});},30000);
 })();
 </script>
 </body>
