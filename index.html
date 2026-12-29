@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-29T19-00-00-v196"/>
+<meta name="dhp-build" content="2026-12-29T20-00-00-v197"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -41819,6 +41819,9 @@ window.soAgain=id=>{SO.edit=null;const o=[...SO.mine,...SO.all].find(x=>x.id===i
 /* ── ACC ── */
 function guess(l){
   const its=(WH.items)||[];if(l.item_id&&WH.im&&WH.im[l.item_id])return WH.im[l.item_id];let best=null,bs=0;
+  /* Full Katun: barang "Katun Motif <motif>" tanpa ukuran, utamakan yang stoknya ada */
+  if(l.kind==='Full Katun'&&l.motif){const t=('katun motif '+l.motif).toLowerCase().replace(/\s+/g,' '),sum=it=>Object.values((WH.st||{})[it.id]||{}).reduce((n,q)=>n+Number(q||0),0);
+    const c=its.filter(it=>String(it.name||'').toLowerCase().replace(/\s+/g,' ')===t).sort((x,y)=>sum(y)-sum(x));if(c[0])return c[0];}
   const want=(l.kind+' '+(l.motif||'')).toLowerCase();
   for(const it of its){
     const nm=((it.name||'')+' '+(it.color||'')+' '+(it.material||'')).toLowerCase();let sc=0;
