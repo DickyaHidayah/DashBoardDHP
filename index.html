@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-29T16-00-00-v193"/>
+<meta name="dhp-build" content="2026-12-29T17-00-00-v194"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -41528,24 +41528,25 @@ function samaMotif(l){if(!isKatun(l.kind)||l.sbPicked)return;const x=sbOpts(l.ki
 function katunSb(l,i){return `<div class="so-f"><label>Motif sarbagul <span style="opacity:.6">— otomatis sama, boleh diganti</span></label>${pickBtn(l,i,'ks')}</div>`;}
 /* daftar pilihan untuk kotak cari warna/motif */
 function pickList(l,what){
+  if(what==='km')return (SO.katun||[]).map(x=>({id:x.motif,name:x.motif,stock:Number(x.stock)}));
   if(what!=='sprei')return sbOpts(l.kind).map(x=>({id:x.id,name:x.motif,stock:Number(x.stock)}));
   const by={};(SO.meta.sprei||[]).filter(x=>Number(x.size)===Number(l.size)).forEach(x=>{const k=x.color.toLowerCase(),o=by[k],n=Number(x.stock);if(!o)by[k]={id:x.id,name:x.color,stock:n};else if(n>o.stock){o.id=x.id;o.stock=n}});
   return Object.values(by);
 }
 const sw=n=>window.whSwatch?window.whSwatch(n):'';
 function pickLabel(l,what){
-  const id=what==='sprei'?l.item_id:l.sarbagul_item_id,x=id&&pickList(l,what).find(a=>a.id===id);
-  return x?`${sw(x.name)}<span class="n">${E(x.name)}</span><small>stok ${x.stock}</small>`:`<span class="n ph">${what==='sprei'?'Cari warna sprei…':'Cari sarbagul…'}</span>`;
+  const id=what==='sprei'?l.item_id:what==='km'?l.motif:l.sarbagul_item_id,x=id&&pickList(l,what).find(a=>a.id===id);
+  return x?`${sw(x.name)}<span class="n">${E(x.name)}</span><small>stok ${x.stock}</small>`:`<span class="n${what==='km'&&l.motif?'':' ph'}">${what==='km'?E(l.motif||'Cari motif katun…'):what==='sprei'?'Cari warna sprei…':'Cari sarbagul…'}</span>`;
 }
-function pickBtn(l,i,what){return `<button type="button" class="so-pick" id="so-${what==='sprei'?'sp':'ks'}${i}" onclick="soPickOpen(${i},'${what}')">${pickLabel(l,what)}<svg viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l4 4"/></svg></button>`;}
+function pickBtn(l,i,what){return `<button type="button" class="so-pick" id="so-${what==='sprei'?'sp':what}${i}" onclick="soPickOpen(${i},'${what}')">${pickLabel(l,what)}<svg viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l4 4"/></svg></button>`;}
 window.soPickOpen=(i,what)=>{
   const l=SO.lines[i],all=pickList(l,what).sort((a,b)=>(b.stock>0)-(a.stock>0)||a.name.localeCompare(b.name));
-  const cur=what==='sprei'?l.item_id:l.sarbagul_item_id,title=what==='sprei'?'Warna sprei':what==='ks'?'Motif sarbagul':'Sarbagul';
+  const cur=what==='sprei'?l.item_id:what==='km'?l.motif:l.sarbagul_item_id,title=what==='km'?'Motif katun':what==='sprei'?'Warna sprei':what==='ks'?'Motif sarbagul':'Sarbagul';
   const o=document.createElement('div');o.className='so-pk';
   o.innerHTML=`<div class="box" role="dialog" aria-label="${title}"><div class="hd"><b>${title}</b><button type="button" class="x" aria-label="Tutup">×</button></div><input type="search" placeholder="Ketik nama warna / motif…" autocomplete="off"><div class="ls"></div></div>`;
   const inp=o.querySelector('input'),ls=o.querySelector('.ls');
   const draw=()=>{const q=inp.value.toLowerCase().trim().split(/\s+/);const f=all.filter(x=>{const n=x.name.toLowerCase(),c=ck(x.name);return q.every(w=>n.includes(w)||c.includes(w))});
-    ls.innerHTML=f.length?f.map(x=>`<button type="button" data-id="${x.id}" class="${x.id===cur?'on':''}" ${x.stock>0?'':'disabled'}>${sw(x.name)}<span class="n">${E(x.name)}</span><small>${x.stock>0?'stok '+x.stock:'habis'}</small></button>`).join(''):'<div class="no">Tidak ketemu. Coba kata lain.</div>';};
+    ls.innerHTML=f.length?f.map(x=>`<button type="button" data-id="${E(x.id)}" class="${x.id===cur?'on':''}" ${x.stock>0||what==='km'?'':'disabled'}>${sw(x.name)}<span class="n">${E(x.name)}</span><small>${x.stock>0?'stok '+x.stock:'habis'}</small></button>`).join(''):what==='km'&&inp.value.trim()?`<button type="button" data-id="${E(inp.value.trim())}"><span class="n">Pakai “${E(inp.value.trim())}”</span><small>stok tidak tercatat</small></button>`:'<div class="no">Tidak ketemu. Coba kata lain.</div>';};
   const close=()=>o.remove();
   const pick=id=>{close();soPick(i,what,id);if(what!=='sprei')render();};
   inp.oninput=draw;
@@ -41592,6 +41593,8 @@ window.soOpen=async function(){
   SO.form=SO.form||{buyer_type:'',buyer:'',address:'',courier:'',shipping:'',pay:'',note:'',pay_status:'lunas',disc_type:'rp',disc:''};
   render();
   try{ if(!isApprover()||true){const m=await call('so_meta');SO.meta=m||{motifs:[]};} }catch(e){}
+  try{ SO.katun=await call('so_katun_motif')||[]; }catch(e){ SO.katun=[]; soToast('Stok motif katun gagal dimuat',1); }
+  render();
   await soRefresh();
 };
 async function soRefresh(){
@@ -41680,7 +41683,7 @@ function sbHtml(l,i){
   return `<div class="so-f"><label>Warna sprei</label>${pickBtn(l,i,'sprei')}</div>
    <div class="so-f"><label>${l.kind==='Full Kaos'?'Warna sarbagul <span style="opacity:.6">— otomatis sama, boleh diganti</span>':'Motif sarbagul (katun)'}</label>${pickBtn(l,i,'bg')}</div>`;
 }
-window.soPick=(i,what,id)=>{const l=SO.lines[i];if(what==='ks'){l.sarbagul_item_id=id;l.sbPicked=!!id;return;}if(what==='sprei'){const x=(SO.meta.sprei||[]).find(a=>a.id===id);l.item_id=id;l.color=x?x.color:'';sameColor(l);render();}else{const x=sbList(l.kind).find(a=>a.id===id);l.sarbagul_item_id=id;l.motif=x?x.motif:'';l.sbPicked=!!id;}};
+window.soPick=(i,what,id)=>{const l=SO.lines[i];if(what==='km'){l.motif=id;samaMotif(l);return;}if(what==='ks'){l.sarbagul_item_id=id;l.sbPicked=!!id;return;}if(what==='sprei'){const x=(SO.meta.sprei||[]).find(a=>a.id===id);l.item_id=id;l.color=x?x.color:'';sameColor(l);render();}else{const x=sbList(l.kind).find(a=>a.id===id);l.sarbagul_item_id=id;l.motif=x?x.motif:'';l.sbPicked=!!id;}};
 window.soSize=(i,z)=>{const l=SO.lines[i];l.size=z;if(isSB(l.kind)){l.item_id='';l.color='';sameColor(l);}reprice(l);render();};
 window.soKind=(i,k)=>{Object.assign(SO.lines[i],{kind:k,motif:'',color:'',item_id:'',sarbagul_item_id:'',addons:{},sbPicked:false});reprice(SO.lines[i]);render();};
 window.soBuyer=v=>{const c=(SO.meta.customers||[]).find(x=>x.name.toLowerCase()===v.trim().toLowerCase());if(!c)return;SO.form.buyer=c.name;SO.form.address=c.address||SO.form.address;SO.form.buyer_type=c.type||SO.form.buyer_type;repriceAll();render();soToast('Data pelanggan tersimpan dipakai');};
@@ -41690,7 +41693,7 @@ function formHtml(){
   const dl='<datalist id="so-motifs">'+(SO.meta.motifs||[]).map(m=>`<option value="${E(m)}">`).join('')+'</datalist>';
   const lines=SO.lines.map((l,i)=>`<div class="so-ln"><div class="no"><span>Barang ${i+1}</span>${SO.lines.length>1?`<button class="so-x" onclick="soDel(${i})">Hapus</button>`:''}</div>
    <div class="so-f"><label>Kategori</label><select onchange="soKind(${i},this.value)"><option value="">Pilih kategori…</option>${KINDS.map(k=>`<option value="${k}" ${l.kind===k?'selected':''}>${k==='Full Kaos'?'Full Kaos (Sprei + Sarbagul Kaos)':k==='Full Katun'?'Full Katun (Sprei + Sarbagul Katun)':k}</option>`).join('')}</select></div>
-   ${l.kind?`${isSB(l.kind)?'':`<div class="so-f"><label>${vLabel(l.kind)} <span style="opacity:.6">— ketik untuk cari</span></label><input id="so-m${i}" list="so-motifs" value="${E(l.motif)}" placeholder="${l.kind.endsWith('Katun')?'Cari motif…':'Cari warna…'}" oninput="soL(${i},'motif',this.value)"></div>`}
+   ${l.kind?`${isSB(l.kind)?'':isKatun(l.kind)?`<div class="so-f"><label>Motif katun</label>${pickBtn(l,i,'km')}</div>`:`<div class="so-f"><label>${vLabel(l.kind)} <span style="opacity:.6">— ketik untuk cari</span></label><input id="so-m${i}" list="so-motifs" value="${E(l.motif)}" placeholder="${l.kind.endsWith('Katun')?'Cari motif…':'Cari warna…'}" oninput="soL(${i},'motif',this.value)"></div>`}
    <div class="so-f"><label>Ukuran</label><div class="so-chips">${SIZES.map(z=>`<button class="${String(l.size)===String(z)?'on':''}" onclick="soSize(${i},'${z}')">${z}</button>`).join('')}</div></div>${isSB(l.kind)?sbHtml(l,i):isKatun(l.kind)?katunSb(l,i):''}
    ${addHtml(l,i)}<div class="so-row2"><div class="so-f"><label>Jumlah</label><div class="so-qty"><button onclick="soQ(${i},-1)">−</button><input id="so-q${i}" type="number" min="1" inputmode="numeric" value="${E(l.qty)}" oninput="soL(${i},'qty',this.value)"><button onclick="soQ(${i},1)">+</button></div></div>
    <div class="so-f"><label>Harga satuan${l.auto?' <span style="opacity:.55">(otomatis)</span>':''}</label><input id="so-p${i}" type="number" min="0" inputmode="numeric" value="${E(l.price)}" placeholder="Rp" oninput="SO_manual(${i});soL(${i},'price',this.value)"></div></div>
