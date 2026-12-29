@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-29T23-30-00-v199"/>
+<meta name="dhp-build" content="2026-12-29T23-45-00-v200"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -36591,6 +36591,11 @@ function whStok() {
   setTimeout(whStokTable, 0);
   return h;
 }
+/* v200: judul kolom gudang disingkat, klik untuk nama lengkap */
+function whShortTh(n) {
+  const k = String(n).replace(/^Gudang\s+/i, '').replace(/Bahan Baku/i, 'Bahan').replace(/Barang Jadi\s*/i, '').replace(/Bantal Guling/i, 'BG').replace(/Perlengkapan/i, 'Perlkp').trim() || n;
+  return `<span class="wh-abbr" title="${whEsc(n)}" data-s="${whEsc(k)}" data-f="${whEsc(n)}" onclick="this.textContent=this.classList.toggle('on')?this.dataset.f:this.dataset.s">${whEsc(k)}</span>`;
+}
 function whStokTable() {
   const el = document.getElementById('wh-stok-tbl'); if (!el) return;
   const f = WH.f, q = f.q.trim().toLowerCase(), boss = whBoss();
@@ -36604,7 +36609,7 @@ function whStokTable() {
   });
   if (!rows.length) { el.innerHTML = '<div class="wh-empty">Tidak ada barang yang cocok.</div>'; return; }
   const shown = rows.slice(0, 300);
-  let h = `<table class="wh-t"><thead><tr><th>SKU</th><th>Barang</th><th>Ukuran</th>${cols.map(w => `<th class="r" style="white-space:normal;min-width:86px;line-height:1.25">${whEsc(w.name)}</th>`).join('')}<th class="r">Total</th>${boss ? '<th class="r">HPP</th>' : ''}<th></th></tr></thead><tbody>`;
+  let h = `<table class="wh-t"><thead><tr><th>SKU</th><th>Barang</th><th>Ukuran</th>${cols.map(w => `<th class="r">${whShortTh(w.name)}</th>`).join('')}<th class="r">Total</th>${boss ? '<th class="r">HPP</th>' : ''}<th></th></tr></thead><tbody>`;
   shown.forEach(i => {
     const t = f.wh ? whQty(i.id, f.wh) : whTotal(i.id); const lowF = i.min_stock > 0 && t <= i.min_stock;
     h += `<tr><td class="mono">${whEsc(i.sku)}</td><td><b>${whEsc(i.name)}</b>${i.is_custom ? ' <span class="wh-chip">custom</span>' : ''}${i.is_bundle ? ' <span class="wh-chip">bundling</span>' : ''}<div class="s">${whEsc([i.category, i.material, i.color].filter(Boolean).join(' · '))}</div></td><td>${whSize(i)}</td>`;
@@ -42619,7 +42624,12 @@ body:not(.light) #pg-gudang{--w-ink:#e6e9f0;--w-on:#141a26}
   #pg-gudang .wh-kpis{grid-template-columns:repeat(3,1fr)}
   #wh-stok-tbl td,#wh-stok-tbl th{white-space:nowrap}
   #wh-stok-tbl td.m-sku,#wh-stok-tbl th.w-sku,#wh-stok-tbl td.m-name .s{display:none}
-  #wh-stok-tbl td.m-name{width:100%;min-width:250px;max-width:0;overflow:hidden;text-overflow:ellipsis}
+  #wh-stok-tbl td.m-name{width:100%;min-width:230px;white-space:normal;line-height:1.35}
+  #wh-stok-tbl td.m-name b{display:inline-block;min-width:170px;vertical-align:middle;white-space:normal}
+  #pg-gudang #wh-stok-tbl .wh-t thead th.r{min-width:64px!important;padding-left:8px;padding-right:8px}
+  #pg-gudang #wh-stok-tbl .wh-t tbody td.r{padding-left:8px;padding-right:8px}
+  #wh-stok-tbl .wh-abbr{display:inline-block;cursor:pointer;border-bottom:1px dotted currentColor}
+  #wh-stok-tbl .wh-abbr.on{white-space:normal;max-width:110px;line-height:1.25}
   #wh-stok-tbl td:nth-child(3){min-width:0}
   #wh-m-tbl td{white-space:nowrap}
   #wh-m-tbl td:nth-child(2) .s{max-width:260px;overflow:hidden;text-overflow:ellipsis}
