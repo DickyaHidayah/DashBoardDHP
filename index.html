@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-29T00-00-00-v188"/>
+<meta name="dhp-build" content="2026-12-29T09-30-00-v189"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -36854,7 +36854,8 @@ async function whMakeSave(id) {
 
 /* ───────── MONITORING (Moderator) ───────── */
 Object.assign(ROLE_COLORS, { ppic: '#5fb3a2', gudang_staff: '#8fb36a' });
-['ppic', 'gudang_staff'].forEach(k => { if (!ROLE_KEYS.includes(k)) ROLE_KEYS.splice(ROLE_KEYS.indexOf('guest') >= 0 ? ROLE_KEYS.indexOf('guest') : ROLE_KEYS.length, 0, k); });
+Object.assign(ROLE_COLORS, { qc: '#c98a12' }); roleNames.qc = 'Quality Control'; Object.assign(WH_TYPE, { produksi_in: 'Hasil produksi / QC', produksi_out: 'Bahan dipakai', reject_in: 'Reject' });
+['ppic', 'gudang_staff', 'qc'].forEach(k => { if (!ROLE_KEYS.includes(k)) ROLE_KEYS.splice(ROLE_KEYS.indexOf('guest') >= 0 ? ROLE_KEYS.indexOf('guest') : ROLE_KEYS.length, 0, k); });
 function whMonitor() {
   const now = Date.now(), d7 = now - 7 * 864e5, d30 = now - 30 * 864e5, mv = WH.moves;
   let val = 0, units = 0; WH.items.forEach(i => { const t = whTotal(i.id); units += t; val += t * (Number(i.cost) || 0); });
@@ -43449,5 +43450,115 @@ body:not(.light) .so-ex button.on{background:#f1f1ec;border-color:#f1f1ec;color:
 .so-pos{font-size:13px;font-weight:600;margin:4px 0}.so-pos.late{color:#dc2626}
 .so-note-flow{font-size:13px;margin:6px 0;padding:9px 12px;border-radius:10px;background:rgba(201,138,18,.14)}.soe-ov .go{background:#1f7a5c;color:#fff}
 </style>
+<style id="qc-css">
+.b-qc{background:rgba(201,138,18,.14);color:#c98a12;border:1px solid rgba(201,138,18,.3)}.role-qc .role-dot{background:#c98a12}
+#qc{--bg:#fff;--card:#fff;--ink:#16201d;--mute:#66716d;--line:#e8e8e8;--ok:#1f7a5c;--bad:#c0392b;display:none;flex:1;min-height:0;width:100%;overflow:auto;background:var(--bg);color:var(--ink);font-size:14px}
+body:not(.light) #qc{--bg:#111413;--card:#1a1f1d;--ink:#f1f1ec;--mute:#9aa6a1;--line:#2d3532;--ok:#4cc095;--bad:#e87070}
+body.role-qc #sb-nav>:not(#n-qc){display:none!important}
+#qc .w{max-width:760px;margin:auto;padding:24px 16px 80px}
+#qc h2{margin:0;font-size:22px}#qc p{margin:4px 0 0;color:var(--mute);font-size:13px}
+#qc .tabs{display:flex;gap:6px;margin:16px 0;flex-wrap:wrap}
+#qc button{font:600 13px inherit;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:10px 14px;cursor:pointer}
+#qc .tabs .on{background:var(--ink);color:var(--card)}
+#qc .go{background:var(--ok);border-color:var(--ok);color:#fff}#qc .no{color:var(--bad);border-color:var(--bad)}
+#qc .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+#qc .st,#qc .card{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px}
+#qc .st b{display:block;font-size:24px}#qc .st span,#qc small{color:var(--mute);font-size:12px}
+#qc .card{margin-bottom:12px}#qc h4{margin:0 0 8px;font-size:15px}
+#qc input{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
+#qc .row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+#qc .row .full{grid-column:1/-1}
+#qc table{width:100%;border-collapse:collapse;margin:8px 0}#qc th,#qc td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}#qc th:first-child,#qc td:first-child{text-align:left}
+#qc .act{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+</style>
+<script id="qc-js">
+/* v189: Quality Control. Opik membuat laporan, Jamal / moderator menyetujui, stok masuk gudang */
+(()=>{
+const E=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const role=()=>currentUser&&currentUser.role;
+const can=()=>['qc','ppic','moderator','head_moderator','chief-moderator'].includes(role());
+const boss=()=>can()&&role()!=='qc';
+const day=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'});
+const jam=t=>new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'});
+const blank=k=>({kind:k,name:'',good:'',reject:'',note:''});
+let box,btn,badge,who,tab='form',items=[],rows=[],busy=false,from='',to='';
+let form={note:'',lines:[blank('jadi')]};
+const byName=(n,k)=>items.find(i=>i.kind===k&&i.name.toLowerCase()===String(n).trim().toLowerCase());
+const totals=ls=>ls.filter(l=>l.kind==='jadi').reduce((t,l)=>{const g=Number(l.good)||0,r=Number(l.reject)||0,sb=l.sb??(byName(l.name,'jadi')||{}).sb;t.all+=g+r;t.ok+=g;t.rej+=r;if(sb)t.sb+=g+r;return t;},{all:0,sb:0,ok:0,rej:0});
+const stats=t=>`<div class="stats">${[['all','Total di-QC'],['sb','Sarbagul'],['ok','Lolos'],['rej','Reject']].map(x=>`<div class="st"><b data-s="${x[0]}">${t[x[0]]}</b><span>${x[1]}</span></div>`).join('')}</div>`;
+async function load(){
+  try{if(!items.length)items=await whCall('qc_meta',{})||[];rows=await whCall('qc_list',{})||[];}catch(e){toast('Gagal memuat QC: '+e.message);}
+  const n=rows.filter(r=>r.status==='menunggu').length;if(badge)badge.textContent=boss()&&n?n:'';
+}
+function lineRow(l,i){const j=l.kind==='jadi',u=(byName(l.name,l.kind)||{}).unit;
+  const inp=(k,ph,extra='')=>`<input data-i="${i}" data-k="${k}" value="${E(l[k])}" placeholder="${ph}" aria-label="${ph}" ${extra}>`;
+  return `<div class="row">${inp('name',j?'Cari nama sprei / sarbagul':'Cari nama bahan baku',`class="full" list="qc-${l.kind}"`)}
+    ${inp('good',j?'Lolos (pcs)':'Dipakai'+(u?' ('+u+')':''),'type="number" min="0" inputmode="decimal"')}${inp('reject',j?'Reject (pcs)':'Rusak','type="number" min="0" inputmode="decimal"')}
+    <button data-del="${i}" aria-label="Hapus baris">✕</button>${inp('note','Catatan reject (wajib kalau ada reject)','class="full"')}</div>`;}
+function formView(){
+  const sec=(k,title,hint)=>`<div class="card"><h4>${title}</h4><small>${hint}</small>${form.lines.map((l,i)=>l.kind===k?lineRow(l,i):'').join('')}<div class="act"><button data-add="${k}">+ Tambah baris</button></div></div>`;
+  return stats(totals(form.lines))+sec('jadi','Barang jadi hasil QC','Lolos masuk gudang barang jadi, reject masuk gudang reject.')+sec('bahan','Bahan baku yang dipakai','Boleh dikosongkan. Kalau diisi, stok bahan dipotong saat disetujui.')+
+    `<div class="card"><input data-note value="${E(form.note)}" placeholder="Catatan laporan (opsional)"><div class="act"><button class="go" data-send style="width:100%">Kirim laporan ke Jamal</button></div></div>`+
+    ['jadi','bahan'].map(k=>`<datalist id="qc-${k}">${items.filter(i=>i.kind===k).map(i=>`<option value="${E(i.name)}">`).join('')}</datalist>`).join('');
+}
+function card(r){
+  const t=totals(r.lines),label={menunggu:'Menunggu ACC',disetujui:'Disetujui',ditolak:'Ditolak'}[r.status];
+  return `<div class="card"><h4>${E(r.no)} · ${label}</h4><small>${E(r.creator)} · ${jam(r.created_at)}${r.decided_at?' · diproses '+E(r.decider)+' '+jam(r.decided_at):''}</small>
+  <table><tr><th>Barang</th><th>Lolos / pakai</th><th>Reject</th></tr>${r.lines.map(l=>`<tr><td>${l.kind==='bahan'?'<small>Bahan</small><br>':''}${E(l.name)}${l.note?'<br><small>Catatan: '+E(l.note)+'</small>':''}</td><td>${Number(l.good)} ${E(l.unit)}</td><td>${Number(l.reject)}</td></tr>`).join('')}</table>
+  <small>Total di-QC ${t.all} · sarbagul ${t.sb} · lolos ${t.ok} · reject ${t.rej}</small>${r.note?'<p>'+E(r.note)+'</p>':''}${r.decide_note?'<p style="color:var(--bad)">'+E(r.decide_note)+'</p>':''}
+  ${r.status==='menunggu'&&boss()?`<div class="act"><button class="go" data-ok="${r.id}">Setujui, masukkan ke gudang</button><button class="no" data-no="${r.id}">Tolak</button></div>`:''}
+  ${r.status==='ditolak'?`<div class="act"><button data-fix="${r.id}">Salin &amp; perbaiki</button></div>`:''}</div>`;}
+function draw(){
+  const tabs=[...(role()==='qc'?[['form','Buat laporan']]:[]),['wait','Menunggu ACC ('+rows.filter(r=>r.status==='menunggu').length+')'],['all','Riwayat & rekap']];
+  if(!tabs.some(t=>t[0]===tab))tab=tabs[0][0];
+  let body;
+  if(tab==='form')body=formView();
+  else if(tab==='wait')body=rows.filter(r=>r.status==='menunggu').map(card).join('')||'<p>Tidak ada laporan yang menunggu.</p>';
+  else{const l=rows.filter(r=>(!from||day(r.created_at)>=from)&&(!to||day(r.created_at)<=to));
+    body=`<div class="act"><label>Dari<input type="date" data-from value="${from}"></label><label>Sampai<input type="date" data-to value="${to}"></label></div><p>Rekap dari laporan yang sudah disetujui.</p>`+stats(totals(l.filter(r=>r.status==='disetujui').flatMap(r=>r.lines)))+(l.map(card).join('')||'<p>Belum ada laporan.</p>');}
+  box.innerHTML=`<div class="w"><h2>Quality Control</h2><p>Laporan QC, lalu disetujui Jamal / moderator, baru stok masuk gudang.</p><div class="tabs">${tabs.map(t=>`<button data-tab="${t[0]}" class="${tab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div>${body}</div>`;
+}
+async function send(){
+  const used=form.lines.filter(l=>l.name.trim()||l.good!==''||l.reject!=='');
+  const bad=used.find(l=>!byName(l.name,l.kind));if(bad)return toast('Pilih barang dari daftar: '+(bad.name||'(kosong)'));
+  const r=await whCall('qc_submit',{p:{note:form.note,lines:used.map(l=>({kind:l.kind,item_id:byName(l.name,l.kind).id,good:l.good,reject:l.reject,note:l.note}))}});
+  form={note:'',lines:[blank('jadi')]};tab='wait';toast(r.no+' terkirim ke Jamal');
+}
+function make(){
+  box=document.createElement('div');box.id='qc';
+  box.oninput=e=>{const t=e.target;if(t.dataset.k){form.lines[t.dataset.i][t.dataset.k]=t.value;const s=totals(form.lines);box.querySelectorAll('[data-s]').forEach(x=>x.textContent=s[x.dataset.s]);}else if('note' in t.dataset)form.note=t.value;};
+  box.onchange=e=>{const t=e.target;if('from' in t.dataset){from=t.value;draw();}else if('to' in t.dataset){to=t.value;draw();}};
+  box.onclick=async e=>{const b=e.target.closest('button');if(!b||busy)return;const d=b.dataset;
+    if(d.tab){tab=d.tab;draw();return;}
+    if(d.add){form.lines.push(blank(d.add));draw();return;}
+    if(d.del!==undefined){form.lines.splice(Number(d.del),1);draw();return;}
+    if(d.fix){const r=rows.find(x=>x.id===d.fix);form={note:r.note||'',lines:r.lines.map(l=>({kind:l.kind,name:l.name,good:Number(l.good)||'',reject:Number(l.reject)||'',note:l.note||''}))};tab='form';if(role()!=='qc')toast('Perbaikan dikirim dari akun QC');draw();return;}
+    busy=true;b.disabled=true;
+    try{
+      if('send' in d)await send();
+      else if(d.ok){if(await waiAsk('Setujui laporan ini? Stok langsung masuk gudang.')){await whCall('qc_decide',{p_id:d.ok,p_approve:true,p_note:''});toast('Disetujui, stok sudah masuk gudang');}}
+      else if(d.no){const v=(prompt('Alasan ditolak:')||'').trim();if(v){await whCall('qc_decide',{p_id:d.no,p_approve:false,p_note:v});toast('Laporan ditolak');}}
+    }catch(x){toast(x.message);busy=false;b.disabled=false;return;}
+    busy=false;await load();draw();};
+  btn=document.createElement('button');btn.className='nav-item';btn.id='n-qc';
+  btn.innerHTML='<span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 11l3 3 8-8M20 12v7a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1h11"/></svg></span><span>Quality Control</span><b style="margin-left:auto"></b>';
+  badge=btn.querySelector('b');btn.onclick=show;
+  document.getElementById('sb-nav').prepend(btn);document.querySelector('.main>.content').before(box);
+  const nav=window.navTo;window.navTo=function(p){if(p==='qc'&&can()){show();return;}hide();return nav.apply(this,arguments);};
+  document.getElementById('sidebar').addEventListener('click',e=>{const n=e.target.closest('.nav-item');if(n&&n!==btn&&!n.classList.contains('nav-grp-head'))hide();});
+}
+async function show(){
+  document.querySelectorAll('#sidebar .nav-item.active').forEach(x=>x.classList.remove('active'));btn.classList.add('active');document.getElementById('sidebar').classList.remove('open');
+  const pk=document.getElementById('pk');if(pk)pk.style.display='none';
+  box.style.display='block';document.querySelector('.main>.content').style.display='none';draw();await load();draw();
+}
+function hide(){if(!box||box.style.display!=='block')return;box.style.display='none';document.querySelector('.main>.content').style.display='';btn.classList.remove('active');}
+setInterval(()=>{const ok=can();if(!box){if(!ok)return;make();}btn.style.display=ok?'':'none';document.body.classList.toggle('role-qc',role()==='qc');
+  if(!ok){hide();who=null;return;}
+  if(who!==currentUser.id){who=currentUser.id;items=[];form={note:'',lines:[blank('jadi')]};load();if(role()==='qc')show();}},1500);
+/* segarkan otomatis, kecuali sedang mengisi form */
+setInterval(()=>{if(box&&can()&&!document.hidden)load().then(()=>{if(box.style.display==='block'&&tab!=='form'&&!busy)draw();});},30000);
+})();
+</script>
 </body>
 </html>
