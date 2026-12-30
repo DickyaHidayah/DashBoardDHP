@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-30T11-00-00-v202"/>
+<meta name="dhp-build" content="2026-12-30T12-00-00-v203"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -6338,6 +6338,78 @@ body:not(.light) #pg-exec_dash .oh-p.dn{color:#e88a80;background:rgba(232,138,12
 }
 @media (prefers-reduced-motion:reduce){#pg-followup button,#pg-followup .fum-bar i{transition:none!important}}
 </style>
+<script id="ui-dlg-js">
+/* v203: popup seragam pengganti confirm()/prompt() bawaan browser */
+function dhpDlg(o) {
+  return new Promise(res => {
+    const prev = document.activeElement;
+    const ov = document.createElement('div'); ov.className = 'uid-ov';
+    const box = document.createElement('div'); box.className = 'uid' + (o.danger ? ' danger' : ''); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+    const add = (tag, cls, txt, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; (parent || box).appendChild(e); return e; };
+    add('h4', '', o.title); if (o.text) add('p', '', o.text);
+    let inp = null;
+    if (o.input) { inp = add('textarea', '', ''); inp.rows = 2; inp.value = o.value || ''; inp.placeholder = o.placeholder || 'Tulis di sini…'; inp.setAttribute('aria-label', o.title); }
+    const act = add('div', 'uid-act'), no = add('button', 'no', 'Batal', act), ok = add('button', 'ok', o.ok || 'Lanjutkan', act);
+    no.type = ok.type = 'button';
+    ov.appendChild(box); document.body.appendChild(ov);
+    let closed = false;
+    const done = v => { if (closed) return; closed = true; document.removeEventListener('keydown', key, true); ov.classList.add('out'); setTimeout(() => ov.remove(), 160); try { prev && prev.focus({ preventScroll:true }); } catch (e) {} res(v); };
+    const yes = () => { if (!ok.disabled) done(inp ? inp.value : true); };
+    const cancel = () => done(inp ? null : false);
+    const key = e => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancel(); }
+      else if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); e.stopPropagation(); if (e.target === no) cancel(); else yes(); }
+    };
+    document.addEventListener('keydown', key, true);
+    ov.addEventListener('mousedown', e => { if (e.target === ov) cancel(); });
+    no.onclick = cancel; ok.onclick = yes;
+    if (inp && o.required) { const chk = () => { ok.disabled = !inp.value.trim(); }; inp.oninput = chk; chk(); }
+    setTimeout(() => { if (inp) { inp.focus(); inp.select(); } else (o.danger ? no : ok).focus(); }, 40);
+  });
+}
+function dhpSplit(msg) {
+  msg = String(msg || '').trim();
+  const nl = msg.indexOf('\n');
+  if (nl > 0) return { title: msg.slice(0, nl).replace(/:$/, ''), text: msg.slice(nl).trim() };
+  const q = msg.match(/^(.{4,70}?[?.])\s+(.+)$/);
+  if (q) return { title: q[1].replace(/\.$/, ''), text: q[2] };
+  return msg.length > 70 ? { title: 'Konfirmasi', text: msg } : { title: msg.replace(/:$/, ''), text: '' };
+}
+function dhpConfirm(msg, o) {
+  const danger = /hapus|buang|batalkan|tidak bisa dibatalkan/i.test(msg);
+  return dhpDlg(Object.assign(dhpSplit(msg), { danger, ok: /^hapus/i.test(msg) ? 'Hapus' : 'Lanjutkan' }, o));
+}
+function dhpPrompt(msg, value, o) {
+  return dhpDlg(Object.assign(dhpSplit(msg), { input: true, value: value == null ? '' : String(value), ok: 'Kirim' }, o));
+}
+</script>
+<style id="ui-dlg-css">
+.uid-ov{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,10,12,.42);backdrop-filter:blur(4px);animation:uidFade .16s ease both}
+.uid-ov.out{opacity:0;transition:opacity .15s;pointer-events:none}
+.uid{width:100%;max-width:360px;box-sizing:border-box;padding:20px;border-radius:18px;background:#fff;color:#141414;box-shadow:0 20px 50px rgba(0,0,0,.22);font-family:Inter,sans-serif;animation:uidUp .22s cubic-bezier(.22,1,.36,1) both}
+.uid h4{margin:0;font:700 15px/1.4 Inter,sans-serif;overflow-wrap:anywhere}
+.uid p{margin:6px 0 0;font-size:12.5px;line-height:1.55;color:#6b6b70;white-space:pre-line;overflow-wrap:anywhere;max-height:40vh;overflow:auto}
+.uid textarea{display:block;width:100%;box-sizing:border-box;margin-top:12px;padding:10px 12px;border:1px solid #e3e3e6;border-radius:11px;background:#fafafa;color:inherit;font:400 13.5px/1.5 Inter,sans-serif;resize:vertical;outline:none;transition:border-color .15s}
+.uid textarea:focus{border-color:#141414;background:#fff}
+.uid-act{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.uid-act button{min-width:92px;height:38px;padding:0 16px;border-radius:10px;font:700 12.5px Inter,sans-serif;cursor:pointer;transition:transform .16s cubic-bezier(.22,1,.36,1),opacity .15s}
+.uid-act button:active{transform:scale(.96)}
+.uid-act .no{border:1px solid #e3e3e6;background:transparent;color:inherit}
+.uid-act .ok{border:1px solid #141414;background:#141414;color:#fff}
+.uid.danger .ok{border-color:#c93c3c;background:#c93c3c;color:#fff}
+.uid-act .ok:disabled{opacity:.35;cursor:default}
+body:not(.light) .uid{background:#1a1a1d;color:#f2f2f2}
+body:not(.light) .uid p{color:#a4a4aa}
+body:not(.light) .uid textarea{background:#121214;border-color:#333338}
+body:not(.light) .uid textarea:focus{border-color:#888}
+body:not(.light) .uid-act .no{border-color:#333338}
+body:not(.light) .uid-act .ok{background:#f2f2f2;border-color:#f2f2f2;color:#111}
+body:not(.light) .uid.danger .ok{background:#c93c3c;border-color:#c93c3c;color:#fff}
+@media (max-width:640px){.uid-ov{align-items:flex-end;padding:10px}.uid{max-width:none}.uid-act button{flex:1;height:44px}}
+@keyframes uidFade{from{opacity:0}}
+@keyframes uidUp{from{opacity:0;transform:translateY(12px) scale(.98)}}
+@media (prefers-reduced-motion:reduce){.uid-ov,.uid{animation:none}}
+</style>
 </head>
 <body class="light">
 <div id="dhp-splash" role="status" aria-live="polite" aria-label="Memuat">
@@ -11560,7 +11632,7 @@ async function deleteCcSlot(slotId) {
   const isMod = can.isMod(currentUser?.role);
   const isOwnCreator = currentUser && can.isContent(currentUser.role) && currentUser.id === ccTargetId;
   if (!isMod && !isOwnCreator) return;
-  if (!confirm('Hapus slot konten ini? Progress yang sudah diisi akan ikut terhapus.')) return;
+  if (!(await dhpConfirm('Hapus slot konten ini? Progress yang sudah diisi akan ikut terhapus.'))) return;
   const res = await dbQ(d => d.rpc('moderator_delete_content_slot', {
     p_moderator_id: currentUser.id, p_slot_id: slotId
   }));
@@ -15277,7 +15349,7 @@ async function submitLsDayAbsence(status) {
   const label = `${dObj.getDate()} ${months[dObj.getMonth()]} ${dObj.getFullYear()}`;
 
   const existing = (lsMonthCache[lsSelectedDate] || []);
-  if (existing.length && !confirm(`${hostName} sudah punya ${existing.length} sesi live terjadwal pada ${label}. Tandai ${status} tetap akan menyembunyikan sesi tersebut dari tampilan. Lanjutkan?`)) return;
+  if (existing.length && !(await dhpConfirm(`${hostName} sudah punya ${existing.length} sesi live terjadwal pada ${label}. Tandai ${status} tetap akan menyembunyikan sesi tersebut dari tampilan. Lanjutkan?`))) return;
 
   const res = await dbQ(d => d.rpc('moderator_set_attendance', {
     p_moderator_id: currentUser.id, p_target_user: lsTargetId, p_att_date: lsSelectedDate,
@@ -15986,7 +16058,7 @@ async function toggleLsLibur() {
     toast(`Libur ${hostName} tanggal ${label} dibatalkan`);
     pushActivity(`Libur ${lsTargetId} (${lsSelectedDate}) dibatalkan moderator`, 'info');
   } else {
-    if (existing.length && !confirm(`${hostName} sudah punya ${existing.length} sesi live terjadwal pada ${label}. Tandai Libur tetap akan menyembunyikan sesi tersebut dari tampilan. Lanjutkan?`)) return;
+    if (existing.length && !(await dhpConfirm(`${hostName} sudah punya ${existing.length} sesi live terjadwal pada ${label}. Tandai Libur tetap akan menyembunyikan sesi tersebut dari tampilan. Lanjutkan?`))) return;
     const res = await dbQ(d => d.rpc('moderator_set_attendance', {
       p_moderator_id: currentUser.id, p_target_user: lsTargetId, p_att_date: lsSelectedDate,
       p_status: 'Libur', p_note: null
@@ -16009,7 +16081,7 @@ async function clearLsDay() {
   const dObj = new Date(lsSelectedDate + 'T00:00:00');
   const months = currentLang === 'id' ? MONTHS_ID : MONTHS_EN;
   const label = `${dObj.getDate()} ${months[dObj.getMonth()]} ${dObj.getFullYear()}`;
-  const ok = confirm(`Hapus SEMUA ${existing.length} sesi live ${hostName} pada ${label}? Tindakan ini tidak bisa dibatalkan.`);
+  const ok = (await dhpConfirm(`Hapus SEMUA ${existing.length} sesi live ${hostName} pada ${label}? Tindakan ini tidak bisa dibatalkan.`));
   if (!ok) return;
 
   const res = await dbQ(d => d.rpc('moderator_clear_live_schedule_day', {
@@ -16105,10 +16177,10 @@ async function openLsWeekPlanner() {
   await lswReload();
 }
 function lswKey(e) { if (e.key === 'Escape' && lsw) lswClose(); }
-function lswConfirmDiscard() { return !lsw?.dirty || confirm('Ada perubahan yang belum disimpan. Buang perubahan?'); }
-function lswClose(force) {
+async function lswConfirmDiscard() { return !lsw?.dirty || (await dhpConfirm('Ada perubahan yang belum disimpan. Buang perubahan?')); }
+async function lswClose(force) {
   if (!lsw) return;
-  if (!force && !lswConfirmDiscard()) return;
+  if (!force && !(await lswConfirmDiscard())) return;
   document.removeEventListener('keydown', lswKey);
   document.body.classList.remove('lsw-open');
   const ov = document.getElementById('lsw-ov'); if (ov) ov.remove();
@@ -16128,7 +16200,7 @@ async function lswReload() {
 
 /* ── navigasi minggu & host ── */
 async function lswWeek(delta) {
-  if (!lswConfirmDiscard()) return;
+  if (!(await lswConfirmDiscard())) return;
   lsw.weekStart = delta === 0 ? lswMondayOf(ymdKey(new Date())) : lswShift(lsw.weekStart, delta * 7);
   await lswReload();
 }
@@ -16139,7 +16211,7 @@ async function lswToggleHost(id) {
   lsw.hosts = had ? lsw.hosts.filter(h => h !== id) : lsw.hosts.concat(id);
   // tepat 1 host terpilih & berganti → tampilkan jadwal tersimpan host itu
   if (lsw.hosts.length === 1 && lsw.hosts[0] !== before) {
-    if (!lswConfirmDiscard()) { lsw.hosts = prevHosts; lswRender(); return; }
+    if (!(await lswConfirmDiscard())) { lsw.hosts = prevHosts; lswRender(); return; }
     await lswReload(); return;
   }
   lswRender();
@@ -16255,7 +16327,7 @@ async function lswSave() {
   const msg = replace
     ? `Ganti jadwal live minggu ${lswRange()} untuk ${names}?\n\nSesi lama di minggu itu (yang belum ada laporan) akan dihapus lalu diganti: ${nSes} sesi baru, ${nLib} hari libur.`
     : `Simpan ${nSes} sesi & ${nLib} hari libur ke minggu ${lswRange()} untuk ${names}?\n\nSesi lain di minggu itu tidak dihapus.`;
-  if (!confirm(msg)) return;
+  if (!(await dhpConfirm(msg))) return;
   lsw.busy = true; lsw.err = ''; lsw.errDay = -1; lswRender();
   const res = await dbQ(d => d.rpc('moderator_apply_live_week', {
     p_moderator_id: currentUser.id, p_hosts: lsw.hosts.slice(), p_week_start: lsw.weekStart, p_days: plan, p_replace: replace
@@ -16277,7 +16349,7 @@ async function lswSave() {
 async function lswClearWeek() {
   if (!lsw || lsw.busy || lsw.loading) return;
   const names = lsw.hosts.map(lswHostName).join(', ');
-  if (!confirm(`Hapus SELURUH jadwal live minggu ${lswRange()} untuk ${names}?\n\nSemua sesi (yang belum ada laporan) dan tanda Libur di minggu itu akan dihapus. Tidak bisa dibatalkan.`)) return;
+  if (!(await dhpConfirm(`Hapus SELURUH jadwal live minggu ${lswRange()} untuk ${names}?\n\nSemua sesi (yang belum ada laporan) dan tanda Libur di minggu itu akan dihapus. Tidak bisa dibatalkan.`))) return;
   lsw.busy = true; lsw.err = ''; lswRender();
   const res = await dbQ(d => d.rpc('moderator_clear_live_week', {
     p_moderator_id: currentUser.id, p_hosts: lsw.hosts.slice(), p_week_start: lsw.weekStart, p_clear_libur: true
@@ -17088,7 +17160,7 @@ async function saveBrandIdentity() {
 
 // ── Reset ke default ─────────────────────────────────────────────
 async function resetBrandIdentity() {
-  if (!confirm('Reset brand identity ke default DHP Creative? Foto & teks kustom akan dihapus.')) return;
+  if (!(await dhpConfirm('Reset brand identity ke default DHP Creative? Foto & teks kustom akan dihapus.'))) return;
   if (!db) { toast('⚠️ Supabase tidak aktif'); return; }
 
   _brandPhotoFile    = null;
@@ -21490,7 +21562,7 @@ window.saveBudgetEntry = saveBudgetEntry;
 async function deleteBudgetEntry(id) {
   if (blockIfOwner()) return;
   if (!db) { toast('Supabase tidak aktif'); return; }
-  if (!confirm('Hapus data pengeluaran ini? Tindakan ini tidak bisa dibatalkan.')) return;
+  if (!(await dhpConfirm('Hapus data pengeluaran ini? Tindakan ini tidak bisa dibatalkan.'))) return;
   const res = await dbQ(d => d.rpc('moderator_delete_budget', { p_user_id: currentUser.id, p_budget_id: id }));
   if (res?.error) { toast('Gagal menghapus: ' + res.error.message); return; }
   toast('Pengeluaran dihapus');
@@ -21658,7 +21730,7 @@ async function deleteFaqItem(id) {
   if (blockIfOwner()) return;
   if (!can.isMod(currentUser?.role)) { toast('Hanya Moderator yang bisa mengelola FAQ'); return; }
   if (!db) { toast('Supabase tidak aktif'); return; }
-  if (!confirm('Hapus FAQ ini? Tindakan ini tidak bisa dibatalkan.')) return;
+  if (!(await dhpConfirm('Hapus FAQ ini? Tindakan ini tidak bisa dibatalkan.'))) return;
   const res = await dbQ(d => d.from('faq_items').delete().eq('id', id));
   if (!res || res.error) { toast('Gagal menghapus: ' + (res?.error?.message || 'periksa koneksi Supabase')); return; }
   toast('FAQ dihapus');
@@ -21800,7 +21872,7 @@ async function deleteQrItem(id) {
   if (blockIfOwner()) return;
   if (!can.isMod(currentUser?.role)) { toast('Hanya Moderator yang bisa mengelola Quick Reply'); return; }
   if (!db) { toast('Supabase tidak aktif'); return; }
-  if (!confirm('Hapus Quick Reply ini? Tindakan ini tidak bisa dibatalkan.')) return;
+  if (!(await dhpConfirm('Hapus Quick Reply ini? Tindakan ini tidak bisa dibatalkan.'))) return;
   const res = await dbQ(d => d.from('quick_replies').delete().eq('id', id));
   if (!res || res.error) { toast('Gagal menghapus: ' + (res?.error?.message || 'periksa koneksi Supabase')); return; }
   toast('Quick Reply dihapus');
@@ -22155,7 +22227,7 @@ async function kolCopyPrev() {
   const r = await dbQ(x => x.from('kol_affiliates').select('*').eq('period_ym', prev));
   const rows = (r && r.data) || [];
   if (!rows.length) { toast('Bulan lalu (' + exdMonthLabel(prev) + ') tidak ada data KOL'); return; }
-  if (!confirm('Salin ' + rows.length + ' KOL dari ' + exdMonthLabel(prev) + ' ke ' + exdMonthLabel(KOL_YM) + '?\nProgress direset ke "Nego", modal dan penjualan dikosongkan.')) return;
+  if (!(await dhpConfirm('Salin ' + rows.length + ' KOL dari ' + exdMonthLabel(prev) + ' ke ' + exdMonthLabel(KOL_YM) + '?\nProgress direset ke "Nego", modal dan penjualan dikosongkan.'))) return;
   const keep = ['name', 'category', 'wa_number', 'tiktok_username', 'tiktok_link', 'tiktok_followers', 'tiktok_tier', 'instagram_username', 'instagram_link', 'instagram_followers', 'instagram_tier', 'shopee_username', 'shopee_link', 'shopee_followers', 'shopee_tier', 'video_target'];
   const ins = rows.map(k => { const o = {}; keep.forEach(c => { if (k[c] != null) o[c] = k[c]; }); o.period_ym = KOL_YM; o.progress_status = 'Nego'; o.hpp_modal = 0; o.total_sales = 0; o.created_by = currentUser.id; o.updated_by = currentUser.id; return o; });
   const res = await dbQ(x => x.from('kol_affiliates').insert(ins));
@@ -22783,8 +22855,8 @@ async function tgpRenderAll() {
   _tgpRenderTabs({ all: h + c + a + b, host: h, cs: c, admin: a, b2b: b });
   tgpUpdateBar();
 }
-function tgpReload() {
-  if (tgpDirty.size && !confirm('Ada perubahan yang belum disimpan. Muat ulang dan buang perubahan?')) return;
+async function tgpReload() {
+  if (tgpDirty.size && !(await dhpConfirm('Ada perubahan yang belum disimpan. Muat ulang dan buang perubahan?'))) return;
   tgpDirty.clear(); tgpRenderAll();
 }
 
@@ -25940,8 +26012,8 @@ function modEffective(role, uid) {          // state awal dari DB
   const st = {}; MODULES.forEach(m => { const d = !!m.def(role); st[m.k] = h.has(m.k) ? false : e.has(m.k) ? true : d; });
   return st;
 }
-function modSelect(uid, force) {
-  if (!force && MODS.draft && MODS.dirty && !confirm('Ada perubahan yang belum disimpan. Pindah user dan buang perubahan?')) return;
+async function modSelect(uid, force) {
+  if (!force && MODS.draft && MODS.dirty && !(await dhpConfirm('Ada perubahan yang belum disimpan. Pindah user dan buang perubahan?'))) return;
   MODS.uid = uid; const u = LOCAL_USERS[uid]; if (!u) return;
   MODS.draft = modEffective(u.role, uid); MODS.dirty = false; modRender();
 }
@@ -32982,7 +33054,7 @@ async function acctDeactivate(uid) {
 
 async function acctReactivate(uid) {
   const meta = (window._inactiveUsers || []).find(x => x.user_id === uid); if (!meta) return;
-  if (!confirm(`Aktifkan kembali akun ${meta.full_name}?`)) return;
+  if (!(await dhpConfirm(`Aktifkan kembali akun ${meta.full_name}?`))) return;
   const res = await dbQ(d => d.rpc('set_user_active', {
     p_acting_user_id: currentUser.id, p_target_user_id: uid, p_active: true, p_reason: null
   }));
@@ -34112,7 +34184,7 @@ function waiLastText(t) {
 async function waiFb(mid, rating) {
   let corr = null;
   if (rating === 'bad') {
-    corr = prompt('Balasan AI ini kurang tepat.\nTulis jawaban yang seharusnya (boleh dikosongkan; moderator akan meninjau):');
+    corr = (await dhpPrompt('Balasan AI ini kurang tepat.\nTulis jawaban yang seharusnya (boleh dikosongkan; moderator akan meninjau):'));
     if (corr === null) return;
   }
   try {
@@ -34140,7 +34212,7 @@ async function waiLearnLoad() {
 }
 async function waiTeach(i) {
   const u = (WAI._learn && WAI._learn.un || [])[i]; if (!u) return;
-  const a = prompt('Pertanyaan pelanggan:\n"' + String(u.question || '').slice(0, 200) + '"\n\nTulis jawaban yang benar (gaya CS, singkat):');
+  const a = (await dhpPrompt('Pertanyaan pelanggan:\n"' + String(u.question || '').slice(0, 200) + '"\n\nTulis jawaban yang benar (gaya CS, singkat):'));
   if (!a || !a.trim()) return;
   const r = await waiRpc('wa_ai_teach', { p_user_id: waiMe(), p_question: u.question, p_answer: a.trim() });
   toast(r && r.error ? waiErr(r.error) : '✓ AI sudah diajari — dipakai di balasan berikutnya'); waiLearnLoad();
@@ -34297,7 +34369,7 @@ async function waiQrSave() {
   } catch (e) { toast('⚠ ' + ((e && e.message) || waiErr(e))); if (btn) { btn.disabled = false; btn.textContent = 'Simpan'; } }
 }
 async function waiQrDel(id) {
-  if (!confirm('Hapus balasan cepat ini?')) return;
+  if (!(await dhpConfirm('Hapus balasan cepat ini?'))) return;
   try { const r = await waiRpc('wa_qr_delete', { p_user_id: waiMe(), p_id: id }); if (r && r.error) throw new Error(waiErr(r.error)); await waiQrLoad(true); toast('Dihapus'); waiQrDraw(); } catch (e) { toast('⚠ ' + ((e && e.message) || waiErr(e))); }
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('wai-qr-ov') && !WAI._qrEdit) waiQrClose(); });
@@ -36919,7 +36991,7 @@ async function whVerifyAll() {
   if (await waiAsk(`Verifikasi ${ids.length} mutasi?`)) whVerify(ids);
 }
 async function whVoid(id) {
-  const reason = prompt('Alasan membatalkan mutasi ini (wajib):'); if (!reason || !reason.trim()) return;
+  const reason = (await dhpPrompt('Alasan membatalkan mutasi ini (wajib):')); if (!reason || !reason.trim()) return;
   try { await whCall('wh_void_move', { p_move: id, p_reason: reason.trim() }); toast('✓ Mutasi dibatalkan (stok dikoreksi)'); await whLoad(); await whTabData(); whRender(); } catch (e) { toast('Gagal: ' + whErr(e)); }
 }
 
@@ -37017,7 +37089,7 @@ function whMonitor() {
   h += '<div class="wh-card flush"><div class="wh-card-h">Jejak audit — koreksi, opname, beban & import (30 hari)</div><div class="wh-scroll"><table class="wh-t"><thead><tr><th>Waktu</th><th>Oleh</th><th>Jenis</th><th>Barang</th><th class="r">Jumlah</th><th>Catatan</th></tr></thead><tbody>';
   h += aud.length ? aud.slice(0, 25).map(m => `<tr><td class="nw">${whDate(m.at)}</td><td>${whEsc(m.user)}</td><td>${WH_TYPE[m.type] || m.type}</td><td><b>${whEsc(m.name)}</b><div class="s">${whEsc(m.wh)}</div></td><td class="r"><b class="${m.qty >= 0 ? 'pos' : 'neg'}">${m.qty >= 0 ? '+' : ''}${whNum(m.qty)}</b></td><td class="s">${whEsc(m.note || '')}</td></tr>`).join('') : '<tr><td colspan="6" class="wh-empty sm">Belum ada koreksi/opname.</td></tr>';
   h += '</tbody></table></div></div>';
-  h += `<div class="wh-note">👥 Akun <b>Jamal (PPIC)</b> dan <b>Ciska (Staf Gudang)</b> dikelola di menu <b>Users</b>. <button class="btn-sm btn-gold" onclick="navTo('users')">Buka Users</button></div>`;
+  h += `<div class="wh-note">👥 Akun <b>PPIC</b> dan <b>Staf Gudang</b> dikelola di menu <b>Users</b>. <button class="btn-sm btn-gold" onclick="navTo('users')">Buka Users</button></div>`;
   return h;
 }
 
@@ -37128,7 +37200,7 @@ async function whConSave() {
 }
 async function whConAct(line, act, max) {
   const lbl = { sold: 'jumlah yang TERJUAL', return: 'jumlah yang DITARIK kembali ke gudang asal', beban: 'jumlah yang dimasukkan ke BEBAN perusahaan' }[act];
-  const v = prompt(`Masukkan ${lbl} (maks ${max}):`, max); if (v == null) return; const q = Number(v);
+  const v = (await dhpPrompt(`Masukkan ${lbl} (maks ${max}):`, max)); if (v == null) return; const q = Number(v);
   if (!(q > 0) || q > max) return toast('Jumlah tidak valid');
   if (act === 'beban' && !(await waiAsk(`Masukkan ${q} unit ke beban perusahaan? Stok keluar dari gudang konsinyasi.`))) return;
   try { await whCall('wh_consign_action', { p_line: line, p_action: act, p_qty: q }); toast('✓ Tercatat'); await whLoad(); await whTabData(); whRender(); } catch (e) { toast('Gagal: ' + whErr(e)); }
@@ -38058,7 +38130,7 @@ function svBahan(m) {
   window.waAppGo = function(){ window.open(waUrl(), '_blank', 'noopener'); };
   window.waAppCopy = function(){
     var u = waUrl();
-    (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function(){ toast('✓ Tautan disalin'); }).catch(function(){ try { prompt('Salin tautan ini:', u); } catch(e){} });
+    (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function(){ toast('✓ Tautan disalin'); }).catch(function(){ dhpPrompt('Salin tautan ini', u, { ok:'Tutup' }); });
   };
 
   /* ── mode aplikasi: langsung ke Chat setelah login ── */
@@ -38226,7 +38298,7 @@ function svBahan(m) {
       apply:apply, expand:expand,
       init:async function(){ if(!CS.panels) CS.panels=norm([]); apply(); await load(); apply(); },
       toggleEdit:function(){ if(!isMod())return; CS.editing=!CS.editing; apply(); },
-      reset:function(){ if(!isMod())return; if(!confirm('Kembalikan susunan '+cfg.label+' ke default?'))return; CS.panels=norm([]); save(); apply(); }
+      reset:async function(){ if(!isMod())return; if(!(await dhpConfirm('Kembalikan susunan '+cfg.label+' ke default?')))return; CS.panels=norm([]); save(); apply(); }
     };
   }
 
@@ -40044,7 +40116,7 @@ async function bmPaySave(id) {
   } catch (e) { toast('Gagal: ' + whErr(e)); btn.disabled = false; btn.textContent = 'Simpan Pembayaran'; }
 }
 async function bmPayVoid(pid, inv) {
-  const why = prompt('Alasan membatalkan pembayaran ini?'); if (why === null) return;
+  const why = (await dhpPrompt('Alasan membatalkan pembayaran ini?')); if (why === null) return;
   try { await whCall('wh_pay_void', { p_id: pid, p_reason: why }); toast('✓ Pembayaran dibatalkan'); await bmReload(); fkView(inv); } catch (e) { toast('Gagal: ' + whErr(e)); }
 }
 function bmProof(src) { whModal('Bukti Pembayaran', `<div class="bm-proof"><img src="${src}" alt="Bukti bayar"/></div>`, '<button class="btn-sm btn-cancel" onclick="closeModal()">Tutup</button>', '640px'); }
@@ -40174,7 +40246,7 @@ function bmOpView(id) {
   <div class="bm-sumbar"><span>Selisih <b class="${Number(s.diff_qty) < 0 ? 'bm-dn' : 'bm-up'}">${Number(s.diff_qty) > 0 ? '+' : ''}${whNum(s.diff_qty)} pcs</b></span><span>Nilai <b>${whRp(s.diff_value)}</b></span><span>${s.lines.length} barang</span></div>
   <div class="wh-scroll" style="max-height:48vh"><table class="bm-t bm-t2"><thead><tr><th>Barang</th><th class="r">Sistem</th><th class="r">Fisik</th><th class="r">Selisih</th><th class="r">Nilai</th></tr></thead><tbody>${rows}</tbody></table></div>`, `<div class="fk-foot">${b.join('')}</div>`, '820px');
 }
-async function bmOpDecide(id, ok) { const note = ok ? '' : prompt('Alasan menolak (opsional):') || ''; if (ok && !(await waiAsk('Setujui opname ini? Stok akan langsung disesuaikan.'))) return; try { await whCall('wh_opname_decide', { p_id: id, p_approve: ok, p_note: note }); toast(ok ? '✓ Opname disetujui — stok disesuaikan' : 'Opname ditolak'); closeModal(); await bmReload(); } catch (e) { toast('Gagal: ' + whErr(e)); } }
+async function bmOpDecide(id, ok) { const note = ok ? '' : (await dhpPrompt('Alasan menolak (opsional):')) || ''; if (ok && !(await waiAsk('Setujui opname ini? Stok akan langsung disesuaikan.'))) return; try { await whCall('wh_opname_decide', { p_id: id, p_approve: ok, p_note: note }); toast(ok ? '✓ Opname disetujui — stok disesuaikan' : 'Opname ditolak'); closeModal(); await bmReload(); } catch (e) { toast('Gagal: ' + whErr(e)); } }
 async function bmOpDel(id) { if (!(await waiAsk('Hapus sesi opname ini?'))) return; try { await whCall('wh_opname_delete', { p_id: id }); toast('✓ Dihapus'); closeModal(); await bmReload(); } catch (e) { toast('Gagal: ' + whErr(e)); } }
 function bmOpPdf(id) { const s = BM.opn.find(x => x.id === id); if (!s) return; syTablePdf({ title: 'Berita Acara Stok Opname', sub: `${s.no} · ${s.wh} · ${BM_OS[s.status][0]}`, file: `Opname_${s.no}.pdf`, kpis: [['Selisih (pcs)', whNum(s.diff_qty)], ['Nilai selisih', syRp(s.diff_value)], ['Barang', s.lines.length]], head: ['SKU', 'Barang', 'Sistem', 'Fisik', 'Selisih', 'Nilai'], cols: { 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right', fontStyle: 'bold' }, 5: { halign: 'right' } }, body: s.lines.map(l => [l.sku, l.name, whNum(l.sys), whNum(l.counted), whNum(Number(l.counted) - Number(l.sys)), syRp((Number(l.counted) - Number(l.sys)) * Number(l.cost))]), fill: (ri, ci) => { if (ci !== 4) return null; const d = Number(s.lines[ri].counted) - Number(s.lines[ri].sys); return d ? { fg: d < 0 ? [192, 80, 77] : [46, 158, 106], bold: true } : null; } }); }
 
@@ -41833,7 +41905,7 @@ function formHtml(){
   ${f.pay_status!=='lunas'?'':`<div class="so-card"><h4>Invoice</h4><label class="so-up ${f.file?'has':''}">${f.preview?`<img src="${f.preview}" alt="Gambar invoice">`:''}<span>${f.file?E(f.file.name)+' · ketuk untuk ganti':'<b>Unggah gambar invoice (wajib)</b><br>Format PNG atau JPG'}</span><input type="file" accept="image/png,image/jpeg" onchange="soFile(this)"></label></div>`}
   <div class="so-card"><h4>Diskon</h4><div class="so-disc"><div class="so-dt" role="group" aria-label="Jenis diskon">${[['rp','Rupiah'],['persen','Persen']].map(c=>`<button class="${f.disc_type===c[0]?'on':''}" aria-pressed="${f.disc_type===c[0]}" onclick="soDiscType('${c[0]}')">${c[1]}</button>`).join('')}</div><input id="so-disc" type="number" min="0" ${f.disc_type==='persen'?'max="100"':''} inputmode="numeric" aria-label="Nilai diskon" value="${E(f.disc)}" placeholder="${f.disc_type==='persen'?'% (kosongkan jika tidak ada)':'Rp (kosongkan jika tidak ada)'}" oninput="soF('disc',this.value,1)"></div><div class="so-hint" id="so-dh">${discHint()}</div></div>
   <div class="so-sum"><span>Barang <b id="so-t1">${rp(t)}</b></span><span>Diskon <b id="so-t4">- ${rp(disc())}</b></span><span>Ongkir <b id="so-t2">${rp(ship)}</b></span></div>
-  <div class="so-bar"><div class="t"><small>Total</small><b id="so-t3">${rp(t-disc()+ship)}</b></div><button class="so-btn" id="so-submit" onclick="soSubmit()">${f.pay_status==='booking'?'Simpan booking':f.pay_status==='dp'?'Simpan DP':'Kirim ke Jamal'}</button></div>
+  <div class="so-bar"><div class="t"><small>Total</small><b id="so-t3">${rp(t-disc()+ship)}</b></div><button class="so-btn" id="so-submit" onclick="soSubmit()">${f.pay_status==='booking'?'Simpan booking':f.pay_status==='dp'?'Simpan DP':'Kirim untuk Diperiksa'}</button></div>
   <div class="so-copy">© Diinput oleh ${E(myName())} · ${E(dt(new Date()))}</div>`;
 }
 function discHint(){const d=disc(),v=Number(SO.form.disc)||0;if(!d)return 'Tanpa diskon.';if(SO.form.disc_type==='persen')return v>100?'Maksimal 100%.':`Potongan ${rp(d)} (${v}% dari ${rp(sub())}).`;return v>sub()?'Diskon melebihi harga barang.':`Potongan ${rp(d)} (${sub()?Math.round(d/sub()*1000)/10:0}% dari ${rp(sub())}).`;}
@@ -41854,10 +41926,10 @@ function stageOf(o){
   let label,text,since;
   if(o.status==='disetujui'){label='siap kirim';text='Sudah di-ACC, menunggu dikirim';since=o.decided_at;}
   else if(o.returned_at){label='dikembalikan';text='Dikembalikan ke penginput, perlu diperbaiki';since=o.returned_at;}
-  else if(!o.checked_at){label='cek jamal';text='Di Jamal: menunggu dicek';since=o.created_at;}
-  else if(!o.prepared_at){label='disiapkan';text='Di Ciska: sedang disiapkan';since=o.checked_at;}
+  else if(!o.checked_at){label='cek PPIC';text='PPIC: menunggu pemeriksaan';since=o.created_at;}
+  else if(!o.prepared_at){label='disiapkan';text='Gudang: sedang disiapkan';since=o.checked_at;}
   else if(o.pay_status!=='lunas'){return{chip:'booking',label:'tunggu lunas',text:'Barang siap, menunggu pelunasan'};}
-  else{label='tunggu acc';text='Di Jamal: menunggu ACC';since=o.prepared_at;}
+  else{label='tunggu acc';text='PPIC: menunggu persetujuan';since=o.prepared_at;}
   const m=Math.max(0,Math.round((Date.now()-new Date(since))/60000));
   const lama=m<60?m+' mnt':m<1440?Math.floor(m/60)+' jam '+(m%60)+' mnt':Math.floor(m/1440)+' hari';
   return{chip:o.returned_at?'ditolak':o.status==='disetujui'?'disetujui':'menunggu',label,text:text+' · '+lama,late:m>120};
@@ -41866,12 +41938,12 @@ function stageOf(o){
 function checkHtml(o){
   const rows=o.lines.map(l=>{const a=l.avail,ok=a==null?null:Number(a)>=Number(l.qty);
     return `<div class="l"><span>${lineTxt(l)}</span><b style="color:${ok===null?'#b45309':ok?'#1f7a5c':'#b91c1c'}">${ok===null?'cek stok manual':ok?'stok '+Number(a):'stok kurang ('+Math.max(0,Number(a))+')'}</b></div>`}).join('');
-  return `<div class="so-det">${rows}<div class="so-act"><button class="so-btn grn" onclick="soCheck('${o.id}')">Lulus, kirim ke Ciska</button><button class="so-btn red" onclick="soReturn('${o.id}')">Kembalikan ke CS</button></div></div>`;
+  return `<div class="so-det">${rows}<div class="so-act"><button class="so-btn grn" onclick="soCheck('${o.id}')">Lulus, Teruskan ke Gudang</button><button class="so-btn red" onclick="soReturn('${o.id}')">Kembalikan ke CS</button></div></div>`;
 }
 async function soAct(fn,a,msg){try{await call(fn,a);soToast(msg);}catch(e){soToast('Gagal: '+(e.message||e),1);}await soRefresh();}
-window.soCheck=id=>soAct('so_check',{p_id:id},'Lulus cek, terkirim ke Ciska');
-window.soReturn=id=>{const v=(prompt('Alasan dikembalikan ke CS:')||'').trim();if(v)soAct('so_return',{p_id:id,p_note:v},'Dikembalikan ke CS');};
-window.soShip=id=>{const v=prompt('Nomor resi (boleh dikosongkan):','');if(v!==null)soAct('so_ship',{p_id:id,p_resi:v},'Ditandai dikirim');};
+window.soCheck=id=>soAct('so_check',{p_id:id},'Lolos pemeriksaan, diteruskan ke Gudang');
+window.soReturn=async id=>{const v=((await dhpPrompt('Alasan dikembalikan ke CS', '', { ok:'Kembalikan', required:true }))||'').trim();if(v)soAct('so_return',{p_id:id,p_note:v},'Dikembalikan ke CS');};
+window.soShip=async id=>{const v=(await dhpPrompt('Nomor resi', '', { text:'Boleh dikosongkan.', ok:'Tandai Dikirim' }));if(v!==null)soAct('so_ship',{p_id:id,p_resi:v},'Ditandai dikirim');};
 window.soF=(k,v,tt)=>{SO.form[k]=v;if(tt)tot();};
 window.soChip=(k,v)=>{SO.form[k]=v;if(k==='buyer_type')repriceAll();render();};
 window.soQ=(i,d)=>{const l=SO.lines[i];l.qty=Math.max(1,(Number(l.qty)||0)+d);const e=document.getElementById('so-q'+i);if(e)e.value=l.qty;soL(i,'qty',l.qty);};
@@ -41906,7 +41978,7 @@ window.soSubmit=async function(){
     soDone(r,f.buyer);
     if(f.preview)URL.revokeObjectURL(f.preview);
     SO.form={buyer_type:'',buyer:'',address:'',courier:'',shipping:'',pay:'',note:'',pay_status:'lunas',disc_type:'rp',disc:''};try{SO.meta=await call('so_meta')||SO.meta}catch(e){}SO.lines=[newLine()];SO.edit=null;SO.tab='mine';await soRefresh();
-  }catch(e){soToast('Gagal: '+(e.message||e),1);b.disabled=false;b.textContent=f.pay_status==='booking'?'Simpan booking':f.pay_status==='dp'?'Simpan DP':'Kirim ke Jamal';}
+  }catch(e){soToast('Gagal: '+(e.message||e),1);b.disabled=false;b.textContent=f.pay_status==='booking'?'Simpan booking':f.pay_status==='dp'?'Simpan DP':'Kirim untuk Diperiksa';}
 };
 function lineTxt(l){return `${E(l.kind)}${addTxt(l.addons)?' · '+E(addTxt(l.addons)):''}${l.color?' · sprei '+E(l.color):''}${l.motif?(l.sarbagul_item_id&&!isKatun(l.kind)?' · sarbagul ':' · ')+E(l.motif)+(isKatun(l.kind)&&l.sarbagul_item_id?' + sarbagul':''):''} · ${l.size} × ${Number(l.qty)}`}
 function listHtml(arr,approve,showCreator,cek){
@@ -42179,11 +42251,11 @@ function flowOpen(){try{return localStorage.getItem('wh_flow_open')==='1'}catch(
 window.whFlowToggle=function(){const o=flowOpen();try{localStorage.setItem('wh_flow_open',o?'0':'1')}catch(e){}if(typeof whRender==='function')whRender();};
 function flowCard(){
   const o=flowOpen();
-  const S=[['1 · Siapkan','Sekali di awal','Isi katalog, atur gudang & akses, import stok awal dari Excel.','Jamal','import'],
-    ['2 · Stok masuk','Setiap hari','Catat barang datang & pindah antar gudang.','Ciska','stok'],
-    ['3 · Olah','Saat produksi','Kain jadi sprei, sprei dirakit jadi paket bundling.','Ciska','produksi'],
-    ['4 · Jual','Setiap ada order','Form Penjualan CS → ACC Jamal → stok berkurang otomatis.','CS, Admin, Jamal','invoice'],
-    ['5 · Koreksi','Bila perlu','Retur dari pembeli, opname hitung fisik berkala.','Ciska, Jamal','opname']];
+  const S=[['1 · Siapkan','Sekali di awal','Isi katalog, atur gudang & akses, import stok awal dari Excel.','PPIC','import'],
+    ['2 · Stok masuk','Setiap hari','Catat barang datang & pindah antar gudang.','Gudang','stok'],
+    ['3 · Olah','Saat produksi','Kain jadi sprei, sprei dirakit jadi paket bundling.','Gudang','produksi'],
+    ['4 · Jual','Setiap ada order','Form Penjualan CS → ACC PPIC → stok berkurang otomatis.','CS, Admin, PPIC','invoice'],
+    ['5 · Koreksi','Bila perlu','Retur dari pembeli, opname hitung fisik berkala.','Gudang, PPIC','opname']];
   return `<div class="wt-card"><div class="wt-h" onclick="whFlowToggle()"><b>Alur kerja gudang</b><span>${o?'Sembunyikan ▲':'Lihat alur ▼'}</span></div>${o?`<div class="wt-steps">${S.map(s=>`<button class="wt-s" onclick="${s[4]==='invoice'?`whTab('invoice')`:`whTab('${s[4]}')`}"><i>${s[1]}</i><b>${s[0]}</b><small>${s[2]}</small><u>${s[3]}</u></button>`).join('')}</div><div class="wt-note">Stok hanya berubah lewat: Stok Masuk/Keluar/Pindah, Produksi, Bundling, Invoice terbit, ACC Form Penjualan, Retur, dan Opname — semuanya tercatat di Mutasi Stok lengkap dengan nama pelakunya.</div>`:''}</div>`;
 }
 const _d=window.whDash;window.whDash=function(){return flowCard()+_d.apply(this,arguments);};
@@ -42613,12 +42685,12 @@ window.whProduksiAsli=window.whProduksi;
     return `<div class="sk-job" data-id="${s.id}" style="animation-delay:${i * 50}ms"><div class="sk-row"><div><b style="font-size:16px">${E(s.no)}</b><div class="sk-mute">Tenggat ${whDay(s.due)} · ${good}/${goal} pcs jadi</div></div>${pill(NAME[s.status] || 'QC', at === 3 ? '#15803d' : '#2563eb')}</div>
       <div class="sk-steps">${STEPS.map((k, x) => `<div class="${x < at ? 'done' : x === at ? 'now' : ''}"><i>${x < at ? '✓' : x + 1}</i>${NAME[k]}</div>`).join('')}</div>
       <details><summary>${L.length} barang</summary>${L.map(l => `<div class="sk-line"><span>${E(l.name)}<small class="sk-mute"> · ${l.good}/${l.qty}${l.reject ? ' · reject ' + l.reject : ''}</small></span></div>`).join('')}</details>
-      <div class="sk-acts">${at < 2 ? `<button class="sk-main" data-a="next">Selesai ${NAME[s.status]}, ${at === 1 ? 'kirim ke QC Opik' : 'lanjut ' + NAME[STEPS[at + 1]]} →</button>` : at === 2 ? '<span class="sk-mute">Menunggu laporan QC Opik dan ACC</span>' : ''}<button class="sk-ghost" data-a="print">Cetak</button>${at < 3 ? '<button class="sk-link" data-a="cancel">Batalkan</button>' : ''}</div></div>`;
+      <div class="sk-acts">${at < 2 ? `<button class="sk-main" data-a="next">Selesai ${NAME[s.status]}, ${at === 1 ? 'kirim ke QC' : 'lanjut ' + NAME[STEPS[at + 1]]} →</button>` : at === 2 ? '<span class="sk-mute">Menunggu laporan QC dan ACC</span>' : ''}<button class="sk-ghost" data-a="print">Cetak</button>${at < 3 ? '<button class="sk-link" data-a="cancel">Batalkan</button>' : ''}</div></div>`;
   }
   function draw(){
     const el = document.getElementById('spk'); if (!el || !D) return;
     const open = openList(), done = D.list.filter(s => s.status === 'selesai'), jalan = open.reduce((a, s) => a + (s.lines || []).reduce((b, l) => b + Math.max(0, l.qty - l.good), 0), 0);
-    el.innerHTML = `<div class="sk-flow">${['Pilih barang', 'Buat SPK', 'Potong & jahit', 'QC Opik + ACC', 'Stok masuk gudang'].map((t, i) => `<span><i>${i + 1}</i>${t}</span>`).join('<em>→</em>')}</div>
+    el.innerHTML = `<div class="sk-flow">${['Pilih barang', 'Buat SPK', 'Potong & jahit', 'QC + ACC', 'Stok masuk gudang'].map((t, i) => `<span><i>${i + 1}</i>${t}</span>`).join('<em>→</em>')}</div>
       <div class="sk-kpi">${[['Habis', D.rec.filter(r => Number(r.stok) <= 0).length], ['Perlu diproduksi', D.rec.length], ['Dikerjakan', jalan + ' pcs']].map(k => `<div><small>${k[0]}</small><b>${k[1]}</b></div>`).join('')}<div><small>Kapasitas / hari</small><input type="number" id="sk-cap" value="${D.capacity}"></div></div>
       <div class="sk-tabs">${[['rec', 'Rekomendasi', D.rec.length], ['open', 'Dikerjakan', open.length], ['done', 'Selesai', done.length]].map(t => `<button class="${tab === t[0] ? 'on' : ''}" data-t="${t[0]}">${t[1]} <small>${t[2]}</small></button>`).join('')}</div>
       <div class="sk-body">${tab === 'rec' ? recHtml() : (tab === 'open' ? open : done).map(jobHtml).join('') || `<div class="sk-empty">${tab === 'open' ? 'Belum ada SPK yang dikerjakan. Mulai dari tab Rekomendasi.' : 'Belum ada SPK selesai.'}</div>`}</div>`;
@@ -43565,27 +43637,27 @@ function draw(){
   const todo=rows.filter(o=>!o.prepared_at).length;
   box.querySelector('.pk-tabs').innerHTML=[['todo','Perlu disiapkan'],['done','Menunggu ACC']].map(t=>`<button data-t="${t[0]}" class="${tab===t[0]?'on':''}">${t[1]}</button>`).join('');
   const open=rows.filter(o=>!o.prepared_at);
-  box.querySelector('.pk-stats').innerHTML=[[BOX,todo,'Pesanan perlu disiapkan'],[OK,open.reduce((t,o)=>t+o.lines.filter(x=>!x.prepared).reduce((u,x)=>u+Number(x.qty),0),0),'Barang belum dicentang'],[SEND,rows.length-todo,'Menunggu ACC Jamal']].map(c=>`<div class="pk-st"><i>${ic(c[0])}</i><div><b>${c[1]}</b><span>${c[2]}</span></div></div>`).join('');
+  box.querySelector('.pk-stats').innerHTML=[[BOX,todo,'Pesanan perlu disiapkan'],[OK,open.reduce((t,o)=>t+o.lines.filter(x=>!x.prepared).reduce((u,x)=>u+Number(x.qty),0),0),'Barang belum dicentang'],[SEND,rows.length-todo,'Menunggu ACC PPIC']].map(c=>`<div class="pk-st"><i>${ic(c[0])}</i><div><b>${c[1]}</b><span>${c[2]}</span></div></div>`).join('');
   if(badge)badge.textContent=todo||'';
   const l=rows.filter(o=>(tab==='done')===!!o.prepared_at&&(!d||day(o.created_at)===d)&&(o.buyer+' '+o.no).toLowerCase().includes(q.toLowerCase()))
     .sort((a,b)=>sort==='name'?a.buyer.localeCompare(b.buyer):(sort==='old'?1:-1)*(new Date(a.created_at)-new Date(b.created_at)));
   box.querySelector('#pk-list').innerHTML=l.map(o=>{const n=o.lines.filter(x=>x.prepared).length,all=n===o.lines.length;
     return `<div class="pk-o ${all?'ok':''}"><div class="pk-h"><div><b>${E(o.buyer)}</b><small>${E(o.no)}, ${new Date(o.created_at).toLocaleDateString('id-ID',{day:'numeric',month:'long',timeZone:'Asia/Jakarta'})}</small><small>${E(o.courier)}, ${o.pay_status==='lunas'?'lunas':'belum lunas (siapkan saja, jangan dikirim)'}</small></div>${ring(n,o.lines.length)}</div>${o.note?'<small>Catatan: '+E(o.note)+'</small>':''}
     ${o.lines.map(x=>`<label><input type="checkbox" data-l="${x.id}" ${x.prepared?'checked':''} ${o.prepared_at?'disabled':''}><span>${E([x.kind,x.color||x.motif,x.size&&'ukuran '+x.size].filter(Boolean).join(' '))}${x.sarbagul?'<small>Sarbagul: '+E(x.sarbagul)+'</small>':''}<small><b>${E(window.soAddTxt(x.addons))}</b></small></span><em>× ${E(x.qty)}</em></label>`).join('')}
-    ${o.prepared_at?'<small>Sudah dikirim ke Jamal, menunggu ACC.</small>':`<button class="go" data-go="${o.id}" ${all?'':'disabled'}>${ic(SEND)}Selesai, kirim ke Jamal</button><button data-flag="${o.id}" style="margin-top:8px;width:100%;padding:10px;border:1px solid rgba(192,57,43,.4);border-radius:10px;background:none;color:#c0392b;font:600 13px inherit;cursor:pointer">Barang kosong / cacat, lapor Jamal</button>`}</div>`}).join('')||`<div class="pk-empty">${ic(BOX)}<b>${q||d?'Pesanan tidak ditemukan':tab==='todo'?'Semua pesanan sudah disiapkan':'Belum ada yang menunggu ACC'}</b>${q||d?'Ubah kata kunci atau tanggalnya.':tab==='todo'?'Pesanan baru dari CS akan muncul di sini.':'Pesanan yang kamu kirim ke Jamal akan muncul di sini.'}</div>`;
+    ${o.prepared_at?'<small>Sudah dikirim ke PPIC, menunggu persetujuan.</small>':`<button class="go" data-go="${o.id}" ${all?'':'disabled'}>${ic(SEND)}Selesai, Kirim ke PPIC</button><button data-flag="${o.id}" style="margin-top:8px;width:100%;padding:10px;border:1px solid rgba(192,57,43,.4);border-radius:10px;background:none;color:#c0392b;font:600 13px inherit;cursor:pointer">Barang Kosong / Cacat, Lapor ke PPIC</button>`}</div>`}).join('')||`<div class="pk-empty">${ic(BOX)}<b>${q||d?'Pesanan tidak ditemukan':tab==='todo'?'Semua pesanan sudah disiapkan':'Belum ada yang menunggu ACC'}</b>${q||d?'Ubah kata kunci atau tanggalnya.':tab==='todo'?'Pesanan baru dari CS akan muncul di sini.':'Pesanan yang dikirim ke PPIC akan muncul di sini.'}</div>`;
 }
 function show(){document.querySelectorAll('#sidebar .nav-item.active').forEach(x=>x.classList.remove('active'));btn.classList.add('active');document.getElementById('sidebar').classList.remove('open');box.style.display='block';const c=document.querySelector('.main>.content');c.style.display='none';load();}
 function hide(){if(!box||box.style.display!=='block')return;box.style.display='none';document.querySelector('.main>.content').style.display='';btn.classList.remove('active');}
 function make(){
   box=document.createElement('div');box.id='pk';
-  box.innerHTML=`<div><div class="pk-top"><div><h2>Siapkan pesanan</h2><p>Centang barang yang sudah disiapkan, lalu kirim ke Jamal.</p></div><button data-r>Muat ulang</button></div><div class="pk-stats"></div><div class="pk-panel"><div class="pk-bar"><div class="pk-tabs"></div><input id="pk-q" placeholder="Cari nama atau nomor pesanan" aria-label="Cari pesanan"><input id="pk-d" type="date" aria-label="Tanggal"><select id="pk-s" aria-label="Urutkan"><option value="old">Terlama dulu</option><option value="new">Terbaru dulu</option><option value="name">Nama A–Z</option></select></div></div><div id="pk-list"></div></div>`;
+  box.innerHTML=`<div><div class="pk-top"><div><h2>Siapkan pesanan</h2><p>Centang barang yang sudah disiapkan, lalu kirim ke PPIC.</p></div><button data-r>Muat ulang</button></div><div class="pk-stats"></div><div class="pk-panel"><div class="pk-bar"><div class="pk-tabs"></div><input id="pk-q" placeholder="Cari nama atau nomor pesanan" aria-label="Cari pesanan"><input id="pk-d" type="date" aria-label="Tanggal"><select id="pk-s" aria-label="Urutkan"><option value="old">Terlama dulu</option><option value="new">Terbaru dulu</option><option value="name">Nama A–Z</option></select></div></div><div id="pk-list"></div></div>`;
   box.oninput=e=>{const t=e.target;if(t.id==='pk-q')q=t.value;else if(t.id==='pk-d')d=t.value;else if(t.id==='pk-s')sort=t.value;else return;draw();};
   box.onchange=async e=>{const id=e.target.dataset.l;if(!id)return;try{await whCall('so_prep_check',{p_line:id,p_on:e.target.checked});}catch(x){toast(x.message);}load();};
   box.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
     if('r' in b.dataset)load();
     else if(b.dataset.t){tab=b.dataset.t;draw();}
-    else if(b.dataset.flag){const v=(prompt('Kendala barangnya apa?')||'').trim();if(v){try{await whCall('so_return',{p_id:b.dataset.flag,p_note:v});toast('Dilaporkan ke Jamal');}catch(x){toast(x.message);}load();}}
-    else if(b.dataset.go){b.disabled=true;try{await whCall('so_prep_submit',{p_id:b.dataset.go});toast('Terkirim ke Jamal');}catch(x){toast(x.message);}load();}};
+    else if(b.dataset.flag){const v=((await dhpPrompt('Laporkan kendala barang', '', { placeholder:'Contoh: stok kosong, jahitan cacat', ok:'Kirim Laporan', required:true }))||'').trim();if(v){try{await whCall('so_return',{p_id:b.dataset.flag,p_note:v});toast('Kendala dilaporkan ke PPIC');}catch(x){toast(x.message);}load();}}
+    else if(b.dataset.go){b.disabled=true;try{await whCall('so_prep_submit',{p_id:b.dataset.go});toast('Terkirim ke PPIC');}catch(x){toast(x.message);}load();}};
   btn=document.createElement('button');btn.className='nav-item';btn.id='n-pk';
   btn.innerHTML=`<span class="nav-icon">${ic(BOX).replace('<svg','<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"')}</span><span>Siapkan Pesanan</span><b style="margin-left:auto"></b>`;
   badge=btn.querySelector('b');btn.onclick=show;
@@ -43692,9 +43764,9 @@ function formView(){
     return `<div class="item ${num(v.good)||num(v.reject)?'fill':''}"><div class="hd"><div><b>${E(x.name)}</b><br><small>${E(x.spk_no)} · perlu di-QC ${x.sisa} pcs</small></div><button data-all="${x.line_id}">Semua lolos</button></div>${nums(v,a)}<span></span></div>${noteBox(v,a)}</div>`;}).join('');
   const m=extra.map((v,i)=>{const a=`data-x="${i}"`;return `<div class="item"><input ${a} data-k="name" list="qc-items" value="${E(v.name)}" placeholder="Cari nama sprei / sarbagul" aria-label="Nama barang">${nums(v,a)}<button data-del="${i}" aria-label="Hapus">✕</button></div>${noteBox(v,a)}</div>`;}).join('');
   const t=totals(entered());
-  return (q||'<div class="item"><b>Belum ada barang dari produksi.</b><br><small>Barang muncul otomatis di sini setelah Jamal menandai SPK selesai dijahit.</small></div>')+m+
+  return (q||'<div class="item"><b>Belum ada barang dari produksi.</b><br><small>Barang muncul otomatis di sini setelah PPIC menandai SPK selesai dijahit.</small></div>')+m+
     `<div class="act"><button data-add>+ Barang di luar SPK</button></div><datalist id="qc-items">${items.map(i=>`<option value="${E(i.name)}">`).join('')}</datalist>
-    <div class="send"><div class="sum">${COLS.map(x=>`<div><b data-s="${x[0]}">${t[x[0]]}</b><span>${x[1]}</span></div>`).join('')}</div><input data-note value="${E(note)}" placeholder="Catatan laporan (opsional)"><div class="act"><button class="go" data-send style="width:100%">Kirim ke Jamal</button></div></div>`;
+    <div class="send"><div class="sum">${COLS.map(x=>`<div><b data-s="${x[0]}">${t[x[0]]}</b><span>${x[1]}</span></div>`).join('')}</div><input data-note value="${E(note)}" placeholder="Catatan laporan (opsional)"><div class="act"><button class="go" data-send style="width:100%">Kirim ke PPIC</button></div></div>`;
 }
 function card(r){
   const t=totals(r.lines),label={menunggu:'Menunggu ACC',disetujui:'Disetujui',ditolak:'Ditolak'}[r.status];
@@ -43713,7 +43785,7 @@ function draw(){
   else{const l=rows.filter(r=>(!from||day(r.created_at)>=from)&&(!to||day(r.created_at)<=to));
     body=`<div class="act"><label>Dari<input type="date" data-from value="${from}"></label><label>Sampai<input type="date" data-to value="${to}"></label></div><p>Rekap dari laporan yang sudah disetujui.</p>`+stats(totals(l.filter(r=>r.status==='disetujui').flatMap(r=>r.lines)))+(l.map(card).join('')||'<p>Belum ada laporan.</p>');}
   const me=role()==='qc'?1:2;
-  box.innerHTML=`<div class="w"><h2>Quality Control barang jadi</h2><div class="flow">${['Potong & jahit','QC Opik','ACC Jamal','Masuk gudang'].map((x,i)=>`<span class="${i===me?'me':''}">${x}</span>`).join('')}</div><div class="tabs">${tabs.map(t=>`<button data-tab="${t[0]}" class="${tab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div>${body}</div>`;
+  box.innerHTML=`<div class="w"><h2>Quality Control barang jadi</h2><div class="flow">${['Potong & jahit','QC','ACC PPIC','Masuk gudang'].map((x,i)=>`<span class="${i===me?'me':''}">${x}</span>`).join('')}</div><div class="tabs">${tabs.map(t=>`<button data-tab="${t[0]}" class="${tab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div>${body}</div>`;
 }
 async function send(){
   const used=entered();
@@ -43722,7 +43794,7 @@ async function send(){
   const lebih=used.find(l=>l.spk_line_id&&num(l.good)>l.sisa);
   if(lebih&&!(await waiAsk(lebih.name+': lolos melebihi jumlah SPK. Tetap kirim?')))return;
   const r=await whCall('qc_submit',{p:{note,lines:used.map(l=>({kind:'jadi',item_id:l.item_id||byName(l.name).id,spk_line_id:l.spk_line_id||'',good:l.good,reject:l.reject,note:l.note}))}});
-  reset();tab='wait';toast(r.no+' terkirim ke Jamal');
+  reset();tab='wait';toast(r.no+' terkirim ke PPIC');
 }
 function make(){
   box=document.createElement('div');box.id='qc';
@@ -43740,7 +43812,7 @@ function make(){
     try{
       if('send' in d)await send();
       else if(d.ok){if(await waiAsk('Setujui laporan ini? Stok langsung masuk gudang.')){await whCall('qc_decide',{p_id:d.ok,p_approve:true,p_note:''});toast('Disetujui, stok sudah masuk gudang');}}
-      else if(d.no){const v=(prompt('Alasan ditolak:')||'').trim();if(v){await whCall('qc_decide',{p_id:d.no,p_approve:false,p_note:v});toast('Laporan ditolak');}}
+      else if(d.no){const v=((await dhpPrompt('Alasan penolakan', '', { ok:'Tolak Laporan', required:true, danger:true }))||'').trim();if(v){await whCall('qc_decide',{p_id:d.no,p_approve:false,p_note:v});toast('Laporan ditolak');}}
     }catch(x){toast(x.message);busy=false;b.disabled=false;return;}
     busy=false;await load();draw();};
   btn=document.createElement('button');btn.className='nav-item';btn.id='n-qc';
