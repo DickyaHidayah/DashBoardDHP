@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-30T14-00-00-v204"/>
+<meta name="dhp-build" content="2026-12-30T16-00-00-v205"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -6681,6 +6681,7 @@ body:not(.light) .uid.danger .ok{background:#c93c3c;border-color:#c93c3c;color:#
         <div class="nav-grp-body"><div class="nav-grp-inner">
           <button class="nav-item" onclick="navTo('gudang',this);whTab('dash')" id="n-wh-dash" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span><span>Dashboard Gudang</span></button>
           <button class="nav-item" onclick="navTo('gudang',this);whTab('katalog')" id="n-wh-katalog" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.5 9 4.5-9 4.5L3 8z"/><path d="m3 12.5 9 4.5 9-4.5M3 16.8l9 4.5 9-4.5"/></svg></span><span>Katalog Sprei</span></button>
+          <button class="nav-item" onclick="navTo('gudang',this);whTab('fg')" id="n-wh-fg" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg></span><span>Stok Finishgood</span></button>
           <button class="nav-item" onclick="navTo('gudang',this);whTab('stok')" id="n-wh-stok" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg></span><span>Stok Barang</span></button>
           <button class="nav-item" onclick="navTo('gudang',this);whTab('mutasi')" id="n-wh-mutasi" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 6.5H20M8.5 12H20M8.5 17.5H20"/><circle cx="4.7" cy="6.5" r=".9"/><circle cx="4.7" cy="12" r=".9"/><circle cx="4.7" cy="17.5" r=".9"/></svg></span><span>Mutasi Stok</span></button>
                     <button class="nav-item" onclick="navTo('gudang',this);whTab('produksi')" id="n-wh-produksi" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="6.5" cy="17.5" r="2.5"/><path d="M8.5 8 20 18M8.5 16 20 6"/></svg></span><span>Produksi &amp; Bahan</span></button>
@@ -10728,7 +10729,7 @@ async function initDashboard() {
   // v56: Bantuan — FAQ & Quick Reply (cs_hunter + b2b_marketing + admin lihat, Mod/Owner lihat semua; isi hanya editable Moderator)
   { const whOn = can.whAny(r), whBossR = can.whBoss(r);
     navShow('ns-wh', false);
-    ['dash','katalog','stok','mutasi','produksi','bundling','invoice'].forEach(k => navShow('n-wh-' + k, whOn));
+    ['dash','fg','katalog','stok','mutasi','produksi','bundling','invoice'].forEach(k => navShow('n-wh-' + k, whOn));
     navShow('n-wh-monitor', isMod || isOwner);
     navShow('n-wh-konsinyasi', whBossR || isOwner);
     navShow('n-wh-beli', whBossR || isOwner);
@@ -42247,7 +42248,7 @@ window.whImport=function(){
 </style>
 <script id="wh-tidy">
 (function(){
-const SEC=[['Harian',['stok','katalog','mutasi','beli','invoice','pesanan']],['Produksi',['produksi','bundling']],['Tagihan & Mitra',['piutang','pelanggan','konsinyasi']],['Koreksi',['retur','opname']],['Pengaturan',['gudang','import','monitor']]];
+const SEC=[['Harian',['fg','stok','katalog','mutasi','beli','invoice','pesanan']],['Produksi',['produksi','bundling']],['Tagihan & Mitra',['piutang','pelanggan','konsinyasi']],['Koreksi',['retur','opname']],['Pengaturan',['gudang','import','monitor']]];
 const SECS=SEC;
 function gst(){if(window.__whNavSt)return window.__whNavSt;try{const v=JSON.parse(localStorage.getItem('wh_nav_open')||'null');if(v)return v;}catch(e){}return{Harian:1};}
 function sst(v){try{localStorage.setItem('wh_nav_open',JSON.stringify(v));}catch(e){}window.__whNavSt=v;}
@@ -44091,6 +44092,86 @@ function lbOpen() {
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button class="btn-sm btn-cancel" onclick="lbClose()">Batal</button><button class="btn-sm btn-gold" onclick="lbDownload(this)">Unduh PDF</button></div></div>`;
   document.body.appendChild(ov);
 }
+</script>
+<style id="wh-fg-css">
+.fg{display:flex;flex-direction:column;gap:14px;text-align:left}
+.fg-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fg-bar input{flex:1;min-width:150px;height:36px;padding:0 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-size:13px}
+.fg-bar button{height:36px;padding:0 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text2);font:600 12px Inter,sans-serif;cursor:pointer}
+.fg-bar button.on{border-color:var(--gold);color:var(--gold)}
+.fg-card{border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:12px;min-width:0}
+.fg-card h3{display:flex;justify-content:space-between;gap:8px;margin:0 0 10px;font:600 17px 'Cormorant Garamond',serif;color:var(--text)}
+.fg-card h3 span{font:600 12px Inter,sans-serif;color:var(--muted);align-self:center}
+.fg-scroll{overflow:auto;max-height:65vh}
+.fg table{width:100%;border-collapse:separate;border-spacing:3px;font-size:12.5px;table-layout:fixed}
+.fg table{min-width:0!important}
+.fg th,.fg td{text-align:center!important;height:30px;padding:0 2px!important;border:0!important;border-radius:7px;color:var(--text);text-transform:none!important;letter-spacing:0!important;white-space:nowrap}
+.fg th:first-child{text-align:left!important;padding-left:4px!important}
+.fg thead th{position:sticky;top:0;z-index:2;background:var(--surface);color:var(--muted);font-size:11px}
+.fg th:first-child{width:22%;position:sticky;left:0;background:var(--surface);text-align:left;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fg tfoot th,.fg tfoot td,.fg .fg-sum{font-weight:800;border-top:1px solid var(--border)}
+.fg .z{background:rgba(224,82,82,.18);color:var(--red);font-weight:700}
+.fg .l{background:rgba(232,170,70,.2);color:var(--amber);font-weight:700}
+.fg .o{background:rgba(90,170,115,.13)}
+.fg .n{color:var(--muted);opacity:.5}
+.fg-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:5px}
+.fg-it{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 5px 5px 10px;border:1px solid var(--border);border-radius:9px;font-size:12px;color:var(--text)}
+.fg-it b{min-width:34px;padding:3px 6px;border-radius:6px;text-align:center}
+.fg-tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.fg-tot div{padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.fg-tot span{display:block;font-size:11px;color:var(--muted)}
+.fg-tot b{font-size:22px;color:var(--text)}
+.fg-tot .all{border-color:var(--gold)}.fg-tot .all b{color:var(--gold)}
+@media(max-width:640px){.fg table{font-size:11.5px;border-spacing:2px}.fg-card{padding:9px}.fg-list{grid-template-columns:repeat(2,minmax(0,1fr))}.fg-it{font-size:11px;padding-left:7px}}
+</style>
+<script id="wh-fg">
+(function(){
+const F={q:'',st:''};
+const title=x=>x.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+const cls=r=>r.q<=0?'z':r.q<=r.min?'l':'o';
+const show=(name,cells)=>(!F.q||name.toLowerCase().includes(F.q))&&(!F.st||cells.some(c=>c&&cls(c)===F.st));
+function data(){
+  const g={kaos:{},bagul:{},motif:{},lain:{}},sizes=new Set();
+  const add=(o,k,i)=>{const r=o[k]||(o[k]={q:0,min:0});r.q+=whTotal(i.id);r.min=Math.max(r.min,Number(i.min_stock)||0);};
+  WH.items.forEach(i=>{
+    if(i.category!=='sprei'||i.is_active===false||i.is_bundle)return;
+    const n=String(i.name||'').trim();
+    if(/bantal|guling|bagul/i.test(n))add(g.bagul,title(n.replace(/^bantal guling( motif)?\s*/i,'')),i);
+    else if(/^katun motif/i.test(n))add(g.motif,title(n.replace(/^katun motif\s*/i,'')),i);
+    else if(/sprei kaos/i.test(n)&&Number(i.w)){const w=Number(i.w),c=title(String(i.color||n.replace(/sprei kaos|\b\d+\b/gi,'')).trim());sizes.add(w);add(g.kaos[c]||(g.kaos[c]={}),w,i);}
+    else add(g.lain,n,i);
+  });
+  return{g,sizes:[...sizes].sort((a,b)=>a-b)};
+}
+const sum=a=>a.reduce((n,r)=>n+(r?r.q:0),0);
+function list(label,o){
+  const all=Object.entries(o);if(!all.length)return'';
+  const rows=all.filter(([n,r])=>show(n,[r])).sort((a,b)=>a[0].localeCompare(b[0]));
+  return`<div class="fg-card"><h3>${label}<span>${whNum(sum(rows.map(x=>x[1])))} pcs</span></h3><div class="fg-list">${rows.map(([n,r])=>`<div class="fg-it"><span>${whEsc(n)}</span><b class="${cls(r)}">${whNum(r.q)}</b></div>`).join('')||'<span>Tidak ada yang cocok.</span>'}</div></div>`;
+}
+function body(){
+  const{g,sizes}=data();
+  const rows=Object.entries(g.kaos).map(([c,o])=>[c,sizes.map(w=>o[w])]).filter(([c,a])=>show(c,a)).sort((a,b)=>a[0].localeCompare(b[0]));
+  const cols=sizes.map((_,k)=>sum(rows.map(r=>r[1][k])));
+  const kaos=!sizes.length?'':`<div class="fg-card"><h3>Sprei Kaos<span>${whNum(cols.reduce((a,b)=>a+b,0))} pcs</span></h3><div class="fg-scroll"><table><thead><tr><th>Warna</th>${sizes.map(w=>`<th>${w}</th>`).join('')}<th>Total</th></tr></thead><tbody>${rows.map(([c,a])=>`<tr><th title="${whEsc(c)}">${whEsc(c)}</th>${a.map(r=>r?`<td class="${cls(r)}">${whNum(r.q)}</td>`:'<td class="n">–</td>').join('')}<td class="fg-sum">${whNum(sum(a))}</td></tr>`).join('')}</tbody><tfoot><tr><th>Total</th>${cols.map(n=>`<td>${whNum(n)}</td>`).join('')}<td>${whNum(cols.reduce((a,b)=>a+b,0))}</td></tr></tfoot></table></div></div>`;
+  const tk=sum(Object.values(g.kaos).flatMap(o=>Object.values(o))),parts=[['Sprei Kaos',tk],['Bantal Guling',sum(Object.values(g.bagul))],['Katun Motif',sum(Object.values(g.motif))],['Lainnya',sum(Object.values(g.lain))]];
+  return kaos+list('Bantal Guling Motif',g.bagul)+list('Sprei Katun Motif',g.motif)+list('Lainnya',g.lain)+`<div class="fg-tot">${parts.map(([l,n])=>`<div><span>${l}</span><b>${whNum(n)}</b></div>`).join('')}<div class="all"><span>Total finishgood</span><b>${whNum(parts.reduce((a,p)=>a+p[1],0))}</b></div></div>`;
+}
+const paint=()=>{const e=document.getElementById('fg-body');if(e)e.innerHTML=body();};
+window.fgSearch=v=>{F.q=v.trim().toLowerCase();paint();};
+window.fgFilter=(v,b)=>{F.st=v;b.parentNode.querySelectorAll('button[data-f]').forEach(x=>x.classList.toggle('on',x===b));paint();};
+const page=()=>`<div class="fg"><div class="fg-bar"><input type="search" placeholder="Cari warna atau motif" value="${whEsc(F.q)}" oninput="fgSearch(this.value)">${[['','Semua'],['l','Menipis'],['z','Habis']].map(([v,l])=>`<button data-f class="${F.st===v?'on':''}" onclick="fgFilter('${v}',this)">${l}</button>`).join('')}<button onclick="whRefresh()">Muat ulang</button></div><div class="fg" id="fg-body">${body()}</div></div>`;
+if(!WH_TABS.some(t=>t[0]==='fg'))WH_TABS.splice(1,0,['fg','Stok Finishgood','all']);
+if(typeof WH_TAB_IC!=='undefined')WH_TAB_IC.fg='layers';
+const render=whRender;
+whRender=function(){if(WH.tab!=='fg')return render();const b=document.getElementById('wh-body');if(!b||!WH.loaded)return;whShell();b.innerHTML=page();};
+let busy=false;
+async function sync(){
+  if(busy||WH.tab!=='fg'||!WH.loaded||document.visibilityState!=='visible'||!document.getElementById('fg-body')?.offsetParent)return;
+  busy=true;try{await whLoad();paint();}finally{busy=false;}
+}
+setInterval(sync,30000);document.addEventListener('visibilitychange',sync);
+})();
 </script>
 </body>
 </html>
