@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-30T19-00-00-v207"/>
+<meta name="dhp-build" content="2026-12-30T21-00-00-v208"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -6681,7 +6681,6 @@ body:not(.light) .uid.danger .ok{background:#c93c3c;border-color:#c93c3c;color:#
         <div class="nav-grp-body"><div class="nav-grp-inner">
           <button class="nav-item" onclick="navTo('gudang',this);whTab('dash')" id="n-wh-dash" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span><span>Dashboard Gudang</span></button>
           <button class="nav-item" onclick="navTo('gudang',this);whTab('katalog')" id="n-wh-katalog" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.5 9 4.5-9 4.5L3 8z"/><path d="m3 12.5 9 4.5 9-4.5M3 16.8l9 4.5 9-4.5"/></svg></span><span>Katalog Sprei</span></button>
-          <button class="nav-item" onclick="navTo('gudang',this);whTab('fg')" id="n-wh-fg" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg></span><span>Stok Finishgood</span></button>
           <button class="nav-item" onclick="navTo('gudang',this);whTab('stok')" id="n-wh-stok" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg></span><span>Stok Barang</span></button>
           <button class="nav-item" onclick="navTo('gudang',this);whTab('mutasi')" id="n-wh-mutasi" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 6.5H20M8.5 12H20M8.5 17.5H20"/><circle cx="4.7" cy="6.5" r=".9"/><circle cx="4.7" cy="12" r=".9"/><circle cx="4.7" cy="17.5" r=".9"/></svg></span><span>Mutasi Stok</span></button>
                     <button class="nav-item" onclick="navTo('gudang',this);whTab('produksi')" id="n-wh-produksi" style="display:none"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="6.5" cy="17.5" r="2.5"/><path d="M8.5 8 20 18M8.5 16 20 6"/></svg></span><span>Produksi &amp; Bahan</span></button>
@@ -10729,7 +10728,7 @@ async function initDashboard() {
   // v56: Bantuan — FAQ & Quick Reply (cs_hunter + b2b_marketing + admin lihat, Mod/Owner lihat semua; isi hanya editable Moderator)
   { const whOn = can.whAny(r), whBossR = can.whBoss(r);
     navShow('ns-wh', false);
-    ['dash','fg','katalog','stok','mutasi','produksi','bundling','invoice'].forEach(k => navShow('n-wh-' + k, whOn));
+    ['dash','katalog','stok','mutasi','produksi','bundling','invoice'].forEach(k => navShow('n-wh-' + k, whOn));
     navShow('n-wh-monitor', isMod || isOwner);
     navShow('n-wh-konsinyasi', whBossR || isOwner);
     navShow('n-wh-beli', whBossR || isOwner);
@@ -25926,6 +25925,8 @@ const MODULES = [
   { k: 'wh_konsinyasi', g: 'gudang', n: 'n-wh-konsinyasi', label: 'Gudang · Konsinyasi', desc: 'Stok titipan.', def: r => _mR.whBoss(r) || _mR.owner(r) },
   { k: 'wh_gudang', g: 'gudang', n: 'n-wh-gudang', label: 'Gudang · Master Gudang', desc: 'Pengaturan lokasi gudang.', def: r => _mR.whBoss(r) },
   { k: 'wh_import', g: 'gudang', n: 'n-wh-import', label: 'Gudang · Import', desc: 'Import data stok massal.', def: r => _mR.whBoss(r) },
+  { k: 'stock_fg', g: 'gudang', n: 'n-fg', label: 'Stok Finishgood', desc: 'Lihat stok barang jadi (baca saja).', def: r => _mR.wh(r) },
+  { k: 'stock_bahan', g: 'gudang', n: 'n-bahan', label: 'Stok Bahan', desc: 'Lihat stok bahan baku (baca saja).', def: r => _mR.wh(r) },
   { k: 'stokview', g: 'umum', n: 'n-stokview', pages: ['stokview'], label: 'Cek Stok', desc: 'Lihat stok (baca saja).', def: r => true },
   { k: 'my_performance', g: 'umum', n: 'n-my-performance', pages: ['my_performance'], label: 'Performa Saya', desc: 'Rapor kinerja pribadi.', def: r => r !== 'owner' && !['cs_hunter', 'admin', 'ppic', 'gudang_staff'].includes(r) },
   { k: 'sales_form', g: 'tools', n: 'n-sales-form', pages: ['sales_form'], sec: 'ns-cs-tools', label: 'Form Penjualan', desc: 'Isi penjualan, ACC PPIC, stok otomatis berkurang.', def: r => ['cs_hunter','admin'].includes(r) || _mR.whBoss(r) },
@@ -42248,7 +42249,7 @@ window.whImport=function(){
 </style>
 <script id="wh-tidy">
 (function(){
-const SEC=[['Harian',['fg','stok','katalog','mutasi','beli','invoice','pesanan']],['Produksi',['produksi','bundling']],['Tagihan & Mitra',['piutang','pelanggan','konsinyasi']],['Koreksi',['retur','opname']],['Pengaturan',['gudang','import','monitor']]];
+const SEC=[['Harian',['stok','katalog','mutasi','beli','invoice','pesanan']],['Produksi',['produksi','bundling']],['Tagihan & Mitra',['piutang','pelanggan','konsinyasi']],['Koreksi',['retur','opname']],['Pengaturan',['gudang','import','monitor']]];
 const SECS=SEC;
 function gst(){if(window.__whNavSt)return window.__whNavSt;try{const v=JSON.parse(localStorage.getItem('wh_nav_open')||'null');if(v)return v;}catch(e){}return{Harian:1};}
 function sst(v){try{localStorage.setItem('wh_nav_open',JSON.stringify(v));}catch(e){}window.__whNavSt=v;}
@@ -43732,7 +43733,7 @@ body:not(.light) .so-ex button.on{background:#f1f1ec;border-color:#f1f1ec;color:
 .b-qc{background:rgba(201,138,18,.14);color:#c98a12;border:1px solid rgba(201,138,18,.3)}.role-qc .role-dot{background:#c98a12}
 #qc{--bg:#fff;--card:#fff;--ink:#16201d;--mute:#66716d;--line:#e8e8e8;--ok:#1f7a5c;--bad:#c0392b;display:none;flex:1;min-height:0;width:100%;overflow:auto;background:var(--bg);color:var(--ink);font-size:14px}
 body:not(.light) #qc{--bg:#111413;--card:#1a1f1d;--ink:#f1f1ec;--mute:#9aa6a1;--line:#2d3532;--ok:#4cc095;--bad:#e87070}
-body.role-qc #sb-nav>:not(#n-qc),body.role-supervisor #sb-nav>:not(#n-qc){display:none!important}
+body.role-qc #sb-nav>:not(#n-qc):not(#n-fg):not(#n-bahan),body.role-supervisor #sb-nav>:not(#n-qc):not(#n-fg):not(#n-bahan){display:none!important}
 #qc .w{max-width:760px;margin:auto;padding:24px 16px 80px}
 #qc h2{margin:0;font-size:22px}#qc p{margin:4px 0 0;color:var(--mute);font-size:13px}
 #qc .tabs{display:flex;gap:6px;margin:16px 0;flex-wrap:wrap}
@@ -44142,16 +44143,16 @@ function lbOpen() {
 </style>
 <script id="wh-fg">
 (function(){
-const F={q:'',st:''};
+const F={q:'',st:''},M={fg:['Stok Finishgood','stock_fg','n-fg'],bahan:['Stok Bahan','stock_bahan','n-bahan']};
+let kind='fg',items=[],ready=false,err='',box,who;
 const title=x=>x.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
 const cls=r=>r.q<=0?'z':r.q<=r.min?'l':'o';
 const show=(name,cells)=>(!F.q||name.toLowerCase().includes(F.q))&&(!F.st||cells.some(c=>c&&cls(c)===F.st));
 function data(){
   const g={kaos:{},bagul:{},motif:{},lain:{}},sizes=new Set();
-  const add=(o,k,i)=>{const r=o[k]||(o[k]={q:0,min:0});r.q+=whTotal(i.id);r.min=Math.max(r.min,Number(i.min_stock)||0);};
-  WH.items.forEach(i=>{
-    if(i.category!=='sprei'||i.is_active===false||i.is_bundle)return;
-    const n=String(i.name||'').trim();
+  const add=(o,k,i)=>{const r=o[k]||(o[k]={q:0,min:0});r.q+=Number(i.qty)||0;r.min=Math.max(r.min,Number(i.min_stock)||0);};
+  items.forEach(i=>{
+        const n=String(i.name||'').trim();
     if(/bantal|guling|bagul/i.test(n))add(g.bagul,title(n.replace(/^bantal guling( motif)?\s*/i,'')),i);
     else if(/^katun motif/i.test(n))add(g.motif,title(n.replace(/^katun motif\s*/i,'')),i);
     else if(/sprei kaos/i.test(n)&&Number(i.w)){const w=Number(i.w),c=title(String(i.color||n.replace(/sprei kaos|\b\d+\b/gi,'')).trim());sizes.add(w);add(g.kaos[c]||(g.kaos[c]={}),w,i);}
@@ -44165,7 +44166,7 @@ function list(label,o){
   const rows=all.filter(([n,r])=>show(n,[r])).sort((a,b)=>a[0].localeCompare(b[0]));
   return`<div class="fg-card"><h3>${label}<span>${whNum(sum(rows.map(x=>x[1])))} pcs</span></h3><div class="fg-list">${rows.map(([n,r])=>`<div class="fg-it"><span>${whEsc(n)}</span><b class="${cls(r)}">${whNum(r.q)}</b></div>`).join('')||'<span>Tidak ada yang cocok.</span>'}</div></div>`;
 }
-function body(){
+function bodyFg(){
   const{g,sizes}=data();
   const rows=Object.entries(g.kaos).map(([c,o])=>[c,sizes.map(w=>o[w])]).filter(([c,a])=>show(c,a)).sort((a,b)=>a[0].localeCompare(b[0]));
   const cols=sizes.map((_,k)=>sum(rows.map(r=>r[1][k])));
@@ -44173,20 +44174,48 @@ function body(){
   const tk=sum(Object.values(g.kaos).flatMap(o=>Object.values(o))),parts=[['Sprei Kaos',tk],['Bantal Guling',sum(Object.values(g.bagul))],['Katun Motif',sum(Object.values(g.motif))],['Lainnya',sum(Object.values(g.lain))]];
   return kaos+list('Bantal Guling Motif',g.bagul)+list('Sprei Katun Motif',g.motif)+list('Lainnya',g.lain)+`<div class="fg-tot">${parts.map(([l,n])=>`<div><span>${l}</span><b>${whNum(n)}</b></div>`).join('')}<div class="all"><span>Total finishgood</span><b>${whNum(parts.reduce((a,p)=>a+p[1],0))}</b></div></div>`;
 }
+function bodyBahan(){
+  const g={},tot={};
+  items.forEach(i=>{const u=i.unit||'pcs',r={q:Number(i.qty)||0,min:Number(i.min_stock)||0,u,n:i.name};tot[u]=(tot[u]||0)+r.q;const k=title(String(i.material||'Lainnya'));(g[k]||(g[k]=[])).push(r);});
+  const sums=a=>{const t={};a.forEach(r=>t[r.u]=(t[r.u]||0)+r.q);return Object.entries(t).map(([u,n])=>`${whNum(n)} ${whEsc(u)}`).join(' · ');};
+  return Object.keys(g).sort().map(k=>{const a=g[k].filter(r=>show(r.n,[r]));return a.length?`<div class="fg-card"><h3>${whEsc(k)}<span>${sums(a)}</span></h3><div class="fg-list">${a.map(r=>`<div class="fg-it"><span>${whEsc(r.n)}</span><b class="${cls(r)}">${whNum(r.q)} ${whEsc(r.u)}</b></div>`).join('')}</div></div>`:'';}).join('')
+    +`<div class="fg-tot">${Object.entries(tot).map(([u,n])=>`<div class="all"><span>Total bahan (${whEsc(u)})</span><b>${whNum(n)}</b></div>`).join('')}</div>`;
+}
+const body=()=>err?`<p>${whEsc(err)}</p>`:!ready?'<p>Memuat…</p>':kind==='fg'?bodyFg():bodyBahan();
 const paint=()=>{const e=document.getElementById('fg-body');if(e)e.innerHTML=body();};
 window.fgSearch=v=>{F.q=v.trim().toLowerCase();paint();};
 window.fgFilter=(v,b)=>{F.st=v;b.parentNode.querySelectorAll('button[data-f]').forEach(x=>x.classList.toggle('on',x===b));paint();};
-const page=()=>`<div class="fg"><div class="fg-bar"><input type="search" placeholder="Cari warna atau motif" value="${whEsc(F.q)}" oninput="fgSearch(this.value)">${[['','Semua'],['l','Menipis'],['z','Habis']].map(([v,l])=>`<button data-f class="${F.st===v?'on':''}" onclick="fgFilter('${v}',this)">${l}</button>`).join('')}<button onclick="whRefresh()">Muat ulang</button></div><div class="fg" id="fg-body">${body()}</div></div>`;
-if(!WH_TABS.some(t=>t[0]==='fg'))WH_TABS.splice(1,0,['fg','Stok Finishgood','all']);
-if(typeof WH_TAB_IC!=='undefined')WH_TAB_IC.fg='layers';
-const render=whRender;
-whRender=function(){if(WH.tab!=='fg')return render();const b=document.getElementById('wh-body');if(!b||!WH.loaded)return;whShell();b.innerHTML=page();};
-let busy=false;
-async function sync(){
-  if(busy||WH.tab!=='fg'||!WH.loaded||document.visibilityState!=='visible'||!document.getElementById('fg-body')?.offsetParent)return;
-  busy=true;try{await whLoad();paint();}finally{busy=false;}
+const page=()=>`<div class="fg"><div class="fg-bar"><input type="search" placeholder="Cari warna atau motif" value="${whEsc(F.q)}" oninput="fgSearch(this.value)">${[['','Semua'],['l','Menipis'],['z','Habis']].map(([v,l])=>`<button data-f class="${F.st===v?'on':''}" onclick="fgFilter('${v}',this)">${l}</button>`).join('')}<button onclick="fgReload()">Muat ulang</button></div><div class="fg" id="fg-body">${body()}</div></div>`;
+const allowed=k=>{if(!currentUser)return false;if(currentUser.id===HEAD_MODERATOR_ID)return true;const m=M[k][1];return _modOwn.extra.has(m)||(!_modOwn.hidden.has(m)&&_mR.wh(currentUser.role));};
+const open_=()=>box&&box.style.display==='block';
+async function load(){
+  const k=kind;try{const d=await whCall('stock_view',{p_kind:k});if(k!==kind)return;items=d||[];err='';}catch(e){err=whErr(e);items=[];}ready=true;paint();
 }
-setInterval(sync,30000);document.addEventListener('visibilitychange',sync);
+window.fgReload=load;
+function hide(){if(!open_())return;box.style.display='none';const q=document.getElementById('qc');if(!q||q.style.display!=='block')document.querySelector('.main>.content').style.display='';Object.values(M).forEach(m=>document.getElementById(m[2])?.classList.remove('active'));}
+function buka(k){
+  const q=document.getElementById('qc');if(q)q.style.display='none';
+  kind=k;items=[];ready=false;err='';F.q='';F.st='';
+  document.querySelectorAll('#sidebar .nav-item.active').forEach(x=>x.classList.remove('active'));document.getElementById(M[k][2]).classList.add('active');document.getElementById('sidebar').classList.remove('open');
+  const pk=document.getElementById('pk');if(pk)pk.style.display='none';
+  document.querySelector('.main>.content').style.display='none';box.style.display='block';
+  box.innerHTML=`<div style="max-width:1100px;margin:auto;padding:20px 14px 90px"><h2 style="margin:0 0 14px;font:600 24px 'Cormorant Garamond',serif;color:var(--text)">${M[k][0]}</h2>${page()}</div>`;
+  load();
+}
+function make(){
+  box=document.createElement('div');box.id='stv';box.style.display='none';document.querySelector('.main>.content').before(box);
+  Object.entries(M).reverse().forEach(([k,m])=>{const b=document.createElement('button');b.className='nav-item';b.id=m[2];b.innerHTML=`<span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></svg></span><span>${m[0]}</span>`;b.onclick=()=>buka(k);document.getElementById('sb-nav').prepend(b);});
+  document.getElementById('sidebar').addEventListener('click',e=>{const n=e.target.closest('.nav-item');if(n&&n.id!=='n-fg'&&n.id!=='n-bahan'&&!n.classList.contains('nav-grp-head'))hide();});
+  const nav=window.navTo;window.navTo=function(){hide();return nav.apply(this,arguments);};
+}
+setInterval(()=>{
+  if(!currentUser){if(box)hide();who=null;return;}
+  if(!box)make();
+  if(who!==currentUser.id){who=currentUser.id;hide();modPoll();}
+  Object.entries(M).forEach(([k,m])=>{document.getElementById(m[2]).style.display=allowed(k)?'':'none';});
+  if(open_()&&!allowed(kind))hide();
+},1500);
+setInterval(()=>{if(open_()&&!document.hidden)load();},30000);
 })();
 </script>
 </body>
