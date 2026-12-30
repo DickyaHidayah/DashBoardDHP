@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-30T23-00-00-v210"/>
+<meta name="dhp-build" content="2026-12-30T23-30-00-v211"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -43757,6 +43757,10 @@ body.role-qc #sb-nav>:not(#n-qc):not(#n-fg):not(#n-bahan),body.role-supervisor #
 #qc .st b{display:block;font-size:24px}#qc .card{margin-bottom:12px}#qc h4{margin:0 0 8px;font-size:15px}
 #qc table{width:100%;border-collapse:collapse;margin:8px 0}#qc th,#qc td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}#qc th:first-child,#qc td:first-child{text-align:left}
 #qc .act{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.qn{display:inline-block;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#d63b2f;color:#fff;font:700 11px/20px sans-serif;font-style:normal;text-align:center;vertical-align:middle;animation:qnPop 1.4s ease-in-out infinite}
+.qn:empty{display:none}
+@keyframes qnPop{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(214,59,47,.6)}45%{transform:scale(1.15);box-shadow:0 0 0 7px rgba(214,59,47,0)}}
+@media(prefers-reduced-motion:reduce){.qn{animation:none}}
 #qc .card{width:100%;max-width:none}
 #qc table{min-width:0}
 #qc th,#qc td{padding:9px 8px;white-space:nowrap}
@@ -43826,7 +43830,7 @@ function draw(){
   else{const l=rows.filter(r=>(!from||day(r.created_at)>=from)&&(!to||day(r.created_at)<=to));
     body=`<div class="act"><label>Dari<input type="date" data-from value="${from}"></label><label>Sampai<input type="date" data-to value="${to}"></label></div><p>Rekap dari laporan yang sudah disetujui.</p>`+stats(totals(l.filter(r=>r.status==='disetujui').flatMap(r=>r.lines)))+(l.map(card).join('')||'<p>Belum ada laporan.</p>');}
   const me=spv()?(tab==='cek'?1:2):role()==='qc'?(sup.on?3:1):sup.on?4:2;
-  box.innerHTML=`<div class="w"><h2>Quality Control barang jadi</h2><div class="flow">${(sup.on?['Potong & jahit','Cek SPV','QC 1','QC 2','ACC PPIC','Gudang']:['Potong & jahit','QC','ACC PPIC','Masuk gudang']).map((x,i)=>`<span class="${i===me?'me':''}">${x}</span>`).join('')}</div><div class="tabs">${tabs.map(t=>`<button data-tab="${t[0]}" class="${tab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div>${body}</div>`;
+  box.innerHTML=`<div class="w"><h2>Quality Control barang jadi</h2><div class="flow">${(sup.on?['Potong & jahit','Cek SPV','QC 1','QC 2','ACC PPIC','Gudang']:['Potong & jahit','QC','ACC PPIC','Masuk gudang']).map((x,i)=>`<span class="${i===me?'me':''}">${x}</span>`).join('')}</div><div class="tabs">${tabs.map(t=>`<button data-tab="${t[0]}" class="${tab===t[0]?'on':''}">${t[1].replace(/ \((\d+)\)$/,(m,n)=>+n?' <i class="qn">'+n+'</i>':'')}</button>`).join('')}</div>${body}</div>`;
 }
 async function send(){
   const used=entered();
@@ -43855,7 +43859,7 @@ function make(){
       else if(d.cek){const ok=!!d.v,inp=[...b.closest('.card').querySelectorAll('[data-n]')];
         if(inp.some(x=>x.value===''))throw new Error('Isi jumlah hasil semua barang dulu');
         const counts=inp.map(x=>({id:x.dataset.n,n:parseInt(x.value,10)}));const v=ok?'':((await dhpPrompt('Apa yang tidak sesuai?','',{ok:'Kirim',required:true,danger:true}))||'').trim();
-        if(ok?await waiAsk('Hasil '+d.st+' sesuai SPK? Lanjut ke tahap berikutnya.'):v){await whCall('spk_check',{p_id:d.cek,p_stage:d.st,p_ok:ok,p_note:v,p_counts:counts});toast('Hasil cek tersimpan');}}
+        if(ok?await waiAsk('Hasil '+d.st+' sesuai SPK? Lanjut ke tahap berikutnya.'):v){await whCall('spk_check',{p_id:d.cek,p_stage:d.st,p_ok:ok,p_note:v,p_counts:counts});toast('Hasil cek tersimpan');if(ok&&d.st==='jahit'){tab='form';toast('Cek SPK selesai, lanjut isi QC 1');}}}
       else if(d.ver){const card=b.closest('.card'),m={};card.querySelectorAll('[data-l]').forEach(x=>{(m[x.dataset.l]=m[x.dataset.l]||{id:x.dataset.l})[x.dataset.f]=x.value;});
         if(await waiAsk('Jumlah sudah dicek? Teruskan ke PPIC untuk ACC.')){await whCall('qc_verify',{p_id:d.ver,p_ok:true,p_note:'',p_lines:Object.values(m)});toast('Diteruskan ke PPIC');}else{busy=false;b.disabled=false;return;}}
       else if(d.rej){const v=((await dhpPrompt('Alasan penolakan','',{ok:'Tolak Laporan',required:true,danger:true}))||'').trim();if(v){await whCall('qc_verify',{p_id:d.rej,p_ok:false,p_note:v,p_lines:[]});toast('Laporan ditolak');}}
@@ -43864,7 +43868,7 @@ function make(){
     }catch(x){toast(x.message);busy=false;b.disabled=false;return;}
     busy=false;await load();draw();};
   btn=document.createElement('button');btn.className='nav-item';btn.id='n-qc';
-  btn.innerHTML='<span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 11l3 3 8-8M20 12v7a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1h11"/></svg></span><span>Quality Control</span><b style="margin-left:auto"></b>';
+  btn.innerHTML='<span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 11l3 3 8-8M20 12v7a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1h11"/></svg></span><span>Quality Control</span><b class="qn" style="margin-left:auto"></b>';
   badge=btn.querySelector('b');btn.onclick=show;
   document.getElementById('sb-nav').prepend(btn);document.querySelector('.main>.content').before(box);
   const nav=window.navTo;window.navTo=function(p){if(p==='qc'&&can()){show();return;}hide();return nav.apply(this,arguments);};
@@ -43873,7 +43877,8 @@ function make(){
 async function show(){
   document.querySelectorAll('#sidebar .nav-item.active').forEach(x=>x.classList.remove('active'));btn.classList.add('active');document.getElementById('sidebar').classList.remove('open');
   const pk=document.getElementById('pk');if(pk)pk.style.display='none';
-  box.style.display='block';document.querySelector('.main>.content').style.display='none';draw();await load();draw();
+  box.style.display='block';document.querySelector('.main>.content').style.display='none';draw();await load();
+  if(spv()){if(tab==='cek'&&!sup.spk.length&&queue.length)tab='form';else if(tab==='form'&&!queue.length&&sup.spk.length)tab='cek';}draw();
 }
 function hide(){if(!box||box.style.display!=='block')return;box.style.display='none';document.querySelector('.main>.content').style.display='';btn.classList.remove('active');}
 setInterval(()=>{const ok=can();if(!box){if(!ok)return;make();}btn.style.display=ok?'':'none';document.body.classList.toggle('role-qc',role()==='qc');document.body.classList.toggle('role-supervisor',spv());
