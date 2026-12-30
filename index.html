@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-29T23-45-00-v200"/>
+<meta name="dhp-build" content="2026-12-30T10-00-00-v201"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -6268,6 +6268,39 @@ body:not(.light) #pg-exec_dash .oh-p.dn{color:#e88a80;background:rgba(232,138,12
 .np-footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .mb-clear{background:none;border:1px solid var(--border);color:var(--muted);font:600 9px 'Inter',sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:5px 10px;border-radius:6px;cursor:pointer;transition:all .2s}
 .mb-clear:hover{color:#e5484d;border-color:#e5484d}
+</style>
+<style id="fum-v201">
+#pg-followup .fu-table tr.fum-row td,#pg-followup .fu-table tr.fum-date td{padding:0;border:0;background:none}
+#pg-followup .fu-table tr.fum-row td{padding-bottom:10px}
+#pg-followup .fum-date div{display:flex;align-items:center;gap:10px;padding:8px 2px;font-size:11px;font-weight:700;color:var(--muted)}
+#pg-followup .fum-date div::after{content:'';flex:1;height:1px;background:var(--border)}
+#pg-followup .fum-card{display:flex;flex-direction:column;gap:8px;padding:14px;border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:16px;background:var(--surface);text-align:left}
+#pg-followup .fum-card.is-late{border-left-color:var(--red)}
+#pg-followup .fum-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+#pg-followup .fum-who{min-width:0}
+#pg-followup .fum-who b{display:block;font-size:15px;line-height:1.3;color:var(--text);overflow-wrap:anywhere}
+#pg-followup .fum-who span,#pg-followup .fum-meta{font-size:11.5px;color:var(--text2);line-height:1.5}
+#pg-followup .fum-meta b{color:var(--text);font-weight:600}
+#pg-followup .fum-note{font-size:12px;color:var(--text2);background:var(--surface2);border-radius:10px;padding:8px 10px;overflow-wrap:anywhere}
+#pg-followup .fum-chips{display:flex;flex-wrap:wrap;gap:6px}
+#pg-followup .fum-chip{font-size:10.5px;font-weight:700;padding:3px 10px;border-radius:20px;background:rgba(201,169,110,.14);color:var(--gold)}
+#pg-followup .fum-chip.late{background:rgba(232,112,112,.14);color:var(--red)}
+#pg-followup .fum-chip.warn{background:rgba(232,184,110,.14);color:var(--amber)}
+#pg-followup .fum-chip.chat{background:rgba(122,191,142,.16);color:var(--green)}
+#pg-followup .fum-acts{display:flex;gap:8px;align-items:stretch;max-width:460px}
+#pg-followup .fum-acts>*{min-height:44px;margin:0;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#pg-followup .fum-acts>.fu-wa-btn,#pg-followup .fum-acts>.fu-wa-none{flex:1}
+#pg-followup .fum-acts>.fu-wa-btn{font-size:12.5px!important;font-weight:700;width:auto;height:auto}
+#pg-followup .fum-acts>.fu-wa-btn span{display:inline!important;font-size:12.5px!important}
+#pg-followup .fum-status{flex:1;background:var(--gold);border:1px solid var(--gold);color:#111;font-weight:700;font-size:12.5px;cursor:pointer}
+#pg-followup .fum-ban{flex:0 0 44px;background:none;border:1px solid var(--border);color:var(--muted);cursor:pointer}
+#pg-followup .fum-ban svg{width:15px;height:15px}
+#pg-followup .fum-banner{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:12px;border-radius:14px;border:1px solid rgba(201,169,110,.4);background:rgba(201,169,110,.1)}
+#pg-followup .fum-banner.is-late{border-color:rgba(232,112,112,.45);background:rgba(232,112,112,.09)}
+#pg-followup .fum-banner div{flex:1;min-width:0}
+#pg-followup .fum-banner b{display:block;font-size:12.5px;color:var(--text)}
+#pg-followup .fum-banner span{display:block;font-size:11px;color:var(--text2);margin-top:2px}
+#pg-followup .fum-banner button{flex:0 0 auto;min-height:36px;padding:0 16px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:700;font-size:12px;cursor:pointer}
 </style>
 </head>
 <body class="light">
@@ -28876,7 +28909,7 @@ function toggleFuWaMenu(e, btn) {
   if (menu.classList.contains('open') && _fuWaBtnEl === btn) { closeFuWaMenu(); return; }
   closeFuWaMenu();
   _fuWaBtnEl = btn;
-  _fuWaData = { wa: btn.dataset.wa || '', name: btn.dataset.name || '' };
+  _fuWaData = { wa: btn.dataset.wa || '', name: btn.dataset.name || '', key: btn.dataset.key || '' };
   btn.classList.add('is-open');
   renderFuWaMenu();
   positionFuWaMenu();
@@ -28898,6 +28931,7 @@ function fuWaPick(key) {
   const text = tpl.build ? tpl.build(data.name, agent) : null;
   const href = `https://wa.me/${data.wa}` + (text ? `?text=${encodeURIComponent(text)}` : '');
   closeFuWaMenu();
+  fumMarkChat(data.key);
   window.open(href, '_blank', 'noopener');
 }
 
@@ -28981,7 +29015,8 @@ function fuBuildOrder() {
   const done    = _fuMine.filter(c => followupDoneTodayIds.has(_followupCustKey(c)));
 
   // 1) DARI MODERATOR — prioritas manusia, tidak dibatasi.
-  const modFlagged = pending.filter(c => c.fu_flag);
+  const modFlagged = pending.filter(c => c.fu_flag)
+    .sort((a,b) => fumTs(b) - fumTs(a));   // v201: kiriman terbaru di atas
   const afterMod    = pending.filter(c => !c.fu_flag);
 
   // 1b) v87 — LEADS BARU DARI IKLAN, SUDAH HANGAT: momentumnya lagi
@@ -29042,6 +29077,92 @@ function fuBuildOrder() {
   return _fuGroupCounts;
 }
 
+/* ══ v201: Kiriman Moderator — tanggal & jam kirim, terbaru di atas, pengingat isi status ══ */
+const FUM_TZ = 'Asia/Jakarta';
+function fumTs(c) { const n = Date.parse(c && c.fu_assigned_at); return isNaN(n) ? 0 : n; }
+function fumDay(ts) { return new Date(ts).toLocaleDateString('en-CA', { timeZone: FUM_TZ }); }
+function fumDate(ts) { return new Date(ts).toLocaleDateString('id-ID', { timeZone: FUM_TZ, weekday:'short', day:'numeric', month:'short', year:'numeric' }); }
+function fumTime(ts) { return new Date(ts).toLocaleTimeString('id-ID', { timeZone: FUM_TZ, hour:'2-digit', minute:'2-digit' }); }
+function fumDayLabel(ts) {
+  if (!ts) return 'Tanggal tidak tercatat';
+  const d = fumDay(ts);
+  const pre = d === fumDay(Date.now()) ? 'Hari ini · ' : d === fumDay(Date.now() - 864e5) ? 'Kemarin · ' : '';
+  return pre + fumDate(ts);
+}
+function fumAge(ts) {
+  if (!ts) return { txt:'Belum diupdate', cls:'warn' };
+  const days = Math.round((Date.parse(fumDay(Date.now())) - Date.parse(fumDay(ts))) / 864e5);
+  if (days >= 1) return { txt:`${days} hari belum diupdate`, cls:'late' };
+  const h = Math.floor((Date.now() - ts) / 36e5);
+  return h >= 3 ? { txt:`${h} jam belum diupdate`, cls:'warn' } : { txt:'Baru masuk', cls:'new' };
+}
+function fumChatKey() { return 'dhp_fu_chat_' + (currentUser?.id || ''); }
+function fumChats() { try { return JSON.parse(localStorage.getItem(fumChatKey()) || '{}') || {}; } catch (e) { return {}; } }
+let _fumAsk = null;   // customer yang baru dibuka chat WA-nya, ditanya statusnya saat kembali
+function fumMarkChat(key) {
+  if (!key) return;
+  const m = fumChats(); m[key] = Date.now();
+  try { localStorage.setItem(fumChatKey(), JSON.stringify(m)); } catch (e) {}
+  _fumAsk = { key, at: Date.now(), uid: currentUser?.id };
+}
+function fumAskStatus() {
+  const a = _fumAsk;
+  if (!a || document.visibilityState !== 'visible' || Date.now() - a.at < 1500) return;
+  _fumAsk = null;
+  if (a.uid !== currentUser?.id || followupDoneTodayIds.has(a.key)) return;
+  if (!document.getElementById('pg-followup')?.classList.contains('active')) return;
+  fuRenderBody();
+  if (!document.getElementById('modal-ov')?.classList.contains('open')) openFollowupResponseModal(a.key);
+}
+document.addEventListener('visibilitychange', fumAskStatus);
+window.addEventListener('focus', fumAskStatus);
+
+function fumCardHtml(c) {
+  const key = _followupCustKey(c);
+  const kJs = escHtml(key).replace(/'/g,"\\'");
+  const wa = fuWaInfo(c);
+  const ts = fumTs(c);
+  const age = fumAge(ts);
+  const chatAt = fumChats()[key];
+  const chatted = chatAt && chatAt >= ts;
+  const by = c.fu_assigned_by ? getUserMeta(c.fu_assigned_by).name : 'Moderator';
+  return `<tr class="fum-row"><td colspan="4">
+    <div class="fum-card is-${age.cls}">
+      <div class="fum-top">
+        <div class="fum-who"><b>${escHtml(c.nama || '—')}</b>${c.kota ? `<span>${escHtml(c.kota)}</span>` : ''}</div>
+        ${crmHeatBadge(fuHeatOf(c))}
+      </div>
+      <div class="fum-meta">${ts ? `Dikirim <b>${fumDate(ts)}, ${fumTime(ts)} WIB</b> · ` : ''}oleh ${escHtml(by)}</div>
+      ${c.fu_note ? `<div class="fum-note">${escHtml(c.fu_note)}</div>` : ''}
+      <div class="fum-chips"><span class="fum-chip ${age.cls}">${age.txt}</span>${chatted ? `<span class="fum-chip chat">Sudah dichat ${fumTime(chatAt)} — isi statusnya</span>` : ''}</div>
+      <div class="fum-acts">
+        ${wa ? `<button type="button" class="fu-wa-btn" data-key="${escHtml(key)}" data-wa="${escHtml(wa.waRaw)}" data-name="${escHtml(wa.name)}" onclick="event.stopPropagation();toggleFuWaMenu(event,this)">${FU_WA_ICON}<span>${t('followupChatWa')}</span></button>` : `<span class="fu-wa-none">${t('followupNoWa')}</span>`}
+        <button type="button" class="fum-status" onclick="markFollowedUp('${kJs}')">Isi Status</button>
+        <button type="button" class="fum-ban" title="Tandai tidak bisa/tidak mau di-follow up" aria-label="Tidak bisa follow up" onclick="fuOpenMarkUnreachable('${kJs}')">${FU_ICO.ban}</button>
+      </div>
+    </div>
+  </td></tr>`;
+}
+function fumListHtml(items) {
+  let last = null;
+  return items.map(c => {
+    const ts = fumTs(c), d = ts ? fumDay(ts) : '';
+    const head = d !== last ? `<tr class="fum-date"><td colspan="4"><div><span>${fumDayLabel(ts)}</span></div></td></tr>` : '';
+    last = d;
+    return head + fumCardHtml(c);
+  }).join('');
+}
+function fumBannerHtml() {
+  const list = _fuMine.filter(c => c.fu_flag && !followupDoneTodayIds.has(_followupCustKey(c)));
+  if (!list.length) return '';
+  const late = list.filter(c => fumAge(fumTs(c)).cls === 'late').length;
+  return `<div class="fum-banner${late ? ' is-late' : ''}">
+    <div><b>${list.length} kiriman moderator belum diisi statusnya</b>
+    <span>${late ? `${late} sudah lewat hari. ` : ''}Sudah dihubungi? Tekan "Isi Status" supaya tercatat.</span></div>
+    <button type="button" onclick="document.querySelector('#fu-tbody .fum-row')?.scrollIntoView({behavior:'smooth',block:'center'})">Lihat</button>
+  </div>`;
+}
+
 // Ikon vektor + judul elegan per kelompok — dipakai buat baris judul section
 // di tabel, supaya "Dari Moderator" vs "Dari Sistem" langsung kelihatan beda.
 const FU_GROUP_META = {
@@ -29077,6 +29198,7 @@ function fuDaysAgoLabel(c) {
 }
 
 function fuRowHtml(c) {
+  if (c.fu_flag && !followupDoneTodayIds.has(_followupCustKey(c))) return fumCardHtml(c);
   const custKey = _followupCustKey(c);
   const custKeyJs = escHtml(custKey).replace(/'/g,"\\'");
   const heat = fuHeatOf(c);
@@ -29110,7 +29232,7 @@ function fuRowHtml(c) {
     <td>${fuDaysAgoLabel(c)}</td>
     <td>
       <div class="fu-act-cell">
-        ${wa ? `<button type="button" class="fu-wa-btn" data-wa="${escHtml(wa.waRaw)}" data-name="${escHtml(wa.name)}" onclick="event.stopPropagation();toggleFuWaMenu(event,this)">${FU_WA_ICON}<span>${t('followupChatWa')}</span><svg class="fu-wa-chevron" width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg></button>` : `<span class="fu-wa-none">${t('followupNoWa')}</span>`}
+        ${wa ? `<button type="button" class="fu-wa-btn" data-key="${escHtml(custKey)}" data-wa="${escHtml(wa.waRaw)}" data-name="${escHtml(wa.name)}" onclick="event.stopPropagation();toggleFuWaMenu(event,this)">${FU_WA_ICON}<span>${t('followupChatWa')}</span><svg class="fu-wa-chevron" width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg></button>` : `<span class="fu-wa-none">${t('followupNoWa')}</span>`}
         ${doneToday
           ? `<button type="button" class="fu-progress-done" disabled>${FU_CHECK_ICON}${t('followupBtnDone')}</button>`
           : `<button type="button" class="fu-progress-btn" onclick="markFollowedUp('${custKeyJs}')">${t('followupBtnProgress')}</button>`}
@@ -29143,7 +29265,7 @@ function fuBodyHtml() {
   groupsInOrder.forEach(g => {
     const items = _fuOrder.filter(c => _fuGroupMap.get(_followupCustKey(c)) === g);
     if (!items.length) return;
-    html += fuGroupHeaderHtml(g, items.length) + items.map(fuRowHtml).join('');
+    html += fuGroupHeaderHtml(g, items.length) + (g === 'mod' ? fumListHtml(items) : items.map(fuRowHtml).join(''));
   });
 
   const restCount = _fuGroupCounts.rest || 0;
@@ -29183,6 +29305,7 @@ function fuRefreshLive() {
 function _fuApplyLiveStats() {
   const groupCounts = fuBuildOrder();
   fuRenderBody();
+  const fumB = document.getElementById('fum-banner'); if (fumB) fumB.innerHTML = fumBannerHtml();
 
   // v89-FIX: progress harian dihitung dari JUMLAH LOG hari ini (sumber yang
   // sama dipakai CRM), bukan dari irisan dengan _fuMine. Sebelumnya customer
@@ -29280,10 +29403,7 @@ async function renderFollowupPageInner() {
   _fuMine = mine; _fuOrder = null; _fuSearchQ = '';
   const groupCounts = fuBuildOrder(); // v51: hitung ulang grup Moderator/Sistem-Panas/Sistem-7hari + isi _fuOrder
   pendingCount = (groupCounts.mod||0) + (groupCounts.adsFresh||0) + (groupCounts.sysHeat||0) + (groupCounts.sysOverdue||0);
-  const modFlagCount = groupCounts.mod;
-  const modFlagBanner = modFlagCount
-    ? `<div class="fu-modflag-banner">${crmIco('sparkle')} <span>${modFlagCount} customer baru dikirim moderator ke daftar kamu — perlu di-follow up segera</span></div>`
-    : '';
+  const modFlagBanner = `<div id="fum-banner">${fumBannerHtml()}</div>`;
 
   // v51: cakupan seluruh database (bukan cuma target harian) — berapa % dari
   // TOTAL customer kamu yang pernah di-follow up setidaknya sekali. Bukti
