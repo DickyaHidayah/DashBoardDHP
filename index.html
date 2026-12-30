@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-30T23-45-00-v212"/>
+<meta name="dhp-build" content="2026-12-30T23-59-00-v213"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -41708,7 +41708,7 @@ const call=(fn,a)=>whCall(fn,a);
 
 const isKatun=k=>k==='Full Katun';
 /* sarbagul katun otomatis mengikuti motif yang diketik, selama belum dipilih manual */
-function samaMotif(l){if(!isKatun(l.kind)||l.sbPicked)return;const x=sbOpts(l.kind).find(a=>ck(a.motif)===ck(l.motif));l.sarbagul_item_id=x&&Number(x.stock)>0?x.id:'';}
+function samaMotif(l){if(!isKatun(l.kind)||l.sbPicked)return;const x=sbOpts(l.kind).find(a=>ck(a.motif)===ck(l.motif));l.sarbagul_item_id=x?x.id:'';}
 function katunSb(l,i){return `<div class="so-f"><label>Motif sarbagul <span style="opacity:.6">— otomatis sama, boleh diganti</span></label>${pickBtn(l,i,'ks')}</div>`;}
 /* daftar pilihan untuk kotak cari warna/motif */
 function pickList(l,what){
@@ -41720,7 +41720,7 @@ function pickList(l,what){
 const sw=n=>window.whSwatch?window.whSwatch(n):'';
 function pickLabel(l,what){
   const id=what==='sprei'?l.item_id:what==='km'?l.motif:l.sarbagul_item_id,x=id&&pickList(l,what).find(a=>a.id===id);
-  return x?`${sw(x.name)}<span class="n">${E(x.name)}</span><small>stok ${x.stock}</small>`:`<span class="n${what==='km'&&l.motif?'':' ph'}">${what==='km'?E(l.motif||'Cari motif katun…'):what==='sprei'?'Cari warna sprei…':'Cari sarbagul…'}</span>`;
+  return x?`${sw(x.name)}<span class="n">${E(x.name)}</span><small>${x.stock>0?'stok '+x.stock:'habis · dibikinkan'}</small>`:`<span class="n${what==='km'&&l.motif?'':' ph'}">${what==='km'?E(l.motif||'Cari motif katun…'):what==='sprei'?'Cari warna sprei…':'Cari sarbagul…'}</span>`;
 }
 function pickBtn(l,i,what){return `<button type="button" class="so-pick" id="so-${what==='sprei'?'sp':what}${i}" onclick="soPickOpen(${i},'${what}')">${pickLabel(l,what)}<svg viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l4 4"/></svg></button>`;}
 window.soPickOpen=(i,what)=>{
@@ -41730,7 +41730,7 @@ window.soPickOpen=(i,what)=>{
   o.innerHTML=`<div class="box" role="dialog" aria-label="${title}"><div class="hd"><b>${title}</b><button type="button" class="x" aria-label="Tutup">×</button></div><input type="search" placeholder="Ketik nama warna / motif…" autocomplete="off"><div class="ls"></div></div>`;
   const inp=o.querySelector('input'),ls=o.querySelector('.ls');
   const draw=()=>{const q=inp.value.toLowerCase().trim().split(/\s+/);const f=all.filter(x=>{const n=x.name.toLowerCase(),c=ck(x.name);return q.every(w=>n.includes(w)||c.includes(w))});
-    ls.innerHTML=f.length?f.map(x=>`<button type="button" data-id="${E(x.id)}" class="${x.id===cur?'on':''}" ${x.stock>0||what==='km'?'':'disabled'}>${sw(x.name)}<span class="n">${E(x.name)}</span><small>${x.stock>0?'stok '+x.stock:'habis'}</small></button>`).join(''):what==='km'&&inp.value.trim()?`<button type="button" data-id="${E(inp.value.trim())}"><span class="n">Pakai “${E(inp.value.trim())}”</span><small>stok tidak tercatat</small></button>`:'<div class="no">Tidak ketemu. Coba kata lain.</div>';};
+    ls.innerHTML=f.length?f.map(x=>`<button type="button" data-id="${E(x.id)}" class="${x.id===cur?'on':''}" >${sw(x.name)}<span class="n">${E(x.name)}</span><small>${x.stock>0?'stok '+x.stock:'habis · dibikinkan'}</small></button>`).join(''):what==='km'&&inp.value.trim()?`<button type="button" data-id="${E(inp.value.trim())}"><span class="n">Pakai “${E(inp.value.trim())}”</span><small>stok tidak tercatat</small></button>`:'<div class="no">Tidak ketemu. Coba kata lain.</div>';};
   const close=()=>o.remove();
   const pick=id=>{close();soPick(i,what,id);if(what!=='sprei')render();};
   inp.oninput=draw;
@@ -41787,7 +41787,7 @@ async function soRefresh(){
   badge(); render();
 }
 const cekList=()=>SO.pend.filter(o=>!o.checked_at&&!o.returned_at),accList=()=>SO.pend.filter(o=>o.prepared_at);
-function badge(){const b=document.getElementById('so-pending-badge');if(!b)return;const n=cekList().length+accList().length;b.textContent=n;b.style.display=(isApprover()&&n)?'':'none';}
+function badge(){const b=document.getElementById('so-pending-badge');if(!b)return;const n=cekList().filter(o=>!(menunggu(o)&&stokKurang(o))).length+accList().length;b.textContent=n;b.style.display=(isApprover()&&n)?'':'none';}
 /* filter, urutkan, dan bersihkan daftar (data di database tidak dihapus) */
 const SOF={q:'',st:'',from:'',to:'',sort:'new'};
 const soHidden=()=>{try{return JSON.parse(localStorage.getItem('so_hidden')||'[]')}catch(e){return[]}};
@@ -41864,7 +41864,7 @@ const ck=s=>String(s||'').toLowerCase().replace(/\s+/g,'');
 const sbList=k=>k==='Full Kaos'?(SO.meta.sarbagul_kaos||[]).map(x=>({id:x.id,motif:x.color,stock:x.stock})):(SO.meta.sarbagul||[]);
 /* warna kaos yang namanya dobel di gudang: ambil yang stoknya paling banyak */
 function sbOpts(k){const by={};sbList(k).forEach(x=>{const c=ck(x.motif);if(!by[c]||Number(x.stock)>Number(by[c].stock))by[c]=x});return Object.values(by);}
-function sameColor(l){if(l.kind!=='Full Kaos'||l.sbPicked)return;const x=sbOpts(l.kind).find(a=>ck(a.motif)===ck(l.color)&&Number(a.stock)>0);l.sarbagul_item_id=x?x.id:'';l.motif=x?x.motif:'';}
+function sameColor(l){if(l.kind!=='Full Kaos'||l.sbPicked)return;const x=sbOpts(l.kind).find(a=>ck(a.motif)===ck(l.color));l.sarbagul_item_id=x?x.id:'';l.motif=x?x.motif:'';}
 function sbHtml(l,i){
   if(!l.size)return '<div class="so-f" style="font-size:12px;opacity:.6">Pilih ukuran dulu untuk melihat warna sprei.</div>';
   return `<div class="so-f"><label>Warna sprei</label>${pickBtn(l,i,'sprei')}</div>
@@ -41877,6 +41877,7 @@ window.soBuyer=v=>{const c=(SO.meta.customers||[]).find(x=>x.name.toLowerCase()=
 function vLabel(k){return /Katun$/.test(k)?'Motif katun':'Warna'}
 function formHtml(){
   const f=SO.form,t=sub(),ship=Number(f.shipping)||0;
+  if(f.pay_status==='booking'&&f.buyer_type!=='Agen')f.pay_status='dp';
   const dl='<datalist id="so-motifs">'+(SO.meta.motifs||[]).map(m=>`<option value="${E(m)}">`).join('')+'</datalist>';
   const lines=SO.lines.map((l,i)=>`<div class="so-ln"><div class="no"><span>Barang ${i+1}</span>${SO.lines.length>1?`<button class="so-x" onclick="soDel(${i})">Hapus</button>`:''}</div>
    <div class="so-f"><label>Kategori</label><select onchange="soKind(${i},this.value)"><option value="">Pilih kategori…</option>${KINDS.map(k=>`<option value="${k}" ${l.kind===k?'selected':''}>${k==='Full Kaos'?'Full Kaos (Sprei + Sarbagul Kaos)':k==='Full Katun'?'Full Katun (Sprei + Sarbagul Katun)':k}</option>`).join('')}</select></div>
@@ -41891,8 +41892,8 @@ function formHtml(){
   <div class="so-card"><h4>Pengiriman &amp; pembayaran</h4>
    <div class="so-f"><label>Ekspedisi</label><div class="so-ex">${[['Lion Parcel',['Lion Parcel','RegPack','JagoPack','BossPack','BigPack']],['Cargo',['JNT Cargo','Sentral Cargo']],['Kurir cepat',['Instan']]].map(g=>`<div><small>${g[0]}</small><div>${g[1].map(c=>`<button type="button" class="${f.courier===c?'on':''}" aria-pressed="${f.courier===c}" onclick="soChip('courier','${c}')">${c}</button>`).join('')}</div></div>`).join('')}</div></div>
    <div class="so-f"><label>Ongkir</label><input id="so-ship" type="number" min="0" inputmode="numeric" value="${E(f.shipping)}" placeholder="Rp (0 jika gratis)" oninput="soF('shipping',this.value,1)"></div>
-   <div class="so-f"><label>Status bayar</label><div class="so-chips">${[['lunas','Lunas'],['dp','DP'],['booking','Booking (belum bayar)']].map(c=>`<button class="${f.pay_status===c[0]?'on':''}" aria-pressed="${f.pay_status===c[0]}" onclick="soChip('pay_status','${c[0]}')">${c[1]}</button>`).join('')}</div></div>
-   ${f.pay_status!=='lunas'?'<div class="so-hint">Barang ditahan untuk pembeli ini. Stok baru dipotong setelah ditandai lunas dan di-ACC.</div>':''}${f.pay_status==='dp'?`<div class="so-dp"><div><span>Total pesanan</span><b id="dp-t"></b></div></div><div class="so-f"><label>Nominal DP</label><input type="number" min="0" inputmode="numeric" value="${E(f.dp||'')}" placeholder="Rp" oninput="soF('dp',this.value,1)"></div><div class="so-dp"><div class="sisa"><span>Sisa yang harus dibayar</span><b id="dp-s"></b></div></div>`:''}${f.pay_status==='booking'?'':`<div class="so-f"><label>${f.pay_status==='dp'?'DP dibayar via':'Pembayaran'}</label><div class="so-chips">${['BCA','BNI','BRI','Mandiri'].map(c=>`<button class="${f.pay===c?'on':''}" onclick="soChip('pay','${c}')">${c}</button>`).join('')}</div></div>`}
+   <div class="so-f"><label>Status bayar</label><div class="so-chips">${[['lunas','Lunas'],['dp','DP'],['booking','Booking (belum bayar)']].filter(c=>c[0]!=='booking'||f.buyer_type==='Agen').map(c=>`<button class="${f.pay_status===c[0]?'on':''}" aria-pressed="${f.pay_status===c[0]}" onclick="soChip('pay_status','${c[0]}')">${c[1]}</button>`).join('')}</div></div>
+   ${f.buyer_type&&f.buyer_type!=='Agen'?'<div class="so-hint">Ecer dan Reseller wajib DP atau lunas.</div>':''}${f.pay_status!=='lunas'?'<div class="so-hint">Stok baru dipotong setelah lunas dan di-ACC. Kalau stok kurang, pesanan tetap tersimpan dan dibikinkan.</div>':''}${f.pay_status==='dp'?`<div class="so-dp"><div><span>Total pesanan</span><b id="dp-t"></b></div></div><div class="so-f"><label>Nominal DP</label><input type="number" min="0" inputmode="numeric" value="${E(f.dp||'')}" placeholder="Rp" oninput="soF('dp',this.value,1)"></div><div class="so-dp"><div class="sisa"><span>Sisa yang harus dibayar</span><b id="dp-s"></b></div></div>`:''}${f.pay_status==='booking'?'':`<div class="so-f"><label>${f.pay_status==='dp'?'DP dibayar via':'Pembayaran'}</label><div class="so-chips">${['BCA','BNI','BRI','Mandiri'].map(c=>`<button class="${f.pay===c?'on':''}" onclick="soChip('pay','${c}')">${c}</button>`).join('')}</div></div>`}
    <div class="so-f"><input id="so-note" value="${E(f.note)}" placeholder="Catatan (opsional)" oninput="soF('note',this.value)"></div></div>
   ${f.pay_status!=='lunas'?'':`<div class="so-card"><h4>Invoice</h4><label class="so-up ${f.file?'has':''}">${f.preview?`<img src="${f.preview}" alt="Gambar invoice">`:''}<span>${f.file?E(f.file.name)+' · ketuk untuk ganti':'<b>Unggah gambar invoice (wajib)</b><br>Format PNG atau JPG'}</span><input type="file" accept="image/png,image/jpeg" onchange="soFile(this)"></label></div>`}
   <div class="so-card"><h4>Diskon</h4><div class="so-disc"><div class="so-dt" role="group" aria-label="Jenis diskon">${[['rp','Rupiah'],['persen','Persen']].map(c=>`<button class="${f.disc_type===c[0]?'on':''}" aria-pressed="${f.disc_type===c[0]}" onclick="soDiscType('${c[0]}')">${c[1]}</button>`).join('')}</div><input id="so-disc" type="number" min="0" ${f.disc_type==='persen'?'max="100"':''} inputmode="numeric" aria-label="Nilai diskon" value="${E(f.disc)}" placeholder="${f.disc_type==='persen'?'% (kosongkan jika tidak ada)':'Rp (kosongkan jika tidak ada)'}" oninput="soF('disc',this.value,1)"></div><div class="so-hint" id="so-dh">${discHint()}</div></div>
@@ -41911,6 +41912,8 @@ function flowHtml(o){const dp=Number(o.dp_amount)||0,lunas=o.pay_status==='lunas
   return (dp||!lunas?`<div class="so-dp"><div><span>Total pesanan</span><b>${rp(o.total)}</b></div>${dp?`<div><span>DP masuk${o.dp_method?' via '+E(o.dp_method):''}</span><b>${rp(dp)}</b></div>`:''}<div class="${lunas?'ok':'sisa'}"><span>${lunas?'Sudah lunas':'Kurang'}</span><b>${rp(lunas?0:o.total-dp)}</b></div></div>`:'')+
     (o.status==='ditolak'?'':`<ol class="so-flow">${st.map((x,i)=>`<li class="${x[1]?'done':i===now&&!o.returned_at?'now':''}">${x[0]}<small>${jam(x[1])}</small></li>`).join('')}</ol>`)+
     `<div class="so-pos ${S.late?'late':''}">${E(S.text)}</div>`+(o.flow_note?`<div class="so-note-flow">${E(o.flow_note)}</div>`:'')+(o.resi?`<div class="so-pos">Resi: ${E(o.resi)}</div>`:'');}
+const menunggu=o=>String(o.flow_note||'').startsWith('Menunggu produksi');
+const stokKurang=o=>{const need={},ada={};o.lines.forEach(l=>{const bg=1+(Number((l.addons||{}).bg)||0);[[l.item_id,l.avail,Number(l.qty)],[l.sarbagul_item_id,l.sb_avail,Number(l.qty)*bg]].forEach(([id,a,q])=>{if(id&&a!=null){need[id]=(need[id]||0)+q;ada[id]=Number(a);}});});return Object.keys(need).some(id=>ada[id]<need[id]);};
 /* posisi pesanan sekarang: siapa yang pegang dan sudah berapa lama (merah kalau lebih dari 2 jam) */
 function stageOf(o){
   if(o.status==='ditolak')return{chip:'ditolak',label:'ditolak',text:'Ditolak'};
@@ -41918,6 +41921,7 @@ function stageOf(o){
   let label,text,since;
   if(o.status==='disetujui'){label='siap kirim';text='Sudah di-ACC, menunggu dikirim';since=o.decided_at;}
   else if(o.returned_at){label='dikembalikan';text='Dikembalikan ke penginput, perlu diperbaiki';since=o.returned_at;}
+  else if(!o.checked_at&&menunggu(o)){return{chip:'booking',label:'menunggu produksi',text:'Barang sedang dibikinkan'};}
   else if(!o.checked_at){label='cek PPIC';text='PPIC: menunggu pemeriksaan';since=o.created_at;}
   else if(!o.prepared_at){label='disiapkan';text='Gudang: sedang disiapkan';since=o.checked_at;}
   else if(o.pay_status!=='lunas'){return{chip:'booking',label:'tunggu lunas',text:'Barang siap, menunggu pelunasan'};}
@@ -41928,12 +41932,13 @@ function stageOf(o){
 }
 /* cek awal oleh Jamal */
 function checkHtml(o){
-  const rows=o.lines.map(l=>{const a=l.avail,ok=a==null?null:Number(a)>=Number(l.qty);
-    return `<div class="l"><span>${lineTxt(l)}</span><b style="color:${ok===null?'#b45309':ok?'#1f7a5c':'#b91c1c'}">${ok===null?'cek stok manual':ok?'stok '+Number(a):'stok kurang ('+Math.max(0,Number(a))+')'}</b></div>`}).join('');
-  return `<div class="so-det">${rows}<div class="so-act"><button class="so-btn grn" onclick="soCheck('${o.id}')">Lulus, Teruskan ke Gudang</button><button class="so-btn red" onclick="soReturn('${o.id}')">Kembalikan ke CS</button></div></div>`;
+  const baris=(teks,a,q)=>{const ok=a==null?null:Number(a)>=q;return `<div class="l"><span>${teks}</span><b style="color:${ok===null?'#b45309':ok?'#1f7a5c':'#b91c1c'}">${ok===null?'cek stok manual':ok?'stok '+Number(a):'kurang '+(q-Math.max(0,Number(a)))+', perlu dibikin'}</b></div>`};
+  const rows=o.lines.map(l=>baris(lineTxt(l),l.avail,Number(l.qty))+(l.sarbagul_item_id&&l.sb_avail!=null?baris('↳ '+E(l.sb_name||'Sarbagul'),l.sb_avail,Number(l.qty)*(1+(Number((l.addons||{}).bg)||0))):'')).join('');
+  const kurang=stokKurang(o),manual=o.lines.some(l=>l.avail==null);
+  return `<div class="so-det">${rows}<div class="so-act"><button class="so-btn grn" onclick="soCheck('${o.id}')">${kurang?(menunggu(o)?'Cek ulang stok':'Tandai menunggu produksi'):'Lulus, Teruskan ke Gudang'}</button>${!kurang&&manual&&!menunggu(o)?`<button class="so-btn ghost" onclick="soCheck('${o.id}',true)">Menunggu produksi</button>`:''}<button class="so-btn red" onclick="soReturn('${o.id}')">Kembalikan ke CS</button></div></div>`;
 }
 async function soAct(fn,a,msg){try{await call(fn,a);soToast(msg);}catch(e){soToast('Gagal: '+(e.message||e),1);}await soRefresh();}
-window.soCheck=id=>soAct('so_check',{p_id:id},'Lolos pemeriksaan, diteruskan ke Gudang');
+window.soCheck=async(id,wait)=>{try{const r=await call('so_check',{p_id:id,p_wait:!!wait});soToast(r&&r.ok===false?'Ditandai menunggu produksi. CS sudah diberi tahu.':'Lolos pemeriksaan, diteruskan ke Gudang');}catch(e){soToast('Gagal: '+(e.message||e),1);}await soRefresh();};
 window.soReturn=async id=>{const v=((await dhpPrompt('Alasan dikembalikan ke CS', '', { ok:'Kembalikan', required:true }))||'').trim();if(v)soAct('so_return',{p_id:id,p_note:v},'Dikembalikan ke CS');};
 window.soShip=async id=>{const v=(await dhpPrompt('Nomor resi', '', { text:'Boleh dikosongkan.', ok:'Tandai Dikirim' }));if(v!==null)soAct('so_ship',{p_id:id,p_resi:v},'Ditandai dikirim');};
 window.soF=(k,v,tt)=>{SO.form[k]=v;if(tt)tot();};
@@ -41943,7 +41948,7 @@ window.soL=(i,k,v,rr)=>{SO.lines[i][k]=v;if(k==='motif'&&isKatun(SO.lines[i].kin
 window.soAdd=()=>{SO.lines.push(newLine());render();};
 window.soDel=i=>{SO.lines.splice(i,1);render();};
 function soToast(m,err){document.querySelectorAll('.so-tst').forEach(e=>e.remove());const d=document.createElement('div');d.className='so-tst'+(err?' err':'');d.textContent=m;document.body.appendChild(d);setTimeout(()=>{d.style.transition='opacity .3s';d.style.opacity=0;setTimeout(()=>d.remove(),300)},2600);}
-function soDone(r,buyer){const o=document.createElement('div');o.className='so-ov';o.innerHTML=`<div class="so-ok"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="25"/><path d="M14 27l8 8 16-17"/></svg><h3>Terkirim!</h3><p>${E(buyer)} · ${E(r.no)}<br>${r.pay_status!=='lunas'?'Tersimpan, belum lunas. Barang ditahan.<br>Tandai lunas di Riwayat Saya setelah dibayar.':'Menunggu ACC dari PPIC.<br>Stok dipotong otomatis setelah disetujui.'}${Number(r.discount)?'<br>Diskon '+rp(r.discount):''}</p><div class="big">${rp(r.total)}</div><button class="so-btn" style="width:100%">Selesai</button></div>`;const close=()=>{o.style.transition='opacity .2s';o.style.opacity=0;setTimeout(()=>o.remove(),200)};o.onclick=e=>{if(e.target===o||e.target.tagName==='BUTTON')close()};document.body.appendChild(o);try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}setTimeout(close,6000);}
+function soDone(r,buyer,kurang){const o=document.createElement('div');o.className='so-ov';o.innerHTML=`<div class="so-ok"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="25"/><path d="M14 27l8 8 16-17"/></svg><h3>Terkirim!</h3><p>${E(buyer)} · ${E(r.no)}<br>${r.pay_status!=='lunas'?'Tersimpan, belum lunas. Barang ditahan.<br>Tandai lunas di Riwayat Saya setelah dibayar.':'Menunggu ACC dari PPIC.<br>Stok dipotong otomatis setelah disetujui.'}${kurang?'<br><b>Ada stok yang kurang, barang akan dibikinkan.</b>':''}${Number(r.discount)?'<br>Diskon '+rp(r.discount):''}</p><div class="big">${rp(r.total)}</div><button class="so-btn" style="width:100%">Selesai</button></div>`;const close=()=>{o.style.transition='opacity .2s';o.style.opacity=0;setTimeout(()=>o.remove(),200)};o.onclick=e=>{if(e.target===o||e.target.tagName==='BUTTON')close()};document.body.appendChild(o);try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}setTimeout(close,6000);}
 window.soEdit=id=>{const o=[...SO.mine,...SO.all].find(x=>x.id===id);if(!o)return;soAgain(id);SO.edit=id;
   const lunas=o.pay_status==='lunas'&&o.invoice_path;
   Object.assign(SO.form,{pay_status:o.pay_status,pay:(o.pay_status==='dp'?o.dp_method:o.pay_method)||'',dp:o.dp_amount||'',path:lunas?o.invoice_path:'',file:lunas?{name:'Invoice tersimpan',type:'image/png'}:null,preview:''});
@@ -41964,10 +41969,11 @@ window.soSubmit=async function(){
   if(f.pay_status==='dp'&&!(Number(f.dp)>0))return soToast('Isi nominal DP',1);
   if(f.pay_status==='lunas'&&!f.file)return soToast('Unggah gambar invoice (PNG/JPG) dulu',1);
   const b=document.getElementById('so-submit');b.disabled=true;b.textContent='Mengirim…';
+  const kurang=SO.lines.some(l=>[['sprei',l.item_id],['bg',l.sarbagul_item_id]].some(([w,id])=>{const x=id&&pickList(l,w).find(a=>a.id===id);return x&&x.stock<Number(l.qty)}));
   try{
     const invoice_path=f.pay_status!=='lunas'?'':await invUpload();
     const r=await call(SO.edit?'so_replace':'so_create',{...(SO.edit?{p_id:SO.edit}:{}),p:{invoice_path,buyer_type:f.buyer_type,buyer:f.buyer,address:f.address,courier:f.courier,shipping:Number(f.shipping)||0,pay_status:f.pay_status,dp_amount:f.pay_status==='dp'?Number(f.dp):0,pay_method:f.pay_status==='booking'?'':f.pay,disc_type:dv>0?f.disc_type:'',disc_value:dv,note:f.note,lines:SO.lines.map(l=>({addons:PRICES[l.kind]?l.addons||{}:null,kind:l.kind,color:l.color,item_id:l.item_id,sarbagul_item_id:l.sarbagul_item_id,motif:l.motif,size:Number(l.size),qty:Number(l.qty),price:Number(l.price)||0}))}});
-    soDone(r,f.buyer);
+    soDone(r,f.buyer,kurang);
     if(f.preview)URL.revokeObjectURL(f.preview);
     SO.form={buyer_type:'',buyer:'',address:'',courier:'',shipping:'',pay:'',note:'',pay_status:'lunas',disc_type:'rp',disc:''};try{SO.meta=await call('so_meta')||SO.meta}catch(e){}SO.lines=[newLine()];SO.edit=null;SO.tab='mine';await soRefresh();
   }catch(e){soToast('Gagal: '+(e.message||e),1);b.disabled=false;b.textContent=f.pay_status==='booking'?'Simpan booking':f.pay_status==='dp'?'Simpan DP':'Kirim untuk Diperiksa';}
