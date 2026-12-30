@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-30T12-00-00-v203"/>
+<meta name="dhp-build" content="2026-12-30T14-00-00-v204"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -6337,6 +6337,19 @@ body:not(.light) #pg-exec_dash .oh-p.dn{color:#e88a80;background:rgba(232,138,12
   #pg-followup .fum-ban{width:34px;flex:0 0 34px}
 }
 @media (prefers-reduced-motion:reduce){#pg-followup button,#pg-followup .fum-bar i{transition:none!important}}
+</style>
+<style id="fum-v204">
+/* ikon di tombol Follow Up selalu kecil (sebelumnya SVG centang tanpa ukuran) */
+#pg-followup .fum-acts svg{width:14px;height:14px;flex:0 0 14px}
+#pg-followup .fum-done{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 12px;border:1px solid var(--border);border-radius:11px;background:var(--surface);text-align:left}
+#pg-followup .fum-tick{width:20px;height:20px;flex:0 0 20px;border-radius:50%;display:grid;place-items:center;background:rgba(122,191,142,.16);color:var(--green)}
+#pg-followup .fum-tick svg{width:11px;height:11px}
+#pg-followup .fum-done-info{flex:1;min-width:0;display:flex;flex-direction:column}
+#pg-followup .fum-done-info>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pg-followup .fum-done-info b{font-size:13px;font-weight:600;line-height:1.4;color:var(--text2)}
+#pg-followup .fum-done-info span{font-size:10.5px;color:var(--muted)}
+#pg-followup .fum-done .fu-wa-btn{width:32px;height:32px;min-height:32px;flex:0 0 32px;margin:0;padding:0;display:grid;place-items:center;border-radius:9px}
+#pg-followup .fum-done .fu-wa-btn svg{width:15px;height:15px}
 </style>
 <script id="ui-dlg-js">
 /* v203: popup seragam pengganti confirm()/prompt() bawaan browser */
@@ -29226,11 +29239,23 @@ function fumAskStatus() {
 document.addEventListener('visibilitychange', fumAskStatus);
 window.addEventListener('focus', fumAskStatus);
 
+function fumDoneCardHtml(c, key, wa) {
+  const kota = c.kota && c.kota.trim() !== '-' ? c.kota : '';
+  return `<tr class="fum-row"><td colspan="4">
+    <div class="fum-done">
+      <span class="fum-tick" role="img" aria-label="Selesai">${FU_CHECK_ICON}</span>
+      <div class="fum-done-info"><b>${escHtml(c.nama || '—')}</b>${kota ? `<span>${escHtml(kota)}</span>` : ''}</div>
+      ${crmHeatBadge(fuHeatOf(c))}
+      ${wa ? `<button type="button" class="fu-wa-btn" title="${t('followupChatWa')}" aria-label="${t('followupChatWa')}" data-key="${escHtml(key)}" data-wa="${escHtml(wa.waRaw)}" data-name="${escHtml(wa.name)}" onclick="event.stopPropagation();toggleFuWaMenu(event,this)">${FU_WA_ICON}</button>` : ''}
+    </div>
+  </td></tr>`;
+}
 function fumCardHtml(c) {
   const key = _followupCustKey(c);
   const kJs = escHtml(key).replace(/'/g,"\\'");
   const wa = fuWaInfo(c);
   const done = followupDoneTodayIds.has(key);
+  if (done) return fumDoneCardHtml(c, key, wa);
   const group = _fuGroupMap.get(key);
   const isMod = !!c.fu_flag && !done;
   const ts = isMod ? fumTs(c) : 0;
