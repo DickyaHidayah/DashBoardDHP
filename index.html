@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-30T23-30-00-v211"/>
+<meta name="dhp-build" content="2026-12-30T23-45-00-v212"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -10812,30 +10812,9 @@ async function initDashboard() {
   // Bell tampil untuk semua user — notif login/join terlihat oleh siapa pun.
   document.getElementById('notif-bell').style.display   = '';
 
-  // v55: Halaman "Tugas Saya" sudah dihapus total dari sistem (dulu jadi
-  // default landing page lewat class "active" statis di HTML). Sekarang
-  // begitu login, kita cari tombol menu paling atas yang memang terlihat
-  // untuk role ini (section-label ns-* dilewati, cuma tombol .nav-item asli)
-  // lalu langsung buka halaman itu sebagai tampilan utama — supaya tiap role
-  // selalu mendarat di fitur teratas miliknya, bukan halaman kosong.
-  {
-    document.querySelectorAll('.sp').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-    const firstNav = Array.from(document.querySelectorAll('#sb-nav .nav-item')).find(btn => {
-      const style = window.getComputedStyle(btn);
-      return style.display !== 'none' && btn.offsetParent !== null;
-    }) || Array.from(document.querySelectorAll('#sb-nav .nav-item')).find(btn => btn.style.display !== 'none');
-    if (firstNav) {
-      const m = firstNav.getAttribute('onclick')?.match(/navTo\('([^']+)'/);
-      const page = m ? m[1] : null;
-      const target = page ? document.getElementById(`pg-${page}`) : null;
-      if (target) {
-        target.classList.add('active');
-        firstNav.classList.add('active');
-        loadPageData(page);
-      }
-    }
-  }
+  // Halaman awal: langsung ke fitur utama milik role (satu aturan, lihat homeGo)
+  _homeTouched = false;
+  homeGo();
 
   // ─── Topbar greeting ───
   const g = getGreeting();
@@ -10933,51 +10912,37 @@ async function initDashboard() {
     pushActivity(`★ Sovereign Moderator ${currentUser.name} signed in`, 'info');
   }
 
-  // ─── Auto-route to the role's "home" page ───
-  // admin & b2b & moderator → langsung ke Ads Schedule (sistem ads jadi pusat kerja mereka).
-  // Overview dihapus total — tidak ada lagi halaman kosong untuk siapa pun.
+  // Segarkan halaman awal setelah data masuk. Kalau user sudah pindah menu
+  // sendiri (atau datang dari notifikasi ?go=), jangan ditarik balik.
+  if (!_homeTouched && !/[?&]go=/.test(location.search)) homeGo();
+}
+
+/* ═══ HALAMAN AWAL per role ═══
+   Menu yang tidak tampil untuk akun ini tidak pernah dibuka. */
+let _homeTouched = false;
+document.addEventListener('click', e => {
+  if (e.isTrusted && e.target.closest && e.target.closest('#sidebar .nav-item, #ux-bnav')) _homeTouched = true;
+}, true);
+function homeGo() {
+  if (!currentUser) return;
+  const r = currentUser.role;
   try {
-    // CS Hunter (bukan Mod/Owner) → langsung ke halaman Follow Up saat login,
-    // supaya target follow-up hari ini adalah hal pertama yang mereka lihat.
-    const isCsHunterOnly = can.isCsHunter(r) && !isMod && !isOwner;
-    const isTrkHome = (can.canTrackingReport(r) && !isMod && !isOwner);   // CS Hunter, Admin, B2B → langsung Tracking Report
-    const homePage = isOwner        ? 'leaderboard'    :   // v63: "Laporan Performa Tim" dihapus — Owner mendarat di Leaderboard
-                     isContent      ? 'content_studio' :
-                     isLive         ? 'live_studio'    :
-                     (isB2B && !isMod && !isOwner) ? 'b2b_report' :
-                     isTrkHome ? (modPageOv('tracking_report') === 'off' ? (isCsHunterOnly ? 'followup' : 'ad_scheduler') : 'tracking_report') :
-                                       'ad_scheduler';
-    const homeNavBtn = document.getElementById(
-      homePage === 'leaderboard'    ? 'n-leaderboard'    :
-      homePage === 'content_studio' ? 'n-content-studio' :
-      homePage === 'live_studio'    ? 'n-live-studio'    :
-      homePage === 'followup'       ? 'n-followup'       :
-      homePage === 'tracking_report' ? 'n-tracking-report' :
-      homePage === 'b2b_report'      ? 'n-b2b-report'     :
-                                      'n-ad-scheduler'
-    );
-    navTo(homePage, homeNavBtn);
-    if (currentUser && currentUser.role === 'gudang_staff') setTimeout(() => { if (window.pkHome) window.pkHome(); }, 0); // Staf gudang mendarat di Siapkan Pesanan
-    setTimeout(() => { if (!document.querySelector('.sp.active')) { console.warn('[DHP] halaman kosong, fallback'); try { navTo(homePage === 'tracking_report' ? 'tracking_report' : 'ad_scheduler', homeNavBtn); } catch (e2) {} if (!document.querySelector('.sp.active')) { const t = document.getElementById('pg-' + homePage); if (t) t.classList.add('active'); try { loadPageData(homePage); } catch (e3) {} } } }, 1500);
-  } catch (e) {
-    console.warn('[DHP] navigasi home gagal, fallback:', e);
-    // Fallback manual: paksa tampilkan halaman kerja tanpa lewat navTo
-    const isCsHunterOnly = can.isCsHunter(r) && !isMod && !isOwner;
-    const fallback = isOwner ? 'leaderboard'   // v63: fallback ikut pindah ke Leaderboard
-                   : isContent ? 'content_studio'
-                   : isLive ? 'live_studio'
-                   : (isB2B && !isMod) ? 'b2b_report'
-                   : (can.canTrackingReport(r) && !isMod) ? 'tracking_report'
-                   : 'ad_scheduler';
     document.querySelectorAll('.sp').forEach(p => p.classList.remove('active'));
-    const tgt = document.getElementById(`pg-${fallback}`);
-    if (tgt) tgt.classList.add('active');
-    try {
-      if (fallback === 'ad_scheduler') renderAdScheduler();
-      if (fallback === 'followup') renderFollowupPage();
-      if (fallback === 'tracking_report') renderTrackingReportPage();
-    } catch(_){}
-  }
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    if ((r === 'qc' || r === 'supervisor') && window.qcHome) { window.qcHome(); return; }
+    if (r === 'gudang_staff' && window.pkHome) { window.pkHome(); return; }
+    const pref = can.isMod(r)       ? ['n-exec-dash']
+               : can.isOwnerView(r) ? ['n-leaderboard']
+               : can.isContent(r)   ? ['n-content-studio']
+               : can.isHostLive(r)  ? ['n-live-studio']
+               : can.isB2B(r)       ? ['n-b2b-report']
+               : r === 'ppic'       ? ['n-wh-dash']
+               :                      ['n-tracking-report', 'n-followup'];
+    const tampil = el => el && el.style.display !== 'none';
+    const btn = pref.map(id => document.getElementById(id)).find(tampil)
+      || Array.from(document.querySelectorAll('#sb-nav .nav-item:not(.nav-grp-head)')).find(tampil);
+    if (btn) btn.click();
+  } catch (e) { console.warn('[DHP] halaman awal gagal:', e); }
 }
 
 /* Load semua data dari Supabase — tidak ada dummy, kosong jika DB belum dikonfigurasi */
@@ -43881,6 +43846,7 @@ async function show(){
   if(spv()){if(tab==='cek'&&!sup.spk.length&&queue.length)tab='form';else if(tab==='form'&&!queue.length&&sup.spk.length)tab='cek';}draw();
 }
 function hide(){if(!box||box.style.display!=='block')return;box.style.display='none';document.querySelector('.main>.content').style.display='';btn.classList.remove('active');}
+window.qcHome=()=>{if(!can())return;if(!box)make();if(who!==currentUser.id){who=currentUser.id;items=[];reset();}btn.style.display='';show();};
 setInterval(()=>{const ok=can();if(!box){if(!ok)return;make();}btn.style.display=ok?'':'none';document.body.classList.toggle('role-qc',role()==='qc');document.body.classList.toggle('role-supervisor',spv());
   if(!ok){hide();who=null;return;}
   if(who!==currentUser.id){who=currentUser.id;items=[];reset();load();if(role()==='qc'||spv())show();}},1500);
