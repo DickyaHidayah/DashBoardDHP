@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-30T16-00-00-v205"/>
+<meta name="dhp-build" content="2026-12-30T18-00-00-v206"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -37072,7 +37072,7 @@ async function whMakeSave(id) {
 
 /* ───────── MONITORING (Moderator) ───────── */
 Object.assign(ROLE_COLORS, { ppic: '#5fb3a2', gudang_staff: '#8fb36a' });
-Object.assign(ROLE_COLORS, { qc: '#c98a12' }); roleNames.qc = 'Quality Control'; Object.assign(WH_TYPE, { produksi_in: 'Hasil produksi / QC', produksi_out: 'Bahan dipakai', reject_in: 'Reject' });
+Object.assign(ROLE_COLORS, { qc: '#c98a12' }); roleNames.qc = 'Quality Control'; roleNames.supervisor = 'Supervisor'; ROLE_COLORS.supervisor = '#2f7d6d'; Object.assign(WH_TYPE, { produksi_in: 'Hasil produksi / QC', produksi_out: 'Bahan dipakai', reject_in: 'Reject' });
 ['ppic', 'gudang_staff', 'qc'].forEach(k => { if (!ROLE_KEYS.includes(k)) ROLE_KEYS.splice(ROLE_KEYS.indexOf('guest') >= 0 ? ROLE_KEYS.indexOf('guest') : ROLE_KEYS.length, 0, k); });
 function whMonitor() {
   const now = Date.now(), d7 = now - 7 * 864e5, d30 = now - 30 * 864e5, mv = WH.moves;
@@ -42673,7 +42673,7 @@ window.whProduksiAsli=window.whProduksi;
   const $ = s => document.querySelector('#spk ' + s), $$ = s => document.querySelectorAll('#spk ' + s);
   const total = () => Object.values(pick).reduce((a, b) => a + b, 0);
   const pill = (t, c) => `<span class="sk-pill" style="color:${c};background:${c}1a">${t}</span>`;
-  async function load(){ try { D = await whCall('spk_data'); draw(); } catch (e) { const el = document.getElementById('spk'); if (el) el.innerHTML = `<div class="sk-empty">${E(whErr(e))}</div>`; } }
+  async function load(){ try { D = await whCall('spk_data'); D.on = (await whCall('sup_data').catch(() => ({}))).on; draw(); } catch (e) { const el = document.getElementById('spk'); if (el) el.innerHTML = `<div class="sk-empty">${E(whErr(e))}</div>`; } }
   async function run(fn, args, ok){
     try { const r = await whCall(fn, args); toast(ok || '✓ ' + r + ' dibuat'); if (fn === 'spk_step') await whLoad(); await load(); return true; } catch (e) { toast(whErr(e)); draw(); return false; }
   }
@@ -42711,7 +42711,7 @@ window.whProduksiAsli=window.whProduksi;
     return `<div class="sk-job" data-id="${s.id}" style="animation-delay:${i * 50}ms"><div class="sk-row"><div><b style="font-size:16px">${E(s.no)}</b><div class="sk-mute">Tenggat ${whDay(s.due)} · ${good}/${goal} pcs jadi</div></div>${pill(NAME[s.status] || 'QC', at === 3 ? '#15803d' : '#2563eb')}</div>
       <div class="sk-steps">${STEPS.map((k, x) => `<div class="${x < at ? 'done' : x === at ? 'now' : ''}"><i>${x < at ? '✓' : x + 1}</i>${NAME[k]}</div>`).join('')}</div>
       <details><summary>${L.length} barang</summary>${L.map(l => `<div class="sk-line"><span>${E(l.name)}<small class="sk-mute"> · ${l.good}/${l.qty}${l.reject ? ' · reject ' + l.reject : ''}</small></span></div>`).join('')}</details>
-      <div class="sk-acts">${at < 2 ? `<button class="sk-main" data-a="next">Selesai ${NAME[s.status]}, ${at === 1 ? 'kirim ke QC' : 'lanjut ' + NAME[STEPS[at + 1]]} →</button>` : at === 2 ? '<span class="sk-mute">Menunggu laporan QC dan ACC</span>' : ''}<button class="sk-ghost" data-a="print">Cetak</button>${at < 3 ? '<button class="sk-link" data-a="cancel">Batalkan</button>' : ''}</div></div>`;
+      <div class="sk-acts">${at < 2 && D.on ? `<span class="sk-mute">Menunggu cek Supervisor (${NAME[s.status]})</span>` : at < 2 ? `<button class="sk-main" data-a="next">Selesai ${NAME[s.status]}, ${at === 1 ? 'kirim ke QC' : 'lanjut ' + NAME[STEPS[at + 1]]} →</button>` : at === 2 ? '<span class="sk-mute">Menunggu laporan QC dan ACC</span>' : ''}<button class="sk-ghost" data-a="print">Cetak</button>${at < 3 ? '<button class="sk-link" data-a="cancel">Batalkan</button>' : ''}</div></div>`;
   }
   function draw(){
     const el = document.getElementById('spk'); if (!el || !D) return;
@@ -43732,7 +43732,7 @@ body:not(.light) .so-ex button.on{background:#f1f1ec;border-color:#f1f1ec;color:
 .b-qc{background:rgba(201,138,18,.14);color:#c98a12;border:1px solid rgba(201,138,18,.3)}.role-qc .role-dot{background:#c98a12}
 #qc{--bg:#fff;--card:#fff;--ink:#16201d;--mute:#66716d;--line:#e8e8e8;--ok:#1f7a5c;--bad:#c0392b;display:none;flex:1;min-height:0;width:100%;overflow:auto;background:var(--bg);color:var(--ink);font-size:14px}
 body:not(.light) #qc{--bg:#111413;--card:#1a1f1d;--ink:#f1f1ec;--mute:#9aa6a1;--line:#2d3532;--ok:#4cc095;--bad:#e87070}
-body.role-qc #sb-nav>:not(#n-qc){display:none!important}
+body.role-qc #sb-nav>:not(#n-qc),body.role-supervisor #sb-nav>:not(#n-qc){display:none!important}
 #qc .w{max-width:760px;margin:auto;padding:24px 16px 80px}
 #qc h2{margin:0;font-size:22px}#qc p{margin:4px 0 0;color:var(--mute);font-size:13px}
 #qc .tabs{display:flex;gap:6px;margin:16px 0;flex-wrap:wrap}
@@ -43763,8 +43763,14 @@ body.role-qc #sb-nav>:not(#n-qc){display:none!important}
 (()=>{
 const E=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const role=()=>currentUser&&currentUser.role;
-const can=()=>['qc','ppic','moderator','head_moderator','chief-moderator'].includes(role());
-const boss=()=>can()&&role()!=='qc';
+const can=()=>['supervisor','qc','ppic','moderator','head_moderator','chief-moderator'].includes(role());
+const boss=()=>can()&&!['qc','supervisor'].includes(role());
+const spv=()=>role()==='supervisor';
+let sup={on:false,spk:[]};
+const cekView=()=>!sup.on?'<p>Alur supervisor belum diaktifkan.</p>':sup.spk.map(k=>`<div class="card"><h4>${E(k.no)} · cek hasil ${E(k.status)}</h4><small>${(k.lines||[]).reduce((a,l)=>a+Number(l.qty),0)} pcs · tenggat ${E(k.due)}</small>
+  <table><tr><th>Barang</th><th>Jumlah SPK</th></tr>${(k.lines||[]).map(l=>`<tr><td>${E(l.name)}</td><td>${Number(l.qty)}</td></tr>`).join('')}</table>
+  ${k.checks.map(c=>`<small style="display:block">${c.ok?'✓':'✕'} ${E(c.stage)}${c.note?' · '+E(c.note):''}</small>`).join('')}
+  <div class="act"><button class="go" data-cek="${k.id}" data-st="${E(k.status)}" data-v="1">Sesuai, lanjutkan</button><button class="no" data-cek="${k.id}" data-st="${E(k.status)}">Tidak sesuai</button></div></div>`).join('')||'<p>Tidak ada SPK yang perlu dicek.</p>';
 const day=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'});
 const jam=t=>new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'});
 let box,btn,badge,who,tab='form',items=[],queue=[],rows=[],busy=false,from='',to='';
@@ -43780,8 +43786,8 @@ const entered=()=>[...queue.filter(q=>fill[q.line_id]&&(num(fill[q.line_id].good
   ...extra.filter(l=>l.name.trim()||num(l.good)||num(l.reject))];
 async function load(){
   try{if(!items.length)items=(await whCall('qc_meta',{})||[]).filter(i=>i.kind==='jadi');
-    [queue,rows]=await Promise.all([whCall('qc_queue',{}),whCall('qc_list',{})]);queue=queue||[];rows=rows||[];}catch(e){toast('Gagal memuat QC: '+e.message);}
-  if(badge)badge.textContent=(role()==='qc'?queue.length:rows.filter(r=>r.status==='menunggu').length)||'';
+    [queue,rows,sup]=await Promise.all([whCall('qc_queue',{}),whCall('qc_list',{}),whCall('sup_data',{})]);sup=sup||{on:false,spk:[]};queue=queue||[];rows=rows||[];}catch(e){toast('Gagal memuat QC: '+e.message);}
+  if(badge)badge.textContent=(spv()?sup.spk.length+queue.length:role()==='qc'?(sup.on?rows.filter(r=>r.status==='menunggu'&&r.stage==='qc2').length:queue.length):rows.filter(r=>r.status==='menunggu'&&r.stage!=='qc2').length)||'';
 }
 const nums=(v,attr)=>`<div class="nums"><label>Lolos<input ${attr} data-k="good" type="number" min="0" inputmode="numeric" value="${E(v.good)}"></label><label>Reject<input ${attr} data-k="reject" type="number" min="0" inputmode="numeric" value="${E(v.reject)}"></label>`;
 const noteBox=(v,attr)=>`<input class="note" ${attr} data-k="note" value="${E(v.note)}" placeholder="Kenapa reject? (wajib)" aria-label="Catatan reject" ${num(v.reject)?'':'hidden'}>`;
@@ -43792,26 +43798,29 @@ function formView(){
   const t=totals(entered());
   return (q||'<div class="item"><b>Belum ada barang dari produksi.</b><br><small>Barang muncul otomatis di sini setelah PPIC menandai SPK selesai dijahit.</small></div>')+m+
     `<div class="act"><button data-add>+ Barang di luar SPK</button></div><datalist id="qc-items">${items.map(i=>`<option value="${E(i.name)}">`).join('')}</datalist>
-    <div class="send"><div class="sum">${COLS.map(x=>`<div><b data-s="${x[0]}">${t[x[0]]}</b><span>${x[1]}</span></div>`).join('')}</div><input data-note value="${E(note)}" placeholder="Catatan laporan (opsional)"><div class="act"><button class="go" data-send style="width:100%">Kirim ke PPIC</button></div></div>`;
+    <div class="send"><div class="sum">${COLS.map(x=>`<div><b data-s="${x[0]}">${t[x[0]]}</b><span>${x[1]}</span></div>`).join('')}</div><input data-note value="${E(note)}" placeholder="Catatan laporan (opsional)"><div class="act"><button class="go" data-send style="width:100%">${sup.on?'Kirim ke QC 2':'Kirim ke PPIC'}</button></div></div>`;
 }
 function card(r){
-  const t=totals(r.lines),label={menunggu:'Menunggu ACC',disetujui:'Disetujui',ditolak:'Ditolak'}[r.status];
+  const edit=r.status==='menunggu'&&r.stage==='qc2'&&['qc','moderator','chief-moderator'].includes(role()),
+    f=(l,k,w)=>edit?`<input data-l="${l.id}" data-f="${k}" value="${E(l[k]??'')}" ${w}>`:k==='note'?'':Number(l[k]),t=totals(r.lines),label={menunggu:r.stage==='qc2'?'Menunggu QC 2':'Menunggu ACC',disetujui:'Disetujui',ditolak:'Ditolak'}[r.status];
   return `<div class="card"><h4>${E(r.no)} · ${label}</h4><small>${E(r.creator)} · ${jam(r.created_at)}${r.decided_at?' · diproses '+E(r.decider)+' '+jam(r.decided_at):''}</small>
-  <table><tr><th>Barang</th><th>Lolos</th><th>Reject</th></tr>${r.lines.map(l=>`<tr><td>${E(l.name)}${l.note?'<br><small>Catatan: '+E(l.note)+'</small>':''}</td><td>${Number(l.good)} ${E(l.unit)}</td><td>${Number(l.reject)}</td></tr>`).join('')}</table>
+  <table><tr><th>Barang</th><th>Lolos</th><th>Reject</th></tr>${r.lines.map(l=>`<tr><td>${E(l.name)}${l.note?'<br><small>Catatan: '+E(l.note)+'</small>':''}</td><td>${f(l,'good','type="number" min="0" style="width:64px"')} ${E(l.unit)}</td><td>${f(l,'reject','type="number" min="0" style="width:64px"')}${edit?f(l,'note','placeholder="Alasan reject" style="width:120px;margin-top:4px"').replace('value="NaN"',''):''}</td></tr>`).join('')}</table>
   <small>Total di-QC ${t.all} · sarbagul ${t.sb} · lolos ${t.ok} · reject ${t.rej}</small>${r.note?'<p>'+E(r.note)+'</p>':''}${r.decide_note?'<p style="color:var(--bad)">'+E(r.decide_note)+'</p>':''}
-  ${r.status==='menunggu'&&boss()?`<div class="act"><button class="go" data-ok="${r.id}">Setujui, masukkan ke gudang</button><button class="no" data-no="${r.id}">Tolak</button></div>`:''}
-  ${r.status==='ditolak'&&role()==='qc'?`<div class="act"><button data-fix="${r.id}">Salin &amp; perbaiki</button></div>`:''}</div>`;}
+  ${edit?`<div class="act"><button class="go" data-ver="${r.id}">Verifikasi QC 2</button><button class="no" data-rej="${r.id}">Tolak</button></div>`:''}
+  ${r.status==='menunggu'&&r.stage!=='qc2'&&boss()?`<div class="act"><button class="go" data-ok="${r.id}">Setujui, masukkan ke gudang</button><button class="no" data-no="${r.id}">Tolak</button></div>`:''}
+  ${r.status==='ditolak'&&(spv()||(role()==='qc'&&!sup.on))?`<div class="act"><button data-fix="${r.id}">Salin &amp; perbaiki</button></div>`:''}</div>`;}
 function draw(){
   const wait=rows.filter(r=>r.status==='menunggu');
-  const tabs=[...(role()==='qc'?[['form','Antrean QC ('+queue.length+')']]:[]),['wait',(role()==='qc'?'Menunggu ACC':'Perlu ACC')+' ('+wait.length+')'],['all','Riwayat & rekap']];
+  const tabs=[...(spv()?[['cek','Cek SPK ('+sup.spk.length+')']]:[]),...(spv()||(role()==='qc'&&!sup.on)?[['form',(spv()?'QC 1 (':'Antrean QC (')+queue.length+')']]:[]),['wait',(role()==='qc'&&sup.on?'Verifikasi QC 2':boss()?'Perlu ACC':'Diproses')+' ('+wait.filter(r=>!boss()||r.stage!=='qc2').length+')'],['all','Riwayat & rekap']];
   if(!tabs.some(t=>t[0]===tab))tab=tabs[0][0];
   let body;
-  if(tab==='form')body=formView();
+  if(tab==='cek')body=cekView();
+  else if(tab==='form')body=formView();
   else if(tab==='wait')body=wait.map(card).join('')||'<p>Tidak ada laporan yang menunggu.</p>';
   else{const l=rows.filter(r=>(!from||day(r.created_at)>=from)&&(!to||day(r.created_at)<=to));
     body=`<div class="act"><label>Dari<input type="date" data-from value="${from}"></label><label>Sampai<input type="date" data-to value="${to}"></label></div><p>Rekap dari laporan yang sudah disetujui.</p>`+stats(totals(l.filter(r=>r.status==='disetujui').flatMap(r=>r.lines)))+(l.map(card).join('')||'<p>Belum ada laporan.</p>');}
-  const me=role()==='qc'?1:2;
-  box.innerHTML=`<div class="w"><h2>Quality Control barang jadi</h2><div class="flow">${['Potong & jahit','QC','ACC PPIC','Masuk gudang'].map((x,i)=>`<span class="${i===me?'me':''}">${x}</span>`).join('')}</div><div class="tabs">${tabs.map(t=>`<button data-tab="${t[0]}" class="${tab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div>${body}</div>`;
+  const me=spv()?(tab==='cek'?1:2):role()==='qc'?(sup.on?3:1):sup.on?4:2;
+  box.innerHTML=`<div class="w"><h2>Quality Control barang jadi</h2><div class="flow">${(sup.on?['Potong & jahit','Cek SPV','QC 1','QC 2','ACC PPIC','Gudang']:['Potong & jahit','QC','ACC PPIC','Masuk gudang']).map((x,i)=>`<span class="${i===me?'me':''}">${x}</span>`).join('')}</div><div class="tabs">${tabs.map(t=>`<button data-tab="${t[0]}" class="${tab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div>${body}</div>`;
 }
 async function send(){
   const used=entered();
@@ -43820,7 +43829,7 @@ async function send(){
   const lebih=used.find(l=>l.spk_line_id&&num(l.good)>l.sisa);
   if(lebih&&!(await waiAsk(lebih.name+': lolos melebihi jumlah SPK. Tetap kirim?')))return;
   const r=await whCall('qc_submit',{p:{note,lines:used.map(l=>({kind:'jadi',item_id:l.item_id||byName(l.name).id,spk_line_id:l.spk_line_id||'',good:l.good,reject:l.reject,note:l.note}))}});
-  reset();tab='wait';toast(r.no+' terkirim ke PPIC');
+  reset();tab='wait';toast(r.no+(sup.on?' terkirim ke QC 2':' terkirim ke PPIC'));
 }
 function make(){
   box=document.createElement('div');box.id='qc';
@@ -43837,6 +43846,11 @@ function make(){
     busy=true;b.disabled=true;
     try{
       if('send' in d)await send();
+      else if(d.cek){const ok=!!d.v;const v=ok?'':((await dhpPrompt('Apa yang tidak sesuai?','',{ok:'Kirim',required:true,danger:true}))||'').trim();
+        if(ok?await waiAsk('Hasil '+d.st+' sesuai SPK? Lanjut ke tahap berikutnya.'):v){await whCall('spk_check',{p_id:d.cek,p_stage:d.st,p_ok:ok,p_note:v});toast('Hasil cek tersimpan');}}
+      else if(d.ver){const card=b.closest('.card'),m={};card.querySelectorAll('[data-l]').forEach(x=>{(m[x.dataset.l]=m[x.dataset.l]||{id:x.dataset.l})[x.dataset.f]=x.value;});
+        if(await waiAsk('Jumlah sudah dicek? Teruskan ke PPIC untuk ACC.')){await whCall('qc_verify',{p_id:d.ver,p_ok:true,p_note:'',p_lines:Object.values(m)});toast('Diteruskan ke PPIC');}else{busy=false;b.disabled=false;return;}}
+      else if(d.rej){const v=((await dhpPrompt('Alasan penolakan','',{ok:'Tolak Laporan',required:true,danger:true}))||'').trim();if(v){await whCall('qc_verify',{p_id:d.rej,p_ok:false,p_note:v,p_lines:[]});toast('Laporan ditolak');}}
       else if(d.ok){if(await waiAsk('Setujui laporan ini? Stok langsung masuk gudang.')){await whCall('qc_decide',{p_id:d.ok,p_approve:true,p_note:''});toast('Disetujui, stok sudah masuk gudang');}}
       else if(d.no){const v=((await dhpPrompt('Alasan penolakan', '', { ok:'Tolak Laporan', required:true, danger:true }))||'').trim();if(v){await whCall('qc_decide',{p_id:d.no,p_approve:false,p_note:v});toast('Laporan ditolak');}}
     }catch(x){toast(x.message);busy=false;b.disabled=false;return;}
@@ -43854,11 +43868,11 @@ async function show(){
   box.style.display='block';document.querySelector('.main>.content').style.display='none';draw();await load();draw();
 }
 function hide(){if(!box||box.style.display!=='block')return;box.style.display='none';document.querySelector('.main>.content').style.display='';btn.classList.remove('active');}
-setInterval(()=>{const ok=can();if(!box){if(!ok)return;make();}btn.style.display=ok?'':'none';document.body.classList.toggle('role-qc',role()==='qc');
+setInterval(()=>{const ok=can();if(!box){if(!ok)return;make();}btn.style.display=ok?'':'none';document.body.classList.toggle('role-qc',role()==='qc');document.body.classList.toggle('role-supervisor',spv());
   if(!ok){hide();who=null;return;}
-  if(who!==currentUser.id){who=currentUser.id;items=[];reset();load();if(role()==='qc')show();}},1500);
+  if(who!==currentUser.id){who=currentUser.id;items=[];reset();load();if(role()==='qc'||spv())show();}},1500);
 /* segarkan otomatis, kecuali sedang mengisi form */
-setInterval(()=>{if(box&&can()&&!document.hidden)load().then(()=>{if(box.style.display==='block'&&(tab!=='form'||!entered().length)&&!busy)draw();});},30000);
+setInterval(()=>{if(box&&can()&&!document.hidden)load().then(()=>{if(box.style.display==='block'&&(tab!=='form'||!entered().length)&&!busy&&!box.contains(document.activeElement))draw();});},30000);
 })();
 </script>
 <script id="lb-js">
