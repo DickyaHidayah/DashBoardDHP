@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-30T18-00-00-v206"/>
+<meta name="dhp-build" content="2026-12-30T19-00-00-v207"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -43768,8 +43768,8 @@ const boss=()=>can()&&!['qc','supervisor'].includes(role());
 const spv=()=>role()==='supervisor';
 let sup={on:false,spk:[]};
 const cekView=()=>!sup.on?'<p>Alur supervisor belum diaktifkan.</p>':sup.spk.map(k=>`<div class="card"><h4>${E(k.no)} · cek hasil ${E(k.status)}</h4><small>${(k.lines||[]).reduce((a,l)=>a+Number(l.qty),0)} pcs · tenggat ${E(k.due)}</small>
-  <table><tr><th>Barang</th><th>Jumlah SPK</th></tr>${(k.lines||[]).map(l=>`<tr><td>${E(l.name)}</td><td>${Number(l.qty)}</td></tr>`).join('')}</table>
-  ${k.checks.map(c=>`<small style="display:block">${c.ok?'✓':'✕'} ${E(c.stage)}${c.note?' · '+E(c.note):''}</small>`).join('')}
+  <table><tr><th>Barang</th><th>SPK</th><th>Hasil ${E(k.status)}</th></tr>${(k.lines||[]).map(l=>`<tr><td>${E(l.name)}</td><td>${Number(l.qty)}</td><td><input type="number" min="0" inputmode="numeric" data-n="${l.id}" aria-label="Hasil ${E(l.name)}" style="width:76px"></td></tr>`).join('')}</table>
+  ${k.checks.map(c=>`<small style="display:block">${c.ok?'✓':'✕'} ${E(c.stage)}${c.counts?' · hasil '+c.counts.reduce((a,x)=>a+Number(x.n),0)+' pcs':''}${c.note?' · '+E(c.note):''}</small>`).join('')}
   <div class="act"><button class="go" data-cek="${k.id}" data-st="${E(k.status)}" data-v="1">Sesuai, lanjutkan</button><button class="no" data-cek="${k.id}" data-st="${E(k.status)}">Tidak sesuai</button></div></div>`).join('')||'<p>Tidak ada SPK yang perlu dicek.</p>';
 const day=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'});
 const jam=t=>new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'});
@@ -43846,8 +43846,10 @@ function make(){
     busy=true;b.disabled=true;
     try{
       if('send' in d)await send();
-      else if(d.cek){const ok=!!d.v;const v=ok?'':((await dhpPrompt('Apa yang tidak sesuai?','',{ok:'Kirim',required:true,danger:true}))||'').trim();
-        if(ok?await waiAsk('Hasil '+d.st+' sesuai SPK? Lanjut ke tahap berikutnya.'):v){await whCall('spk_check',{p_id:d.cek,p_stage:d.st,p_ok:ok,p_note:v});toast('Hasil cek tersimpan');}}
+      else if(d.cek){const ok=!!d.v,inp=[...b.closest('.card').querySelectorAll('[data-n]')];
+        if(inp.some(x=>x.value===''))throw new Error('Isi jumlah hasil semua barang dulu');
+        const counts=inp.map(x=>({id:x.dataset.n,n:parseInt(x.value,10)}));const v=ok?'':((await dhpPrompt('Apa yang tidak sesuai?','',{ok:'Kirim',required:true,danger:true}))||'').trim();
+        if(ok?await waiAsk('Hasil '+d.st+' sesuai SPK? Lanjut ke tahap berikutnya.'):v){await whCall('spk_check',{p_id:d.cek,p_stage:d.st,p_ok:ok,p_note:v,p_counts:counts});toast('Hasil cek tersimpan');}}
       else if(d.ver){const card=b.closest('.card'),m={};card.querySelectorAll('[data-l]').forEach(x=>{(m[x.dataset.l]=m[x.dataset.l]||{id:x.dataset.l})[x.dataset.f]=x.value;});
         if(await waiAsk('Jumlah sudah dicek? Teruskan ke PPIC untuk ACC.')){await whCall('qc_verify',{p_id:d.ver,p_ok:true,p_note:'',p_lines:Object.values(m)});toast('Diteruskan ke PPIC');}else{busy=false;b.disabled=false;return;}}
       else if(d.rej){const v=((await dhpPrompt('Alasan penolakan','',{ok:'Tolak Laporan',required:true,danger:true}))||'').trim();if(v){await whCall('qc_verify',{p_id:d.rej,p_ok:false,p_note:v,p_lines:[]});toast('Laporan ditolak');}}
