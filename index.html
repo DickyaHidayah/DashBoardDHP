@@ -41945,6 +41945,7 @@ function stageOf(o){
 /* produksi pesanan yang stoknya kurang (tanggung jawab PPIC): beli bahan -> sampai -> SPK */
 const prodTahap=o=>{const p=o.prod||{};if(p.spk_id&&p.spk_status!=='batal')return 3;if(p.arrived_at)return 2;if(p.bought_at)return 1;return 0;};
 function prodTxt(o){const p=o.prod||{},t=prodTahap(o);
+  if(p.cut_at)return 'Bahan katun sudah dipotong, sedang dijahit';
   if(t===3)return p.spk_status==='selesai'?'Produksi selesai ('+p.spk_no+'), menunggu cek PPIC':'Sedang diproduksi, '+p.spk_no+' tahap '+({potong:'potong',jahit:'jahit'}[p.spk_status]||'QC');
   if(t===2)return 'Bahan sudah sampai, segera dibuat';
   if(t===1)return 'Bahan dibeli, menunggu datang'+(p.eta?' (perkiraan '+p.eta+')':'');
@@ -41969,15 +41970,35 @@ window.soProd=async(id,aksi)=>{const o=SO.pend.find(x=>x.id===id);if(!o)return;l
   try{const r=await call('so_prod_step',{p_id:id,p_action:aksi,p});soToast(aksi==='spk'?r+' dibuat':'Tersimpan');}catch(e){soToast('Gagal: '+(e.message||e),1);}
   await soRefresh();
 };
+/* sprei katun: bahan dipotong dari Stok Bahan sesuai tabel pemakaian (lebar 250) */
+const katunLines=o=>o.lines.filter(l=>l.kind==='Full Katun'&&l.bahan);
+const mtr=v=>Number(v).toLocaleString('id-ID',{maximumFractionDigits:2});
+function katunHtml(o){
+  const L=katunLines(o),p=o.prod||{};if(!L.length)return '';
+  if(p.cut_at)return `<div class="so-note-flow">Bahan katun sudah dipotong: ${(p.cut||[]).map(c=>E(c.name.replace(/^bahan baku /i,''))+' '+mtr(c.meter)+' m').join(', ')}</div>`;
+  const pakai={};let kurang=false,hilang=false;
+  L.forEach(l=>{const b=l.bahan;if(!b.id){hilang=true;return;}pakai[b.id]=(pakai[b.id]||0)+Number(b.meter||0);if(pakai[b.id]>Number(b.stok))kurang=true;});
+  const rows=L.map(l=>{const b=l.bahan,ok=b.id&&b.meter&&Number(b.stok)>=pakai[b.id];
+    return `<div class="l"><span>${E(l.motif)} ${l.size}, tinggi ${b.tinggi} × ${Number(l.qty)}<br><small style="color:${ok?'#1f7a5c':'#b91c1c'}">${!b.id?'motif tidak ada di Stok Bahan':'stok '+mtr(b.stok)+' m'+(!b.meter?' · ukuran di luar tabel, isi manual':ok?'':' · bahan kurang')}</small></span><span><input type="number" step="0.05" min="0" inputmode="decimal" data-cut="${o.id}" data-line="${l.id}" value="${b.meter||''}" style="width:82px;text-align:right" aria-label="Meter bahan"> m</span></div>`;}).join('');
+  const beli=p.bought_at&&!p.arrived_at;
+  return `<div class="so-dp"><div><span>${o.buyer_type==='Agen'?'<b style="color:#b91c1c">PRIORITAS AGEN</b> · ':''}Bahan katun</span><b>${kurang||hilang?(beli?'Menunggu bahan datang':'Bahan kosong'):'Bahan cukup'}</b></div></div>${rows}${p.note?`<div class="so-note-flow">Bahan: ${E(p.note)}</div>`:''}<div class="so-act">${hilang?'':`<button class="so-btn grn" onclick="soCut('${o.id}')">Potong bahan</button>`}${(kurang||hilang)&&!p.bought_at?`<button class="so-btn ghost" onclick="soProd('${o.id}','beli')">Catat pembelian bahan</button>`:''}${beli?`<button class="so-btn ghost" onclick="soProd('${o.id}','sampai')">Bahan sudah sampai</button>`:''}</div>`;
+}
+window.soCut=async id=>{const o=SO.pend.find(x=>x.id===id);if(!o)return;
+  const lines=[...document.querySelectorAll(`input[data-cut="${id}"]`)].map(i=>({line_id:i.dataset.line,meter:Number(i.value)}));
+  if(lines.some(l=>!(l.meter>0)))return soToast('Isi meter bahan tiap barang',1);
+  if(!(await soAsk('Potong bahan?',o.no+': '+mtr(lines.reduce((a,l)=>a+l.meter,0))+' m akan dikurangi dari Stok Bahan.','Ya, potong',1)))return;
+  try{await call('so_katun_potong',{p_id:id,p_lines:lines});soToast('Stok bahan dikurangi');}catch(e){soToast('Gagal: '+(e.message||e),1);}
+  await soRefresh();
+};
 /* cek awal oleh Jamal */
 function checkHtml(o){
   const baris=(teks,a,q)=>{const ok=a==null?null:Number(a)>=q;return `<div class="l"><span>${teks}</span><b style="color:${ok===null?'#b45309':ok?'#1f7a5c':'#b91c1c'}">${ok===null?'cek stok manual':ok?'stok '+Number(a):'kurang '+(q-Math.max(0,Number(a)))+', perlu dibikin'}</b></div>`};
   const rows=o.lines.map(l=>baris(lineTxt(l),l.avail,Number(l.qty))+(l.sarbagul_item_id&&l.sb_avail!=null?baris('↳ '+E(l.sb_name||'Sarbagul'),l.sb_avail,Number(l.qty)*(1+(Number((l.addons||{}).bg)||0))):'')).join('');
   const kurang=stokKurang(o),manual=o.lines.some(l=>l.avail==null);
-  return `<div class="so-det">${rows}${kurang||menunggu(o)||o.prod?prodHtml(o,kurang):''}<div class="so-act"><button class="so-btn grn" onclick="soCheck('${o.id}')">${kurang?(menunggu(o)?'Cek ulang stok':'Tandai menunggu produksi'):'Lulus, Teruskan ke Gudang'}</button>${!kurang&&manual&&!menunggu(o)?`<button class="so-btn ghost" onclick="soCheck('${o.id}',true)">Menunggu produksi</button>`:''}<button class="so-btn red" onclick="soReturn('${o.id}')">Kembalikan ke CS</button></div></div>`;
+  return `<div class="so-det">${rows}${katunHtml(o)}${kurang||((menunggu(o)||o.prod)&&!katunLines(o).length)?prodHtml(o,kurang):''}<div class="so-act"><button class="so-btn grn" onclick="soCheck('${o.id}')">${kurang?(menunggu(o)?'Cek ulang stok':'Tandai menunggu produksi'):'Lulus, Teruskan ke Gudang'}</button>${!kurang&&manual&&!menunggu(o)?`<button class="so-btn ghost" onclick="soCheck('${o.id}',true)">Menunggu produksi</button>`:''}<button class="so-btn red" onclick="soReturn('${o.id}')">Kembalikan ke CS</button></div></div>`;
 }
 async function soAct(fn,a,msg){try{await call(fn,a);soToast(msg);}catch(e){soToast('Gagal: '+(e.message||e),1);}await soRefresh();}
-window.soCheck=async(id,wait)=>{try{const r=await call('so_check',{p_id:id,p_wait:!!wait});soToast(r&&r.ok===false?'Ditandai menunggu produksi. CS sudah diberi tahu.':'Lolos pemeriksaan, diteruskan ke Gudang');}catch(e){soToast('Gagal: '+(e.message||e),1);}await soRefresh();};
+window.soCheck=async(id,wait)=>{const o=SO.pend.find(x=>x.id===id);if(o&&!wait&&!stokKurang(o)&&katunLines(o).length&&!(o.prod||{}).cut_at&&!(await soAsk('Bahan belum dipotong','Tetap loloskan '+o.no+' ke Gudang?','Tetap lolos',1)))return;try{const r=await call('so_check',{p_id:id,p_wait:!!wait});soToast(r&&r.ok===false?'Ditandai menunggu produksi. CS sudah diberi tahu.':'Lolos pemeriksaan, diteruskan ke Gudang');}catch(e){soToast('Gagal: '+(e.message||e),1);}await soRefresh();};
 window.soReturn=async id=>{const v=((await dhpPrompt('Alasan dikembalikan ke CS', '', { ok:'Kembalikan', required:true }))||'').trim();if(v)soAct('so_return',{p_id:id,p_note:v},'Dikembalikan ke CS');};
 window.soShip=async id=>{const v=(await dhpPrompt('Nomor resi', '', { text:'Boleh dikosongkan.', ok:'Tandai Dikirim' }));if(v!==null)soAct('so_ship',{p_id:id,p_resi:v},'Ditandai dikirim');};
 window.soF=(k,v,tt)=>{SO.form[k]=v;if(tt)tot();};
