@@ -41958,7 +41958,7 @@ function prodHtml(o,kurang){
   let aksi='';
   if(kurang&&t===0)aksi=(bisa?btn('spk','Bahan ada, buat SPK'):'')+btn('beli','Bahan kosong, catat pembelian','ghost');
   else if(kurang&&t===1)aksi=btn('sampai','Bahan sudah sampai');
-  else if(kurang&&t===2&&bisa)aksi=btn('spk','Buat SPK sekarang');
+  else if(kurang&&bisa&&(t===2||(t===3&&p.spk_status==='selesai')))aksi=btn('spk',t===3?'Buat SPK untuk sisanya':'Buat SPK sekarang');
   const skip=t===3&&!p.bought_at;
   return `<div class="so-dp"><div><span>${o.buyer_type==='Agen'?'<b style="color:#b91c1c">PRIORITAS AGEN</b>':'Produksi pesanan'}</span><b>${E(kurang?prodTxt(o):'Stok sudah cukup, tekan Lulus')}</b></div></div>
     <ol class="so-flow">${nama.map((n,i)=>skip&&i<2?'':`<li class="${done[i]?'done':i===now?'now':''}">${n}</li>`).join('')}</ol>${p.note?`<div class="so-note-flow">Bahan: ${E(p.note)}</div>`:''}${aksi?`<div class="so-act">${aksi}</div>`:''}${kurang&&!bisa&&t!==1?'<div class="so-hint">Barang ini belum terdaftar di gudang: buat SPK lewat menu Produksi.</div>':''}`;
@@ -43892,8 +43892,8 @@ function make(){
       if('send' in d)await send();
       else if(d.cek){const ok=!!d.v,inp=[...b.closest('.card').querySelectorAll('[data-n]')];
         if(inp.some(x=>x.value===''))throw new Error('Isi jumlah hasil semua barang dulu');
-        const counts=inp.map(x=>({id:x.dataset.n,n:parseInt(x.value,10)}));const v=ok?'':((await dhpPrompt('Apa yang tidak sesuai?','',{ok:'Kirim',required:true,danger:true}))||'').trim();
-        if(ok?await waiAsk('Hasil '+d.st+' sesuai SPK? Lanjut ke tahap berikutnya.'):v){await whCall('spk_check',{p_id:d.cek,p_stage:d.st,p_ok:ok,p_note:v,p_counts:counts});toast('Hasil cek tersimpan');if(ok&&d.st==='jahit'){tab='form';toast('Cek SPK selesai, lanjut isi QC 1');}}}
+        const counts=inp.map(x=>({id:x.dataset.n,n:parseInt(x.value,10)}));const kurang=inp.reduce((a,x)=>a+Math.max(0,Number(x.closest('tr').cells[1].textContent)-parseInt(x.value,10)),0);const v=ok&&!kurang?'':((await dhpPrompt(ok?'Kurang '+kurang+' pcs. Kenapa?':'Apa yang tidak sesuai?','',{text:ok?'Yang jadi tetap lanjut, sisanya otomatis jadi SPK baru.':'',ok:'Kirim',required:true,danger:true}))||'').trim();
+        if(ok?(kurang?v:await waiAsk('Hasil '+d.st+' sesuai SPK? Lanjut ke tahap berikutnya.')):v){await whCall('spk_check',{p_id:d.cek,p_stage:d.st,p_ok:ok,p_note:v,p_counts:counts});toast('Hasil cek tersimpan');if(ok&&d.st==='jahit'){tab='form';toast('Cek SPK selesai, lanjut isi QC 1');}}}
       else if(d.ver){const card=b.closest('.card'),m={};card.querySelectorAll('[data-l]').forEach(x=>{(m[x.dataset.l]=m[x.dataset.l]||{id:x.dataset.l})[x.dataset.f]=x.value;});
         if(await waiAsk('Jumlah sudah dicek? Teruskan ke PPIC untuk ACC.')){await whCall('qc_verify',{p_id:d.ver,p_ok:true,p_note:'',p_lines:Object.values(m)});toast('Diteruskan ke PPIC');}else{busy=false;b.disabled=false;return;}}
       else if(d.rej){const v=((await dhpPrompt('Alasan penolakan','',{ok:'Tolak Laporan',required:true,danger:true}))||'').trim();if(v){await whCall('qc_verify',{p_id:d.rej,p_ok:false,p_note:v,p_lines:[]});toast('Laporan ditolak');}}
