@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2027-01-01T09-00-00-v214"/>
+<meta name="dhp-build" content="2027-01-01T11-00-00-v215"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -41798,7 +41798,7 @@ async function soRefresh(){
   if(isApprover()){ try{ SO.pend=await call('so_list',{p_scope:'pending',p_limit:100}); SO.all=await call('so_list',{p_scope:'all',p_limit:150}); }catch(e){} }
   badge(); render();
 }
-const cekList=()=>SO.pend.filter(o=>!o.checked_at&&!o.returned_at),accList=()=>SO.pend.filter(o=>o.prepared_at);
+const cekList=()=>SO.pend.filter(o=>!o.checked_at&&!o.returned_at).sort((a,b)=>(b.buyer_type==='Agen')-(a.buyer_type==='Agen')),accList=()=>SO.pend.filter(o=>o.prepared_at);
 function badge(){const b=document.getElementById('so-pending-badge');if(!b)return;const n=cekList().filter(o=>!(menunggu(o)&&stokKurang(o))).length+accList().length;b.textContent=n;b.style.display=(isApprover()&&n)?'':'none';}
 /* filter, urutkan, dan bersihkan daftar (data di database tidak dihapus) */
 const SOF={q:'',st:'',from:'',to:'',sort:'new'};
@@ -41933,7 +41933,7 @@ function stageOf(o){
   let label,text,since;
   if(o.status==='disetujui'){label='siap kirim';text='Sudah di-ACC, menunggu dikirim';since=o.decided_at;}
   else if(o.returned_at){label='dikembalikan';text='Dikembalikan ke penginput, perlu diperbaiki';since=o.returned_at;}
-  else if(!o.checked_at&&menunggu(o)){return{chip:'booking',label:'menunggu produksi',text:'Barang sedang dibikinkan'};}
+  else if(!o.checked_at&&(menunggu(o)||o.prod)){return{chip:'booking',label:'menunggu produksi',text:prodTxt(o)};}
   else if(!o.checked_at){label='cek PPIC';text='PPIC: menunggu pemeriksaan';since=o.created_at;}
   else if(!o.prepared_at){label='disiapkan';text='Gudang: sedang disiapkan';since=o.checked_at;}
   else if(o.pay_status!=='lunas'){return{chip:'booking',label:'tunggu lunas',text:'Barang siap, menunggu pelunasan'};}
@@ -41942,12 +41942,39 @@ function stageOf(o){
   const lama=m<60?m+' mnt':m<1440?Math.floor(m/60)+' jam '+(m%60)+' mnt':Math.floor(m/1440)+' hari';
   return{chip:o.returned_at?'ditolak':o.status==='disetujui'?'disetujui':'menunggu',label,text:text+' · '+lama,late:m>120};
 }
+/* produksi pesanan yang stoknya kurang (tanggung jawab PPIC): beli bahan -> sampai -> SPK */
+const prodTahap=o=>{const p=o.prod||{};if(p.spk_id&&p.spk_status!=='batal')return 3;if(p.arrived_at)return 2;if(p.bought_at)return 1;return 0;};
+function prodTxt(o){const p=o.prod||{},t=prodTahap(o);
+  if(t===3)return p.spk_status==='selesai'?'Produksi selesai ('+p.spk_no+'), menunggu cek PPIC':'Sedang diproduksi, '+p.spk_no+' tahap '+({potong:'potong',jahit:'jahit'}[p.spk_status]||'QC');
+  if(t===2)return 'Bahan sudah sampai, segera dibuat';
+  if(t===1)return 'Bahan dibeli, menunggu datang'+(p.eta?' (perkiraan '+p.eta+')':'');
+  return 'Barang perlu dibikinkan, bahan sedang dicek PPIC';}
+function prodHtml(o,kurang){
+  const p=o.prod||{},t=prodTahap(o),bisa=o.lines.some(l=>(l.item_id&&l.avail!=null&&Number(l.avail)<Number(l.qty))||(l.sarbagul_item_id&&l.sb_avail!=null&&Number(l.sb_avail)<Number(l.qty)*(1+(Number((l.addons||{}).bg)||0))));
+  const btn=(a,label,cls)=>`<button class="so-btn ${cls||'grn'}" onclick="soProd('${o.id}','${a}')">${label}</button>`;
+  const nama=['Bahan dibeli','Bahan sampai','Dibuat (SPK)','Stok siap'],done=[!!p.bought_at,!!p.arrived_at,t===3,!kurang];
+  const now=!kurang?-1:t===0?0:t;
+  let aksi='';
+  if(kurang&&t===0)aksi=(bisa?btn('spk','Bahan ada, buat SPK'):'')+btn('beli','Bahan kosong, catat pembelian','ghost');
+  else if(kurang&&t===1)aksi=btn('sampai','Bahan sudah sampai');
+  else if(kurang&&t===2&&bisa)aksi=btn('spk','Buat SPK sekarang');
+  const skip=t===3&&!p.bought_at;
+  return `<div class="so-dp"><div><span>${o.buyer_type==='Agen'?'<b style="color:#b91c1c">PRIORITAS AGEN</b>':'Produksi pesanan'}</span><b>${E(kurang?prodTxt(o):'Stok sudah cukup, tekan Lulus')}</b></div></div>
+    <ol class="so-flow">${nama.map((n,i)=>skip&&i<2?'':`<li class="${done[i]?'done':i===now?'now':''}">${n}</li>`).join('')}</ol>${p.note?`<div class="so-note-flow">Bahan: ${E(p.note)}</div>`:''}${aksi?`<div class="so-act">${aksi}</div>`:''}${kurang&&!bisa&&t!==1?'<div class="so-hint">Barang ini belum terdaftar di gudang: buat SPK lewat menu Produksi.</div>':''}`;
+}
+window.soProd=async(id,aksi)=>{const o=SO.pend.find(x=>x.id===id);if(!o)return;let p={};
+  if(aksi==='beli'){const note=((await dhpPrompt('Bahan apa yang dibeli?','',{text:'Contoh: kain kaos navy 20 kg, toko A.',ok:'Lanjut',required:true}))||'').trim();if(!note)return;
+    const eta=await dhpPrompt('Perkiraan sampai','',{text:'Contoh: 5 Januari. Boleh dikosongkan.',ok:'Simpan'});if(eta===null)return;p={note,eta:eta.trim()};}
+  else if(!(await soAsk(aksi==='spk'?'Buat SPK?':'Bahan sudah sampai?',o.no+' · '+o.buyer,'Ya',1)))return;
+  try{const r=await call('so_prod_step',{p_id:id,p_action:aksi,p});soToast(aksi==='spk'?r+' dibuat':'Tersimpan');}catch(e){soToast('Gagal: '+(e.message||e),1);}
+  await soRefresh();
+};
 /* cek awal oleh Jamal */
 function checkHtml(o){
   const baris=(teks,a,q)=>{const ok=a==null?null:Number(a)>=q;return `<div class="l"><span>${teks}</span><b style="color:${ok===null?'#b45309':ok?'#1f7a5c':'#b91c1c'}">${ok===null?'cek stok manual':ok?'stok '+Number(a):'kurang '+(q-Math.max(0,Number(a)))+', perlu dibikin'}</b></div>`};
   const rows=o.lines.map(l=>baris(lineTxt(l),l.avail,Number(l.qty))+(l.sarbagul_item_id&&l.sb_avail!=null?baris('↳ '+E(l.sb_name||'Sarbagul'),l.sb_avail,Number(l.qty)*(1+(Number((l.addons||{}).bg)||0))):'')).join('');
   const kurang=stokKurang(o),manual=o.lines.some(l=>l.avail==null);
-  return `<div class="so-det">${rows}<div class="so-act"><button class="so-btn grn" onclick="soCheck('${o.id}')">${kurang?(menunggu(o)?'Cek ulang stok':'Tandai menunggu produksi'):'Lulus, Teruskan ke Gudang'}</button>${!kurang&&manual&&!menunggu(o)?`<button class="so-btn ghost" onclick="soCheck('${o.id}',true)">Menunggu produksi</button>`:''}<button class="so-btn red" onclick="soReturn('${o.id}')">Kembalikan ke CS</button></div></div>`;
+  return `<div class="so-det">${rows}${kurang||menunggu(o)||o.prod?prodHtml(o,kurang):''}<div class="so-act"><button class="so-btn grn" onclick="soCheck('${o.id}')">${kurang?(menunggu(o)?'Cek ulang stok':'Tandai menunggu produksi'):'Lulus, Teruskan ke Gudang'}</button>${!kurang&&manual&&!menunggu(o)?`<button class="so-btn ghost" onclick="soCheck('${o.id}',true)">Menunggu produksi</button>`:''}<button class="so-btn red" onclick="soReturn('${o.id}')">Kembalikan ke CS</button></div></div>`;
 }
 async function soAct(fn,a,msg){try{await call(fn,a);soToast(msg);}catch(e){soToast('Gagal: '+(e.message||e),1);}await soRefresh();}
 window.soCheck=async(id,wait)=>{try{const r=await call('so_check',{p_id:id,p_wait:!!wait});soToast(r&&r.ok===false?'Ditandai menunggu produksi. CS sudah diberi tahu.':'Lolos pemeriksaan, diteruskan ke Gudang');}catch(e){soToast('Gagal: '+(e.message||e),1);}await soRefresh();};
