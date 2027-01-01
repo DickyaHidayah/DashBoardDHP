@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2027-01-01T09-00-00-v214"/>
+<meta name="dhp-build" content="2027-01-01T10-00-00-v215"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -6228,6 +6228,51 @@ body:not(.light) #pg-exec_dash .oh-p.dn{color:#e88a80;background:rgba(232,138,12
 .b2bp-n:focus{outline:none;border-color:var(--gold,#c9a96e)}
 
 /* Matriks tugas mingguan */
+/* ── v214: dashboard ringkas + kinerja tim ── */
+#pg-exec_dash .exd-hero.oh{padding:12px 0;margin-bottom:10px}
+#pg-exec_dash .oh-big{font-size:clamp(20px,5vw,24px)}
+#pg-exec_dash .oh-grid{margin-top:10px;gap:6px}
+#pg-exec_dash .oh-t{padding:7px 9px}
+#pg-exec_dash .oh-tv{font-size:13px}
+#pg-exec_dash .oh-note,#pg-exec_dash .oh-inc{display:none}
+#pg-exec_dash .tr-box,#pg-exec_dash .tr-d,#pg-exec_dash .tr-note{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;min-width:0}
+#pg-exec_dash .tr-h{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin-bottom:6px}
+#pg-exec_dash .tr-h h3,#pg-exec_dash .tr-d h4{margin:0;font:600 17px 'Cormorant Garamond',serif;color:var(--text)}
+#pg-exec_dash .tr-h small{font:500 10px Inter,sans-serif;color:var(--muted);margin-left:4px}
+#pg-exec_dash .tr-h span,#pg-exec_dash .tr-d header span{font-size:10.5px;color:var(--muted)}
+#pg-exec_dash .tr-r{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(40px,1fr) 52px 76px;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--border)}
+#pg-exec_dash .tr-r .who b{display:block;font-size:12px;font-weight:600}
+#pg-exec_dash .tr-r .who span{display:block;font-size:10px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pg-exec_dash .tr-r .bar{height:3px;border-radius:9px;background:rgba(128,128,128,.18);overflow:hidden}
+#pg-exec_dash .tr-r .bar u{display:block;height:100%;background:var(--gold);text-decoration:none}
+#pg-exec_dash .tr-r.ok .bar u{background:#4fb37a}
+#pg-exec_dash .tr-r .pc{font-size:13px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+#pg-exec_dash .tr-r .df{font-size:10px;text-align:right;color:#c8695c}
+#pg-exec_dash .tr-r.ok .df{color:#4fb37a}
+#pg-exec_dash .tr-none,#pg-exec_dash .tr-empty{font-size:10.5px;color:var(--muted);padding-top:8px;border-top:1px solid var(--border)}
+#pg-exec_dash .tr-divs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:10px;margin-top:10px;align-items:start}
+#pg-exec_dash .tr-d header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+#pg-exec_dash .tr-flow{display:flex;align-items:stretch;margin-bottom:6px}
+#pg-exec_dash .tr-flow>div{flex:1;min-width:0;background:var(--surface2);border-radius:8px;padding:6px 3px;text-align:center}
+#pg-exec_dash .tr-flow b{display:block;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pg-exec_dash .tr-flow span{display:block;font-size:9px;color:var(--muted);line-height:1.25}
+#pg-exec_dash .tr-flow>i{flex:0 0 12px;position:relative}
+#pg-exec_dash .tr-flow>i::after{content:'';position:absolute;top:50%;left:2px;width:5px;height:5px;border-top:1.5px solid var(--gold);border-right:1.5px solid var(--gold);transform:translateY(-50%) rotate(45deg)}
+#pg-exec_dash .tr-p{border-top:1px solid var(--border)}
+#pg-exec_dash .tr-p summary{display:flex;gap:10px;align-items:baseline;padding:7px 0;cursor:pointer;list-style:none}
+#pg-exec_dash .tr-p summary::-webkit-details-marker{display:none}
+#pg-exec_dash .tr-p summary b{flex:0 0 86px;font-size:12px;font-weight:600}
+#pg-exec_dash .tr-p summary span{flex:1;min-width:0;font-size:10.5px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pg-exec_dash .tr-p dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 14px;margin:0 0 8px}
+#pg-exec_dash .tr-p dl div{display:flex;justify-content:space-between;gap:8px;font-size:11px;border-bottom:1px dotted var(--border);padding:2px 0}
+#pg-exec_dash .tr-p dt{color:var(--muted)}
+#pg-exec_dash .tr-p dd{margin:0;font-weight:600;text-align:right}
+#pg-exec_dash .tr-note{margin-top:10px;font-size:11px;color:var(--text2)}
+#pg-exec_dash .tr-note b{display:block;margin-bottom:3px;color:#c8695c}
+#pg-exec_dash .exd-more{margin-top:12px}
+#pg-exec_dash .exd-more>summary{cursor:pointer;list-style:none;text-align:center;font-size:11.5px;color:var(--text2);padding:10px;border:1px dashed var(--border);border-radius:10px;margin-bottom:10px}
+#pg-exec_dash .exd-more>summary::-webkit-details-marker{display:none}
+@media(max-width:560px){#pg-exec_dash .tr-r{grid-template-columns:minmax(0,1fr) 48px 70px}#pg-exec_dash .tr-r .bar{display:none}#pg-exec_dash .tr-flow b{font-size:11px}}
 </style>
 <style id="bl-style">
 #pg-b2b_report .bl-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-top:4px}
@@ -34515,6 +34560,215 @@ function exdHeroChart(rows) {          // rows: [{label, full, top, dl, cmp, not
 }
 
 /* ── render ── */
+/* ═════ Kinerja tim: satu sumber data untuk dashboard dan PDF ═════ */
+const TR_DIV = [
+  { k: 'sales', n: 'Penjualan', s: 'Admin · CS Hunter · B2B', roles: ['admin', 'cs_hunter', 'b2b-marketing'] },
+  { k: 'live', n: 'Host Live', s: 'Siaran dan penjualan live', roles: ['host-live'] },
+  { k: 'content', n: 'Konten', s: 'Kalender konten dan upload', roles: ['content-creator'] },
+  { k: 'ops', n: 'Gudang & Produksi', s: 'PPIC · Gudang · QC · Supervisor', roles: ['ppic', 'gudang_staff', 'qc', 'supervisor'] },
+  { k: 'mkt', n: 'Marketing & Moderator', s: 'Iklan, budget, persetujuan', roles: ['chief-moderator', 'moderator'] }
+];
+const TR_ROLE = { admin: 'Admin', cs_hunter: 'CS Hunter', 'b2b-marketing': 'B2B', 'host-live': 'Host Live', 'content-creator': 'Konten', ppic: 'PPIC', gudang_staff: 'Gudang', qc: 'QC', supervisor: 'Supervisor', 'chief-moderator': 'Sovereign Mod', moderator: 'Moderator' };
+const trN = v => (Number(v) || 0).toLocaleString('id-ID', { maximumFractionDigits: 1 });
+const trPctTxt = p => (Math.round(p * 10) / 10).toLocaleString('id-ID') + '%';
+
+/* baris pekerjaan per orang: [label, nilai]. Label sama dalam satu divisi supaya bisa dijajarkan. */
+function trWork(div, p) {
+  const t = p.trk || {}, ad = p.ads || {}, cv = p.canvass || {}, lv = p.live || {}, ct = p.content || {}, w = p.wh || {}, m = p.mod || {}, att = p.att || {};
+  const r = [], add = (l, v, on) => r.push([l, on === false ? '–' : v]);
+  if (div === 'sales') {
+    add('Laporan harian', trN(t.n), t.n > 0); add('Laporan telat', trN(t.late), t.n > 0);
+    add('Leads masuk', trN(t.leads), t.leads > 0); add('Leads dilayani', trN(t.served), t.served > 0);
+    add('Follow up', trN(p.fu_log), p.fu_log > 0); add('Jumlah closing', trN(t.closing_n) + (t.closing_bad ? ' *' : ''), t.closing_n > 0);
+    add('Tugas iklan selesai', `${trN(ad.done)}/${trN(ad.n)}`, ad.n > 0);
+    add('Canvassing (kontak)', trN(cv.total), cv.n > 0); add('Prospek warm / hot', `${trN(cv.warm)} / ${trN(cv.hot)}`, cv.n > 0);
+  } else if (div === 'live') {
+    add('Sesi live', trN(lv.n), lv.n > 0); add('Jam live', trN(lv.jam), lv.n > 0); add('Penonton', trN(lv.viewers), lv.n > 0);
+    add('GMV Shopee', exdRp(lv.shopee), lv.n > 0); add('GMV TikTok', exdRp(lv.tiktok), lv.n > 0);
+    add('Laporan disetujui', `${trN(lv.ok)}/${trN(lv.n)}`, lv.n > 0); add('Laporan telat', trN(lv.late), lv.n > 0);
+    add('Izin / Sakit / Alpha', `${att.Izin || 0} / ${att.Sakit || 0} / ${att.Alpha || 0}`); add('Libur', trN(att.Libur));
+  } else if (div === 'content') {
+    add('Konten direncanakan', trN(ct.n), ct.n > 0); add('Sudah upload', trN(ct.done), ct.n > 0); add('Menunggu preview / ACC', trN(ct.wait), ct.n > 0);
+    add('Sedang editing', trN(ct.edit), ct.n > 0); add('Belum dikerjakan', trN(ct.n - ct.done - ct.wait - ct.edit), ct.n > 0);
+  } else if (div === 'ops') {
+    add('Pesanan dicek', trN(w.checked), w.checked > 0); add('Pesanan disiapkan', trN(w.prepared), w.prepared > 0); add('Pesanan di-ACC', trN(w.acc), w.acc > 0);
+    add('Stok masuk (pcs)', trN(w.masuk), w.masuk > 0); add('Stok keluar (pcs)', trN(w.keluar), w.keluar > 0); add('Baris impor stok', trN(w.import), w.import > 0);
+    add('Pembelian bahan', `${trN(w.beli)} · ${exdRp(w.beli_rp)}`, w.beli > 0); add('Laporan QC', trN(w.qc_n), w.qc_n > 0);
+    add('QC lolos / reject (pcs)', `${trN(w.qc_good)} / ${trN(w.qc_rej)}`, (w.qc_good || w.qc_rej) > 0); add('Cek SPK', trN(w.spk_cek), w.spk_cek > 0);
+  } else {
+    add('Laporan harian disetujui', trN(m.trk), m.trk > 0); add('Laporan live disetujui', trN(m.live), m.live > 0); add('Konten di-ACC', trN(m.content), m.content > 0);
+    add('Jadwal iklan dibuat', trN(m.ads), m.ads > 0); add('Baris impor stok', trN(w.import), w.import > 0); add('Transfer stok', trN(w.transfer), w.transfer > 0);
+  }
+  return r;
+}
+function trModel(x) {
+  const people = x.people || [], sum = (a, f) => a.reduce((n, p) => n + (Number(f(p)) || 0), 0);
+  const divs = TR_DIV.map(d => {
+    const m = people.filter(p => d.roles.includes(p.role));
+    m.sort((a, b) => d.roles.indexOf(a.role) - d.roles.indexOf(b.role) || a.name.localeCompare(b.name));
+    const rows = m.map(p => trWork(d.k, p));
+    const labels = rows.length ? rows[0].map(r => r[0]).filter((l, i) => rows.some(r => r[i][1] !== '–')) : [];
+    const matrix = labels.map(l => [l, ...rows.map(r => r.find(c => c[0] === l)[1])]);
+    return { ...d, people: m, matrix };
+  }).filter(d => d.people.length);
+  const by = k => (divs.find(d => d.k === k) || { people: [] }).people;
+  const S = by('sales'), L = by('live'), C = by('content'), O = x.orders || {}, spk = x.spk || {}, ops = by('ops'), ads = x.ads || [];
+  const flow = {
+    sales: [['Leads masuk', trN(sum(S, p => p.trk.leads))], ['Dilayani', trN(sum(S, p => p.trk.served))], ['Follow up', trN(sum(S, p => p.fu_log))], ['Closing', trN(sum(S, p => p.trk.closing_n))], ['Penjualan', exdRp(sum(S, p => p.achieved))]],
+    live: [['Sesi', trN(sum(L, p => p.live.n))], ['Jam', trN(sum(L, p => p.live.jam))], ['Penonton', trN(sum(L, p => p.live.viewers))], ['Disetujui', trN(sum(L, p => p.live.ok))], ['Penjualan', exdRp(sum(L, p => p.achieved))]],
+    content: [['Rencana', trN(sum(C, p => p.content.n))], ['Editing', trN(sum(C, p => p.content.edit))], ['Preview / ACC', trN(sum(C, p => p.content.wait))], ['Upload', trN(sum(C, p => p.content.done))]],
+    ops: [['Pesanan masuk', trN(O.masuk)], ['Lulus cek', trN(O.cek)], ['Disiapkan', trN(O.siap)], ['ACC', trN(O.acc)], ['Dikirim', trN(O.kirim)]],
+    mkt: [['Jadwal iklan', trN(ads.length)], ['Tayang', trN(ads.filter(a => a.st === 'published').length)], ['Tugas selesai', `${trN(sum(people, p => p.ads.done))}/${trN(sum(people, p => p.ads.n))}`], ['Leads masuk', trN(x.leads_ads)]]
+  };
+  const flow2 = { ops: [['SPK dibuat', trN(spk.n)], ['SPK selesai', trN(spk.done)], ['Laporan QC', trN(sum(ops, p => p.wh.qc_n))], ['Lolos (pcs)', trN(sum(ops, p => p.wh.qc_good))], ['Reject (pcs)', trN(sum(ops, p => p.wh.qc_rej))]] };
+  /* hasil akhir: target rupiah, atau kalender konten (upload dibanding rencana) */
+  const score = [], none = [];
+  people.forEach(p => {
+    const div = divs.find(d => d.people.includes(p)); if (!div) return;
+    let tg = 0, ac = 0, unit = 'rp';
+    if (Number(p.target) > 0) { tg = Number(p.target); ac = Number(p.achieved) || 0; }
+    else if (p.content && p.content.n > 0) { tg = p.content.n; ac = p.content.done; unit = 'konten'; }
+    else { none.push(p); return; }
+    const pct = ac / tg * 100, f = v => unit === 'rp' ? exdRp(v) : trN(v) + ' konten';
+    score.push({ id: p.id, name: p.name, role: TR_ROLE[p.role] || p.role, div: div.n, tg, ac, pct, ok: ac >= tg, tgTxt: f(tg), acTxt: f(ac), diff: pct - 100, diffTxt: (ac >= tg ? '+' : '−') + f(Math.abs(ac - tg)) });
+  });
+  score.sort((a, b) => b.pct - a.pct);
+  const notes = [];
+  people.forEach(p => { if (p.trk && p.trk.closing_bad) notes.push(`${p.name}: ${p.trk.closing_bad} laporan mengisi kolom "jumlah closing" dengan nominal rupiah, tidak ikut dihitung (*).`); });
+  by('sales').forEach(p => { const t = p.trk || {};
+    if (t.served > 0 && t.closing_n > t.served) notes.push(`${p.name}: jumlah closing (${trN(t.closing_n)}) lebih besar dari leads dilayani (${trN(t.served)}), cek cara pengisiannya.`);
+    if (t.n > 0 && !(t.leads > 0)) notes.push(`${p.name}: kolom leads tidak diisi, jadi angka leads di alur Penjualan belum termasuk dia.`); });
+  by('sales').forEach(p => { if (!(Number(p.target) > 0)) notes.push(`${p.name}: target penjualan bulan ini belum diisi.`); });
+  const now = x.ym === exdYmNow();
+  return { x, ym: x.ym, label: exdMonthLabel(x.ym), running: now, divs, flow, flow2, score, none, notes, hit: score.filter(s => s.ok).length };
+}
+
+/* ── tampilan di dashboard ── */
+function trScreen(M) {
+  const flow = a => `<div class="tr-flow">${a.map((f, i) => `${i ? '<i></i>' : ''}<div><b>${escHtml(f[1])}</b><span>${f[0]}</span></div>`).join('')}</div>`;
+  const rank = M.score.map(s => `<div class="tr-r ${s.ok ? 'ok' : ''}"><div class="who"><b>${escHtml(s.name)}</b><span>${s.role} · ${s.acTxt} / ${s.tgTxt}</span></div><div class="bar"><u style="width:${Math.min(100, s.pct)}%"></u></div><div class="pc">${trPctTxt(s.pct)}</div><div class="df">${s.ok ? 'lebih ' + trPctTxt(s.diff) : 'kurang ' + trPctTxt(-s.diff)}</div></div>`).join('');
+  const divs = M.divs.map(d => {
+    const ppl = d.people.map((p, i) => {
+      const w = d.matrix.filter(r => r[i + 1] !== '–');
+      return `<details class="tr-p"><summary><b>${escHtml(p.name)}</b><span>${w.slice(0, 3).map(r => `${r[0]} ${escHtml(r[i + 1])}`).join(' · ') || 'Belum ada aktivitas tercatat'}</span></summary>${w.length ? `<dl>${w.map(r => `<div><dt>${r[0]}</dt><dd>${escHtml(r[i + 1])}</dd></div>`).join('')}</dl>` : ''}</details>`;
+    }).join('');
+    return `<section class="tr-d"><header><h4>${d.n}</h4><span>${d.s}</span></header>${flow(M.flow[d.k])}${M.flow2[d.k] ? flow(M.flow2[d.k]) : ''}${ppl}</section>`;
+  }).join('');
+  return `<div class="tr-box"><header class="tr-h"><h3>Hasil ${M.label}${M.running ? ' <small>sementara</small>' : ''}</h3><span>${M.hit} dari ${M.score.length} orang bertarget sudah tercapai</span></header>${rank || '<div class="tr-empty">Belum ada target bulan ini.</div>'}${M.none.length ? `<div class="tr-none">Tanpa target angka: ${M.none.map(p => escHtml(p.name)).join(', ')}</div>` : ''}</div>
+  <div class="tr-divs">${divs}</div>${M.notes.length ? `<div class="tr-note"><b>Perlu dicek</b>${M.notes.map(n => `<div>${escHtml(n)}</div>`).join('')}</div>` : ''}`;
+}
+
+/* ── PDF A4: ringkasan hasil, lalu satu halaman per divisi ── */
+function trBuild(M, meta) {
+  const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const W = 210, H = 297, X = 16, CW = W - 2 * X;
+  const INK = [28, 26, 23], MUTE = [128, 122, 113], GOLD = [176, 141, 79], LINE = [228, 223, 214], SOFT = [249, 247, 243], GREEN = [52, 125, 92], RED = [176, 82, 66];
+  const clean = v => String(v == null ? '' : v).replace(/−/g, '-').replace(/[^\x20-\x7E\xA0-\xFF–—•’“”]/g, '').trim();
+  const txt = (t, x, y, o = {}) => { doc.setFont(o.f || 'helvetica', o.st || 'normal'); doc.setFontSize(o.s || 9); doc.setTextColor(...(o.c || INK)); doc.text(clean(t), x, y, { align: o.a || 'left', charSpace: o.cs || 0 }); };
+  const rule = (y, c = LINE, w = .25, x1 = X, x2 = X + CW) => { doc.setDrawColor(...c); doc.setLineWidth(w); doc.line(x1, y, x2, y); };
+  const table = (o) => { doc.autoTable(Object.assign({ theme: 'plain', margin: { left: X, right: X, top: 24, bottom: 20 }, styles: { font: 'helvetica', fontSize: 8.5, textColor: INK, cellPadding: { top: 2.4, bottom: 2.4, left: 2, right: 2 }, lineColor: LINE, lineWidth: { bottom: .2 }, valign: 'middle', overflow: 'linebreak' }, headStyles: { fontSize: 7.5, fontStyle: 'bold', textColor: MUTE, lineColor: GOLD, lineWidth: { bottom: .5 } } }, o)); return doc.lastAutoTable.finalY; };
+  const need = (y, h) => { if (y + h > H - 20) { doc.addPage(); return 26; } return y; };
+  const sub = (t, y) => { y = need(y, 22); txt(t, X, y, { f: 'times', s: 12 }); return y + 3; };
+
+  /* halaman 1 */
+  txt((meta.company || 'Confetti Bedsheet').toUpperCase(), X, 18, { s: 7.5, c: GOLD, st: 'bold', cs: .8 });
+  txt('Laporan Kinerja Tim', X, 31, { f: 'times', s: 26 });
+  txt(M.label + (M.running ? ' (sementara, bulan masih berjalan)' : ''), X, 38, { s: 10, c: MUTE });
+  txt(`Dicetak ${meta.at} oleh ${meta.by}`, X + CW, 38, { s: 7.5, c: MUTE, a: 'right' });
+  rule(43, GOLD, .6);
+  const money = M.score.filter(s => s.tg > 0 && s.acTxt.startsWith('Rp')), mt = money.reduce((a, s) => a + s.tg, 0), ma = money.reduce((a, s) => a + s.ac, 0);
+  [['Capai target', `${M.hit} / ${M.score.length}`, 'orang bertarget'], ['Realisasi penjualan', exdRp(ma), `target ${exdRp(mt)}`], ['Capaian gabungan', mt ? trPctTxt(ma / mt * 100) : '–', mt ? (ma >= mt ? 'lebih ' + exdRp(ma - mt) : 'kurang ' + exdRp(mt - ma)) : 'belum ada target']].forEach((k, i) => {
+    const x = X + i * CW / 3;
+    txt(k[0], x, 51, { s: 7.5, c: MUTE }); txt(k[1], x, 60, { f: 'times', s: 19 }); txt(k[2], x, 65.5, { s: 7.5, c: MUTE });
+  });
+  rule(70);
+  let y = sub('Hasil akhir', 80);
+  y = table({
+    startY: y,
+    head: [['Nama', 'Divisi', 'Target', 'Realisasi', 'Capaian', 'Selisih', 'Status']],
+    body: M.score.map(s => [clean(s.name), s.role, s.tgTxt, s.acTxt, trPctTxt(s.pct), (s.ok ? '+' : '-') + trPctTxt(Math.abs(s.diff)), s.ok ? 'TERCAPAI' : 'BELUM']),
+    columnStyles: { 0: { fontStyle: 'bold', cellWidth: 30 }, 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right', cellWidth: 30, fontStyle: 'bold' }, 5: { halign: 'right' }, 6: { fontStyle: 'bold', fontSize: 7, cellWidth: 20, halign: 'right' } },
+    didParseCell: d => { const s = M.score[d.row.index]; if (d.section === 'head' && d.column.index > 1) d.cell.styles.halign = 'right'; if (d.section !== 'body') return; if (d.column.index >= 5) d.cell.styles.textColor = s.ok ? GREEN : RED; },
+    didDrawCell: d => { if (d.section !== 'body' || d.column.index !== 4) return; const s = M.score[d.row.index], w = d.cell.width - 4, by = d.cell.y + d.cell.height - 1.5; doc.setFillColor(...LINE); doc.rect(d.cell.x + 2, by, w, .8, 'F'); doc.setFillColor(...(s.ok ? GREEN : GOLD)); doc.rect(d.cell.x + 2, by, Math.max(.6, w * Math.min(1, s.pct / 100)), .8, 'F'); }
+  }) + 7;
+  const top = M.score.filter(s => s.ok);
+  y = need(y, 14); txt('Sudah tercapai', X, y, { s: 7.5, c: MUTE });
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
+  const tl = doc.splitTextToSize(clean(top.length ? top.map(s => `${s.name} ${trPctTxt(s.pct)} (lebih ${trPctTxt(s.diff)})`).join('  •  ') : 'Belum ada.'), CW);
+  doc.setTextColor(...INK); doc.text(tl, X, y + 5); y += 5 + tl.length * 4.2 + 3;
+  if (M.none.length) { y = need(y, 10); txt('Tanpa target angka (dinilai dari aktivitas di halaman divisi): ' + M.none.map(p => p.name).join(', '), X, y, { s: 7.5, c: MUTE }); y += 7; }
+  M.notes.forEach(n => { doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); const l = doc.splitTextToSize(clean(n), CW); y = need(y, l.length * 3.6); doc.setTextColor(...RED); doc.text(l, X, y); y += l.length * 3.6 + 1; });
+
+  /* halaman per divisi */
+  const flow = (steps, y) => {
+    const g = 5, w = (CW - g * (steps.length - 1)) / steps.length;
+    steps.forEach((f, i) => {
+      const x = X + i * (w + g);
+      doc.setFillColor(...SOFT); doc.setDrawColor(...LINE); doc.setLineWidth(.25); doc.roundedRect(x, y, w, 18, 1.6, 1.6, 'FD');
+      txt(f[1], x + w / 2, y + 8.5, { f: 'times', s: String(f[1]).length > 9 ? 11 : 14, a: 'center' }); txt(f[0], x + w / 2, y + 14, { s: 7, c: MUTE, a: 'center' });
+      if (i < steps.length - 1) { doc.setDrawColor(...GOLD); doc.setLineWidth(.5); const ax = x + w + 1.6; doc.line(ax, y + 7.4, ax + 1.8, y + 9); doc.line(ax + 1.8, y + 9, ax, y + 10.6); }
+    });
+    return y + 18;
+  };
+  M.divs.forEach((d, n) => {
+    doc.addPage();
+    txt(String(n + 1).padStart(2, '0'), X, 25, { f: 'times', s: 22, c: GOLD });
+    txt(d.n, X + 14, 22, { f: 'times', s: 19 }); txt(d.s, X + 14, 27.5, { s: 8, c: MUTE });
+    rule(32, GOLD, .6);
+    let y = 39; txt('Alur kerja', X, y, { s: 7.5, c: MUTE }); y = flow(M.flow[d.k], y + 2.5);
+    if (M.flow2[d.k]) y = flow(M.flow2[d.k], y + 3);
+    const sc = M.score.filter(s => d.people.some(p => p.id === s.id));
+    if (sc.length) {
+      y = sub('Capaian', y + 11) + 4;
+      sc.forEach(s => {
+        y = need(y, 9);
+        txt(s.name, X, y, { st: 'bold', s: 8.5 }); txt(`${s.acTxt} dari ${s.tgTxt}`, X + 34, y, { s: 8, c: MUTE });
+        const bx = X + 88, bw = 46; doc.setFillColor(...LINE); doc.rect(bx, y - 2, bw, 1.6, 'F'); doc.setFillColor(...(s.ok ? GREEN : GOLD)); doc.rect(bx, y - 2, Math.max(.6, bw * Math.min(1, s.pct / 100)), 1.6, 'F');
+        txt(trPctTxt(s.pct), X + 150, y, { st: 'bold', s: 9, a: 'right' }); txt((s.ok ? 'lebih ' : 'kurang ') + trPctTxt(Math.abs(s.diff)), X + CW, y, { s: 8, a: 'right', c: s.ok ? GREEN : RED });
+        rule(y + 3); y += 8;
+      });
+    }
+    y = sub('Yang dikerjakan', y + 8);
+    if (d.matrix.length) {
+      const cs = { 0: { cellWidth: Math.max(38, CW - d.people.length * 34), textColor: MUTE } };
+      y = table({ startY: y, head: [['', ...d.people.map(p => clean(p.name))]], body: d.matrix.map(r => r.map(clean)), columnStyles: cs, didParseCell: c => { if (c.column.index > 0) c.cell.styles.halign = 'right'; } });
+    } else { txt('Belum ada aktivitas tercatat di sistem bulan ini.', X, y + 6, { s: 8.5, c: MUTE }); y += 8; }
+    const idle = d.people.filter((p, i) => d.matrix.every(r => r[i + 1] === '–'));
+    if (idle.length && d.matrix.length) { y += 6; txt('Belum ada aktivitas tercatat: ' + idle.map(p => p.name).join(', '), X, y, { s: 7.5, c: MUTE }); }
+    if (d.k === 'content' && (M.x.content_list || []).length) {
+      const ST = { done_upload: 'Sudah upload', belum_dikerjakan: 'Belum dikerjakan', editing: 'Editing', sudah_preview: 'Sudah preview', menunggu_acc: 'Menunggu ACC' };
+      y = sub('Daftar konten', y + 11);
+      table({ startY: y, head: [['Tgl', 'Tema', 'Format', 'Status']], body: M.x.content_list.map(c => [Number(c.d.slice(8)), clean(c.theme), clean(String(c.type || '-').replace(/_/g, ' ')), ST[c.st] || c.st]), styles: { font: 'helvetica', fontSize: 7.5, textColor: INK, cellPadding: 1.5, lineColor: LINE, lineWidth: { bottom: .2 } }, columnStyles: { 0: { cellWidth: 10 }, 2: { cellWidth: 26 }, 3: { cellWidth: 30 } }, didParseCell: c => { if (c.section === 'body' && c.column.index === 3) c.cell.styles.textColor = c.cell.raw === 'Sudah upload' ? GREEN : RED; } });
+    }
+    if (d.k === 'mkt') {
+      const bud = M.x.budget || [], tot = bud.reduce((a, b) => a + Number(b.v), 0);
+      if (bud.length) { y = sub('Budget marketing', y + 11); y = table({ startY: y, head: [['Kategori', 'Jumlah']], body: bud.map(b => [clean(b.k), exdRp(b.v, true)]).concat([['Total', exdRp(tot, true)]]), columnStyles: { 1: { halign: 'right' } }, didParseCell: c => { if (c.column.index === 1) c.cell.styles.halign = 'right'; if (c.section === 'body' && c.row.index === bud.length) c.cell.styles.fontStyle = 'bold'; } }); }
+      /* jadwal diringkas per tema supaya tidak berderet puluhan baris yang sama */
+      const g = {}; (M.x.ads || []).forEach(a => { const k = (a.theme || '(tanpa tema)') + '|' + (a.cat || '-'); const o = g[k] || (g[k] = { n: 0, on: 0, d: [] }); o.n++; if (a.st === 'published') o.on++; o.d.push(Number(a.d.slice(8))); });
+      if (Object.keys(g).length) { y = sub('Iklan yang dijalankan', y + 11); table({ startY: y, head: [['Tema', 'Kategori', 'Tayang', 'Tanggal']], body: Object.entries(g).sort((a, b) => b[1].n - a[1].n).map(([k, o]) => [...k.split('|').map(clean), `${o.on}/${o.n}`, [...new Set(o.d)].join(', ')]), columnStyles: { 0: { cellWidth: 38 }, 1: { cellWidth: 26 }, 2: { cellWidth: 18 } } }); }
+    }
+  });
+
+  const N = doc.getNumberOfPages();
+  for (let p = 1; p <= N; p++) {
+    doc.setPage(p); rule(H - 13);
+    txt(`${meta.company || 'Confetti Bedsheet'} · Laporan Kinerja Tim ${M.label} · Dokumen internal`, X, H - 8.5, { s: 7, c: MUTE }); txt(`${p} / ${N}`, X + CW, H - 8.5, { s: 7, c: MUTE, a: 'right' });
+  }
+  return doc;
+}
+async function trDownload(btn) {
+  const ym = document.getElementById('lb-ym').value;
+  if (!window.jspdf) return toast('Pustaka PDF belum termuat, muat ulang halaman');
+  const lbl = btn.textContent; btn.disabled = true; btn.textContent = 'Menyusun PDF...';
+  try {
+    const r = await dbQ(d => d.rpc('dash_team_report', { p_user_id: currentUser.id, p_ym: ym }));
+    if (!r || r.error || !r.data) throw new Error((r && r.error && r.error.message) || 'Data kinerja gagal dimuat');
+    let co = {}; try { co = await syBrand() || {}; } catch (e) {}
+    trBuild(trModel(r.data), { company: co.name, by: currentUser.full_name || currentUser.name || currentUser.id, at: new Date().toLocaleString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) }).save(`Laporan-Kinerja-Tim-${ym}.pdf`);
+    toast('✓ Laporan kinerja diunduh'); lbClose();
+  } catch (e) { console.error(e); toast('Gagal membuat laporan: ' + e.message); btn.disabled = false; btn.textContent = lbl; }
+}
+
 function exdRender() {
   const root = document.getElementById('exd-root'); if (!root) return;
   const cur = EXD.ym || exdYmNow(), isNow = cur === exdYmNow(), d = EXD.data;
@@ -34645,7 +34899,8 @@ function exdRender() {
   /* aktivitas */
   const cAct = exdCard('clock', 'Aktivitas terakhir', 'Pembaruan terbaru dari seluruh tim', '<div class="exd-act">' + ((d.activity || []).map(a => `<div class="exd-ai"><span class="dot" style="background:${EXD_ACT[a.type] || EXD_C.grey}"></span><div class="tx"><b>${escHtml(a.user)}</b> ${escHtml(a.msg)}<small>${exdAgo(a.at)}</small></div></div>`).join('') || '<div class="hs">Belum ada aktivitas.</div>') + '</div>', true);
 
-  root.innerHTML = head + hero + kpis + '<div class="exd-secs">' + cTarget + cTrend + cContent + cLive + cCrm + cFu + cAds + cBudget + (typeof mpiDashCard === 'function' ? mpiDashCard(cur) : '') + cTrack + cKol + cWa + cAct + '</div>';
+  const team = EXD.team && EXD.team.ym === cur ? trScreen(trModel(EXD.team)) : (EXD.teamErr ? `<div class="exd-err">${escHtml(EXD.teamErr)}</div>` : '');
+  root.innerHTML = head + hero + team + `<details class="exd-more" ${EXD.more ? 'open' : ''} ontoggle="EXD.more=this.open"><summary>Detail lengkap: budget, CRM, tren harian, konten, live, iklan, KOL, aktivitas</summary>` + kpis + '<div class="exd-secs">' + cTrend + cContent + cLive + cCrm + cFu + cAds + cBudget + (typeof mpiDashCard === 'function' ? mpiDashCard(cur) : '') + cTrack + cKol + cWa + cAct + '</div></details>';
 }
 function exdTab(k) { EXD.tab = k; exdRender(); }
 function exdShift(n) {
@@ -34661,6 +34916,7 @@ async function exdFetch(force) {
   EXD.loading = false;
   try { EXD.mp = { ym, rows: await mpiDashFetch(ym) }; } catch (e) { EXD.mp = null; }
   try { const yr = await dbQ(d => d.rpc('dash_omset_year', { p_user_id: currentUser.id, p_ym: ym })); EXD.year = yr && yr.data ? { ym, rows: yr.data } : null; } catch (e) { EXD.year = null; }
+  try { const tm = await dbQ(d => d.rpc('dash_team_report', { p_user_id: currentUser.id, p_ym: ym })); if (ym !== EXD.ym) return; EXD.team = tm && tm.data ? tm.data : null; EXD.teamErr = tm && tm.error ? 'Kinerja tim gagal dimuat: ' + tm.error.message : ''; } catch (e) { EXD.team = null; EXD.teamErr = 'Kinerja tim gagal dimuat.'; }
   if (!res || res.error || !res.data) { EXD.err = (res && res.error && res.error.message) || 'Gagal memuat data dashboard. Coba muat ulang.'; if (!EXD.data) EXD.data = null; }
   else { EXD.data = res.data; EXD.err = ''; EXD.at = new Date(); }
   exdRender();
@@ -44101,9 +44357,9 @@ function lbOpen() {
   ov.onclick = e => { if (e.target === ov) lbClose(); };
   ov.innerHTML = `<div role="dialog" aria-label="Laporan Bulanan PDF" style="background:var(--surface,#181818);color:var(--text,#eee);border:1px solid var(--border,#333);border-radius:14px;padding:20px;width:100%;max-width:340px">
     <div style="font-weight:700;font-size:15px">Laporan Bulanan (PDF A4)</div>
-    <div style="font-size:12px;color:var(--muted,#999);margin:4px 0 14px">Pilih bulan yang mau dilaporkan.</div>
+    <div style="font-size:12px;color:var(--muted,#999);margin:4px 0 14px">Pilih bulan, lalu jenis laporan.</div>
     <select id="lb-ym" style="width:100%;padding:10px;border-radius:9px;border:1px solid var(--border,#333);background:var(--surface2,#222);color:inherit;font-size:14px">${list.map(m => `<option value="${m}" ${m === sel ? 'selected' : ''}>${lbMonth(m)}</option>`).join('')}</select>
-    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button class="btn-sm btn-cancel" onclick="lbClose()">Batal</button><button class="btn-sm btn-gold" onclick="lbDownload(this)">Unduh PDF</button></div></div>`;
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button class="btn-sm btn-cancel" onclick="lbClose()">Batal</button><button class="btn-sm btn-cancel" onclick="lbDownload(this)">Keuangan &amp; Omset</button><button class="btn-sm btn-gold" onclick="trDownload(this)">Kinerja Tim</button></div></div>`;
   document.body.appendChild(ov);
 }
 </script>
