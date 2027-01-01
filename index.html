@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2026-12-30T23-59-00-v213"/>
+<meta name="dhp-build" content="2027-01-01T09-00-00-v214"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -41759,6 +41759,18 @@ async function invUpload(){
   if(error)throw new Error('Unggah gambar invoice gagal: '+error.message);
   return f.path=path;
 }
+window.soAttach=async(id,el)=>{
+  const f=el.files&&el.files[0];el.value='';if(!f)return;
+  if(!['image/png','image/jpeg'].includes(f.type))return soToast('Invoice harus gambar PNG atau JPG',1);
+  const x=await invShrink(f);if(x.size>6*1024*1024)return soToast('Gambar terlalu besar (maksimal 6 MB)',1);
+  try{soToast('Mengunggah…');
+    const path=`${new Date().toLocaleDateString('en-CA').slice(0,7)}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${x.type==='image/png'?'png':'jpg'}`;
+    const {error}=await db.storage.from('sales-invoices').upload(path,x,{contentType:x.type,upsert:false});
+    if(error)throw new Error(error.message);
+    await call('so_attach_invoice',{p_id:id,p_path:path});soToast('Invoice tersimpan');await soRefresh();return true;
+  }catch(e){soToast('Gagal: '+(e.message||e),1);}
+  await soRefresh();
+};
 window.soInvoice=async id=>{
   const o=[...SO.mine,...SO.pend,...SO.all].find(x=>x.id===id);if(!o||!o.invoice_path)return;
   try{const {data,error}=await db.storage.from('sales-invoices').createSignedUrl(o.invoice_path,600);if(error)throw error;
@@ -41770,7 +41782,7 @@ function sub(){return SO.lines.reduce((t,l)=>t+(Number(l.qty)||0)*(Number(l.pric
 /* diskon untuk harga barang (ongkir tidak didiskon) */
 function disc(){const t=sub(),v=Math.max(0,Number(SO.form.disc)||0);return SO.form.disc_type==='persen'?Math.round(t*Math.min(v,100)/100):Math.min(v,t);}
 const discTxt=o=>o.disc_type==='persen'?'Diskon '+Number(o.disc_value)+'%':'Diskon';
-const payChips=o=>`<div class="so-pay"><span>Pelunasan sudah masuk? Pilih banknya</span><div>${['BCA','BNI','BRI','Mandiri'].map(c=>`<button class="so-btn ghost" onclick="soPaidAsk('${o.id}','${c}')">Lunas via ${c}</button>`).join('')}</div></div>`;
+const payChips=o=>`<div class="so-pay"><span>Pelunasan sudah masuk? Pilih banknya${o.invoice_path?'':' (invoice wajib diunggah)'}</span><div>${['BCA','BNI','BRI','Mandiri'].map(c=>`<button class="so-btn ghost" onclick="soPaidAsk('${o.id}','${c}')">Lunas via ${c}</button>`).join('')}</div></div>`;
 window.soPoll=function(){if(!currentUser||!isApprover())return;call('so_list',{p_scope:'pending',p_limit:100}).then(a=>{SO.pend=a;badge();}).catch(()=>{});};
 window.soOpen=async function(){
   if(!SO.lines.length)SO.lines=[newLine()];
@@ -41873,7 +41885,7 @@ function sbHtml(l,i){
 window.soPick=(i,what,id)=>{const l=SO.lines[i];if(what==='km'){l.motif=id;samaMotif(l);return;}if(what==='ks'){l.sarbagul_item_id=id;l.sbPicked=!!id;return;}if(what==='sprei'){const x=(SO.meta.sprei||[]).find(a=>a.id===id);l.item_id=id;l.color=x?x.color:'';sameColor(l);render();}else{const x=sbList(l.kind).find(a=>a.id===id);l.sarbagul_item_id=id;l.motif=x?x.motif:'';l.sbPicked=!!id;}};
 window.soSize=(i,z)=>{const l=SO.lines[i];l.size=z;if(isSB(l.kind)){l.item_id='';l.color='';sameColor(l);}reprice(l);render();};
 window.soKind=(i,k)=>{Object.assign(SO.lines[i],{kind:k,motif:'',color:'',item_id:'',sarbagul_item_id:'',addons:{},sbPicked:false});reprice(SO.lines[i]);render();};
-window.soBuyer=v=>{const c=(SO.meta.customers||[]).find(x=>x.name.toLowerCase()===v.trim().toLowerCase());if(!c)return;SO.form.buyer=c.name;SO.form.address=c.address||SO.form.address;SO.form.buyer_type=c.type||SO.form.buyer_type;repriceAll();render();soToast('Data pelanggan tersimpan dipakai');};
+window.soBuyer=v=>{const c=(SO.meta.customers||[]).find(x=>x.name.toLowerCase()===v.trim().toLowerCase());if(!c)return;SO.form.buyer=c.name;SO.form.address=c.address||SO.form.address;if(c.type&&c.type!==SO.form.buyer_type){SO.form.buyer_type=c.type;SO.form.pay_status=c.type==='Agen'?'booking':'lunas';}repriceAll();render();soToast('Data pelanggan tersimpan dipakai');};
 function vLabel(k){return /Katun$/.test(k)?'Motif katun':'Warna'}
 function formHtml(){
   const f=SO.form,t=sub(),ship=Number(f.shipping)||0;
@@ -41892,10 +41904,10 @@ function formHtml(){
   <div class="so-card"><h4>Pengiriman &amp; pembayaran</h4>
    <div class="so-f"><label>Ekspedisi</label><div class="so-ex">${[['Lion Parcel',['Lion Parcel','RegPack','JagoPack','BossPack','BigPack']],['Cargo',['JNT Cargo','Sentral Cargo']],['Kurir cepat',['Instan']]].map(g=>`<div><small>${g[0]}</small><div>${g[1].map(c=>`<button type="button" class="${f.courier===c?'on':''}" aria-pressed="${f.courier===c}" onclick="soChip('courier','${c}')">${c}</button>`).join('')}</div></div>`).join('')}</div></div>
    <div class="so-f"><label>Ongkir</label><input id="so-ship" type="number" min="0" inputmode="numeric" value="${E(f.shipping)}" placeholder="Rp (0 jika gratis)" oninput="soF('shipping',this.value,1)"></div>
-   <div class="so-f"><label>Status bayar</label><div class="so-chips">${[['lunas','Lunas'],['dp','DP'],['booking','Booking (belum bayar)']].filter(c=>c[0]!=='booking'||f.buyer_type==='Agen').map(c=>`<button class="${f.pay_status===c[0]?'on':''}" aria-pressed="${f.pay_status===c[0]}" onclick="soChip('pay_status','${c[0]}')">${c[1]}</button>`).join('')}</div></div>
-   ${f.buyer_type&&f.buyer_type!=='Agen'?'<div class="so-hint">Ecer dan Reseller wajib DP atau lunas.</div>':''}${f.pay_status!=='lunas'?'<div class="so-hint">Stok baru dipotong setelah lunas dan di-ACC. Kalau stok kurang, pesanan tetap tersimpan dan dibikinkan.</div>':''}${f.pay_status==='dp'?`<div class="so-dp"><div><span>Total pesanan</span><b id="dp-t"></b></div></div><div class="so-f"><label>Nominal DP</label><input type="number" min="0" inputmode="numeric" value="${E(f.dp||'')}" placeholder="Rp" oninput="soF('dp',this.value,1)"></div><div class="so-dp"><div class="sisa"><span>Sisa yang harus dibayar</span><b id="dp-s"></b></div></div>`:''}${f.pay_status==='booking'?'':`<div class="so-f"><label>${f.pay_status==='dp'?'DP dibayar via':'Pembayaran'}</label><div class="so-chips">${['BCA','BNI','BRI','Mandiri'].map(c=>`<button class="${f.pay===c?'on':''}" onclick="soChip('pay','${c}')">${c}</button>`).join('')}</div></div>`}
+   ${!f.buyer_type?'<div class="so-f"><label>Status bayar</label><div class="so-hint">Pilih jenis pembeli dulu.</div></div>':`<div class="so-f"><label>Status bayar</label><div class="so-chips">${(f.buyer_type==='Agen'?[['booking','Booking (belum bayar)'],['dp','DP'],['lunas','Lunas']]:[['dp','DP'],['lunas','Lunas']]).map(c=>`<button class="${f.pay_status===c[0]?'on':''}" aria-pressed="${f.pay_status===c[0]}" onclick="soChip('pay_status','${c[0]}')">${c[1]}</button>`).join('')}</div></div>
+   ${f.buyer_type!=='Agen'?'<div class="so-hint">Ecer dan Reseller wajib DP atau lunas.</div>':f.pay_status==='booking'?'<div class="so-hint">Agen boleh booking tanpa DP dan tanpa invoice dulu. Invoice wajib diunggah saat pelunasan.</div>':''}${f.pay_status!=='lunas'?'<div class="so-hint">Stok baru dipotong setelah lunas dan di-ACC. Kalau stok kurang, pesanan tetap tersimpan dan dibikinkan.</div>':''}${f.pay_status==='dp'?`<div class="so-dp"><div><span>Total pesanan</span><b id="dp-t"></b></div></div><div class="so-f"><label>Nominal DP</label><input type="number" min="0" inputmode="numeric" value="${E(f.dp||'')}" placeholder="Rp" oninput="soF('dp',this.value,1)"></div><div class="so-dp"><div class="sisa"><span>Sisa yang harus dibayar</span><b id="dp-s"></b></div></div>`:''}${f.pay_status==='booking'?'':`<div class="so-f"><label>${f.pay_status==='dp'?'DP dibayar via':'Pembayaran'}</label><div class="so-chips">${['BCA','BNI','BRI','Mandiri'].map(c=>`<button class="${f.pay===c?'on':''}" onclick="soChip('pay','${c}')">${c}</button>`).join('')}</div></div>`}`}
    <div class="so-f"><input id="so-note" value="${E(f.note)}" placeholder="Catatan (opsional)" oninput="soF('note',this.value)"></div></div>
-  ${f.pay_status!=='lunas'?'':`<div class="so-card"><h4>Invoice</h4><label class="so-up ${f.file?'has':''}">${f.preview?`<img src="${f.preview}" alt="Gambar invoice">`:''}<span>${f.file?E(f.file.name)+' · ketuk untuk ganti':'<b>Unggah gambar invoice (wajib)</b><br>Format PNG atau JPG'}</span><input type="file" accept="image/png,image/jpeg" onchange="soFile(this)"></label></div>`}
+  ${!f.buyer_type?'':`<div class="so-card"><h4>Invoice</h4><label class="so-up ${f.file?'has':''}">${f.preview?`<img src="${f.preview}" alt="Gambar invoice">`:''}<span>${f.file?E(f.file.name)+' · ketuk untuk ganti':f.pay_status==='lunas'?'<b>Unggah gambar invoice (wajib)</b><br>Format PNG atau JPG':'<b>Unggah gambar invoice (boleh nyusul)</b><br>Bisa dikosongkan dulu'}</span><input type="file" accept="image/png,image/jpeg" onchange="soFile(this)"></label></div>`}
   <div class="so-card"><h4>Diskon</h4><div class="so-disc"><div class="so-dt" role="group" aria-label="Jenis diskon">${[['rp','Rupiah'],['persen','Persen']].map(c=>`<button class="${f.disc_type===c[0]?'on':''}" aria-pressed="${f.disc_type===c[0]}" onclick="soDiscType('${c[0]}')">${c[1]}</button>`).join('')}</div><input id="so-disc" type="number" min="0" ${f.disc_type==='persen'?'max="100"':''} inputmode="numeric" aria-label="Nilai diskon" value="${E(f.disc)}" placeholder="${f.disc_type==='persen'?'% (kosongkan jika tidak ada)':'Rp (kosongkan jika tidak ada)'}" oninput="soF('disc',this.value,1)"></div><div class="so-hint" id="so-dh">${discHint()}</div></div>
   <div class="so-sum"><span>Barang <b id="so-t1">${rp(t)}</b></span><span>Diskon <b id="so-t4">- ${rp(disc())}</b></span><span>Ongkir <b id="so-t2">${rp(ship)}</b></span></div>
   <div class="so-bar"><div class="t"><small>Total</small><b id="so-t3">${rp(t-disc()+ship)}</b></div><button class="so-btn" id="so-submit" onclick="soSubmit()">${f.pay_status==='booking'?'Simpan booking':f.pay_status==='dp'?'Simpan DP':'Kirim untuk Diperiksa'}</button></div>
@@ -41942,7 +41954,7 @@ window.soCheck=async(id,wait)=>{try{const r=await call('so_check',{p_id:id,p_wai
 window.soReturn=async id=>{const v=((await dhpPrompt('Alasan dikembalikan ke CS', '', { ok:'Kembalikan', required:true }))||'').trim();if(v)soAct('so_return',{p_id:id,p_note:v},'Dikembalikan ke CS');};
 window.soShip=async id=>{const v=(await dhpPrompt('Nomor resi', '', { text:'Boleh dikosongkan.', ok:'Tandai Dikirim' }));if(v!==null)soAct('so_ship',{p_id:id,p_resi:v},'Ditandai dikirim');};
 window.soF=(k,v,tt)=>{SO.form[k]=v;if(tt)tot();};
-window.soChip=(k,v)=>{SO.form[k]=v;if(k==='buyer_type')repriceAll();render();};
+window.soChip=(k,v)=>{const ganti=SO.form[k]!==v;SO.form[k]=v;if(k==='buyer_type'){if(ganti)SO.form.pay_status=v==='Agen'?'booking':'lunas';repriceAll();}render();};
 window.soQ=(i,d)=>{const l=SO.lines[i];l.qty=Math.max(1,(Number(l.qty)||0)+d);const e=document.getElementById('so-q'+i);if(e)e.value=l.qty;soL(i,'qty',l.qty);};
 window.soL=(i,k,v,rr)=>{SO.lines[i][k]=v;if(k==='motif'&&isKatun(SO.lines[i].kind)){samaMotif(SO.lines[i]);const e=document.getElementById('so-ks'+i);if(e){const t=e.querySelector('svg').outerHTML;e.innerHTML=pickLabel(SO.lines[i],'ks')+t;}}if(rr){render();return;}const l=SO.lines[i];const e=document.getElementById('so-ls'+i);if(e)e.textContent=rp((Number(l.qty)||0)*(Number(l.price)||0));tot();};
 window.soAdd=()=>{SO.lines.push(newLine());render();};
@@ -41950,10 +41962,13 @@ window.soDel=i=>{SO.lines.splice(i,1);render();};
 function soToast(m,err){document.querySelectorAll('.so-tst').forEach(e=>e.remove());const d=document.createElement('div');d.className='so-tst'+(err?' err':'');d.textContent=m;document.body.appendChild(d);setTimeout(()=>{d.style.transition='opacity .3s';d.style.opacity=0;setTimeout(()=>d.remove(),300)},2600);}
 function soDone(r,buyer,kurang){const o=document.createElement('div');o.className='so-ov';o.innerHTML=`<div class="so-ok"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="25"/><path d="M14 27l8 8 16-17"/></svg><h3>Terkirim!</h3><p>${E(buyer)} · ${E(r.no)}<br>${r.pay_status!=='lunas'?'Tersimpan, belum lunas. Barang ditahan.<br>Tandai lunas di Riwayat Saya setelah dibayar.':'Menunggu ACC dari PPIC.<br>Stok dipotong otomatis setelah disetujui.'}${kurang?'<br><b>Ada stok yang kurang, barang akan dibikinkan.</b>':''}${Number(r.discount)?'<br>Diskon '+rp(r.discount):''}</p><div class="big">${rp(r.total)}</div><button class="so-btn" style="width:100%">Selesai</button></div>`;const close=()=>{o.style.transition='opacity .2s';o.style.opacity=0;setTimeout(()=>o.remove(),200)};o.onclick=e=>{if(e.target===o||e.target.tagName==='BUTTON')close()};document.body.appendChild(o);try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}setTimeout(close,6000);}
 window.soEdit=id=>{const o=[...SO.mine,...SO.all].find(x=>x.id===id);if(!o)return;soAgain(id);SO.edit=id;
-  const lunas=o.pay_status==='lunas'&&o.invoice_path;
-  Object.assign(SO.form,{pay_status:o.pay_status,pay:(o.pay_status==='dp'?o.dp_method:o.pay_method)||'',dp:o.dp_amount||'',path:lunas?o.invoice_path:'',file:lunas?{name:'Invoice tersimpan',type:'image/png'}:null,preview:''});
+  const punya=!!o.invoice_path;
+  Object.assign(SO.form,{pay_status:o.pay_status,pay:(o.pay_status==='dp'?o.dp_method:o.pay_method)||'',dp:o.dp_amount||'',path:punya?o.invoice_path:'',file:punya?{name:'Invoice tersimpan',type:'image/png'}:null,preview:''});
   SO.lines.forEach((l,i)=>l.price=o.lines[i].price);render();soToast('Mengedit '+o.no+'. Tekan tombol kirim untuk menyimpan.');};
-window.soPaidAsk=async(id,bank)=>{const o=[...SO.mine,...SO.pend,...SO.all].find(x=>x.id===id);if(o&&await soAsk('Tandai lunas?',o.no+': pelunasan '+rp(o.total-(Number(o.dp_amount)||0))+' via '+bank+'.','Ya, lunas',1))soPaid(id,bank);};
+window.soPaidAsk=async(id,bank)=>{const o=[...SO.mine,...SO.pend,...SO.all].find(x=>x.id===id);if(!o)return;const lunasi=async()=>{if(await soAsk('Tandai lunas?',o.no+': pelunasan '+rp(o.total-(Number(o.dp_amount)||0))+' via '+bank+'.','Ya, lunas',1))soPaid(id,bank);};
+  if(o.invoice_path)return lunasi();
+  soToast('Invoice wajib diunggah saat pelunasan',1);
+  const i=document.createElement('input');i.type='file';i.accept='image/png,image/jpeg';i.onchange=async()=>{if(await soAttach(id,i))lunasi();};i.click();};
 function soAsk(title,text,yes,ok){return new Promise(done=>{const m=document.createElement('div');m.className='soe-ov';
   m.innerHTML=`<div role="alertdialog" aria-modal="true"><svg viewBox="0 0 24 24" ${ok?'style="color:#1f7a5c"':''}><path d="${ok?'M5 12l5 5 9-10':'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6'}"/></svg><h3>${title}</h3><p>${E(text)}</p><div class="soe-row"><button data-v="">Batal</button><button class="${ok?'go':'del'}" data-v="1">${yes}</button></div></div>`;
   m.onclick=e=>{const b=e.target.closest('button');if(!b&&e.target!==m)return;m.remove();done(!!(b&&b.dataset.v));};document.body.append(m);m.querySelector('button').focus();});}
@@ -41971,7 +41986,7 @@ window.soSubmit=async function(){
   const b=document.getElementById('so-submit');b.disabled=true;b.textContent='Mengirim…';
   const kurang=SO.lines.some(l=>[['sprei',l.item_id],['bg',l.sarbagul_item_id]].some(([w,id])=>{const x=id&&pickList(l,w).find(a=>a.id===id);return x&&x.stock<Number(l.qty)}));
   try{
-    const invoice_path=f.pay_status!=='lunas'?'':await invUpload();
+    const invoice_path=f.file?await invUpload():'';
     const r=await call(SO.edit?'so_replace':'so_create',{...(SO.edit?{p_id:SO.edit}:{}),p:{invoice_path,buyer_type:f.buyer_type,buyer:f.buyer,address:f.address,courier:f.courier,shipping:Number(f.shipping)||0,pay_status:f.pay_status,dp_amount:f.pay_status==='dp'?Number(f.dp):0,pay_method:f.pay_status==='booking'?'':f.pay,disc_type:dv>0?f.disc_type:'',disc_value:dv,note:f.note,lines:SO.lines.map(l=>({addons:PRICES[l.kind]?l.addons||{}:null,kind:l.kind,color:l.color,item_id:l.item_id,sarbagul_item_id:l.sarbagul_item_id,motif:l.motif,size:Number(l.size),qty:Number(l.qty),price:Number(l.price)||0}))}});
     soDone(r,f.buyer,kurang);
     if(f.preview)URL.revokeObjectURL(f.preview);
@@ -41986,7 +42001,7 @@ function listHtml(arr,approve,showCreator,cek){
     let d='';
     if(open){
       d='<div class="so-det">'+o.lines.map(l=>`<div class="l"><span>${lineTxt(l)}</span><b>${rp(l.qty*l.price)}</b></div>`).join('')+
-      (o.invoice_path?`<div class="l"><span>Gambar invoice</span><button class="so-btn ghost" style="padding:6px 14px" onclick="event.stopPropagation();soInvoice('${o.id}')">Lihat invoice</button></div>`:'')+
+      (o.invoice_path?`<div class="l"><span>Gambar invoice</span><button class="so-btn ghost" style="padding:6px 14px" onclick="event.stopPropagation();soInvoice('${o.id}')">Lihat invoice</button></div>`:o.status==='ditolak'?'':`<div class="l"><span>Gambar invoice: belum ada</span>${currentUser&&(o.created_by===currentUser.id||isApprover())?`<label class="so-btn ghost" style="padding:6px 14px;cursor:pointer" onclick="event.stopPropagation()">Unggah invoice<input type="file" accept="image/png,image/jpeg" hidden onchange="soAttach('${o.id}',this)"></label>`:''}</div>`)+
       `<div class="l"><span>Alamat</span><span style="text-align:right;max-width:70%">${E(o.address||'-')}</span></div><div class="l"><span>Ongkir (${E(o.courier)})</span><b>${rp(o.shipping)}</b></div><div class="l"><span>Subtotal barang</span><b>${rp(o.subtotal)}</b></div>`+(Number(o.discount)?`<div class="l"><span>${discTxt(o)} (oleh ${E(o.creator)})</span><b>- ${rp(o.discount)}</b></div>`:'')+`<div class="l"><span>Total</span><b>${rp(o.total)}</b></div><div class="l"><span>Pembayaran</span><b>${o.pay_status==='booking'?'Booking, belum lunas':o.pay_status==='dp'?'DP '+rp(o.dp_amount)+' via '+E(o.dp_method)+' · sisa '+rp(o.total-o.dp_amount):(Number(o.dp_amount)?'DP '+rp(o.dp_amount)+' via '+E(o.dp_method)+', pelunasan via ':'Lunas via ')+E(o.pay_method)}</b></div>`+
       (o.note?`<div class="l"><span>Catatan</span><span>${E(o.note)}</span></div>`:'')+
       (o.status!=='menunggu'?`<div class="l"><span>${o.status==='disetujui'?'Disetujui':'Ditolak'} oleh ${E(o.decider||o.decided_by||'-')}</span><span>${E(dt(o.decided_at))}</span></div>`:'')+
