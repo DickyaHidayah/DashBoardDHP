@@ -42264,7 +42264,15 @@ window.soQ=(i,d)=>{const l=SO.lines[i];l.qty=Math.max(1,(Number(l.qty)||0)+d);co
 window.soL=(i,k,v,rr)=>{SO.lines[i][k]=v;if(k==='motif'&&isKatun(SO.lines[i].kind)){samaMotif(SO.lines[i]);const e=document.getElementById('so-ks'+i);if(e){const t=e.querySelector('svg').outerHTML;e.innerHTML=pickLabel(SO.lines[i],'ks')+t;}}if(rr){render();return;}const l=SO.lines[i];const e=document.getElementById('so-ls'+i);if(e)e.textContent=rp((Number(l.qty)||0)*(Number(l.price)||0));tot();};
 window.soAdd=()=>{SO.lines.push(newLine());render();};
 window.soDel=i=>{SO.lines.splice(i,1);render();};
-function soToast(m,err){document.querySelectorAll('.so-tst').forEach(e=>e.remove());const d=document.createElement('div');d.className='so-tst'+(err?' err':'');d.textContent=m;document.body.appendChild(d);setTimeout(()=>{d.style.transition='opacity .3s';d.style.opacity=0;setTimeout(()=>d.remove(),300)},2600);}
+function soAlert(m){
+  document.querySelectorAll('.so-pop').forEach(e=>e.remove());
+  const d=document.createElement('div');d.className='so-pop';
+  d.innerHTML='<div role="alertdialog" aria-modal="true" aria-labelledby="so-pop-t" aria-describedby="so-pop-m"><i><svg viewBox="0 0 24 24"><path d="M12 8v5M12 16.5v.5"/></svg></i><h4 id="so-pop-t">Belum bisa diproses</h4><p id="so-pop-m"></p><button type="button">Mengerti</button></div>';
+  d.querySelector('p').textContent=String(m).replace(/^Gagal:\s*/i,'');
+  const tutup=()=>d.remove();d.onclick=e=>{if(e.target===d)tutup();};d.onkeydown=e=>{if(e.key==='Escape')tutup();};
+  d.querySelector('button').onclick=tutup;document.body.appendChild(d);d.querySelector('button').focus();
+}
+function soToast(m,err){if(err)return soAlert(m);document.querySelectorAll('.so-tst').forEach(e=>e.remove());const d=document.createElement('div');d.className='so-tst'+(err?' err':'');d.textContent=m;document.body.appendChild(d);setTimeout(()=>{d.style.transition='opacity .3s';d.style.opacity=0;setTimeout(()=>d.remove(),300)},2600);}
 function soDone(r,buyer,kurang){const o=document.createElement('div');o.className='so-ov';o.innerHTML=`<div class="so-ok"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="25"/><path d="M14 27l8 8 16-17"/></svg><h3>Terkirim!</h3><p>${E(buyer)} · ${E(r.no)}<br>${r.pay_status!=='lunas'?'Tersimpan, belum lunas. Barang ditahan.<br>Tandai lunas di Riwayat Saya setelah dibayar.':'Menunggu ACC dari PPIC.<br>Stok dipotong otomatis setelah disetujui.'}${kurang?'<br><b>Ada stok yang kurang, barang akan dibikinkan.</b>':''}${Number(r.discount)?'<br>Diskon '+rp(r.discount):''}${{baru:'<br>Kontak masuk ke database kamu.',ada:'<br>Kontak sudah ada di database kamu.',milik_lain:'<br>Nomor ini sudah ada di database CS lain.',gagal:'<br>Kontak belum masuk database.'}[r.crm]||''}</p><div class="big">${rp(r.total)}</div><button class="so-btn" style="width:100%">Selesai</button></div>`;const close=()=>{o.style.transition='opacity .2s';o.style.opacity=0;setTimeout(()=>o.remove(),200)};o.onclick=e=>{if(e.target===o||e.target.tagName==='BUTTON')close()};document.body.appendChild(o);try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}setTimeout(close,6000);}
 window.soEdit=id=>{const o=[...SO.mine,...SO.all].find(x=>x.id===id);if(!o)return;soAgain(id);SO.edit=id;
   const punya=!!o.invoice_path;
@@ -42917,6 +42925,17 @@ const _d=window.whDash;window.whDash=function(){return flowCard()+_d.apply(this,
 .tg-custom{color:#0f766e;background:#0f766e14;border:1px dashed #0f766e}
 .so-card.by-Agen{box-shadow:inset 3px 0 0 #a16207}.so-card.by-Reseller{box-shadow:inset 3px 0 0 #9c3a78}.so-card.by-Ecer{box-shadow:inset 3px 0 0 #3b6ea8}
 #so-root .so-card[class*=" by-"]{padding-left:12px}
+</style>
+<style id="so-pop-css">
+.so-pop{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:24px;background:#0f172a66;backdrop-filter:blur(3px);animation:sopf .2s ease}
+.so-pop>div{width:100%;max-width:320px;padding:24px 22px 18px;text-align:center;border-radius:20px;background:var(--surface,#fff);color:inherit;border:1px solid #64748b30;box-shadow:0 24px 60px #0f172a40;animation:sopu .28s cubic-bezier(.2,.8,.2,1)}
+.so-pop i{display:inline-flex;width:46px;height:46px;border-radius:50%;align-items:center;justify-content:center;background:#b07d2b1a}
+.so-pop svg{width:24px;height:24px;fill:none;stroke:#b07d2b;stroke-width:2.4;stroke-linecap:round}
+.so-pop h4{margin:14px 0 6px;font:600 22px 'Cormorant Garamond',serif}
+.so-pop p{margin:0 0 18px;font-size:13.5px;line-height:1.55;opacity:.7}
+.so-pop button{width:100%;padding:12px;border:0;border-radius:12px;background:#172033;color:#fff;font:700 13.5px inherit;font-family:inherit;cursor:pointer}
+[data-theme=dark] .so-pop button{background:#e2e8f0;color:#0f172a}
+@keyframes sopf{from{opacity:0}}@keyframes sopu{from{opacity:0;transform:translateY(12px) scale(.96)}}
 </style>
 <style id="spk-css">
 #sk-switch{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:var(--surface2,#f3f4f6);margin-bottom:16px}
