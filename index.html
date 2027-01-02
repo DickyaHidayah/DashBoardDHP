@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2027-01-01T11-00-00-v215"/>
+<meta name="dhp-build" content="2027-01-02T07-30-00-v215"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -42090,14 +42090,13 @@ function stockOf(itemId,wh){return (WH.st[itemId]||{})[wh];}
 function approveHtml(o){
   const whs=(WH.whs)||[];const def=(whs.find(w=>w.code==='GBJ')||whs.find(w=>w.kind==='utama')||whs[0]||{}).id;
   const dl='<datalist id="so-items">'+((WH.items)||[]).map(i=>`<option value="${E(i.sku+' · '+i.name)}">`).join('')+'</datalist>';
-  const rows=o.lines.map(l=>{const g=SO.map&&SO.map[l.id]||guess(l);return `<div class="so-map"><div style="font-size:13px;margin-bottom:6px;font-weight:600">${lineTxt(l)}</div><input class="so-mi" data-line="${l.id}" list="so-items" value="${g?E(g.sku+' · '+g.name):''}" placeholder="Pilih item gudang…" >${l.sarbagul_item_id?`<div style="font-size:12px;opacity:.65;margin-top:5px">+ Sarbagul ${E(l.motif)} × ${Number(l.qty)*(1+(Number((l.addons||{}).bg)||0))} dipotong otomatis dari gudang sarbagul</div>`:''}${[['sb','Sarung bantal (2 pcs)'],['sc','Sarung bantal cinta']].filter(x=>Number((l.addons||{})[x[0]])>0).map(x=>`<div class="so-xm"><span>+ ${x[1]} × ${Number(l.addons[x[0]])*Number(l.qty)}</span><input class="so-xi" data-line="${l.id}" data-key="${x[0]}" list="so-items" placeholder="Pilih item gudang (kosongkan jika tidak distok)"></div>`).join('')}</div>`}).join('');
+  const rows=o.lines.map(l=>{const katun=l.kind==='Full Katun',dipotong=katun&&(o.prod||{}).cut_at;const g=SO.map&&SO.map[l.id]||guess(l);return `<div class="so-map"><div style="font-size:13px;margin-bottom:6px;font-weight:600">${lineTxt(l)}</div>${dipotong?'<div style="font-size:12px;color:#1f7a5c">✓ Bahan sudah dipotong, tidak perlu pilih item gudang</div>':`<input class="so-mi" data-line="${l.id}" list="so-items" value="${g?E(g.sku+' · '+g.name):''}" placeholder="${katun?'Potong bahan dulu di Cek stok':'Pilih item gudang…'}" >`}${l.sarbagul_item_id?`<div style="font-size:12px;opacity:.65;margin-top:5px">+ Sarbagul ${E(l.motif)} × ${Number(l.qty)*(1+(Number((l.addons||{}).bg)||0))} dipotong otomatis dari gudang sarbagul</div>`:''}${[['sb','Sarung bantal (2 pcs)'],['sc','Sarung bantal cinta']].filter(x=>Number((l.addons||{})[x[0]])>0).map(x=>`<div class="so-xm"><span>+ ${x[1]} × ${Number(l.addons[x[0]])*Number(l.qty)}</span><input class="so-xi" data-line="${l.id}" data-key="${x[0]}" list="so-items" placeholder="Pilih item gudang (kosongkan jika tidak distok)"></div>`).join('')}</div>`}).join('');
   return `<div class="so-det" data-o="${o.id}">${dl}<div class="so-f"><label>Potong stok dari gudang</label><select class="so-wh">${whs.map(w=>`<option value="${w.id}" ${w.id===def?'selected':''}>${E(w.name)}</option>`).join('')}</select></div>${rows}
    ${(WH.items&&WH.items.length)?'':'<div style="font-size:12px;color:#b45309;margin-bottom:6px">Katalog gudang masih kosong — isi dulu di modul Gudang agar bisa dipetakan.</div>'}
    <div class="so-f"><label>Catatan (wajib jika ditolak)</label><input class="so-dn"></div>
    <div class="so-act">${o.pay_status!=='lunas'?'<button class="so-btn grn" disabled>ACC setelah lunas</button>':`<button class="so-btn grn" onclick="soDecide('${o.id}',true)">Setujui &amp; potong stok</button>`}<button class="so-btn red" onclick="soDecide('${o.id}',false)">${o.pay_status!=='lunas'?'Batalkan':'Tolak'}</button></div></div>`;
 }
 window.soPaid=async function(id,bank){
-  if(!(await waiAsk('Tandai booking ini sudah lunas via '+bank+'?')))return;
   try{await call('so_pay',{p_id:id,p_method:bank});soToast('Booking ditandai lunas');await soRefresh();}catch(e){soToast('Gagal: '+(e.message||e),1);}
 };
 const _renderOrig=render;
@@ -43810,8 +43809,16 @@ const role=()=>currentUser&&currentUser.role;
 const can=()=>['supervisor','qc','ppic','moderator','head_moderator','chief-moderator'].includes(role());
 const boss=()=>can()&&!['qc','supervisor'].includes(role());
 const spv=()=>role()==='supervisor';
+const ganti=()=>['ppic','moderator','head_moderator','chief-moderator'].includes(role());
+const saya=()=>currentUser&&currentUser.id;
 let sup={on:false,spk:[]};
-const cekView=()=>!sup.on?'<p>Alur supervisor belum diaktifkan.</p>':sup.spk.map(k=>`<div class="card"><h4>${E(k.no)} · cek hasil ${E(k.status)}</h4><small>${(k.lines||[]).reduce((a,l)=>a+Number(l.qty),0)} pcs · tenggat ${E(k.due)}</small>
+const OPER={opik:'Opik',ciska:'Ciska'};
+/* SPK yang boleh dicek user ini: supervisor & pengganti semua, lainnya hanya yang dioper ke dia */
+const cekList=()=>spv()||ganti()?sup.spk:sup.spk.filter(k=>k.checker===saya());
+const titip=()=>!!currentUser&&sup.spk.some(k=>k.checker===saya());
+const masuk=()=>can()||titip();
+const operBox=k=>saya()===HEAD_MODERATOR_ID?`<label style="display:block;margin:8px 0">Dicek oleh <select data-oper="${k.id}"><option value="">Iwan (Supervisor)</option>${Object.entries(OPER).map(([v,n])=>`<option value="${v}" ${k.checker===v?'selected':''}>${n}</option>`).join('')}</select></label>`:k.checker?`<small style="display:block">Dioper ke ${E(OPER[k.checker]||k.checker)}</small>`:'';
+const cekView=()=>!sup.on?'<p>Alur supervisor belum diaktifkan.</p>':cekList().map(k=>`<div class="card"><h4>${E(k.no)} · cek hasil ${E(k.status)}</h4><small>${(k.lines||[]).reduce((a,l)=>a+Number(l.qty),0)} pcs · tenggat ${E(k.due)}</small>${operBox(k)}
   <table><tr><th>Barang</th><th>SPK</th><th>Hasil ${E(k.status)}</th></tr>${(k.lines||[]).map(l=>`<tr><td>${E(l.name)}</td><td>${Number(l.qty)}</td><td><input type="number" min="0" inputmode="numeric" data-n="${l.id}" aria-label="Hasil ${E(l.name)}" style="width:76px"></td></tr>`).join('')}</table>
   ${k.checks.map(c=>`<small style="display:block">${c.ok?'✓':'✕'} ${E(c.stage)}${c.counts?' · hasil '+c.counts.reduce((a,x)=>a+Number(x.n),0)+' pcs':''}${c.note?' · '+E(c.note):''}</small>`).join('')}
   <div class="act"><button class="go" data-cek="${k.id}" data-st="${E(k.status)}" data-v="1">Sesuai, lanjutkan</button><button class="no" data-cek="${k.id}" data-st="${E(k.status)}">Tidak sesuai</button></div></div>`).join('')||'<p>Tidak ada SPK yang perlu dicek.</p>';
@@ -43829,9 +43836,10 @@ const stats=t=>`<div class="stats">${COLS.map(x=>`<div class="st"><b>${t[x[0]]}<
 const entered=()=>[...queue.filter(q=>fill[q.line_id]&&(num(fill[q.line_id].good)||num(fill[q.line_id].reject))).map(q=>({...fill[q.line_id],item_id:q.item_id,spk_line_id:q.line_id,name:q.name,sb:q.sb,sisa:q.sisa})),
   ...extra.filter(l=>l.name.trim()||num(l.good)||num(l.reject))];
 async function load(){
-  try{if(!items.length)items=(await whCall('qc_meta',{})||[]).filter(i=>i.kind==='jadi');
+  try{if(!can()){sup=await whCall('sup_data',{})||{on:false,spk:[]};queue=[];rows=[];if(badge)badge.textContent=cekList().length||'';return;}
+    if(!items.length)items=(await whCall('qc_meta',{})||[]).filter(i=>i.kind==='jadi');
     [queue,rows,sup]=await Promise.all([whCall('qc_queue',{}),whCall('qc_list',{}),whCall('sup_data',{})]);sup=sup||{on:false,spk:[]};queue=queue||[];rows=rows||[];}catch(e){toast('Gagal memuat QC: '+e.message);}
-  if(badge)badge.textContent=(spv()?sup.spk.length+queue.length:role()==='qc'?(sup.on?rows.filter(r=>r.status==='menunggu'&&r.stage==='qc2').length:queue.length):rows.filter(r=>r.status==='menunggu'&&r.stage!=='qc2').length)||'';
+  if(badge)badge.textContent=(spv()?sup.spk.length+queue.length:role()==='qc'?(sup.on?rows.filter(r=>r.status==='menunggu'&&r.stage==='qc2').length+cekList().length:queue.length):rows.filter(r=>r.status==='menunggu'&&r.stage!=='qc2').length)||'';
 }
 const nums=(v,attr)=>`<div class="nums"><label>Lolos<input ${attr} data-k="good" type="number" min="0" inputmode="numeric" value="${E(v.good)}"></label><label>Reject<input ${attr} data-k="reject" type="number" min="0" inputmode="numeric" value="${E(v.reject)}"></label>`;
 const noteBox=(v,attr)=>`<input class="note" ${attr} data-k="note" value="${E(v.note)}" placeholder="Kenapa reject? (wajib)" aria-label="Catatan reject" ${num(v.reject)?'':'hidden'}>`;
@@ -43855,7 +43863,12 @@ function card(r){
   ${r.status==='ditolak'&&(spv()||(role()==='qc'&&!sup.on))?`<div class="act"><button data-fix="${r.id}">Salin &amp; perbaiki</button></div>`:''}</div>`;}
 function draw(){
   const wait=rows.filter(r=>r.status==='menunggu');
-  const tabs=[...(spv()?[['cek','Cek SPK ('+sup.spk.length+')']]:[]),...(spv()||(role()==='qc'&&!sup.on)?[['form',(spv()?'QC 1 (':'Antrean QC (')+queue.length+')']]:[]),['wait',(role()==='qc'&&sup.on?'Verifikasi QC 2':boss()?'Perlu ACC':'Diproses')+' ('+wait.filter(r=>!boss()||r.stage!=='qc2').length+')'],['all','Riwayat & rekap']];
+  const cek=sup.on&&(spv()||cekList().length)?[['cek','Cek SPK ('+cekList().length+')']]:[];
+  const qc1=spv()||(role()==='qc'&&!sup.on)||(ganti()&&sup.on&&queue.length)?[['form',(spv()?'QC 1 (':role()==='qc'?'Antrean QC (':'QC 1 cadangan (')+queue.length+')']]:[];
+  const lain=can()?[['wait',(role()==='qc'&&sup.on?'Verifikasi QC 2':boss()?'Perlu ACC':'Diproses')+' ('+wait.filter(r=>!boss()||r.stage!=='qc2').length+')'],['all','Riwayat & rekap']]:[];
+  /* pengganti: tab kerja utamanya tetap di depan */
+  const tabs=ganti()?[...lain,...cek,...qc1]:[...cek,...qc1,...lain];
+  if(!tabs.length){box.innerHTML='<div class="w"><h2>Cek SPK</h2><p>Tidak ada SPK yang perlu kamu cek.</p></div>';return;}
   if(!tabs.some(t=>t[0]===tab))tab=tabs[0][0];
   let body;
   if(tab==='cek')body=cekView();
@@ -43880,7 +43893,7 @@ function make(){
   const rec=d=>d.q?(fill[d.q]=fill[d.q]||{good:'',reject:'',note:''}):extra[d.x];
   const sumNow=()=>{const t=totals(entered());box.querySelectorAll('[data-s]').forEach(x=>x.textContent=t[x.dataset.s]);};
   box.oninput=e=>{const t=e.target,d=t.dataset;if(d.k){rec(d)[d.k]=t.value;const it=t.closest('.item');if(d.k==='reject')it.querySelector('.note').hidden=!num(t.value);if(d.q)it.classList.toggle('fill',!!(num(fill[d.q].good)||num(fill[d.q].reject)));sumNow();}else if('note' in d)note=t.value;};
-  box.onchange=e=>{const t=e.target;if('from' in t.dataset){from=t.value;draw();}else if('to' in t.dataset){to=t.value;draw();}};
+  box.onchange=async e=>{const t=e.target;if(t.dataset.oper){try{await whCall('spk_oper',{p_id:t.dataset.oper,p_to:t.value});toast(t.value?'Cek SPK dioper ke '+OPER[t.value]:'Dikembalikan ke Iwan');}catch(x){toast(x.message);}await load();draw();}else if('from' in t.dataset){from=t.value;draw();}else if('to' in t.dataset){to=t.value;draw();}};
   box.onclick=async e=>{const b=e.target.closest('button');if(!b||busy)return;const d=b.dataset;
     if(d.tab){tab=d.tab;draw();return;}
     if(d.all){const x=queue.find(q=>q.line_id===d.all);fill[d.all]={good:x.sisa,reject:'',note:''};draw();return;}
@@ -43893,7 +43906,7 @@ function make(){
       else if(d.cek){const ok=!!d.v,inp=[...b.closest('.card').querySelectorAll('[data-n]')];
         if(inp.some(x=>x.value===''))throw new Error('Isi jumlah hasil semua barang dulu');
         const counts=inp.map(x=>({id:x.dataset.n,n:parseInt(x.value,10)}));const kurang=inp.reduce((a,x)=>a+Math.max(0,Number(x.closest('tr').cells[1].textContent)-parseInt(x.value,10)),0);const v=ok&&!kurang?'':((await dhpPrompt(ok?'Kurang '+kurang+' pcs. Kenapa?':'Apa yang tidak sesuai?','',{text:ok?'Yang jadi tetap lanjut, sisanya otomatis jadi SPK baru.':'',ok:'Kirim',required:true,danger:true}))||'').trim();
-        if(ok?(kurang?v:await waiAsk('Hasil '+d.st+' sesuai SPK? Lanjut ke tahap berikutnya.')):v){await whCall('spk_check',{p_id:d.cek,p_stage:d.st,p_ok:ok,p_note:v,p_counts:counts});toast('Hasil cek tersimpan');if(ok&&d.st==='jahit'){tab='form';toast('Cek SPK selesai, lanjut isi QC 1');}}}
+        if(ok?(kurang?v:await waiAsk('Hasil '+d.st+' sesuai SPK? Lanjut ke tahap berikutnya.')):v){await whCall('spk_check',{p_id:d.cek,p_stage:d.st,p_ok:ok,p_note:v,p_counts:counts});toast('Hasil cek tersimpan');if(ok&&d.st==='jahit'&&(spv()||ganti())){tab='form';toast('Cek SPK selesai, lanjut isi QC 1');}}}
       else if(d.ver){const card=b.closest('.card'),m={};card.querySelectorAll('[data-l]').forEach(x=>{(m[x.dataset.l]=m[x.dataset.l]||{id:x.dataset.l})[x.dataset.f]=x.value;});
         if(await waiAsk('Jumlah sudah dicek? Teruskan ke PPIC untuk ACC.')){await whCall('qc_verify',{p_id:d.ver,p_ok:true,p_note:'',p_lines:Object.values(m)});toast('Diteruskan ke PPIC');}else{busy=false;b.disabled=false;return;}}
       else if(d.rej){const v=((await dhpPrompt('Alasan penolakan','',{ok:'Tolak Laporan',required:true,danger:true}))||'').trim();if(v){await whCall('qc_verify',{p_id:d.rej,p_ok:false,p_note:v,p_lines:[]});toast('Laporan ditolak');}}
@@ -43905,7 +43918,7 @@ function make(){
   btn.innerHTML='<span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 11l3 3 8-8M20 12v7a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1h11"/></svg></span><span>Quality Control</span><b class="qn" style="margin-left:auto"></b>';
   badge=btn.querySelector('b');btn.onclick=show;
   document.getElementById('sb-nav').prepend(btn);document.querySelector('.main>.content').before(box);
-  const nav=window.navTo;window.navTo=function(p){if(p==='qc'&&can()){show();return;}hide();return nav.apply(this,arguments);};
+  const nav=window.navTo;window.navTo=function(p){if(p==='qc'&&masuk()){show();return;}hide();return nav.apply(this,arguments);};
   document.getElementById('sidebar').addEventListener('click',e=>{const n=e.target.closest('.nav-item');if(n&&n!==btn&&!n.classList.contains('nav-grp-head'))hide();});
 }
 async function show(){
@@ -43915,12 +43928,15 @@ async function show(){
   if(spv()){if(tab==='cek'&&!sup.spk.length&&queue.length)tab='form';else if(tab==='form'&&!queue.length&&sup.spk.length)tab='cek';}draw();
 }
 function hide(){if(!box||box.style.display!=='block')return;box.style.display='none';document.querySelector('.main>.content').style.display='';btn.classList.remove('active');}
-window.qcHome=()=>{if(!can())return;if(!box)make();if(who!==currentUser.id){who=currentUser.id;items=[];reset();}btn.style.display='';show();};
-setInterval(()=>{const ok=can();if(!box){if(!ok)return;make();}btn.style.display=ok?'':'none';document.body.classList.toggle('role-qc',role()==='qc');document.body.classList.toggle('role-supervisor',spv());
+window.qcHome=()=>{if(!masuk())return;if(!box)make();if(who!==currentUser.id){who=currentUser.id;items=[];reset();}btn.style.display='';show();};
+/* staf gudang: menu QC muncul hanya kalau ada SPK yang dioper ke dia */
+let cekAt=0;
+setInterval(()=>{if(currentUser&&currentUser.role==='gudang_staff'&&!document.hidden&&Date.now()-cekAt>30000){cekAt=Date.now();whCall('sup_data',{}).then(r=>{sup=r||{on:false,spk:[]};if(badge)badge.textContent=cekList().length||'';}).catch(()=>{});}
+  const ok=masuk();if(!box){if(!ok)return;make();}btn.style.display=ok?'':'none';document.body.classList.toggle('role-qc',role()==='qc');document.body.classList.toggle('role-supervisor',spv());
   if(!ok){hide();who=null;return;}
   if(who!==currentUser.id){who=currentUser.id;items=[];reset();load();if(role()==='qc'||spv())show();}},1500);
 /* segarkan otomatis, kecuali sedang mengisi form */
-setInterval(()=>{if(box&&can()&&!document.hidden)load().then(()=>{if(box.style.display==='block'&&(tab!=='form'||!entered().length)&&!busy&&!box.contains(document.activeElement))draw();});},30000);
+setInterval(()=>{if(box&&masuk()&&!document.hidden)load().then(()=>{if(box.style.display==='block'&&(tab!=='form'||!entered().length)&&!busy&&!box.contains(document.activeElement))draw();});},30000);
 })();
 </script>
 <script id="lb-js">
