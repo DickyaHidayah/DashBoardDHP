@@ -42301,7 +42301,7 @@ window.soSubmit=async function(){
     SO.form={buyer_type:'',buyer:'',wa:'',wa_cc:'62',address:'',courier:'',shipping:'',pay:'',note:'',pay_status:'lunas',disc_type:'rp',disc:''};try{SO.meta=await call('so_meta')||SO.meta}catch(e){}SO.lines=[newLine()];SO.edit=null;SO.tab='mine';await soRefresh();
   }catch(e){soToast('Gagal: '+(e.message||e),1);b.disabled=false;b.textContent=f.pay_status==='booking'?'Simpan booking':f.pay_status==='dp'?'Simpan DP':'Kirim untuk Diperiksa';}
 };
-function lineTxt(l){return `${E(l.kind)}${addTxt(l.addons)?' · '+E(addTxt(l.addons)):''}${l.color?' · sprei '+E(l.color):''}${l.motif?(l.sarbagul_item_id&&!isKatun(l.kind)?' · sarbagul ':' · ')+E(l.motif)+(isKatun(l.kind)&&l.sarbagul_item_id?' + sarbagul':''):''} · ${l.size} × ${Number(l.qty)}`}
+function lineTxt(l){return `${tinggi(l.addons)!==30?'<span class="tg tg-custom" style="margin:0 6px 0 0">CUSTOM</span>':''}${E(l.kind)}${addTxt(l.addons)?' · '+E(addTxt(l.addons)):''}${l.color?' · sprei '+E(l.color):''}${l.motif?(l.sarbagul_item_id&&!isKatun(l.kind)?' · sarbagul ':' · ')+E(l.motif)+(isKatun(l.kind)&&l.sarbagul_item_id?' + sarbagul':''):''} · ${l.size} × ${Number(l.qty)}`}
 function listHtml(arr,approve,showCreator,cek){
   if(!arr.length)return '<div class="so-empty">'+(approve?'Tidak ada form yang menunggu ACC 🎉':cek?'Tidak ada order yang perlu dicek 🎉':'Belum ada data.')+'</div>';
   return arr.map(o=>{
@@ -42325,7 +42325,7 @@ function listHtml(arr,approve,showCreator,cek){
       else if(approve)d+=approveHtml(o)+`<div class="so-act"><button class="so-btn ghost" onclick="soReturn('${o.id}')">Kembalikan ke CS</button></div>`;
       else d+=`<div class="so-act"><button class="so-btn ghost" onclick="soAgain('${o.id}')">Isi lagi</button></div>`;
     }
-    return `<div class="so-card"><div class="so-hd" onclick="${approve||cek?'':`soTog('${o.id}')`}" style="cursor:pointer"><div><b>${E(o.buyer)}</b>${o.buyer_type?' <span style="font-size:11px;opacity:.6">'+E(o.buyer_type)+'</span>':''}<small>${E(o.no)} · ${E(dt(o.created_at))}${showCreator||approve?' · '+E(o.creator):''}</small><small style="${S.late?'color:#dc2626;font-weight:700':''}">${E(S.text)}</small></div><div style="text-align:right"><div class="so-chip ${S.chip}">${S.label}</div>${o.status==='menunggu'&&o.pay_status!=='lunas'?`<div class="so-chip booking" style="margin-top:3px">${o.pay_status}</div>`:''}${Number(o.discount)?`<div style="font-size:11px;opacity:.6;margin-top:3px">${discTxt(o)} ${rp(o.discount)}</div>`:''}<div style="font-weight:700;margin-top:4px;font-size:14px">${rp(o.total)}</div></div></div>${d}</div>`;
+    return `<div class="so-card${o.buyer_type?' by-'+E(o.buyer_type):''}"><div class="so-hd" onclick="${approve||cek?'':`soTog('${o.id}')`}" style="cursor:pointer"><div><b>${E(o.buyer)}</b>${o.buyer_type?'<span class="tg tg-'+E(o.buyer_type)+'">'+E(o.buyer_type)+'</span>':''}${o.lines.some(l=>tinggi(l.addons)!==30)?'<span class="tg tg-custom">CUSTOM</span>':''}<small>${E(o.no)} · ${E(dt(o.created_at))}${showCreator||approve?' · '+E(o.creator):''}</small><small style="${S.late?'color:#dc2626;font-weight:700':''}">${E(S.text)}</small></div><div style="text-align:right"><div class="so-chip ${S.chip}">${S.label}</div>${o.status==='menunggu'&&o.pay_status!=='lunas'?`<div class="so-chip booking" style="margin-top:3px">${o.pay_status}</div>`:''}${Number(o.discount)?`<div style="font-size:11px;opacity:.6;margin-top:3px">${discTxt(o)} ${rp(o.discount)}</div>`:''}<div style="font-weight:700;margin-top:4px;font-size:14px">${rp(o.total)}</div></div></div>${d}</div>`;
   }).join('');
 }
 window.soTog=id=>{SO.open[id]=!SO.open[id];render();};
@@ -42907,6 +42907,15 @@ const _d=window.whDash;window.whDash=function(){return flowCard()+_d.apply(this,
   };
 })();
 </script>
+<style id="tag-css">
+.tg{display:inline-block;padding:2px 9px;margin-left:6px;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:.03em;border:1px solid;vertical-align:middle}
+.tg-Agen{color:#a16207;background:#a1620714;border-color:#a1620755}
+.tg-Reseller{color:#9c3a78;background:#9c3a7814;border-color:#9c3a7855}
+.tg-Ecer{color:#3b6ea8;background:#3b6ea814;border-color:#3b6ea855}
+.tg-custom{color:#0f766e;background:#0f766e14;border:1px dashed #0f766e}
+.so-card.by-Agen{box-shadow:inset 3px 0 0 #a16207}.so-card.by-Reseller{box-shadow:inset 3px 0 0 #9c3a78}.so-card.by-Ecer{box-shadow:inset 3px 0 0 #3b6ea8}
+#so-root .so-card[class*=" by-"]{padding-left:12px}
+</style>
 <style id="spk-css">
 #sk-switch{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:var(--surface2,#f3f4f6);margin-bottom:16px}
 #sk-switch button,.sk-tabs button,.sk-chip,.sk-main,.sk-ghost,.sk-link,.sk-add,.sk-more,.sk-qty button{font:inherit;cursor:pointer;border:0;background:none;color:inherit;transition:background .2s,color .2s,transform .15s,box-shadow .2s}
@@ -42974,8 +42983,31 @@ window.whProduksiAsli=window.whProduksi;
   }
   const openList = () => D.list.filter(s => s.status !== 'selesai');
   let sort = 'urgent', size = '', last = null;
+  const cust = {};
+  const custHtml = () => { const L = Object.keys(cust).filter(id => pick[id]); return L.length ? `<div class="sk-job"><b>📐 Custom di SPK ini</b>${L.map(id => `<div class="sk-row sk-sel" data-id="${id}"><span>${E(cust[id])}</span><div class="sk-qty"><button data-d="-1" aria-label="Kurangi">−</button><input type="number" inputmode="numeric" value="${pick[id]}"><button data-d="1" aria-label="Tambah">+</button></div></div>`).join('')}</div>` : ''; };
+  function customForm(){
+    const std = WH.items.filter(i => !i.is_bundle && !i.is_custom && i.w && i.l), bases = [...new Set(std.map(whBase))].sort();
+    whModal('📐 Tambah Custom ke SPK', `<div class="wh-form"><div class="hintbox">Isi hanya kalau ada pesanan ukuran khusus. Barang langsung masuk SPK bareng barang reguler.</div>
+      <label>Jenis sprei<select class="fi" id="skc-base"><option value="">— pilih —</option>${bases.map(b => `<option>${E(b)}</option>`).join('')}</select></label>
+      <div class="wh-row4"><label>Lebar (cm)<input class="fi" type="number" id="skc-w"></label><label>Panjang (cm)<input class="fi" type="number" id="skc-l" value="200"></label><label>Tinggi (cm)<input class="fi" type="number" id="skc-h" value="30"></label><label>Jumlah<input class="fi" type="number" min="1" id="skc-q" value="1"></label></div></div>`,
+      '<button class="btn-sm btn-cancel" onclick="closeModal()">Batal</button><button class="btn-sm btn-gold" id="skc-ok">Masukkan ke SPK</button>');
+    document.getElementById('skc-ok').onclick = async e => {
+      const g = x => document.getElementById('skc-' + x).value, base = g('base'), w = parseInt(g('w'), 10), l = parseInt(g('l'), 10), h = parseInt(g('h'), 10) || 0, n = parseInt(g('q'), 10);
+      if (!base || !(w > 0) || !(l > 0) || !(n > 0)) return toast('Lengkapi jenis, ukuran, dan jumlah');
+      const name = `${base} Custom ${w}x${l}${h ? 'x' + h : ''}`, btn = e.target; btn.disabled = true;
+      try {
+        let id = (WH.items.find(i => i.is_custom && String(i.name).toLowerCase() === name.toLowerCase()) || {}).id;
+        if (!id) {
+          const near = std.filter(i => whBase(i) === base).sort((a, b) => Math.abs(a.w - w) + Math.abs(a.l - l) - Math.abs(b.w - w) - Math.abs(b.l - l))[0], r = w * l / (near.w * near.l), est = v => Math.round((Number(v) || 0) * r / 1000) * 1000;
+          id = (await whCall('wh_item_save', { p: { name, is_custom: true, category: 'sprei', material: near.material || '', color: near.color || '', w, l, h: h || '', cost: est(near.cost), price: est(near.price) } })).id;
+          await whLoad();
+        }
+        cust[id] = name; pick[id] = (pick[id] || 0) + n; closeModal(); tab = 'rec'; draw();
+      } catch (err) { toast('Gagal: ' + whErr(err)); btn.disabled = false; }
+    };
+  }
   const HEX = { 'hijau tua': '#14532d', 'baby blue': '#a9d3f5', benhur: '#1f4fbf', blue: '#3b82f6', biru: '#3b82f6', navy: '#1e2a5a', hijau: '#22a35a', abu: '#9ca3af', hitam: '#1f2937', putih: '#f8fafc', kuning: '#facc15', merah: '#dc2626', maroon: '#7f1d1d', pink: '#f472b6', ungu: '#8b5cf6', coklat: '#8b5e3c', cream: '#f3e5c3', krem: '#f3e5c3', orange: '#f97316', tosca: '#14b8a6' };
-  const split = n => { const m = String(n).match(/^(.*?)\s*(\d{2,3}(?:\s*x\s*\d{2,3})?)\s*$/i); return m ? [m[1].trim(), m[2]] : [String(n).trim(), '']; };
+  const split = n => { const m = String(n).match(/^(.*?)\s*(\d{2,3}(?:\s*x\s*\d{2,3})*)\s*$/i); return m ? [m[1].trim(), m[2]] : [String(n).trim(), '']; };
   const label = b => { const m = b.match(/^(sprei\s+(?:kaos|katun))\s+(.*)$/i); return m ? [m[1].toLowerCase().replace(/\b\w/g, c => c.toUpperCase()), m[2]] : ['', b]; };
   const sum = (a, k) => a.reduce((t, r) => t + Number(r[k] || 0), 0);
   function groups(list){
@@ -42997,8 +43029,8 @@ window.whProduksiAsli=window.whProduksi;
   function recHtml(){
     const found = D.rec.filter(r => (!flt || r.prio === flt) && (!size || split(r.name)[1] === size) && q.toLowerCase().split(/\s+/).every(w => r.name.toLowerCase().includes(w))), list = groups(found), n = Object.keys(pick).length, t = total(), c = D.capacity;
     const sizes = [...new Set(D.rec.map(r => split(r.name)[1]).filter(Boolean))].sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
-    return `<div class="sk-tools"><input class="fi sk-search" placeholder="Cari motif, warna, atau ukuran…" value="${E(q)}">${[[0, 'Semua'], [1, 'Pesanan'], [2, 'Habis'], [3, 'Menipis']].map(f => `<button class="sk-chip ${flt === f[0] ? 'on' : ''}" data-f="${f[0]}">${f[1]} <small>${f[0] ? D.rec.filter(r => r.prio === f[0]).length : D.rec.length}</small></button>`).join('')}<select class="sk-chip" id="sk-sort" aria-label="Urutkan">${[['urgent', 'Paling mendesak'], ['az', 'Warna/motif A–Z'], ['za', 'Warna/motif Z–A'], ['laku', 'Paling laku']].map(o => `<option value="${o[0]}" ${sort === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select><select class="sk-chip" id="sk-size" aria-label="Ukuran"><option value="">Semua ukuran</option>${sizes.map(z => `<option ${size === z ? 'selected' : ''}>${z}</option>`).join('')}</select></div>
-      <div class="sk-grid">${list.slice(0, limit).map(card).join('') || '<div class="sk-empty">Tidak ada barang di daftar ini.</div>'}</div>${list.length > limit ? `<button class="sk-more">Tampilkan lagi (${list.length - limit})</button>` : ''}
+    return `<div class="sk-tools"><button class="sk-chip" id="sk-custom">＋ Custom</button><input class="fi sk-search" placeholder="Cari motif, warna, atau ukuran…" value="${E(q)}">${[[0, 'Semua'], [1, 'Pesanan'], [2, 'Habis'], [3, 'Menipis']].map(f => `<button class="sk-chip ${flt === f[0] ? 'on' : ''}" data-f="${f[0]}">${f[1]} <small>${f[0] ? D.rec.filter(r => r.prio === f[0]).length : D.rec.length}</small></button>`).join('')}<select class="sk-chip" id="sk-sort" aria-label="Urutkan">${[['urgent', 'Paling mendesak'], ['az', 'Warna/motif A–Z'], ['za', 'Warna/motif Z–A'], ['laku', 'Paling laku']].map(o => `<option value="${o[0]}" ${sort === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select><select class="sk-chip" id="sk-size" aria-label="Ukuran"><option value="">Semua ukuran</option>${sizes.map(z => `<option ${size === z ? 'selected' : ''}>${z}</option>`).join('')}</select></div>
+      ${custHtml()}<div class="sk-grid">${list.slice(0, limit).map(card).join('') || '<div class="sk-empty">Tidak ada barang di daftar ini.</div>'}</div>${list.length > limit ? `<button class="sk-more">Tampilkan lagi (${list.length - limit})</button>` : ''}
       <div class="sk-bar"><div style="flex:1;min-width:160px"><b>${n} barang · ${t} pcs</b><div class="sk-meter"><i style="width:${Math.min(100, t / c * 100)}%"></i></div><small>${t ? 'Perkiraan ' + Math.ceil(t / c) + ' hari kerja' : 'Kapasitas ' + c + ' pcs per hari'}</small></div><button class="sk-ghost" id="sk-auto">Isi otomatis 1 hari</button><button class="sk-main" id="sk-make" ${t ? '' : 'disabled'}>Buat SPK →</button></div>`;
   }
   function jobHtml(s, i){
@@ -43024,6 +43056,7 @@ window.whProduksiAsli=window.whProduksi;
     $$('[data-f]').forEach(b => { b.onclick = () => { flt = +b.dataset.f; limit = 24; draw(); }; });
     $('#sk-cap').onchange = e => run('spk_capacity', { p_n: parseInt(e.target.value, 10) || 0 }, '✓ Kapasitas disimpan');
     const s = $('.sk-search'); if (s) s.oninput = () => { q = s.value; limit = 24; const at = s.selectionStart; draw(); const x = $('.sk-search'); x.focus(); x.setSelectionRange(at, at); };
+    const cb = $('#sk-custom'); if (cb) cb.onclick = customForm;
     const more = $('.sk-more'); if (more) more.onclick = () => { limit += 24; draw(); };
     const so = $('#sk-sort'); if (so) so.onchange = () => { sort = so.value; limit = 24; document.getElementById('spk').classList.remove('calm'); draw(); };
     const sz = $('#sk-size'); if (sz) sz.onchange = () => { size = sz.value; limit = 24; draw(); };
@@ -43039,14 +43072,14 @@ window.whProduksiAsli=window.whProduksi;
       const i = row.querySelector('input'); i.onchange = () => setQty(id, parseInt(i.value, 10) || 0);
     });
     const auto = $('#sk-auto'); if (auto) auto.onclick = () => {
-      Object.keys(pick).forEach(k => delete pick[k]); let left = D.capacity;
-      D.rec.forEach(r => { const n = Math.min(Number(r.qty), left); if (n > 0) { pick[r.id] = n; left -= n; } }); draw();
+      Object.keys(pick).forEach(k => { if (!cust[k]) delete pick[k]; }); let left = Math.max(0, D.capacity - total());
+      D.rec.forEach(r => { const n = cust[r.id] ? 0 : Math.min(Number(r.qty), left); if (n > 0) { pick[r.id] = n; left -= n; } }); draw();
     };
     const make = $('#sk-make'); if (make) make.onclick = async () => {
       const lines = Object.entries(pick).map(([id, qty]) => ({ id, qty }));
       if (!(await waiAsk(`Buat SPK untuk ${lines.length} barang (${total()} pcs)?`))) return;
       make.disabled = true;
-      if (await run('spk_create', { p_lines: lines })) { Object.keys(pick).forEach(k => delete pick[k]); tab = 'open'; draw(); }
+      if (await run('spk_create', { p_lines: lines })) { [pick, cust].forEach(o => Object.keys(o).forEach(k => delete o[k])); tab = 'open'; draw(); }
     };
     $$('.sk-job').forEach(j => j.querySelectorAll('[data-a]').forEach(b => { b.onclick = async () => {
       const a = b.dataset.a, job = D.list.find(x => x.id === j.dataset.id);
@@ -44079,8 +44112,8 @@ const cekList=()=>spv()||ganti()?sup.spk:sup.spk.filter(k=>k.checker===saya());
 const titip=()=>!!currentUser&&sup.spk.some(k=>k.checker===saya());
 const masuk=()=>can()||titip();
 const operBox=k=>saya()===HEAD_MODERATOR_ID?`<label style="display:block;margin:8px 0">Dicek oleh <select data-oper="${k.id}"><option value="">Supervisor</option>${Object.entries(OPER).map(([v,n])=>`<option value="${v}" ${k.checker===v?'selected':''}>${n}</option>`).join('')}</select></label>`:k.checker?`<small style="display:block">Dioper ke ${E(OPER[k.checker]||k.checker)}</small>`:'';
-const cekView=()=>!sup.on?'<p>Alur supervisor belum diaktifkan.</p>':cekList().map(k=>`<div class="card"><h4>${E(k.no)} · cek hasil ${E(k.status)}</h4><small>${(k.lines||[]).reduce((a,l)=>a+Number(l.qty),0)} pcs · tenggat ${E(k.due)}</small>${operBox(k)}
-  <table><tr><th>Barang</th><th>SPK</th><th>Hasil ${E(k.status)}</th></tr>${(k.lines||[]).map(l=>`<tr><td>${E(l.name)}</td><td>${Number(l.qty)}</td><td><input type="number" min="0" inputmode="numeric" data-n="${l.id}" aria-label="Hasil ${E(l.name)}" style="width:76px"></td></tr>`).join('')}</table>
+const cekView=()=>!sup.on?'<p>Alur supervisor belum diaktifkan.</p>':cekList().map(k=>`<div class="card"><h4>${E(k.no)} · cek hasil ${E(k.status)}${(k.lines||[]).some(l=>/\bcustom\b/i.test(l.name))?'<span class="tg tg-custom">CUSTOM</span>':''}</h4><small>${(k.lines||[]).reduce((a,l)=>a+Number(l.qty),0)} pcs · tenggat ${E(k.due)}</small>${operBox(k)}
+  <table><tr><th>Barang</th><th>SPK</th><th>Hasil ${E(k.status)}</th></tr>${(k.lines||[]).map(l=>`<tr><td>${E(l.name)}${/\bcustom\b/i.test(l.name)?'<span class="tg tg-custom">CUSTOM</span>':''}</td><td>${Number(l.qty)}</td><td><input type="number" min="0" inputmode="numeric" data-n="${l.id}" aria-label="Hasil ${E(l.name)}" style="width:76px"></td></tr>`).join('')}</table>
   ${k.checks.map(c=>`<small style="display:block">${c.ok?'✓':'✕'} ${E(c.stage)}${c.counts?' · hasil '+c.counts.reduce((a,x)=>a+Number(x.n),0)+' pcs':''}${c.note?' · '+E(c.note):''}</small>`).join('')}
   <div class="act"><button class="go" data-cek="${k.id}" data-st="${E(k.status)}" data-v="1">Sesuai, lanjutkan</button><button class="no" data-cek="${k.id}" data-st="${E(k.status)}">Tidak sesuai</button></div></div>`).join('')||'<p>Tidak ada SPK yang perlu dicek.</p>';
 const day=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'});
