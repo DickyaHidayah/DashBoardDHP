@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2027-01-02T12-40-00-v220"/>
+<meta name="dhp-build" content="2027-01-02T18-00-00-v221"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -10764,7 +10764,7 @@ async function initDashboard() {
   navShow('n-my-performance', true && !isOwner && !hideMyToolsRole && !can.isWarehouse(r));    // Performa Saya
   navShow('n-cs-hunter',      false);   // v115: halaman CS Hunter (level Bronze→Diamond) disembunyikan untuk semua role
   //  (dulu: can.isCsHunter(r) || isMod || isOwner)   // CS Hunter — level & progress (sendiri utk CS Hunter, semua tim utk Mod/Owner)
-  navShow('n-sales-form', r==='cs_hunter' || r==='admin' || can.whBoss(r)); navShow('ns-cs-tools',      can.canFollowup(r) || isMod || isOwner || can.whBoss(r));   // v53: Section label "Tools" — kini juga muncul utk B2B Marketing (tetap ada utk Mod/Owner krn masih ada Tracking Report & Leaderboard)
+  navShow('n-sales-form', r==='cs_hunter' || r==='admin' || r==='b2b_marketing' || can.whBoss(r)); navShow('ns-cs-tools',      can.canFollowup(r) || isMod || isOwner || can.whBoss(r));   // v53: Section label "Tools" — kini juga muncul utk B2B Marketing (tetap ada utk Mod/Owner krn masih ada Tracking Report & Leaderboard)
   navShow('n-followup',       can.canFollowup(r));   // v63: Follow Up dihapus dari Owner & Moderator — khusus cs_hunter + b2b_marketing + admin (dulu ada || isMod || isOwner)
   navShow('n-b2b-report', isB2B || isMod);   // Tracking Report B2B (anggota tim B2B + moderator)
   try { b2bBadge(); b2bLoadMyTasks(); if (!window._b2bTick) window._b2bTick = setInterval(() => { b2bBadge(); b2bLoadMyTasks(); }, 90000); } catch (e) {}
@@ -25939,7 +25939,7 @@ const MODULES = [
   { k: 'stock_bahan', g: 'gudang', n: 'n-bahan', label: 'Stok Bahan', desc: 'Lihat stok bahan baku (baca saja).', def: r => _mR.wh(r) },
   { k: 'stokview', g: 'umum', n: 'n-stokview', pages: ['stokview'], label: 'Cek Stok', desc: 'Lihat stok (baca saja).', def: r => true },
   { k: 'my_performance', g: 'umum', n: 'n-my-performance', pages: ['my_performance'], label: 'Performa Saya', desc: 'Rapor kinerja pribadi.', def: r => r !== 'owner' && !['cs_hunter', 'admin', 'ppic', 'gudang_staff'].includes(r) },
-  { k: 'sales_form', g: 'tools', n: 'n-sales-form', pages: ['sales_form'], sec: 'ns-cs-tools', label: 'Form Penjualan', desc: 'Isi penjualan, ACC PPIC, stok otomatis berkurang.', def: r => ['cs_hunter','admin'].includes(r) || _mR.whBoss(r) },
+  { k: 'sales_form', g: 'tools', n: 'n-sales-form', pages: ['sales_form'], sec: 'ns-cs-tools', label: 'Form Penjualan', desc: 'Isi penjualan, ACC PPIC, stok otomatis berkurang.', def: r => ['cs_hunter','admin','b2b_marketing'].includes(r) || _mR.whBoss(r) },
   { k: 'followup', g: 'tools', n: 'n-followup', pages: ['followup'], sec: 'ns-cs-tools', label: 'Follow Up', desc: 'Daftar customer yang dihubungi hari ini.', def: r => _mR.staff(r) },
   { k: 'tracking_report', g: 'tools', n: 'n-tracking-report', pages: ['tracking_report'], sec: 'ns-cs-tools', label: 'Tracking Report', desc: 'Laporan harian jam 12:00 & 17:00.', def: r => (_mR.staff(r) && r !== 'b2b_marketing') || _mR.mod(r) || _mR.owner(r) },
   { k: 'leaderboard', g: 'tools', n: 'n-leaderboard', pages: ['leaderboard'], sec: 'ns-cs-tools', label: 'Leaderboard', desc: 'Peringkat performa tim.', def: r => !['ppic', 'gudang_staff'].includes(r) },
@@ -26144,7 +26144,7 @@ function navTo(page, btn) {
   if (page === 'faq'            && !can.canFaqQuickReply(r) && !can.isMod(r) && !isOwnerNav) { toast('CS Hunter / Admin / B2B Marketing / Moderator access required'); return; }
   if (page === 'quick_reply'    && !can.canFaqQuickReply(r) && !can.isMod(r) && !isOwnerNav) { toast('CS Hunter / Admin / B2B Marketing / Moderator access required'); return; }
   // v87: Leaderboard sekarang terbuka untuk SEMUA role yang login (termasuk Host Live) — gerbang role lama dihapus.
-  if (page === 'sales_form' && !(r==='cs_hunter' || r==='admin' || can.whBoss(r))) { toast('Khusus CS Hunter / Admin / PPIC'); return; }
+  if (page === 'sales_form' && !(r==='cs_hunter' || r==='admin' || r==='b2b_marketing' || can.whBoss(r))) { toast('Khusus CS Hunter / Admin / B2B / PPIC'); return; }
   if (page === 'gudang' && !can.whAny(r)) { toast('Khusus tim Gudang / PPIC / Moderator'); return; }
   if (page === 'crm_unreach'    && !can.isMod(r)) { toast('Moderator access required'); return; } // v70: khusus moderator, bukan Owner
 
@@ -41959,6 +41959,8 @@ const SO={tab:'form',lines:[],meta:{motifs:[]},mine:[],pend:[],all:[],open:{},pr
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rp=n=>'Rp '+Math.round(Number(n)||0).toLocaleString('id-ID');
 const dt=i=>{try{return new Date(i).toLocaleString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}).replace(/\./g,':')}catch(e){return ''}};
+/* input order hanya CS, Admin, B2B, Moderator (PPIC hanya cek & ACC) */
+const canInput=()=>!!currentUser&&['cs_hunter','admin','b2b_marketing','moderator','head_moderator'].includes(currentUser.role);
 const isApprover=()=>{try{return can.whBoss(currentUser.role)||currentUser.role==='head_moderator'}catch(e){return false}};
 const myName=()=>{try{return currentUser.full_name||currentUser.name||currentUser.id}catch(e){return ''}};
 const call=(fn,a)=>whCall(fn,a);
@@ -42082,8 +42084,9 @@ window.soRestore=()=>{soSaveHidden([]);render();};
 function render(){ try{ renderX(); dpFill(); }catch(e){ const r=document.getElementById('so-root'); if(r) r.innerHTML='<div class="so-empty">Gagal memuat tampilan: '+E(e.message)+'<br><br><button class="so-btn" onclick="soOpen()">Coba lagi</button></div>'; } }
 function renderX(){
   const r=document.getElementById('so-root');if(!r)return;
-  const tabs=[['form','Isi Form'],['mine','Lacak Pesanan']];
+  const tabs=canInput()?[['form','Isi Form'],['mine','Lacak Pesanan']]:[];
   if(isApprover()){tabs.push(['cek','Cek Order'+(cekList().length?' ('+cekList().length+')':'')]);tabs.push(['pend','Antrian ACC'+(accList().length?' ('+accList().length+')':'')]);tabs.push(['all','Semua']);}
+  if(tabs.length&&!tabs.some(t=>t[0]===SO.tab))SO.tab=tabs[0][0];
   let h='<div class="so-tabs">'+tabs.map(t=>`<button class="${SO.tab===t[0]?'on':''}" onclick="soTab('${t[0]}')">${E(t[1])}</button>`).join('')+'</div>';
   if(SO.tab==='form')h+=formHtml();
   else if(SO.tab==='mine')h+=soBar(SO.mine)+listHtml(soView(SO.mine),false);
@@ -42327,11 +42330,11 @@ function listHtml(arr,approve,showCreator,cek){
       const book=o.status==='menunggu'&&o.pay_status!=='lunas';
       d+=flowHtml(o);
       if(book)d+=payChips(o);
-      if(!approve&&!cek&&o.status==='menunggu'&&currentUser&&((o.created_by===currentUser.id&&!o.checked_at)||currentUser.role==='moderator'))d+=`<div class="soe-row"><button onclick="soEdit('${o.id}')"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>Edit</button><button class="del" onclick="soDel('${o.id}')"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>Hapus</button></div>`;
+      if(!approve&&!cek&&o.status==='menunggu'&&canInput()&&((o.created_by===currentUser.id&&!o.checked_at)||currentUser.role==='moderator'))d+=`<div class="soe-row"><button onclick="soEdit('${o.id}')"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>Edit</button><button class="del" onclick="soDel('${o.id}')"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>Hapus</button></div>`;
       if(!approve&&!cek&&o.status==='disetujui'&&!o.shipped_at&&isApprover())d+=`<div class="so-act"><button class="so-btn grn" onclick="soShip('${o.id}')">Tandai dikirim</button></div>`;
       if(cek)d+=checkHtml(o);
       else if(approve)d+=approveHtml(o)+`<div class="so-act"><button class="so-btn ghost" onclick="soReturn('${o.id}')">Kembalikan ke CS</button></div>`;
-      else d+=`<div class="so-act"><button class="so-btn ghost" onclick="soAgain('${o.id}')">Isi lagi</button></div>`;
+      else if(canInput())d+=`<div class="so-act"><button class="so-btn ghost" onclick="soAgain('${o.id}')">Isi lagi</button></div>`;
     }
     return `<div class="so-card${o.buyer_type?' by-'+E(o.buyer_type):''}"><div class="so-hd" onclick="${approve||cek?'':`soTog('${o.id}')`}" style="cursor:pointer"><div><b>${E(o.buyer)}</b>${o.buyer_type?'<span class="tg tg-'+E(o.buyer_type)+'">'+E(o.buyer_type)+'</span>':''}${o.lines.some(l=>tinggi(l.addons)!==30)?'<span class="tg tg-custom">CUSTOM</span>':''}<small>${E(o.no)} · ${E(dt(o.created_at))}${showCreator||approve?' · '+E(o.creator):''}</small><small style="${S.late?'color:#dc2626;font-weight:700':''}">${E(S.text)}</small></div><div style="text-align:right"><div class="so-chip ${S.chip}">${S.label}</div>${o.status==='menunggu'&&o.pay_status!=='lunas'?`<div class="so-chip booking" style="margin-top:3px">${o.pay_status}</div>`:''}${Number(o.discount)?`<div style="font-size:11px;opacity:.6;margin-top:3px">${discTxt(o)} ${rp(o.discount)}</div>`:''}<div style="font-weight:700;margin-top:4px;font-size:14px">${rp(o.total)}</div></div></div>${d}</div>`;
   }).join('');
