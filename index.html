@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2027-01-02T08-00-00-v218"/>
+<meta name="dhp-build" content="2027-01-02T08-05-00-v219"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -44068,12 +44068,12 @@ const spv=()=>role()==='supervisor';
 const ganti=()=>['ppic','moderator','head_moderator','chief-moderator'].includes(role());
 const saya=()=>currentUser&&currentUser.id;
 let sup={on:false,spk:[]};
-const OPER={opik:'Opik',ciska:'Ciska'};
+const OPER={opik:'Staf QC',ciska:'Staf Gudang'};
 /* SPK yang boleh dicek user ini: supervisor & pengganti semua, lainnya hanya yang dioper ke dia */
 const cekList=()=>spv()||ganti()?sup.spk:sup.spk.filter(k=>k.checker===saya());
 const titip=()=>!!currentUser&&sup.spk.some(k=>k.checker===saya());
 const masuk=()=>can()||titip();
-const operBox=k=>saya()===HEAD_MODERATOR_ID?`<label style="display:block;margin:8px 0">Dicek oleh <select data-oper="${k.id}"><option value="">Iwan (Supervisor)</option>${Object.entries(OPER).map(([v,n])=>`<option value="${v}" ${k.checker===v?'selected':''}>${n}</option>`).join('')}</select></label>`:k.checker?`<small style="display:block">Dioper ke ${E(OPER[k.checker]||k.checker)}</small>`:'';
+const operBox=k=>saya()===HEAD_MODERATOR_ID?`<label style="display:block;margin:8px 0">Dicek oleh <select data-oper="${k.id}"><option value="">Supervisor</option>${Object.entries(OPER).map(([v,n])=>`<option value="${v}" ${k.checker===v?'selected':''}>${n}</option>`).join('')}</select></label>`:k.checker?`<small style="display:block">Dioper ke ${E(OPER[k.checker]||k.checker)}</small>`:'';
 const cekView=()=>!sup.on?'<p>Alur supervisor belum diaktifkan.</p>':cekList().map(k=>`<div class="card"><h4>${E(k.no)} · cek hasil ${E(k.status)}</h4><small>${(k.lines||[]).reduce((a,l)=>a+Number(l.qty),0)} pcs · tenggat ${E(k.due)}</small>${operBox(k)}
   <table><tr><th>Barang</th><th>SPK</th><th>Hasil ${E(k.status)}</th></tr>${(k.lines||[]).map(l=>`<tr><td>${E(l.name)}</td><td>${Number(l.qty)}</td><td><input type="number" min="0" inputmode="numeric" data-n="${l.id}" aria-label="Hasil ${E(l.name)}" style="width:76px"></td></tr>`).join('')}</table>
   ${k.checks.map(c=>`<small style="display:block">${c.ok?'✓':'✕'} ${E(c.stage)}${c.counts?' · hasil '+c.counts.reduce((a,x)=>a+Number(x.n),0)+' pcs':''}${c.note?' · '+E(c.note):''}</small>`).join('')}
@@ -44149,7 +44149,7 @@ function make(){
   const rec=d=>d.q?(fill[d.q]=fill[d.q]||{good:'',reject:'',note:''}):extra[d.x];
   const sumNow=()=>{const t=totals(entered());box.querySelectorAll('[data-s]').forEach(x=>x.textContent=t[x.dataset.s]);};
   box.oninput=e=>{const t=e.target,d=t.dataset;if(d.k){rec(d)[d.k]=t.value;const it=t.closest('.item');if(d.k==='reject')it.querySelector('.note').hidden=!num(t.value);if(d.q)it.classList.toggle('fill',!!(num(fill[d.q].good)||num(fill[d.q].reject)));sumNow();}else if('note' in d)note=t.value;};
-  box.onchange=async e=>{const t=e.target;if(t.dataset.oper){try{await whCall('spk_oper',{p_id:t.dataset.oper,p_to:t.value});toast(t.value?'Cek SPK dioper ke '+OPER[t.value]:'Dikembalikan ke Iwan');}catch(x){toast(x.message);}await load();draw();}else if('from' in t.dataset){from=t.value;draw();}else if('to' in t.dataset){to=t.value;draw();}};
+  box.onchange=async e=>{const t=e.target;if(t.dataset.oper){try{await whCall('spk_oper',{p_id:t.dataset.oper,p_to:t.value});toast(t.value?'Cek SPK dioper ke '+OPER[t.value]:'Dikembalikan ke Supervisor');}catch(x){toast(x.message);}await load();draw();}else if('from' in t.dataset){from=t.value;draw();}else if('to' in t.dataset){to=t.value;draw();}};
   box.onclick=async e=>{const b=e.target.closest('button');if(!b||busy)return;const d=b.dataset;
     if(d.tab){tab=d.tab;draw();return;}
     if(d.all){const x=queue.find(q=>q.line_id===d.all);fill[d.all]={good:x.sisa,reject:'',note:''};draw();return;}
@@ -44663,7 +44663,7 @@ function draw(){
   pill.setAttribute('aria-label',total?total+' prioritas':'Semua beres');
   const tugas=data.map((x,i)=>`<button class="it" type="button" data-page="${E(x.page)}" style="--pc:${LV[x.p][1]};animation-delay:${.08+i*.07}s"><span class="ic">${svg(IC[x.page]||LIST)}</span><span class="tx"><b>${E(x.t)}</b><span class="d"><em>${LV[x.p][0]}</em> · ${E(x.d)}</span></span><span class="num">${Number(x.n)}</span>${svg('<path d="M9 5l7 7-7 7"/>','go')}</button>`).join('')||`<div class="ok">${svg(OK)}Tidak ada yang tertunda.</div>`;
   const job=(JOB[currentUser.role]||[]).map((x,i)=>`<li style="animation-delay:${i*.06}s">${E(x)}</li>`).join('');
-  box.innerHTML=`<header><div><small>${new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})}</small><h3>${total?'Prioritas '+E(currentUser.name||''):'Semua beres, '+E(currentUser.name||'')}</h3></div><button class="x" type="button" aria-label="Tutup">${svg('<path d="M6 6l12 12M18 6L6 18"/>')}</button></header>
+  box.innerHTML=`<header><div><small>${new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})}</small><h3>${total?'Prioritas hari ini':'Semua sudah beres'}</h3></div><button class="x" type="button" aria-label="Tutup">${svg('<path d="M6 6l12 12M18 6L6 18"/>')}</button></header>
   <div class="tabs"><button type="button" data-tab="t" class="${tab==='t'?'on':''}">Tugas · ${total}</button><button type="button" data-tab="j" class="${tab==='j'?'on':''}">Jobdesk</button></div>
   <div class="body">${tab==='t'?tugas:'<ol>'+(job||'<li>Jobdesk belum diatur.</li>')+'</ol>'}</div>`;
 }
