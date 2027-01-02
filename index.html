@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2027-01-02T08-05-00-v219"/>
+<meta name="dhp-build" content="2027-01-02T12-40-00-v220"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -19416,7 +19416,7 @@ function waFull(raw, cc) {
 function waCcOf(v) { const m = String(v||'').replace(/[^0-9+]/g, '').match(/^\+?(62|60|65)/); return m ? m[1] : '62'; }
 function waLocal(v) { const s = String(v||'').replace(/[^0-9+]/g, ''); const cc = waCcOf(s); if (s.startsWith('+' + cc)) return s.slice(cc.length + 1); if (s.startsWith(cc)) return s.slice(cc.length); if (s.startsWith('0')) return s.slice(1); return s; }
 function waCcSelect(id, cc, onchange) {
-  return `<select class="wa-cc" id="${id}" onchange="${onchange}" title="Kode negara">${Object.keys(WA_CC).map(k => `<option value="${k}" ${k === cc ? 'selected' : ''}>${WA_CC[k].c} +${k}</option>`).join('')}</select>`;
+  return `<select class="wa-cc" id="${id}" onchange="${onchange}" title="Kode negara">${['62','65','60'].map(k => `<option value="${k}" ${k === cc ? 'selected' : ''}>${WA_CC[k].c} +${k}</option>`).join('')}</select>`;
 }
 function waCcVal(id) { const el = document.getElementById(id); return el ? el.value : '62'; }
 function waHintCc(cc) { return (currentLang === 'en' ? 'Enter the number after +' + cc : 'Masukkan nomor setelah +' + cc) + ' (' + (currentLang === 'en' ? 'e.g. ' : 'cth. ') + (WA_CC[cc] || WA_CC['62']).ph + ')'; }
@@ -41897,6 +41897,7 @@ body.has-bnav{padding-bottom:54px}
 .so-card h4{margin:0 0 12px;font-size:11px;font-weight:600;opacity:.5;text-transform:uppercase;letter-spacing:.08em}
 .so-f{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}.so-f:last-child{margin-bottom:0}
 .so-f label{font-size:12px;opacity:.55}
+.so-wa{display:flex;gap:8px}.so-f .so-wa select{width:auto;flex:none}.so-f .so-wa input{flex:1}
 .so-f input,.so-f select,.so-f textarea,.so-mi{border:1px solid var(--so-b);border-radius:12px;padding:11px 12px;font-size:15px;background:transparent;color:inherit;width:100%;box-sizing:border-box;min-width:0;transition:border-color .2s,box-shadow .2s;outline:none}
 .so-f input:focus,.so-f select:focus,.so-f textarea:focus,.so-mi:focus{border-color:var(--so-ac);box-shadow:0 0 0 3px rgba(120,120,120,.15)}
 .so-row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -42042,7 +42043,7 @@ const payChips=o=>`<div class="so-pay"><span>Pelunasan sudah masuk? Pilih bankny
 window.soPoll=function(){if(!currentUser||!isApprover())return;call('so_list',{p_scope:'pending',p_limit:100}).then(a=>{SO.pend=a;badge();}).catch(()=>{});};
 window.soOpen=async function(){
   if(!SO.lines.length)SO.lines=[newLine()];
-  SO.form=SO.form||{buyer_type:'',buyer:'',address:'',courier:'',shipping:'',pay:'',note:'',pay_status:'lunas',disc_type:'rp',disc:''};
+  SO.form=SO.form||{buyer_type:'',buyer:'',wa:'',wa_cc:'62',address:'',courier:'',shipping:'',pay:'',note:'',pay_status:'lunas',disc_type:'rp',disc:''};
   render();
   try{ if(!isApprover()||true){const m=await call('so_meta');SO.meta=m||{motifs:[]};} }catch(e){}
   try{ SO.katun=await call('so_katun_motif')||[]; }catch(e){ SO.katun=[]; soToast('Stok motif katun gagal dimuat',1); }
@@ -42093,7 +42094,7 @@ function renderX(){
   r.innerHTML=h;
   if(keep){const el=document.getElementById(keep);if(el){el.focus();try{const v=el.value;el.setSelectionRange(v.length,v.length)}catch(e){}}}
 }
-window.soTab=t=>{if(t!=='form'&&SO.edit){SO.edit=null;SO.form=null;SO.lines=[newLine()];SO.form={buyer_type:'',buyer:'',address:'',courier:'',shipping:'',pay:'',note:'',pay_status:'lunas',disc_type:'rp',disc:''};}SO.tab=t;render();if(t!=='form')soRefresh();};
+window.soTab=t=>{if(t!=='form'&&SO.edit){SO.edit=null;SO.form=null;SO.lines=[newLine()];SO.form={buyer_type:'',buyer:'',wa:'',wa_cc:'62',address:'',courier:'',shipping:'',pay:'',note:'',pay_status:'lunas',disc_type:'rp',disc:''};}SO.tab=t;render();if(t!=='form')soRefresh();};
 /* Price list Confetti 2025. Kategori lain tinggal ditambah di PRICES. */
 const KAOS={Ecer:{p:{90:300000,100:300000,120:310000,160:390000,180:400000,200:415000},a:{t:10000,bg:95000,sb:95000,sc:70000}},
  Reseller:{p:{90:270000,100:270000,120:280000,160:355000,180:365000,200:380000},a:{t:10000,bg:90000,sb:90000,sc:65000}},
@@ -42141,7 +42142,7 @@ function sbHtml(l,i){
 window.soPick=(i,what,id)=>{const l=SO.lines[i];if(what==='km'){l.motif=id;samaMotif(l);return;}if(what==='ks'){l.sarbagul_item_id=id;l.sbPicked=!!id;return;}if(what==='sprei'){const x=(SO.meta.sprei||[]).find(a=>a.id===id);l.item_id=id;l.color=x?x.color:'';sameColor(l);render();}else{const x=sbList(l.kind).find(a=>a.id===id);l.sarbagul_item_id=id;l.motif=x?x.motif:'';l.sbPicked=!!id;}};
 window.soSize=(i,z)=>{const l=SO.lines[i];l.size=z;if(isSB(l.kind)){l.item_id='';l.color='';sameColor(l);}reprice(l);render();};
 window.soKind=(i,k)=>{Object.assign(SO.lines[i],{kind:k,motif:'',color:'',item_id:'',sarbagul_item_id:'',addons:{},sbPicked:false});reprice(SO.lines[i]);render();};
-window.soBuyer=v=>{const c=(SO.meta.customers||[]).find(x=>x.name.toLowerCase()===v.trim().toLowerCase());if(!c)return;SO.form.buyer=c.name;SO.form.address=c.address||SO.form.address;if(c.type&&c.type!==SO.form.buyer_type){SO.form.buyer_type=c.type;SO.form.pay_status=c.type==='Agen'?'booking':'lunas';}repriceAll();render();soToast('Data pelanggan tersimpan dipakai');};
+window.soBuyer=v=>{const c=(SO.meta.customers||[]).find(x=>x.name.toLowerCase()===v.trim().toLowerCase());if(!c)return;SO.form.buyer=c.name;SO.form.address=c.address||SO.form.address;if(c.wa){SO.form.wa_cc=waCcOf(c.wa);SO.form.wa=waLocal(c.wa);}if(c.type&&c.type!==SO.form.buyer_type){SO.form.buyer_type=c.type;SO.form.pay_status=c.type==='Agen'?'booking':'lunas';}repriceAll();render();soToast('Data pelanggan tersimpan dipakai');};
 function vLabel(k){return /Katun$/.test(k)?'Motif katun':'Warna'}
 function formHtml(){
   const f=SO.form,t=sub(),ship=Number(f.shipping)||0;
@@ -42155,7 +42156,7 @@ function formHtml(){
    <div class="so-f"><label>Harga satuan${l.auto?' <span style="opacity:.55">(otomatis)</span>':''}</label><input id="so-p${i}" type="number" min="0" inputmode="numeric" value="${E(l.price)}" placeholder="Rp" oninput="SO_manual(${i});soL(${i},'price',this.value)"></div></div>
    <div class="so-lsub"><span style="opacity:.55">Subtotal</span><b id="so-ls${i}">${rp((Number(l.qty)||0)*(Number(l.price)||0))}</b></div>`:''}
   </div>`).join('');
-  return `<div class="so-card"><h4>Pembeli</h4><div class="so-f"><label>Jenis pembeli</label><div class="so-chips">${['Ecer','Reseller','Agen'].map(c=>`<button class="${f.buyer_type===c?'on':''}" onclick="soChip('buyer_type','${c}')">${c}</button>`).join('')}</div></div><div class="so-f"><input id="so-buyer" list="so-cust" autocomplete="off" value="${E(f.buyer)}" oninput="soF('buyer',this.value)" onchange="soBuyer(this.value)" placeholder="Nama pembeli"><datalist id="so-cust">${(SO.meta.customers||[]).map(c=>`<option value="${E(c.name)}">${E(c.type||'')}</option>`).join('')}</datalist></div><div class="so-f"><textarea id="so-addr" rows="2" oninput="soF('address',this.value)" placeholder="Alamat lengkap pengiriman" style="resize:none">${E(f.address)}</textarea></div></div>
+  return `<div class="so-card"><h4>Pembeli</h4><div class="so-f"><label>Jenis pembeli</label><div class="so-chips">${['Ecer','Reseller','Agen'].map(c=>`<button class="${f.buyer_type===c?'on':''}" onclick="soChip('buyer_type','${c}')">${c}</button>`).join('')}</div></div><div class="so-f"><input id="so-buyer" list="so-cust" autocomplete="off" value="${E(f.buyer)}" oninput="soF('buyer',this.value)" onchange="soBuyer(this.value)" placeholder="Nama pembeli"><datalist id="so-cust">${(SO.meta.customers||[]).map(c=>`<option value="${E(c.name)}">${E(c.type||'')}</option>`).join('')}</datalist></div><div class="so-f"><div class="so-wa">${waCcSelect('so-wacc',f.wa_cc||'62',"soF('wa_cc',this.value);this.nextElementSibling.placeholder='Nomor WA, cth. '+WA_CC[this.value].ph")}<input id="so-wa" type="tel" inputmode="numeric" autocomplete="off" aria-label="Nomor WhatsApp pembeli" value="${E(f.wa||'')}" placeholder="Nomor WA, cth. ${WA_CC[f.wa_cc||'62'].ph}" oninput="soF('wa',this.value)"></div></div><div class="so-f"><textarea id="so-addr" rows="2" oninput="soF('address',this.value)" placeholder="Alamat lengkap pengiriman" style="resize:none">${E(f.address)}</textarea></div></div>
   <div class="so-card"><h4>Barang</h4>${lines}${dl}<button class="so-btn ghost" onclick="soAdd()">+ Tambah barang</button></div>
   <div class="so-card"><h4>Pengiriman &amp; pembayaran</h4>
    <div class="so-f"><label>Ekspedisi</label><div class="so-ex">${[['Lion Parcel',['Lion Parcel','RegPack','JagoPack','BossPack','BigPack']],['Cargo',['JNT Cargo','Sentral Cargo']],['Kurir cepat',['Instan']]].map(g=>`<div><small>${g[0]}</small><div>${g[1].map(c=>`<button type="button" class="${f.courier===c?'on':''}" aria-pressed="${f.courier===c}" onclick="soChip('courier','${c}')">${c}</button>`).join('')}</div></div>`).join('')}</div></div>
@@ -42264,7 +42265,7 @@ window.soL=(i,k,v,rr)=>{SO.lines[i][k]=v;if(k==='motif'&&isKatun(SO.lines[i].kin
 window.soAdd=()=>{SO.lines.push(newLine());render();};
 window.soDel=i=>{SO.lines.splice(i,1);render();};
 function soToast(m,err){document.querySelectorAll('.so-tst').forEach(e=>e.remove());const d=document.createElement('div');d.className='so-tst'+(err?' err':'');d.textContent=m;document.body.appendChild(d);setTimeout(()=>{d.style.transition='opacity .3s';d.style.opacity=0;setTimeout(()=>d.remove(),300)},2600);}
-function soDone(r,buyer,kurang){const o=document.createElement('div');o.className='so-ov';o.innerHTML=`<div class="so-ok"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="25"/><path d="M14 27l8 8 16-17"/></svg><h3>Terkirim!</h3><p>${E(buyer)} · ${E(r.no)}<br>${r.pay_status!=='lunas'?'Tersimpan, belum lunas. Barang ditahan.<br>Tandai lunas di Riwayat Saya setelah dibayar.':'Menunggu ACC dari PPIC.<br>Stok dipotong otomatis setelah disetujui.'}${kurang?'<br><b>Ada stok yang kurang, barang akan dibikinkan.</b>':''}${Number(r.discount)?'<br>Diskon '+rp(r.discount):''}</p><div class="big">${rp(r.total)}</div><button class="so-btn" style="width:100%">Selesai</button></div>`;const close=()=>{o.style.transition='opacity .2s';o.style.opacity=0;setTimeout(()=>o.remove(),200)};o.onclick=e=>{if(e.target===o||e.target.tagName==='BUTTON')close()};document.body.appendChild(o);try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}setTimeout(close,6000);}
+function soDone(r,buyer,kurang){const o=document.createElement('div');o.className='so-ov';o.innerHTML=`<div class="so-ok"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="25"/><path d="M14 27l8 8 16-17"/></svg><h3>Terkirim!</h3><p>${E(buyer)} · ${E(r.no)}<br>${r.pay_status!=='lunas'?'Tersimpan, belum lunas. Barang ditahan.<br>Tandai lunas di Riwayat Saya setelah dibayar.':'Menunggu ACC dari PPIC.<br>Stok dipotong otomatis setelah disetujui.'}${kurang?'<br><b>Ada stok yang kurang, barang akan dibikinkan.</b>':''}${Number(r.discount)?'<br>Diskon '+rp(r.discount):''}${{baru:'<br>Kontak masuk ke database kamu.',ada:'<br>Kontak sudah ada di database kamu.',milik_lain:'<br>Nomor ini sudah ada di database CS lain.',gagal:'<br>Kontak belum masuk database.'}[r.crm]||''}</p><div class="big">${rp(r.total)}</div><button class="so-btn" style="width:100%">Selesai</button></div>`;const close=()=>{o.style.transition='opacity .2s';o.style.opacity=0;setTimeout(()=>o.remove(),200)};o.onclick=e=>{if(e.target===o||e.target.tagName==='BUTTON')close()};document.body.appendChild(o);try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}setTimeout(close,6000);}
 window.soEdit=id=>{const o=[...SO.mine,...SO.all].find(x=>x.id===id);if(!o)return;soAgain(id);SO.edit=id;
   const punya=!!o.invoice_path;
   Object.assign(SO.form,{pay_status:o.pay_status,pay:(o.pay_status==='dp'?o.dp_method:o.pay_method)||'',dp:o.dp_amount||'',path:punya?o.invoice_path:'',file:punya?{name:'Invoice tersimpan',type:'image/png'}:null,preview:''});
@@ -42281,7 +42282,10 @@ window.soDel=async id=>{const o=[...SO.mine,...SO.all].find(x=>x.id===id);if(!o|
 window.soSubmit=async function(){
   const f=SO.form;
   if(!f.buyer_type)return soToast('Pilih jenis pembeli: Ecer, Reseller, atau Agen',1);
-  if(!f.buyer.trim())return soToast('Nama pembeli wajib diisi',1);if(!f.address.trim())return soToast('Alamat wajib diisi',1);
+  if(!f.buyer.trim())return soToast('Nama pembeli wajib diisi',1);
+  const wa=String(f.wa||'').trim()?waFull(f.wa,f.wa_cc||'62'):'';
+  if(!wa)return soToast('Nomor WA pembeli wajib diisi',1);if(!isValidWA(wa))return soToast('Nomor WA tidak valid. '+waHintCc(f.wa_cc||'62'),1);
+  if(!f.address.trim())return soToast('Alamat wajib diisi',1);
   for(const l of SO.lines){ if(!l.kind||!l.size)return soToast('Lengkapi kategori & ukuran tiap barang',1); if(isSB(l.kind)&&!l.item_id)return soToast('Pilih warna sprei',1); if((isSB(l.kind)||isKatun(l.kind))&&!l.sarbagul_item_id)return soToast('Pilih sarbagul',1); if(!String(l.motif).trim())return soToast(vLabel(l.kind)+' wajib diisi',1); if(!(Number(l.qty)>0))return soToast('Jumlah harus lebih dari 0',1); if(l.price===''||Number(l.price)<0)return soToast('Isi harga satuan',1); }
   if(!f.courier)return soToast('Pilih ekspedisi',1); if(f.shipping==='')return soToast('Isi ongkir (0 jika gratis)',1); if(f.pay_status!=='booking'&&!f.pay)return soToast('Pilih media pembayaran',1);
   const dv=Number(f.disc)||0;if(dv<0)return soToast('Diskon tidak boleh minus',1);if(f.disc_type==='persen'&&dv>100)return soToast('Diskon maksimal 100%',1);if(f.disc_type==='rp'&&dv>sub())return soToast('Diskon melebihi harga barang',1);
@@ -42291,10 +42295,10 @@ window.soSubmit=async function(){
   const kurang=SO.lines.some(l=>[['sprei',l.item_id],['bg',l.sarbagul_item_id]].some(([w,id])=>{const x=id&&pickList(l,w).find(a=>a.id===id);return x&&x.stock<Number(l.qty)}));
   try{
     const invoice_path=f.file?await invUpload():'';
-    const r=await call(SO.edit?'so_replace':'so_create',{...(SO.edit?{p_id:SO.edit}:{}),p:{invoice_path,buyer_type:f.buyer_type,buyer:f.buyer,address:f.address,courier:f.courier,shipping:Number(f.shipping)||0,pay_status:f.pay_status,dp_amount:f.pay_status==='dp'?Number(f.dp):0,pay_method:f.pay_status==='booking'?'':f.pay,disc_type:dv>0?f.disc_type:'',disc_value:dv,note:f.note,lines:SO.lines.map(l=>({addons:PRICES[l.kind]?l.addons||{}:null,kind:l.kind,color:l.color,item_id:l.item_id,sarbagul_item_id:l.sarbagul_item_id,motif:l.motif,size:Number(l.size),qty:Number(l.qty),price:Number(l.price)||0}))}});
+    const r=await call(SO.edit?'so_replace':'so_create',{...(SO.edit?{p_id:SO.edit}:{}),p:{invoice_path,buyer_type:f.buyer_type,buyer:f.buyer,wa_phone:wa,address:f.address,courier:f.courier,shipping:Number(f.shipping)||0,pay_status:f.pay_status,dp_amount:f.pay_status==='dp'?Number(f.dp):0,pay_method:f.pay_status==='booking'?'':f.pay,disc_type:dv>0?f.disc_type:'',disc_value:dv,note:f.note,lines:SO.lines.map(l=>({addons:PRICES[l.kind]?l.addons||{}:null,kind:l.kind,color:l.color,item_id:l.item_id,sarbagul_item_id:l.sarbagul_item_id,motif:l.motif,size:Number(l.size),qty:Number(l.qty),price:Number(l.price)||0}))}});
     soDone(r,f.buyer,kurang);
     if(f.preview)URL.revokeObjectURL(f.preview);
-    SO.form={buyer_type:'',buyer:'',address:'',courier:'',shipping:'',pay:'',note:'',pay_status:'lunas',disc_type:'rp',disc:''};try{SO.meta=await call('so_meta')||SO.meta}catch(e){}SO.lines=[newLine()];SO.edit=null;SO.tab='mine';await soRefresh();
+    SO.form={buyer_type:'',buyer:'',wa:'',wa_cc:'62',address:'',courier:'',shipping:'',pay:'',note:'',pay_status:'lunas',disc_type:'rp',disc:''};try{SO.meta=await call('so_meta')||SO.meta}catch(e){}SO.lines=[newLine()];SO.edit=null;SO.tab='mine';await soRefresh();
   }catch(e){soToast('Gagal: '+(e.message||e),1);b.disabled=false;b.textContent=f.pay_status==='booking'?'Simpan booking':f.pay_status==='dp'?'Simpan DP':'Kirim untuk Diperiksa';}
 };
 function lineTxt(l){return `${E(l.kind)}${addTxt(l.addons)?' · '+E(addTxt(l.addons)):''}${l.color?' · sprei '+E(l.color):''}${l.motif?(l.sarbagul_item_id&&!isKatun(l.kind)?' · sarbagul ':' · ')+E(l.motif)+(isKatun(l.kind)&&l.sarbagul_item_id?' + sarbagul':''):''} · ${l.size} × ${Number(l.qty)}`}
@@ -42306,6 +42310,7 @@ function listHtml(arr,approve,showCreator,cek){
     if(open){
       d='<div class="so-det">'+o.lines.map(l=>`<div class="l"><span>${lineTxt(l)}</span><b>${rp(l.qty*l.price)}</b></div>`).join('')+
       (o.invoice_path?`<div class="l"><span>Gambar invoice</span><button class="so-btn ghost" style="padding:6px 14px" onclick="event.stopPropagation();soInvoice('${o.id}')">Lihat invoice</button></div>`:o.status==='ditolak'?'':`<div class="l"><span>Gambar invoice: belum ada</span>${currentUser&&(o.created_by===currentUser.id||isApprover())?`<label class="so-btn ghost" style="padding:6px 14px;cursor:pointer" onclick="event.stopPropagation()">Unggah invoice<input type="file" accept="image/png,image/jpeg" hidden onchange="soAttach('${o.id}',this)"></label>`:''}</div>`)+
+      (o.wa_phone?`<div class="l"><span>WhatsApp</span><a href="https://wa.me/${E(o.wa_phone.replace(/\D/g,''))}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${E(o.wa_phone)}</a></div>`:'')+
       `<div class="l"><span>Alamat</span><span style="text-align:right;max-width:70%">${E(o.address||'-')}</span></div><div class="l"><span>Ongkir (${E(o.courier)})</span><b>${rp(o.shipping)}</b></div><div class="l"><span>Subtotal barang</span><b>${rp(o.subtotal)}</b></div>`+(Number(o.discount)?`<div class="l"><span>${discTxt(o)} (oleh ${E(o.creator)})</span><b>- ${rp(o.discount)}</b></div>`:'')+`<div class="l"><span>Total</span><b>${rp(o.total)}</b></div><div class="l"><span>Pembayaran</span><b>${o.pay_status==='booking'?'Booking, belum lunas':o.pay_status==='dp'?'DP '+rp(o.dp_amount)+' via '+E(o.dp_method)+' · sisa '+rp(o.total-o.dp_amount):(Number(o.dp_amount)?'DP '+rp(o.dp_amount)+' via '+E(o.dp_method)+', pelunasan via ':'Lunas via ')+E(o.pay_method)}</b></div>`+
       (o.note?`<div class="l"><span>Catatan</span><span>${E(o.note)}</span></div>`:'')+
       (o.status!=='menunggu'?`<div class="l"><span>${o.status==='disetujui'?'Disetujui':'Ditolak'} oleh ${E(o.decider||o.decided_by||'-')}</span><span>${E(dt(o.decided_at))}</span></div>`:'')+
@@ -42324,7 +42329,7 @@ function listHtml(arr,approve,showCreator,cek){
   }).join('');
 }
 window.soTog=id=>{SO.open[id]=!SO.open[id];render();};
-window.soAgain=id=>{SO.edit=null;const o=[...SO.mine,...SO.all].find(x=>x.id===id);if(!o)return;SO.form={buyer_type:o.buyer_type||'',buyer:o.buyer,address:o.address||'',courier:o.courier,shipping:o.shipping,pay:o.pay_method||'',note:o.note||'',pay_status:'lunas',disc_type:o.disc_type||'rp',disc:o.disc_type?Number(o.disc_value):''};SO.lines=o.lines.map(l=>({addons:l.addons||{},kind:l.kind,color:l.color||'',item_id:l.color?l.item_id||'':'',sarbagul_item_id:l.sarbagul_item_id||'',motif:l.motif||'',size:l.size,qty:l.qty,price:l.price}));repriceAll();SO.tab='form';render();window.scrollTo(0,0);soToast('Form disalin — ubah seperlunya lalu kirim');};
+window.soAgain=id=>{SO.edit=null;const o=[...SO.mine,...SO.all].find(x=>x.id===id);if(!o)return;SO.form={buyer_type:o.buyer_type||'',buyer:o.buyer,wa:o.wa_phone?waLocal(o.wa_phone):'',wa_cc:o.wa_phone?waCcOf(o.wa_phone):'62',address:o.address||'',courier:o.courier,shipping:o.shipping,pay:o.pay_method||'',note:o.note||'',pay_status:'lunas',disc_type:o.disc_type||'rp',disc:o.disc_type?Number(o.disc_value):''};SO.lines=o.lines.map(l=>({addons:l.addons||{},kind:l.kind,color:l.color||'',item_id:l.color?l.item_id||'':'',sarbagul_item_id:l.sarbagul_item_id||'',motif:l.motif||'',size:l.size,qty:l.qty,price:l.price}));repriceAll();SO.tab='form';render();window.scrollTo(0,0);soToast('Form disalin — ubah seperlunya lalu kirim');};
 /* ── ACC ── */
 function guess(l){
   const its=(WH.items)||[];if(l.item_id&&WH.im&&WH.im[l.item_id])return WH.im[l.item_id];let best=null,bs=0;
@@ -44558,6 +44563,8 @@ setInterval(()=>{if(open_()&&!document.hidden)load();},30000);
 })();
 </script>
 <style id="pri-css">
+/* di form penjualan, tombol prioritas naik supaya tidak menutupi tombol kirim */
+body:has(#pg-sales_form.active #so-root .so-bar) #pri-pill{bottom:calc(140px + env(safe-area-inset-bottom))}
 /* v218: pengingat prioritas minimalis + ikon vektor, motion tombol & notif */
 #pri,#pri-pill{--ink:var(--text,#17140f);--paper:var(--surface,#fff);--line:color-mix(in srgb,var(--ink) 9%,transparent);--soft:color-mix(in srgb,var(--ink) 52%,transparent);--au:var(--gold,#b8904a)}
 #pri-pill{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:8800;display:none;place-items:center;width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink);box-shadow:0 8px 28px rgba(20,16,8,.13);cursor:pointer;animation:pri-up .5s cubic-bezier(.2,.9,.25,1.15)}
