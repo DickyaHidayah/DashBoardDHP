@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-<meta name="dhp-build" content="2027-01-02T07-50-00-v217"/>
+<meta name="dhp-build" content="2027-01-02T08-00-00-v218"/>
 <meta name="theme-color" content="#0d0d0d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -44558,44 +44558,76 @@ setInterval(()=>{if(open_()&&!document.hidden)load();},30000);
 })();
 </script>
 <style id="pri-css">
-/* v217: pengingat prioritas per jabatan + motion tombol & notif */
-#pri-pill{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:8800;display:none;align-items:center;gap:9px;padding:10px 16px 10px 12px;border-radius:999px;border:1px solid var(--border,rgba(0,0,0,.1));background:var(--surface,#fff);color:var(--text,#111);font:600 12.5px/1 inherit;font-family:inherit;box-shadow:0 10px 30px rgba(0,0,0,.16);cursor:pointer;animation:pri-up .5s cubic-bezier(.2,.9,.25,1.15)}
-#pri-pill .n{position:relative;min-width:22px;height:22px;border-radius:11px;display:grid;place-items:center;font-size:11px;color:#fff;background:var(--pc,#b45309)}
-#pri-pill.urgent .n::after{content:'';position:absolute;inset:0;border-radius:inherit;border:2px solid var(--pc);animation:pri-ring 2.2s ease-out infinite}
-#pri{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:8801;width:min(380px,calc(100vw - 32px));max-height:min(70vh,560px);display:none;flex-direction:column;border-radius:20px;border:1px solid var(--border,rgba(0,0,0,.1));background:var(--surface,#fff);color:var(--text,#111);box-shadow:0 24px 60px rgba(0,0,0,.22);overflow:hidden;transform-origin:bottom right}
-#pri.open{display:flex;animation:pri-pop .42s cubic-bezier(.2,.9,.25,1.08)}
-#pri header{display:flex;justify-content:space-between;gap:10px;padding:16px 16px 10px}
-#pri h3{margin:0;font-size:15px}#pri header small{display:block;font-size:11.5px;opacity:.6;margin-top:3px}
-#pri .x{border:0;background:none;color:inherit;font-size:18px;opacity:.5;cursor:pointer;align-self:flex-start}
-#pri .tabs{display:flex;gap:6px;padding:0 16px 10px}
-#pri .tabs button{border:1px solid var(--border,rgba(0,0,0,.1));background:none;color:inherit;border-radius:999px;padding:6px 12px;font:600 11.5px inherit;font-family:inherit;cursor:pointer}
-#pri .tabs button.on{background:var(--text,#111);color:var(--surface,#fff);border-color:transparent}
-#pri .body{overflow:auto;padding:0 12px 14px}
-#pri .it{position:relative;display:flex;gap:11px;align-items:center;width:100%;text-align:left;padding:11px 12px 11px 16px;margin-bottom:8px;border-radius:14px;border:1px solid var(--border,rgba(0,0,0,.08));background:none;color:inherit;font-family:inherit;cursor:pointer;animation:pri-in .45s cubic-bezier(.2,.8,.2,1) backwards;transition:border-color .2s,translate .2s}
-#pri .it:hover{translate:0 -2px;border-color:var(--pc)}
-#pri .it::before{content:'';position:absolute;left:6px;top:12px;bottom:12px;width:3px;border-radius:3px;background:var(--pc)}
-#pri .it b{display:block;font-size:13px}#pri .it span{display:block;font-size:11.5px;opacity:.65;margin-top:2px}
-#pri .it em{display:inline-block;font:700 9px/1 inherit;font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--pc);margin-bottom:4px}
-#pri .it i{margin-left:auto;font-style:normal;font-weight:700;font-size:18px;color:var(--pc)}
-#pri ol{margin:0;padding:0 4px;list-style:none;counter-reset:j}
-#pri li{counter-increment:j;display:flex;gap:10px;font-size:12.5px;line-height:1.5;padding:8px 0;border-bottom:1px solid var(--border,rgba(0,0,0,.07));animation:pri-in .45s backwards}
-#pri li::before{content:counter(j);flex:0 0 20px;height:20px;border-radius:10px;display:grid;place-items:center;font-size:10px;font-weight:700;background:rgba(127,127,127,.16)}
-#pri .ok{text-align:center;padding:24px 10px;font-size:12.5px;opacity:.7}
+/* v218: pengingat prioritas minimalis + ikon vektor, motion tombol & notif */
+#pri,#pri-pill{--ink:var(--text,#17140f);--paper:var(--surface,#fff);--line:color-mix(in srgb,var(--ink) 9%,transparent);--soft:color-mix(in srgb,var(--ink) 52%,transparent);--au:var(--gold,#b8904a)}
+#pri-pill{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:8800;display:none;place-items:center;width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink);box-shadow:0 8px 28px rgba(20,16,8,.13);cursor:pointer;animation:pri-up .5s cubic-bezier(.2,.9,.25,1.15)}
+#pri-pill>svg{width:21px;height:21px}
+#pri-pill .n{position:absolute;top:-2px;right:-2px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;display:grid;place-items:center;font:600 10px/1 system-ui;color:#fff;background:var(--pc);border:2px solid var(--paper)}
+#pri-pill.urgent::after{content:'';position:absolute;inset:-1px;border-radius:50%;border:1px solid var(--pc);animation:pri-ring 2.6s ease-out infinite}
+#pri{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:8801;width:min(360px,calc(100vw - 32px));max-height:min(72vh,580px);display:none;flex-direction:column;border-radius:22px;border:1px solid var(--line);background:var(--paper);color:var(--ink);box-shadow:0 30px 70px rgba(20,16,8,.18);overflow:hidden;transform-origin:bottom right}
+#pri.open{display:flex;animation:pri-pop .45s cubic-bezier(.2,.9,.25,1.05)}
+#pri header{display:flex;align-items:flex-start;gap:12px;padding:22px 22px 0}
+#pri header div{flex:1;min-width:0}
+#pri header small{display:block;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--au);font-weight:600;margin-bottom:6px}
+#pri h3{margin:0;font:500 21px/1.25 'Cormorant Garamond','Playfair Display',Georgia,serif;letter-spacing:.01em}
+#pri .x{display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:50%;background:none;color:var(--soft);cursor:pointer}
+#pri .x svg{width:16px;height:16px}
+#pri .tabs{display:flex;gap:22px;padding:16px 22px 0;border-bottom:1px solid var(--line)}
+#pri .tabs button{position:relative;border:0;background:none;color:var(--soft);padding:0 0 10px;font:600 12px/1 inherit;font-family:inherit;cursor:pointer}
+#pri .tabs button.on{color:var(--ink)}
+#pri .tabs button.on::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:1.5px;background:var(--au);animation:pri-line .35s ease}
+#pri .body{overflow:auto;padding:6px 22px 16px}
+#pri .it{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:15px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;color:inherit;font-family:inherit;cursor:pointer;animation:pri-in .5s cubic-bezier(.2,.8,.2,1) backwards}
+#pri .it:last-child{border-bottom:0}
+#pri .ic{position:relative;flex:0 0 38px;height:38px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);color:var(--ink);transition:border-color .25s,color .25s}
+#pri .ic svg{width:17px;height:17px}
+#pri .it:hover .ic{border-color:var(--au);color:var(--au)}
+#pri .ic::after{content:'';position:absolute;top:1px;right:1px;width:7px;height:7px;border-radius:50%;background:var(--pc);border:1.5px solid var(--paper)}
+#pri .tx{flex:1;min-width:0}
+#pri .it b{display:block;font-size:13px;font-weight:600;line-height:1.35}
+#pri .it span.d{display:block;font-size:11px;color:var(--soft);margin-top:3px}
+#pri .it span.d em{font-style:normal;color:var(--pc);font-weight:600}
+#pri .num{font:500 22px/1 'Cormorant Garamond','Playfair Display',Georgia,serif;font-variant-numeric:lining-nums}
+#pri .go{width:14px;height:14px;color:var(--soft);transition:translate .25s}
+#pri .it:hover .go{translate:4px 0}
+#pri ol{margin:0;padding:10px 0 0;list-style:none}
+#pri li{position:relative;display:flex;gap:16px;font-size:12.5px;line-height:1.5;padding:0 0 16px;animation:pri-in .5s backwards}
+#pri li::before{content:'';flex:0 0 7px;height:7px;margin-top:6px;border-radius:50%;border:1.2px solid var(--au)}
+#pri li:not(:last-child)::after{content:'';position:absolute;left:4px;top:17px;bottom:0;width:1px;background:var(--line)}
+#pri .ok{text-align:center;padding:30px 10px 22px;font-size:12px;color:var(--soft)}
+#pri .ok svg{display:block;width:54px;height:54px;margin:0 auto 12px;color:var(--au)}
+#pri .ok svg *{stroke-dasharray:160;animation:pri-draw 1s ease forwards}
 .notif-bell-btn.pri-swing svg{animation:pri-swing 1s ease;transform-origin:50% 10%}
 .pri-rip{position:fixed;pointer-events:none;overflow:hidden;z-index:99999}
 .pri-rip i{position:absolute;border-radius:50%;background:currentColor}
-@media(max-width:768px){#pri-pill{bottom:calc(78px + env(safe-area-inset-bottom))}#pri{bottom:calc(132px + env(safe-area-inset-bottom));right:16px;max-height:60vh}}
+@media(max-width:768px){#pri-pill{bottom:calc(76px + env(safe-area-inset-bottom))}#pri{bottom:calc(138px + env(safe-area-inset-bottom));max-height:62vh}}
 @keyframes pri-up{from{opacity:0;translate:0 24px}}
-@keyframes pri-pop{from{opacity:0;scale:.86;translate:0 16px}}
-@keyframes pri-in{from{opacity:0;translate:0 10px}}
-@keyframes pri-ring{0%{opacity:.8;scale:1}70%,100%{opacity:0;scale:2.1}}
+@keyframes pri-pop{from{opacity:0;scale:.92;translate:0 14px}}
+@keyframes pri-in{from{opacity:0;translate:0 8px}}
+@keyframes pri-line{from{scale:0 1}}
+@keyframes pri-draw{from{stroke-dashoffset:160}}
+@keyframes pri-ring{0%{opacity:.7;scale:1}70%,100%{opacity:0;scale:1.55}}
 @keyframes pri-swing{15%{rotate:16deg}30%{rotate:-13deg}45%{rotate:9deg}60%{rotate:-6deg}75%{rotate:3deg}}
-@media(prefers-reduced-motion:reduce){#pri,#pri *,#pri-pill,#pri-pill *,#pri-pill .n::after,.notif-bell-btn.pri-swing svg{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){#pri,#pri *,#pri::after,#pri-pill,#pri-pill *,#pri-pill::after,#pri .tabs button::after,.notif-bell-btn.pri-swing svg{animation:none!important;transition:none!important}}
 </style>
 <script id="pri-js">
 (()=>{
 const E=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const LV={1:['Kerjakan sekarang','#c2362b'],2:['Hari ini','#b45309'],3:['Lanjutan','#64748b']};
+const LV={1:['Sekarang','#b4463a'],2:['Hari ini','#b8862f'],3:['Lanjutan','#8a8f98']};
+/* ikon garis 24x24 */
+const svg=(d,c)=>`<svg${c?` class="${c}"`:''} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const IC={
+ sales_form:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/>',
+ followup:'<path d="M21 11.5a8.5 8.5 0 01-12.6 7.4L3 21l2.1-5.4A8.5 8.5 0 1121 11.5z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/>',
+ tracking_report:'<path d="M9 4h6v3H9zM9 5H5v16h14V5h-4"/><path d="M8.5 14l2.5 2.5 4.5-5"/>',
+ qc:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/>',
+ ad_task:'<path d="M4 10v4h3l8 5V5L7 10z"/><path d="M18 9a4 4 0 010 6"/>',
+ content_studio:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5l5-3v9l-5-3"/>',
+ live_studio:'<circle cx="12" cy="12" r="2.5"/><path d="M7.5 7.5a6.4 6.4 0 000 9M16.5 7.5a6.4 6.4 0 010 9M4.5 4.5a10.6 10.6 0 000 15M19.5 4.5a10.6 10.6 0 010 15"/>',
+ crm:'<circle cx="10" cy="8" r="4"/><path d="M3 20c1-4 4-6 7-6s6 2 7 6M17 8h5"/>',
+};
+const LIST='<path d="M9 6h11M9 12h11M9 18h7M4 6h.01M4 12h.01M4 18h.01"/>';
+const OK='<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>';
 /* urutan = urutan kerja harian */
 const JOB={
  cs_hunter:['Balas chat & catat leads','Follow up customer (dahulukan yang ditandai)','Input pesanan + bukti invoice','Tagih pelunasan booking / DP','Isi laporan harian'],
@@ -44627,11 +44659,12 @@ function draw(){
   const total=data.length,top=total?data[0].p:3;
   pill.style.setProperty('--pc',total?LV[top][1]:'#1f7a5c');
   pill.classList.toggle('urgent',!!urgent());
-  pill.innerHTML=`<span class="n">${total||'✓'}</span>${total?'Prioritas':'Beres'}`;
-  const tugas=data.map((x,i)=>`<button class="it" type="button" data-page="${E(x.page)}" style="--pc:${LV[x.p][1]};animation-delay:${i*.07}s"><div><em>${i+1}. ${LV[x.p][0]}</em><b>${E(x.t)}</b><span>${E(x.d)}</span></div><i>${Number(x.n)}</i></button>`).join('')||'<div class="ok">Tidak ada yang tertunda. Lanjut jobdesk harian ya.</div>';
+  pill.innerHTML=svg(LIST)+(total?`<span class="n">${total}</span>`:'');
+  pill.setAttribute('aria-label',total?total+' prioritas':'Semua beres');
+  const tugas=data.map((x,i)=>`<button class="it" type="button" data-page="${E(x.page)}" style="--pc:${LV[x.p][1]};animation-delay:${.08+i*.07}s"><span class="ic">${svg(IC[x.page]||LIST)}</span><span class="tx"><b>${E(x.t)}</b><span class="d"><em>${LV[x.p][0]}</em> · ${E(x.d)}</span></span><span class="num">${Number(x.n)}</span>${svg('<path d="M9 5l7 7-7 7"/>','go')}</button>`).join('')||`<div class="ok">${svg(OK)}Tidak ada yang tertunda.</div>`;
   const job=(JOB[currentUser.role]||[]).map((x,i)=>`<li style="animation-delay:${i*.06}s">${E(x)}</li>`).join('');
-  box.innerHTML=`<header><div><h3>${E(currentUser.name||'')}, ini prioritasmu</h3><small>${total?'Kerjakan dari nomor 1':'Semua sudah tertangani'}</small></div><button class="x" type="button" aria-label="Tutup">✕</button></header>
-  <div class="tabs"><button type="button" data-tab="t" class="${tab==='t'?'on':''}">Prioritas (${total})</button><button type="button" data-tab="j" class="${tab==='j'?'on':''}">Jobdesk</button></div>
+  box.innerHTML=`<header><div><small>${new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})}</small><h3>${total?'Prioritas '+E(currentUser.name||''):'Semua beres, '+E(currentUser.name||'')}</h3></div><button class="x" type="button" aria-label="Tutup">${svg('<path d="M6 6l12 12M18 6L6 18"/>')}</button></header>
+  <div class="tabs"><button type="button" data-tab="t" class="${tab==='t'?'on':''}">Tugas · ${total}</button><button type="button" data-tab="j" class="${tab==='j'?'on':''}">Jobdesk</button></div>
   <div class="body">${tab==='t'?tugas:'<ol>'+(job||'<li>Jobdesk belum diatur.</li>')+'</ol>'}</div>`;
 }
 function open(){tab='t';draw();box.classList.add('open');}
@@ -44641,7 +44674,7 @@ async function load(first){
   const id=who;let r;
   try{r=await whCall('my_priorities',{});}catch(e){return;}
   if(id!==who||!currentUser)return;
-  data=Array.isArray(r)?r:[];draw();pill.style.display='flex';
+  data=Array.isArray(r)?r:[];draw();pill.style.display='grid';
   const u=urgent();
   if(u&&(first||u>lastUrgent))swing();
   /* buka otomatis sekali sehari kalau ada yang mendesak */
